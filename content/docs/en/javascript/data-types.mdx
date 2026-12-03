@@ -1,0 +1,212 @@
+---
+title: JS Data Types
+description: The 8 JavaScript data types, dynamic typing, and how to check a type with typeof.
+icon: Layers
+---
+
+Every value in JavaScript has a **data type**. The type decides what you can do with the value: you can multiply numbers, but not names.
+
+JavaScript has **8** data types:
+
+| Type | Example | Meaning |
+|---|---|---|
+| String | `"Sokha"` | Text |
+| Number | `42`, `3.14` | Whole and decimal numbers |
+| BigInt | `9007199254740993n` | Very large whole numbers |
+| Boolean | `true`, `false` | Yes or no |
+| Undefined | `undefined` | A variable with no value yet |
+| Null | `null` | "Empty on purpose" |
+| Symbol | `Symbol("id")` | A unique identifier |
+| Object | `{ name: "Dara" }`, `[1, 2]` | Collections of data |
+
+The first seven are called **primitive** types: simple values. Objects (including arrays and dates) can hold many values.
+
+## Strings
+
+A string is text inside quotes. Double quotes, single quotes and backticks all work.
+
+<TryIt lang="js">
+
+```js
+let name = "Vanna";
+let city = 'Battambang';
+let msg = `Hi ${name} from ${city}`;   // template literal
+console.log(msg);
+console.log("It's hot today");          // quotes inside quotes
+```
+
+</TryIt>
+
+More in [JS Strings](/en/docs/javascript/strings).
+
+## Numbers
+
+JavaScript has one number type for both whole numbers and decimals.
+
+<TryIt lang="js">
+
+```js
+let price = 4000;
+let weight = 1.5;
+let big = 25e6;       // 25000000
+console.log(price, weight, big);
+console.log(10 / 0);  // Infinity
+console.log("abc" * 2); // NaN (Not a Number)
+```
+
+</TryIt>
+
+More in [JS Numbers](/en/docs/javascript/numbers).
+
+## BigInt
+
+Normal numbers are only exact up to about 9 quadrillion. For bigger whole numbers, add `n` to the end to make a **BigInt**.
+
+<TryIt lang="js">
+
+```js
+let big = 1234567890123456789012345n;
+console.log(big * 2n);        // 2469135780246913578024690n
+console.log(typeof big);      // bigint
+```
+
+</TryIt>
+
+<Callout type="warn">
+  You can't mix BigInt and normal numbers in math: `5n + 1` is a TypeError. Write `5n + 1n` instead.
+</Callout>
+
+## Booleans
+
+A boolean is either `true` or `false`. Comparisons produce booleans.
+
+<TryIt lang="js">
+
+```js
+let isOpen = true;
+let x = 5;
+console.log(x > 3);    // true
+console.log(x === 4);  // false
+```
+
+</TryIt>
+
+More in [JS Booleans](/en/docs/javascript/booleans).
+
+## Undefined and null
+
+A variable that is declared but not assigned has the value `undefined`. Use `null` when you want to say "this is empty on purpose".
+
+<TryIt lang="js">
+
+```js
+let phone;
+console.log(phone);       // undefined
+
+let middleName = null;
+console.log(middleName);  // null
+```
+
+</TryIt>
+
+## Symbol
+
+A **symbol** is a value that is always unique, even if two symbols have the same description. It is mostly used for special object keys, and beginners rarely need it.
+
+<TryIt lang="js">
+
+```js
+let id1 = Symbol("id");
+let id2 = Symbol("id");
+console.log(id1 === id2);  // false: every symbol is unique
+```
+
+</TryIt>
+
+## Objects
+
+Objects group related values. Arrays are a special kind of object for ordered lists.
+
+<TryIt lang="js">
+
+```js
+const student = { name: "Dara", age: 20, city: "Takeo" };
+const fruits = ["mango", "rambutan", "durian"];
+
+console.log(student.name);  // Dara
+console.log(fruits[0]);     // mango
+```
+
+</TryIt>
+
+Read more in [JS Objects](/en/docs/javascript/objects) and [JS Arrays](/en/docs/javascript/arrays).
+
+## Dynamic typing
+
+JavaScript is **dynamically typed**: a variable has no fixed type. The same variable can hold a number now and a string later.
+
+<TryIt lang="js">
+
+```js
+let x;           // undefined
+x = 5;           // now a number
+x = "Kep";       // now a string
+x = true;        // now a boolean
+console.log(x);  // true
+```
+
+</TryIt>
+
+JavaScript reads expressions from left to right, and the types change the result:
+
+<TryIt lang="js">
+
+```js
+console.log(16 + 4 + "Volvo");  // 20Volvo
+console.log("Volvo" + 16 + 4);  // Volvo164
+```
+
+</TryIt>
+
+## The typeof operator
+
+Use `typeof` to find the type of a value.
+
+<TryIt lang="js">
+
+```js
+console.log(typeof "Sokha");       // string
+console.log(typeof 3.14);          // number
+console.log(typeof 10n);           // bigint
+console.log(typeof false);         // boolean
+console.log(typeof undefined);     // undefined
+console.log(typeof Symbol());      // symbol
+console.log(typeof { a: 1 });      // object
+console.log(typeof [1, 2, 3]);     // object  (arrays are objects)
+console.log(typeof null);          // object  (an old bug)
+console.log(typeof function () {}); // function
+```
+
+</TryIt>
+
+<Callout type="info">
+  `typeof null` returns `"object"` because of a bug from the first version of JavaScript. To check for null, use `value === null`. To check for an array, use `Array.isArray(value)`. See [JS typeof](/en/docs/javascript/typeof).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How many data types does JavaScript have?"}
+  options={['5', '6', '7', '8']}
+  answer={3}
+>
+  There are 8: string, number, bigint, boolean, undefined, null, symbol and object.
+</Quiz>
+
+<Quiz
+  question={"What does typeof [1, 2, 3] return?"}
+  options={['"array"', '"object"', '"list"', '"number"']}
+  answer={1}
+>
+  Arrays are objects in JavaScript, so `typeof` returns `"object"`. Use `Array.isArray()` to test for arrays.
+</Quiz>

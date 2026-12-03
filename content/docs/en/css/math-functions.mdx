@@ -1,0 +1,174 @@
+---
+title: CSS Math Functions
+description: Use calc(), min(), max() and clamp() to compute sizes in CSS.
+icon: Calculator
+---
+
+CSS math functions let the browser **calculate** a value for you. They are great for mixing units (like `%` and `px`) and for sizes that grow and shrink with the screen.
+
+| Function | Description |
+|---|---|
+| `calc()` | Does a calculation: `+`, `-`, `*`, `/` |
+| `min()` | Uses the smallest of the values |
+| `max()` | Uses the largest of the values |
+| `clamp()` | Keeps a value between a minimum and a maximum |
+
+## calc()
+
+`calc()` can mix different [units](/en/docs/css/units) in one value:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .sidebar-layout { display: flex; gap: 20px; }
+  .sidebar {
+    width: 150px;
+    background: #ddd;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  .main {
+    width: calc(100% - 150px - 20px);
+    background: lightblue;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+</style>
+
+<div class="sidebar-layout">
+  <div class="sidebar">Sidebar (150px)</div>
+  <div class="main">Main: the rest of the width</div>
+</div>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Always put spaces around `+` and `-` inside `calc()`. `calc(100% - 20px)` works, but `calc(100%-20px)` does not.
+</Callout>
+
+More examples:
+
+```css
+.box {
+  height: calc(100vh - 60px);      /* full screen minus a 60px header */
+  padding: calc(1rem + 4px);
+  width: calc(100% / 3);
+}
+```
+
+## min()
+
+`min()` picks the **smallest** value. It is often used to set a maximum width:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    width: min(90%, 400px);
+    margin: auto;
+    padding: 16px;
+    background: #04aa6d;
+    color: white;
+  }
+</style>
+
+<div class="card">
+  I am 90% wide on small screens, but never wider than 400px.
+</div>
+```
+
+</TryIt>
+
+## max()
+
+`max()` picks the **largest** value. It is useful for a minimum size:
+
+```css
+.sidebar {
+  width: max(25%, 200px);   /* 25% of the parent, but at least 200px */
+}
+
+p {
+  font-size: max(1rem, 14px);
+}
+```
+
+## clamp()
+
+`clamp(MIN, PREFERRED, MAX)` uses the preferred value, but never goes below the minimum or above the maximum:
+
+```css
+.box {
+  width: clamp(200px, 50%, 600px);
+}
+```
+
+- If 50% is less than 200px, the width is 200px.
+- If 50% is more than 600px, the width is 600px.
+- Otherwise the width is 50%.
+
+## Fluid font sizes
+
+`clamp()` with a `vw` value gives text that grows smoothly with the screen, without media queries:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    font-size: clamp(1.5rem, 4vw + 1rem, 3.5rem);
+    font-family: sans-serif;
+  }
+  p {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  }
+</style>
+
+<h1>Welcome to Phnom Penh</h1>
+<p>Resize the window. The heading grows and shrinks, but it never gets smaller than 1.5rem or bigger than 3.5rem.</p>
+```
+
+</TryIt>
+
+<Callout>
+  Use `rem` for the minimum and maximum. If the user changes the browser's font size, your text still respects it.
+</Callout>
+
+## Nesting and combining
+
+Math functions can be nested and can use [CSS variables](/en/docs/css/variables):
+
+```css
+:root {
+  --gap: 16px;
+}
+
+.grid {
+  gap: var(--gap);
+  padding: calc(var(--gap) * 2);
+  width: min(100% - 2rem, 1100px);
+}
+```
+
+`min()`, `max()` and `clamp()` accept calculations directly, so `min(100% - 2rem, 1100px)` needs no extra `calc()`.
+
+## Exercise
+
+<Quiz
+  question={"What width does width: min(90%, 400px) give on a 1000px wide parent?"}
+  options={['900px', '1000px', '400px', '90px']}
+  answer={2}
+>
+  90% of 1000px is 900px. `min()` picks the smaller value, so the width is `400px`.
+</Quiz>
+
+<Quiz
+  question={"What is the order of the values in clamp()?"}
+  options={['clamp(MAX, MIN, PREFERRED)', 'clamp(MIN, PREFERRED, MAX)', 'clamp(PREFERRED, MIN, MAX)', 'clamp(MIN, MAX)']}
+  answer={1}
+>
+  `clamp(MIN, PREFERRED, MAX)`: the preferred value is used, but limited between the minimum and maximum.
+</Quiz>

@@ -1,0 +1,137 @@
+---
+title: Web APIs
+description: Learn what a Web API is and how browsers give JavaScript extra powers.
+icon: Puzzle
+---
+
+An **API** (Application Programming Interface) is a set of ready-made tools that one program offers to another. A **Web API** gives your JavaScript extra powers: finding the user's location, saving data, dragging items, playing sound, and much more.
+
+## What is a Web API?
+
+Think of an API like a restaurant menu. You don't need to know how the kitchen works. You just order from the menu, and you get your food.
+
+With a Web API, you call a function, and the browser does the hard work for you:
+
+<TryIt lang="html">
+
+```html
+<button onclick="showInfo()">Show browser info</button>
+<p id="out"></p>
+
+<script>
+  function showInfo() {
+    document.getElementById("out").textContent =
+      "Language: " + navigator.language +
+      " | Online: " + navigator.onLine +
+      " | Screen width: " + screen.width + "px";
+  }
+</script>
+```
+
+</TryIt>
+
+Here `navigator` and `screen` are browser APIs. You never wrote the code that reads the language or the screen size: the browser provides it.
+
+## Browser APIs
+
+Browser APIs are built into every modern browser. You can use them with plain JavaScript, with nothing to install.
+
+| API | What it does |
+|---|---|
+| DOM API | Reads and changes the HTML of the page (`document.getElementById()`) |
+| Geolocation API | Gets the user's location |
+| Drag and Drop API | Lets users drag and drop elements |
+| Web Storage API | Saves data in the browser |
+| Canvas API | Draws graphics with JavaScript |
+| Media API | Controls `<video>` and `<audio>` |
+| Fetch API | Loads data from a server |
+| Clipboard API | Copies and pastes text |
+
+## Third-party APIs
+
+Third-party APIs are **not** built into the browser. They are offered by companies or services, like Google Maps, YouTube, weather services, or payment providers.
+
+- You usually load their JavaScript file or call their server with `fetch()`.
+- Many need an **API key**: a secret code that identifies your site.
+- They may have limits or cost money.
+
+```js
+// Example: getting data from a third-party API with fetch
+fetch("https://api.example.com/weather?city=Phnom+Penh")
+  .then(response => response.json())
+  .then(data => console.log(data));
+```
+
+## APIs in this course
+
+<Cards>
+  <Card title="Geolocation" href="/en/docs/html/geolocation" description="Find where the user is on the map." />
+  <Card title="Drag and Drop" href="/en/docs/html/drag-and-drop" description="Move elements with the mouse." />
+  <Card title="Web Storage" href="/en/docs/html/web-storage" description="Save data in the browser." />
+</Cards>
+
+You have already used two other browser APIs: [Canvas](/en/docs/html/canvas) and the media API in [HTML Video](/en/docs/html/video).
+
+## Feature detection
+
+Not every browser supports every API, especially new ones. Before you use an API, **check that it exists**. This is called feature detection.
+
+<TryIt lang="html">
+
+```html
+<ul id="list"></ul>
+
+<script>
+  const checks = {
+    "Geolocation": "geolocation" in navigator,
+    "Local Storage": "localStorage" in window,
+    "Clipboard": "clipboard" in navigator,
+    "Canvas": !!document.createElement("canvas").getContext
+  };
+
+  const list = document.getElementById("list");
+  for (const name in checks) {
+    const li = document.createElement("li");
+    li.textContent = name + ": " + (checks[name] ? "supported" : "not supported");
+    list.appendChild(li);
+  }
+</script>
+```
+
+</TryIt>
+
+The usual pattern is:
+
+```js
+if ("geolocation" in navigator) {
+  // safe to use navigator.geolocation
+} else {
+  // show a message or a fallback
+}
+```
+
+<Callout title="Tip">
+  Check for the **feature**, not the browser name. Browsers change quickly, and a check like "is this Chrome?" soon becomes wrong.
+</Callout>
+
+<Callout type="warn">
+  Powerful APIs like Geolocation, Clipboard, and the camera only work on secure pages (`https://`) or on `localhost`, and they ask the user for permission.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which of these is a browser API that needs no installation?"}
+  options={['Google Maps API', 'Web Storage API', 'A weather service API', 'A payment provider API']}
+  answer={1}
+>
+  Web Storage is built into every modern browser. The others are third-party APIs.
+</Quiz>
+
+<Quiz
+  question={"What is feature detection?"}
+  options={['Checking that an API exists before using it', 'Finding bugs in your code', 'Detecting the user\'s location', 'Checking the browser name']}
+  answer={0}
+>
+  Feature detection means testing if the browser supports an API, for example with `"geolocation" in navigator`.
+</Quiz>

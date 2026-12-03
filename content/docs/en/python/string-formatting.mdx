@@ -1,0 +1,220 @@
+---
+title: String Formatting
+description: Format text and numbers with f-strings, format specifiers and str.format().
+icon: TextQuote
+---
+
+String formatting means putting values into text and controlling how they look: how many decimal places, where the commas go, and how wide each column is. The easiest way in modern Python is the **f-string**.
+
+## f-strings
+
+Put an `f` before the opening quote. Then write variables inside curly braces, like `{name}`, and Python replaces them with their values.
+
+<TryIt lang="python">
+
+```python
+name = "Dara"
+city = "Battambang"
+
+print(f"My name is {name} and I live in {city}.")
+```
+
+</TryIt>
+
+## Expressions inside f-strings
+
+You can put any expression inside the braces: maths, function calls or method calls.
+
+<TryIt lang="python">
+
+```python
+price = 5000
+qty = 3
+
+print(f"Total: {price * qty} riel")
+print(f"Name in capitals: {'sokha'.upper()}")
+print(f"Number of letters: {len('Siem Reap')}")
+print(f"Passed: {72 >= 50}")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Inside an f-string that uses double quotes, use single quotes for strings in the braces, like `f"{'sokha'.upper()}"`. Using the same quotes causes an error in older Python versions.
+</Callout>
+
+## Format specifiers
+
+Add a colon after the value, then a **format specifier**: `{value:spec}`. It controls how the value is shown.
+
+### Decimal places
+
+`:.2f` shows a number with exactly 2 decimal places.
+
+<TryIt lang="python">
+
+```python
+price = 3.5
+pi = 3.14159265
+
+print(f"Price: ${price:.2f}")   # Price: $3.50
+print(f"Pi: {pi:.3f}")          # Pi: 3.142
+print(f"Rounded: {pi:.0f}")     # Rounded: 3
+```
+
+</TryIt>
+
+### Thousands separator
+
+`:,` adds a comma every three digits. Combine it with decimals as `:,.2f`.
+
+<TryIt lang="python">
+
+```python
+salary = 2500000
+amount = 1234567.891
+
+print(f"{salary:,}")       # 2,500,000
+print(f"{amount:,.2f}")    # 1,234,567.89
+print(f"{salary:_}")       # 2_500_000
+```
+
+</TryIt>
+
+### Percentages
+
+`:%` multiplies by 100 and adds a percent sign.
+
+<TryIt lang="python">
+
+```python
+rate = 0.875
+print(f"Pass rate: {rate:.1%}")   # Pass rate: 87.5%
+```
+
+</TryIt>
+
+### Padding and alignment
+
+Set a width, and choose `<` (left), `>` (right) or `^` (centre). You can also pick a fill character.
+
+<TryIt lang="python">
+
+```python
+print(f"[{'Dara':<10}]")    # left
+print(f"[{'Dara':>10}]")    # right
+print(f"[{'Dara':^10}]")    # centre
+print(f"[{'Dara':*^10}]")   # centre, filled with *
+print(f"[{7:03}]")          # pad a number with zeros: 007
+```
+
+</TryIt>
+
+This is great for printing tables:
+
+<TryIt lang="python">
+
+```python
+menu = [("Kuy teav", 8000), ("Iced coffee", 5000), ("Num pang", 4000)]
+
+print(f"{'Item':<15}{'Price':>10}")
+print("-" * 25)
+for item, price in menu:
+    print(f"{item:<15}{price:>10,}")
+```
+
+</TryIt>
+
+### Specifier summary
+
+| Specifier | Meaning | Example | Result |
+|---|---|---|---|
+| `.2f` | 2 decimal places | `f"{3.14159:.2f}"` | 3.14 |
+| `,` | Thousands separator | `f"{1500000:,}"` | 1,500,000 |
+| `,.2f` | Separator and 2 decimals | `f"{1234.5:,.2f}"` | 1,234.50 |
+| `.1%` | Percentage | `f"{0.25:.1%}"` | 25.0% |
+| `<10` | Left-align in 10 spaces | `f"{'Dara':<10}"` | Dara, then 6 spaces |
+| `>10` | Right-align in 10 spaces | `f"{'Dara':>10}"` | 6 spaces, then Dara |
+| `^10` | Centre in 10 spaces | `f"{'Dara':^10}"` | 3 spaces, Dara, 3 spaces |
+| `03` | Pad with zeros to width 3 | `f"{7:03}"` | 007 |
+
+## Formatting money in riel and dollars
+
+Riel prices have no decimals and use a thousands separator. Dollar prices usually have 2 decimal places.
+
+<TryIt lang="python">
+
+```python
+rate = 4100
+usd = 12.5
+riel = usd * rate
+
+print(f"${usd:,.2f}")            # $12.50
+print(f"{riel:,.0f} riel")       # 51,250 riel
+print(f"{riel:,.0f}៛")           # 51,250៛
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+def show_price(item, usd, rate=4100):
+    riel = usd * rate
+    print(f"{item:<12} ${usd:>7,.2f}   {riel:>10,.0f} riel")
+
+show_price("Coffee", 1.25)
+show_price("Lunch set", 3.5)
+show_price("Phone", 249)
+```
+
+</TryIt>
+
+## The format() method
+
+Before f-strings, Python used `str.format()`. You will still see it in older code. Empty braces in the string are filled in order by the arguments.
+
+<TryIt lang="python">
+
+```python
+print("My name is {} and I am {} years old.".format("Sokha", 16))
+
+# by position number
+print("{1} lives in {0}.".format("Kampot", "Vanna"))
+
+# by name
+print("{name} paid ${amount:.2f}".format(name="Dara", amount=7.5))
+```
+
+</TryIt>
+
+The same format specifiers work with `format()`. To show a literal brace in an f-string or `format()`, double it: `{{` and `}}`.
+
+<TryIt lang="python">
+
+```python
+x = 5
+print(f"{{x}} is {x}")   # {x} is 5
+```
+
+</TryIt>
+
+More string tools are on the [Strings](/en/docs/python/strings) and [String Methods](/en/docs/python/string-methods) pages.
+
+## Exercise
+
+<Quiz
+  question={"What does f\"{3.14159:.2f}\" produce?"}
+  options={['3.14159', '3.1', '3.14', '3']}
+  answer={2}
+>
+  `.2f` shows the number with exactly 2 decimal places.
+</Quiz>
+
+<Quiz
+  question={"Which specifier adds a comma as a thousands separator, giving 1,500,000?"}
+  options={[':,', ':.2f', ':>10', ':%']}
+  answer={0}
+>
+  A comma after the colon adds thousands separators.
+</Quiz>

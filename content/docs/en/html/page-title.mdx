@@ -1,0 +1,127 @@
+---
+title: HTML Page Title
+description: Use the title element to name your page in browser tabs, bookmarks and search results.
+icon: Type
+---
+
+Every web page should have a title. The title is not shown inside the page itself. It appears in the browser tab, in bookmarks and in search engine results. You set it with the `<title>` element.
+
+## The title element
+
+`<title>` goes inside the `<head>` section. A page can have only one `<title>`, and it can contain only text (no other tags).
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Learn HTML - Beginner Lessons</title>
+</head>
+<body>
+  <h1>Welcome</h1>
+  <p>The page title is shown in the browser tab, not here.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout>
+  The `<title>` element is required in valid HTML documents. If you leave it out, the browser shows the file name or the address in the tab instead.
+</Callout>
+
+## Why the title matters
+
+The page title is small, but it is used in many places:
+
+| Where | What happens |
+|---|---|
+| Browser tab | The title is shown on the tab, so users can find your page among many open tabs |
+| Bookmarks and favorites | The title becomes the default name of the bookmark |
+| History | The title is shown in the browser history list |
+| Search engines | Search results usually show the title as the big, clickable headline |
+| Sharing | Social media and chat apps often show the title when a link is shared |
+
+## Titles and SEO
+
+Search engines like Google read the `<title>` to understand what a page is about. A good title can bring more visitors to your site. Learn more in [HTML SEO](/en/docs/html/seo).
+
+<TryIt lang="html">
+
+```html
+<!-- Too vague -->
+<title>Home</title>
+
+<!-- Better: clear and specific -->
+<title>Vanna's Bakery - Fresh Bread in Battambang</title>
+```
+
+</TryIt>
+
+## Tips for good titles
+
+- Make it describe the page content, not just the website name.
+- Keep it short: about 50 to 60 characters. Longer titles are cut off in search results.
+- Put the most important words first.
+- Give every page on your site a different title.
+- Add the site name at the end, for example `Prices | Vanna's Bakery`.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bus Tickets Phnom Penh to Siem Reap | Dara Travel</title>
+</head>
+<body>
+  <h1>Bus Tickets: Phnom Penh to Siem Reap</h1>
+  <p>Daily buses from $10.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  The `<title>` and the `<h1>` are different things. `<title>` is for the tab and search results. `<h1>` is the main heading people see on the page. Use both.
+</Callout>
+
+## Changing the title with JavaScript
+
+You can read or change the title with `document.title`. Click the button, then check the result below:
+
+<TryIt lang="html">
+
+```html
+<p id="out">Current title: ?</p>
+<button onclick="document.title = 'You have 3 new messages'; showTitle()">Change title</button>
+
+<script>
+function showTitle() {
+  document.getElementById("out").textContent = "Current title: " + document.title;
+}
+showTitle();
+</script>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Where must the <title> element be placed?"}
+  options={['Inside the <body>', 'Inside the <head>', 'Inside the <h1>', 'Anywhere on the page']}
+  answer={1}
+>
+  `<title>` belongs in the `<head>` section of the document.
+</Quiz>
+
+<Quiz
+  question={"Which of these is NOT a place where the page title appears?"}
+  options={['The browser tab', 'Search engine results', 'As a big heading in the page body', 'Bookmarks']}
+  answer={2}
+>
+  The title is not shown inside the page. For a visible heading, use `<h1>`.
+</Quiz>

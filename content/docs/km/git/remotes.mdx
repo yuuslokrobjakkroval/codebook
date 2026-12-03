@@ -1,0 +1,61 @@
+---
+title: Remote Repository
+description: ភ្ជាប់ repository នៅលើកុំព្យូទ័ររបស់អ្នក ទៅ GitHub, GitLab ឬ Bitbucket។
+icon: Cloud
+---
+
+Remote គឺជាច្បាប់ចម្លងមួយទៀតនៃ repository របស់អ្នក ដែលជាញឹកញាប់ដាក់នៅលើ GitHub, GitLab ឬ Bitbucket។
+
+## បង្ហាញការតភ្ជាប់ remote
+
+```bash
+git remote
+git remote -v
+```
+
+## បន្ថែម remote
+
+```bash
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+```
+
+## ប្តូរ URL របស់ remote
+
+```bash
+git remote set-url origin https://github.com/USERNAME/NEW-REPOSITORY.git
+```
+
+## បង្ហាញ URL របស់ remote
+
+```bash
+git remote get-url origin
+```
+
+## ប្តូរឈ្មោះ ឬលុប remote
+
+```bash
+git remote rename origin upstream
+git remote remove origin
+```
+
+<Callout>
+  ការលុប remote គ្រាន់តែលុបឈ្មោះការតភ្ជាប់នៅលើកុំព្យូទ័ររបស់អ្នកប៉ុណ្ណោះ វាមិនលុប repository ដែលនៅលើ server ទេ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាប្តូរ URL របស់ remote origin ដែលមានស្រាប់?"}
+  options={['git remote set-url origin NEW_URL', 'git remote add origin NEW_URL', 'git remote rename origin NEW_URL', 'git remote get-url origin']}
+  answer={0}
+>
+  `git remote set-url` ធ្វើបច្ចុប្បន្នភាព URL របស់ remote ដែលមានស្រាប់។
+</Quiz>
+
+<Quiz
+  question={"តើមានអ្វីកើតឡើងនៅពេលអ្នកដំណើរការ git remote remove origin?"}
+  options={['Repository នៅលើ GitHub ត្រូវបានលុប', 'Commit ទាំងអស់ក្នុងម៉ាស៊ីនត្រូវបានលុប', 'មានតែការតភ្ជាប់ក្នុងម៉ាស៊ីនឈ្មោះ origin ប៉ុណ្ណោះដែលត្រូវបានដកចេញ', 'Remote branch ត្រូវបាន merge ចូលទៅក្នុង main']}
+  answer={2}
+>
+  `git remote remove` គ្រាន់តែដកឈ្មោះការតភ្ជាប់ក្នុងម៉ាស៊ីនចេញប៉ុណ្ណោះ។ Repository ដែលដាក់នៅលើ server មិនត្រូវបានលុបទេ។
+</Quiz>

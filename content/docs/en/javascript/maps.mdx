@@ -1,0 +1,216 @@
+---
+title: JavaScript Maps
+description: Store key-value pairs where keys can be any type, and learn when to use a Map instead of an object.
+icon: MapPin
+---
+
+A **Map** stores **key-value pairs**, like a dictionary: you look up a key and get its value. It is similar to an [object](/en/docs/javascript/objects), but keys can be any type (numbers, objects, even functions), and it remembers the order you added things.
+
+## Creating a Map
+
+Use `new Map()`. You can start empty, or pass an array of `[key, value]` pairs.
+
+<TryIt lang="js">
+
+```js
+const prices = new Map([
+  ["mango", 3000],
+  ["banana", 2000],
+  ["durian", 15000],
+]);
+
+console.log(prices);
+console.log(prices.size);  // 3
+```
+
+</TryIt>
+
+## Adding values: set()
+
+`set(key, value)` adds a new pair, or updates the value if the key already exists.
+
+<TryIt lang="js">
+
+```js
+const population = new Map();
+
+population.set("Phnom Penh", 2300000);
+population.set("Siem Reap", 1000000);
+population.set("Phnom Penh", 2400000);  // updates the value
+
+console.log(population);
+```
+
+</TryIt>
+
+Like Sets, `set()` returns the Map, so you can chain: `m.set("a", 1).set("b", 2)`.
+
+## Reading values: get()
+
+`get(key)` returns the value for a key, or `undefined` if the key is not there.
+
+<TryIt lang="js">
+
+```js
+const prices = new Map([["mango", 3000], ["banana", 2000]]);
+
+console.log(prices.get("mango"));   // 3000
+console.log(prices.get("apple"));   // undefined
+```
+
+</TryIt>
+
+## has, delete and size
+
+<TryIt lang="js">
+
+```js
+const stock = new Map([["rice", 50], ["sugar", 20], ["salt", 0]]);
+
+console.log(stock.has("rice"));   // true
+console.log(stock.has("tea"));    // false
+
+stock.delete("salt");
+console.log(stock.size);          // 2
+
+stock.clear();
+console.log(stock.size);          // 0
+```
+
+</TryIt>
+
+## Iterating over a Map
+
+`for...of` gives you each pair as a `[key, value]` array. Destructure it to get both parts. Maps keep the order in which keys were added.
+
+<TryIt lang="js">
+
+```js
+const scores = new Map([
+  ["Dara", 85],
+  ["Sokha", 92],
+  ["Vanna", 78],
+]);
+
+for (const [name, score] of scores) {
+  console.log(`${name}: ${score}`);
+}
+
+scores.forEach((score, name) => {
+  console.log(`${name} scored ${score}`);
+});
+
+console.log([...scores.keys()]);    // ["Dara", "Sokha", "Vanna"]
+console.log([...scores.values()]);  // [85, 92, 78]
+```
+
+</TryIt>
+
+<Callout>
+  In `forEach`, the **value** comes first and the **key** second: `(value, key) => ...`.
+</Callout>
+
+## Any type of key
+
+With objects, keys are always turned into strings. With a Map, a number key stays a number, and you can even use an object as a key.
+
+<TryIt lang="js">
+
+```js
+const m = new Map();
+m.set(1, "number one");
+m.set("1", "string one");
+
+console.log(m.get(1));    // number one
+console.log(m.get("1"));  // string one
+
+const dara = { name: "Dara" };
+const visits = new Map();
+visits.set(dara, 3);
+console.log(visits.get(dara));  // 3
+```
+
+</TryIt>
+
+## Example: counting words
+
+Maps are great for counting.
+
+<TryIt lang="js">
+
+```js
+const votes = ["amok", "lok lak", "amok", "kuy teav", "amok", "lok lak"];
+const count = new Map();
+
+for (const food of votes) {
+  count.set(food, (count.get(food) ?? 0) + 1);
+}
+
+for (const [food, n] of count) {
+  console.log(`${food}: ${n} votes`);
+}
+```
+
+</TryIt>
+
+## Map vs Object
+
+| | Map | Object |
+| --- | --- | --- |
+| Key types | Any type | Strings (and symbols) |
+| Order | Insertion order | Mostly insertion order, with some exceptions |
+| Size | `map.size` | `Object.keys(obj).length` |
+| Looping | Directly with `for...of` | Needs `Object.keys()` or `for...in` |
+| Adding/removing often | Fast | Slower |
+| Convert to JSON | Not directly | Yes, with `JSON.stringify()` |
+| Best for | Lookups and counting with changing keys | Fixed records, like a person's details |
+
+You can convert between them:
+
+<TryIt lang="js">
+
+```js
+const obj = { mango: 3000, banana: 2000 };
+
+const map = new Map(Object.entries(obj));
+console.log(map.get("mango"));  // 3000
+
+const back = Object.fromEntries(map);
+console.log(back);  // { mango: 3000, banana: 2000 }
+```
+
+</TryIt>
+
+## Map method reference
+
+| Method or property | Description |
+| --- | --- |
+| `new Map()` | Creates a new Map |
+| `clear()` | Removes all pairs |
+| `delete()` | Removes a pair by key |
+| `entries()` | Returns an iterator of `[key, value]` pairs |
+| `forEach()` | Runs a function for each pair |
+| `get()` | Gets the value for a key |
+| `has()` | Checks if a key exists |
+| `keys()` | Returns an iterator of keys |
+| `set()` | Adds or updates a pair |
+| `size` | Number of pairs |
+| `values()` | Returns an iterator of values |
+
+## Exercise
+
+<Quiz
+  question={"Which method reads a value from a Map?"}
+  options={['map.read(key)', 'map[key]', 'map.find(key)', 'map.get(key)']}
+  answer={3}
+>
+  Use `get(key)`. Bracket notation does not read Map entries.
+</Quiz>
+
+<Quiz
+  question={"What can a Map use as keys that a plain object cannot?"}
+  options={['Strings', 'Objects and numbers (without turning them into strings)', 'Nothing, they are the same']}
+  answer={1}
+>
+  Map keys can be any type and keep their type. Object keys are turned into strings.
+</Quiz>

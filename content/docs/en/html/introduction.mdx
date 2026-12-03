@@ -1,0 +1,139 @@
+---
+title: HTML Introduction
+description: What HTML is, what an HTML document looks like, and how a browser displays it.
+icon: Info
+---
+
+HTML is the language of the web. It tells the browser what each part of a page **is**: a heading, a paragraph, a link, an image. In this lesson you will see a complete HTML document and learn what each part does.
+
+## What is HTML?
+
+- HTML stands for **HyperText Markup Language**.
+- It is the standard language for creating web pages.
+- It describes the **structure** of a page.
+- It is made of **elements**, and elements are written with **tags**.
+- Elements label pieces of content, such as "this is a heading" or "this is a link".
+
+HTML is not a programming language. It has no loops or calculations. It is a **markup** language: you mark up text so the browser knows what it is.
+
+## A simple HTML document
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Page Title</title>
+</head>
+<body>
+
+  <h1>Welcome to Siem Reap</h1>
+  <p>Siem Reap is home to Angkor Wat.</p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## The example explained
+
+| Code | Meaning |
+| --- | --- |
+| `<!DOCTYPE html>` | Says that this document is an HTML5 document |
+| `<html>` | The root element of the page. Everything goes inside it |
+| `<head>` | Information about the page, such as its title |
+| `<title>` | The text shown in the browser tab |
+| `<body>` | The visible content of the page |
+| `<h1>` | A large heading |
+| `<p>` | A paragraph |
+
+## What is an HTML element?
+
+An element is defined by a **start tag**, some **content**, and an **end tag**:
+
+```html
+<tagname>Content goes here...</tagname>
+```
+
+The whole thing, from the start tag to the end tag, is the element:
+
+```html
+<h1>My First Heading</h1>
+<p>My first paragraph.</p>
+```
+
+| Start tag | Content | End tag |
+| --- | --- | --- |
+| `<h1>` | My First Heading | `</h1>` |
+| `<p>` | My first paragraph. | `</p>` |
+| `<br>` | none | none |
+
+Some elements, like `<br>`, have no content and no end tag. They are called **empty elements**. You will learn more in [HTML Elements](/en/docs/html/elements).
+
+## How a browser displays HTML
+
+A web browser (Chrome, Firefox, Edge, Safari) reads an HTML document and displays it. The browser does **not** show the tags. It uses them to decide how to show the content.
+
+<TryIt lang="html">
+
+```html
+<h1>Sokha's Coffee Shop</h1>
+<p>Fresh iced coffee for 5,000 riel.</p>
+<p>Open every day in Battambang.</p>
+```
+
+</TryIt>
+
+You write `<h1>`, but the visitor only sees a big, bold heading.
+
+## HTML page structure
+
+An HTML page is like a tree of boxes. The `<html>` box holds a `<head>` box and a `<body>` box. The `<body>` holds the headings and paragraphs:
+
+```text
+html
+├── head
+│   └── title
+└── body
+    ├── h1
+    ├── p
+    └── p
+```
+
+<Callout>
+  Only the content inside `<body>` is shown on the page. The `<title>` inside `<head>` appears in the browser tab, not on the page.
+</Callout>
+
+## A short history of HTML
+
+| Year | Version |
+| --- | --- |
+| 1989 | Tim Berners-Lee invents the World Wide Web |
+| 1991 | Tim Berners-Lee writes the first description of HTML |
+| 1995 | HTML 2.0 |
+| 1997 | HTML 3.2 and HTML 4.0 |
+| 2000 | XHTML 1.0 |
+| 2014 | HTML5 becomes a W3C Recommendation |
+| Today | HTML is a "Living Standard", updated all the time by WHATWG |
+
+This course teaches modern HTML (HTML5), which every current browser supports.
+
+## Exercise
+
+<Quiz
+  question={"What does HTML stand for?"}
+  options={['Hyperlinks and Text Markup Language', 'Home Tool Markup Language', 'HyperText Markup Language', 'High Text Making Language']}
+  answer={2}
+>
+  HTML stands for **HyperText Markup Language**.
+</Quiz>
+
+<Quiz
+  question={"Which element contains the visible content of the page?"}
+  options={['<body>', '<head>', '<title>', '<html>']}
+  answer={0}
+>
+  Everything inside `<body>` is shown on the page. `<head>` holds information about the page.
+</Quiz>

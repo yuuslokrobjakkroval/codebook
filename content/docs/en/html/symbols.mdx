@@ -1,0 +1,167 @@
+---
+title: HTML Symbols
+description: Add math, Greek, currency, and arrow symbols to a page with entity names and numbers.
+icon: Sigma
+---
+
+Many symbols are not on a normal keyboard: math signs like `∑`, Greek letters like `π`, currency signs like `€` or `៛`, and arrows like `→`.
+In HTML you can add them with an **entity name** (like `&pi;`) or an **entity number** (like `&#960;`).
+
+## How to add a symbol
+
+Write the entity in your HTML. The browser shows the symbol.
+
+<TryIt lang="html">
+
+```html
+<p>I will display &euro;</p>
+<p>I will display &#8364;</p>
+<p>I will display &#x20AC;</p>
+```
+
+</TryIt>
+
+All three lines show the same euro sign: by name, by decimal number, and by hexadecimal number.
+
+<Callout>
+  Not every symbol has a name, but every symbol has a number. When you are unsure, use the number.
+</Callout>
+
+## Math symbols
+
+| Char | Number | Name | Description |
+|---|---|---|---|
+| ∀ | `&#8704;` | `&forall;` | For all |
+| ∂ | `&#8706;` | `&part;` | Partial differential |
+| ∃ | `&#8707;` | `&exist;` | There exists |
+| ∅ | `&#8709;` | `&empty;` | Empty set |
+| ∈ | `&#8712;` | `&isin;` | Element of |
+| ∑ | `&#8721;` | `&sum;` | Sum |
+| − | `&#8722;` | `&minus;` | Minus sign |
+| × | `&#215;` | `&times;` | Multiplication |
+| ÷ | `&#247;` | `&divide;` | Division |
+| ± | `&#177;` | `&plusmn;` | Plus-minus |
+| √ | `&#8730;` | `&radic;` | Square root |
+| ∞ | `&#8734;` | `&infin;` | Infinity |
+| ≈ | `&#8776;` | `&asymp;` | Almost equal |
+| ≠ | `&#8800;` | `&ne;` | Not equal |
+| ≤ | `&#8804;` | `&le;` | Less than or equal |
+| ≥ | `&#8805;` | `&ge;` | Greater than or equal |
+
+<TryIt lang="html">
+
+```html
+<p>3 &times; 4 = 12</p>
+<p>10 &divide; 2 = 5</p>
+<p>x &ne; y, and a &le; b</p>
+<p>&radic;16 = 4, and 1 &divide; 0 &rarr; &infin;</p>
+```
+
+</TryIt>
+
+## Greek letters
+
+| Char | Number | Name | Description |
+|---|---|---|---|
+| Α | `&#913;` | `&Alpha;` | Capital alpha |
+| Β | `&#914;` | `&Beta;` | Capital beta |
+| Γ | `&#915;` | `&Gamma;` | Capital gamma |
+| Δ | `&#916;` | `&Delta;` | Capital delta |
+| Σ | `&#931;` | `&Sigma;` | Capital sigma |
+| Ω | `&#937;` | `&Omega;` | Capital omega |
+| α | `&#945;` | `&alpha;` | Small alpha |
+| β | `&#946;` | `&beta;` | Small beta |
+| γ | `&#947;` | `&gamma;` | Small gamma |
+| δ | `&#948;` | `&delta;` | Small delta |
+| λ | `&#955;` | `&lambda;` | Small lambda |
+| μ | `&#956;` | `&mu;` | Small mu |
+| π | `&#960;` | `&pi;` | Small pi |
+| σ | `&#963;` | `&sigma;` | Small sigma |
+| ω | `&#969;` | `&omega;` | Small omega |
+
+<TryIt lang="html">
+
+```html
+<p>The area of a circle is &pi;r&sup2;.</p>
+<p>&Delta;t means "change in time".</p>
+```
+
+</TryIt>
+
+## Currency symbols
+
+| Char | Number | Name | Description |
+|---|---|---|---|
+| `$` | `&#36;` | `&dollar;` | Dollar |
+| ¢ | `&#162;` | `&cent;` | Cent |
+| £ | `&#163;` | `&pound;` | Pound |
+| ¥ | `&#165;` | `&yen;` | Yen |
+| € | `&#8364;` | `&euro;` | Euro |
+| ₩ | `&#8361;` | - | Korean won |
+| ₫ | `&#8363;` | - | Vietnamese dong |
+| ₹ | `&#8377;` | - | Indian rupee |
+| ฿ | `&#3647;` | - | Thai baht |
+| ៛ | `&#6107;` | - | Cambodian riel |
+
+The Cambodian **riel sign** has no entity name, so use its number `&#6107;` (or `&#x17DB;` in hexadecimal).
+
+<TryIt lang="html">
+
+```html
+<p>Iced coffee: 4,000&#6107;</p>
+<p>Noodle soup: 8,000&#6107; (about &#36;2)</p>
+<p>A ticket to Siem Reap costs &euro;15 or &#36;16.</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  In Cambodia, many shops write prices like `4,000៛`. Because the page uses UTF-8, you can also type the `៛` sign directly if your keyboard has it.
+</Callout>
+
+## Arrows
+
+| Char | Number | Name | Description |
+|---|---|---|---|
+| ← | `&#8592;` | `&larr;` | Left arrow |
+| ↑ | `&#8593;` | `&uarr;` | Up arrow |
+| → | `&#8594;` | `&rarr;` | Right arrow |
+| ↓ | `&#8595;` | `&darr;` | Down arrow |
+| ↔ | `&#8596;` | `&harr;` | Left-right arrow |
+| ⇐ | `&#8656;` | `&lArr;` | Double left arrow |
+| ⇒ | `&#8658;` | `&rArr;` | Double right arrow |
+| ⇔ | `&#8660;` | `&hArr;` | Double left-right arrow |
+
+<TryIt lang="html">
+
+```html
+<p>Phnom Penh &rarr; Siem Reap &rarr; Battambang</p>
+<p>&larr; Back | Next &rarr;</p>
+<p>Scroll down &darr;</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Some fonts do not contain every symbol. If you see an empty box instead of a symbol, the font is missing it. Try another font or check the [HTML Charset](/en/docs/html/charset) page.
+</Callout>
+
+For reserved characters such as `<` and `&`, see [HTML Entities](/en/docs/html/entities).
+
+## Exercise
+
+<Quiz
+  question={"Which code shows the Cambodian riel sign?"}
+  options={['&riel;', '&#6107;', '&#36;', '&KHR;']}
+  answer={1}
+>
+  The riel sign has no entity name, so you use its number: `&#6107;`.
+</Quiz>
+
+<Quiz
+  question={"What does &rarr; display?"}
+  options={['A left arrow', 'A registered sign', 'A right arrow', 'A square root']}
+  answer={2}
+>
+  `&rarr;` is the right arrow, `→`.
+</Quiz>

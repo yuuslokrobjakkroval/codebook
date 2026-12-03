@@ -1,0 +1,125 @@
+---
+title: CSS Introduction
+description: What CSS is, why we use it, and how it separates style from content.
+icon: Info
+---
+
+CSS describes how HTML elements should look on the screen. With CSS you control colors, fonts, spacing, sizes and the layout of a whole page.
+
+## What is CSS?
+
+- **CSS** stands for **C**ascading **S**tyle **S**heets.
+- CSS describes how HTML elements are displayed on screen, on paper, or in other media.
+- CSS saves a lot of work. One style sheet can control the layout of many web pages at once.
+- External style sheets are stored in `.css` files.
+
+## A first example
+
+Here is a page with a little CSS. Edit the colors and sizes to see what happens:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: lightblue;
+  }
+  h1 {
+    color: white;
+    text-align: center;
+  }
+  p {
+    font-family: Verdana, sans-serif;
+    font-size: 20px;
+  }
+</style>
+
+<h1>My First CSS Example</h1>
+<p>This is a paragraph about Phnom Penh.</p>
+```
+
+</TryIt>
+
+## Why use CSS?
+
+HTML is for **content**: headings, paragraphs, images, links. CSS is for **presentation**: how that content looks.
+
+Keeping them apart has big benefits:
+
+| Benefit | What it means |
+|---|---|
+| Less repetition | Write a style once and use it on every page. |
+| Easy changes | Change one file, and the whole website updates. |
+| Cleaner HTML | Your HTML only describes the content, so it is easier to read. |
+| Different devices | The same HTML can look different on phones, desktops and printers. |
+
+## CSS solved a big problem
+
+HTML was never meant to contain formatting. It was created to describe content, like "this is a heading" or "this is a paragraph".
+
+Later, tags like `<font>` and attributes like `color` were added to HTML. Developers had to repeat the font and color on **every element** of **every page**. Large websites became slow and painful to update.
+
+To fix this, the World Wide Web Consortium (W3C) created CSS. CSS moved all formatting out of the HTML and into style sheets.
+
+## Before and after
+
+**Before CSS**, styling was mixed into the HTML. Every heading needed its own formatting:
+
+```html
+<h1><font color="green" face="Arial">Siem Reap</font></h1>
+<h1><font color="green" face="Arial">Battambang</font></h1>
+<h1><font color="green" face="Arial">Kampot</font></h1>
+```
+
+**With CSS**, you write the style once, and every heading follows it:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    color: green;
+    font-family: Arial, sans-serif;
+  }
+</style>
+
+<h1>Siem Reap</h1>
+<h1>Battambang</h1>
+<h1>Kampot</h1>
+```
+
+</TryIt>
+
+Want all headings to be red? Change **one word** in the CSS instead of editing every heading.
+
+<Callout type="warn" title="Don't use the font tag">
+  The `<font>` tag is obsolete. It no longer belongs in modern HTML. Use CSS for all styling.
+</Callout>
+
+## CSS saves a lot of work
+
+A website often has many pages. If every page links to the same `.css` file, the whole site shares one look:
+
+```html
+<link rel="stylesheet" href="styles.css">
+```
+
+Change `styles.css`, and every page changes with it. You will learn the different ways to add CSS in [How To Add CSS](/en/docs/css/how-to).
+
+## Exercise
+
+<Quiz
+  question={"What does CSS stand for?"}
+  options={['Creative Style Sheets', 'Computer Style Sheets', 'Cascading Style Sheets', 'Colorful Style Syntax']}
+  answer={2}
+>
+  CSS stands for **Cascading Style Sheets**.
+</Quiz>
+
+<Quiz
+  question={"What is the main job of CSS?"}
+  options={['To describe how HTML content looks', 'To store data in a database', 'To add the content of a page', 'To run calculations on the server']}
+  answer={0}
+>
+  HTML describes the **content**. CSS describes how that content **looks**.
+</Quiz>

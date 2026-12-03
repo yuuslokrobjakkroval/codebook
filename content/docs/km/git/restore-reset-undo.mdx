@@ -1,0 +1,96 @@
+---
+title: Restore, Reset និងការត្រឡប់ក្រោយ
+description: ដក stage ឯកសារ បោះបង់ការកែប្រែ និងរំកិល branch ត្រឡប់ក្រោយក្នុងប្រវត្តិ។
+icon: RotateCcw
+---
+
+ពាក្យបញ្ជាទាំងនេះមានគោលបំណងខុសៗគ្នា។ សូមពិនិត្យ `git status` មុនពេលត្រឡប់អ្វីមួយក្រោយ។
+
+## ដក stage ឯកសារ ប៉ុន្តែរក្សាការកែប្រែ
+
+```bash
+git restore --staged file.txt
+```
+
+ដក stage ទាំងអស់៖
+
+```bash
+git reset
+```
+
+## បោះបង់ការកែប្រែក្នុងឯកសារដែលកំពុងតាមដាន
+
+```bash
+git restore file.txt
+```
+
+ពាក្យបញ្ជានេះបោះបង់ការផ្លាស់ប្តូរដែលមិនទាន់ stage ក្នុងឯកសារនោះ។ ជាធម្មតាវាមិនលុបឯកសារដែលមិនទាន់តាមដានទេ។
+
+## Reset branch បច្ចុប្បន្នទៅ commit មុន
+
+| របៀប | Branch ថយក្រោយ | Staging area | ឯកសារធ្វើការ |
+|---|---|---|---|
+| `--soft` | បាទ/ចាស | ការផ្លាស់ប្តូរនៅតែ **stage** | រក្សាទុក |
+| `--mixed` (លំនាំដើម) | បាទ/ចាស | ត្រូវបានសម្អាត | ការផ្លាស់ប្តូររក្សាទុក ប៉ុន្តែ**មិន stage** |
+| `--hard` | បាទ/ចាស | ត្រូវបានសម្អាត | **ត្រូវបានបោះបង់** |
+
+```bash
+git reset --soft HEAD~1
+```
+
+រំកិល branch ថយក្រោយមួយ commit ហើយរក្សាការផ្លាស់ប្តូរឱ្យនៅតែ stage។
+
+```bash
+git reset --mixed HEAD~1
+```
+
+រំកិល branch ថយក្រោយមួយ commit ហើយរក្សាការផ្លាស់ប្តូរនៅក្នុង working tree ដោយមិន stage។ នេះជារបៀប reset លំនាំដើម។
+
+```bash
+git reset --hard HEAD~1
+```
+
+រំកិល branch ថយក្រោយមួយ commit ហើយបោះបង់ការផ្លាស់ប្តូរក្នុង working tree និង staging។
+
+Reset ទៅ commit ជាក់លាក់មួយ៖
+
+```bash
+git reset --hard COMMIT_HASH
+```
+
+Reset ឱ្យដូច branch main នៅលើ remote៖
+
+```bash
+git fetch origin
+git reset --hard origin/main
+```
+
+<Callout type="error" title="ការព្រមាន">
+  `--hard` អាចបោះបង់ការងារដែលមិនទាន់ commit ជាអចិន្ត្រៃយ៍។ សូមធ្វើការបម្រុងទុក ឬ stash ការផ្លាស់ប្តូរជាមុនសិន ប្រសិនបើអ្នកប្រហែលជាត្រូវការវា។
+</Callout>
+
+## ជម្រើសដែលមានសុវត្ថិភាពជាងសម្រាប់ត្រឡប់ commit ដែលបានចែករំលែក
+
+```bash
+git revert COMMIT_HASH
+```
+
+`git revert` បង្កើត commit ថ្មីមួយដែលបញ្ច្រាសការផ្លាស់ប្តូររបស់ commit ដែលបានជ្រើសរើស។ ជាធម្មតាវាមានសុវត្ថិភាពជាងការសរសេរប្រវត្តិដែលបានចែករំលែកឡើងវិញ។
+
+## លំហាត់
+
+<Quiz
+  question={"បន្ទាប់ពី git reset --soft HEAD~1 តើការផ្លាស់ប្តូរពី commit ដែលបានដកចេញនៅឯណា?"}
+  options={['ពួកវាត្រូវបានបោះបង់', 'នៅក្នុង working tree ដោយមិនទាន់ stage', 'នៅតែ stage ដដែល', 'ត្រូវបានផ្លាស់ទីទៅ stash']}
+  answer={2}
+>
+  `--soft` ផ្លាស់ទី branch ថយក្រោយ ប៉ុន្តែរក្សាការផ្លាស់ប្តូរនៅក្នុងស្ថានភាព stage។ `--mixed` រក្សាពួកវាដោយមិន stage ហើយ `--hard` បោះបង់ពួកវាចោល។
+</Quiz>
+
+<Quiz
+  question={"អ្នកត្រូវដកចេញ commit មួយដែលបាន push និងចែករំលែករួចហើយ។ តើពាក្យបញ្ជាមួយណាជាជម្រើសដែលមានសុវត្ថិភាពបំផុត?"}
+  options={['git reset --hard HEAD~1', 'git reset --soft HEAD~1', 'git restore .', 'git revert COMMIT_HASH']}
+  answer={3}
+>
+  `git revert` បង្កើត commit ថ្មីមួយដែលបញ្ច្រាស commit ដែលបានជ្រើសរើស ដូច្នេះវាមិនសរសេរប្រវត្តិដែលបានចែករំលែកឡើងវិញទេ។
+</Quiz>

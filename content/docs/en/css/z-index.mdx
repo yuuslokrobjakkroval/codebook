@@ -1,0 +1,162 @@
+---
+title: CSS z-index
+description: Control which overlapping element appears on top with z-index.
+icon: Layers
+---
+
+When elements overlap, some are drawn in front of others. This is called the **stacking order**. The `z-index` property lets you decide which element is on top.
+
+Think of the page as a stack of paper sheets. A higher `z-index` puts the sheet closer to you.
+
+## Stacking without z-index
+
+If no element has a `z-index`, the browser stacks positioned elements in **HTML order**: the element that comes later is drawn on top.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .wrap { position: relative; height: 150px; }
+  .box {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    color: white;
+    padding: 6px;
+  }
+  .red   { background-color: crimson;   top: 0;    left: 0; }
+  .green { background-color: seagreen;  top: 20px; left: 40px; }
+  .blue  { background-color: royalblue; top: 40px; left: 80px; }
+</style>
+
+<div class="wrap">
+  <div class="box red">Red</div>
+  <div class="box green">Green</div>
+  <div class="box blue">Blue</div>
+</div>
+```
+
+</TryIt>
+
+Blue is last in the HTML, so it is on top.
+
+## Using z-index
+
+Give elements a `z-index` number. The element with the **higher number** is drawn in front:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .wrap { position: relative; height: 150px; }
+  .box {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    color: white;
+    padding: 6px;
+  }
+  .red   { background-color: crimson;   top: 0;    left: 0;    z-index: 3; }
+  .green { background-color: seagreen;  top: 20px; left: 40px; z-index: 2; }
+  .blue  { background-color: royalblue; top: 40px; left: 80px; z-index: 1; }
+</style>
+
+<div class="wrap">
+  <div class="box red">Red</div>
+  <div class="box green">Green</div>
+  <div class="box blue">Blue</div>
+</div>
+```
+
+</TryIt>
+
+Now Red is on top, even though it comes first in the HTML.
+
+## z-index needs a positioned element
+
+`z-index` only works on elements that have a `position` other than `static` (that is: `relative`, `absolute`, `fixed` or `sticky`). It also works on flex and grid items.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .a, .b { width: 120px; height: 80px; padding: 6px; }
+  .a { background-color: gold; z-index: 10; }   /* no position: z-index ignored */
+  .b {
+    background-color: lightblue;
+    position: relative;
+    top: -40px;
+    left: 40px;
+  }
+</style>
+
+<div class="a">A: z-index 10, but static</div>
+<div class="b">B: on top anyway</div>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If `z-index` seems to do nothing, first check that the element has a `position` such as `relative`.
+</Callout>
+
+## Negative z-index
+
+`z-index` can be negative. An element with a negative value goes **behind** elements that have the default stacking:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card { position: relative; padding: 20px; font-size: 24px; }
+  .bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200px;
+    height: 60px;
+    background-color: pink;
+    z-index: -1;
+  }
+</style>
+
+<div class="card">
+  <div class="bg"></div>
+  Angkor Wat
+</div>
+```
+
+</TryIt>
+
+## Summary
+
+| Situation | Who is on top? |
+|---|---|
+| No `z-index` set | The element that comes later in the HTML |
+| Different `z-index` values | The element with the higher number |
+| Same `z-index` value | The element that comes later in the HTML |
+| Element is `static` | `z-index` is ignored |
+
+<Callout>
+  A parent with its own `z-index` creates a **stacking context**. Its children can only be stacked inside that parent's layer. If a child with `z-index: 999` still hides behind something, check the parent's `z-index`.
+</Callout>
+
+See also [CSS Position](/en/docs/css/position).
+
+## Exercise
+
+<Quiz
+  question={"Two overlapping positioned boxes have z-index 5 and z-index 2. Which is on top?"}
+  options={['The box with z-index 2', 'The box that comes first in the HTML', 'The box with z-index 5', 'Neither: they become transparent']}
+  answer={2}
+>
+  The higher `z-index` number is drawn in front.
+</Quiz>
+
+<Quiz
+  question={"Why might z-index have no effect on an element?"}
+  options={['The element has position: static', 'The number is too big', 'The element has a background color', 'z-index only works on images']}
+  answer={0}
+>
+  `z-index` needs a positioned element (`relative`, `absolute`, `fixed` or `sticky`), or a flex or grid item.
+</Quiz>

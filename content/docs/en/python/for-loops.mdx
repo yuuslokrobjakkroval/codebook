@@ -1,0 +1,215 @@
+---
+title: Python For Loops
+description: Loop over lists, strings and ranges with for, and use break, continue, enumerate and zip.
+icon: RotateCw
+---
+
+A `for` loop goes through the items of a sequence (a list, tuple, string, set, dictionary or range) one by one. You do not need a counter variable: Python hands you each item in turn.
+
+## Loop through a list
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "banana", "durian"]
+
+for fruit in fruits:
+    print(fruit)
+```
+
+</TryIt>
+
+## Loop through a string
+
+A string is a sequence of characters, so you can loop over it.
+
+<TryIt lang="python">
+
+```python
+for letter in "Kep":
+    print(letter)
+```
+
+</TryIt>
+
+## The range() function
+
+`range()` gives you a sequence of numbers. It is the usual way to repeat something a fixed number of times.
+
+| Call | Numbers |
+|---|---|
+| `range(5)` | 0, 1, 2, 3, 4 |
+| `range(2, 6)` | 2, 3, 4, 5 |
+| `range(0, 10, 3)` | 0, 3, 6, 9 |
+| `range(5, 0, -1)` | 5, 4, 3, 2, 1 |
+
+<TryIt lang="python">
+
+```python
+for i in range(5):
+    print(i)
+
+for i in range(2, 6):      # start, stop
+    print(i)
+
+for i in range(0, 20, 5):  # start, stop, step
+    print(i)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  The stop value is **not** included. `range(5)` stops at `4`, and `range(1, 5)` gives `1, 2, 3, 4`.
+</Callout>
+
+## break
+
+`break` stops the loop early.
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"]
+
+for city in cities:
+    if city == "Battambang":
+        print("Found Battambang!")
+        break
+    print(city)
+```
+
+</TryIt>
+
+## continue
+
+`continue` skips the current item and moves to the next.
+
+<TryIt lang="python">
+
+```python
+for n in range(1, 8):
+    if n % 2 == 0:
+        continue   # skip even numbers
+    print(n)
+```
+
+</TryIt>
+
+## else on a for loop
+
+The `else` block runs when the loop finishes normally. It is skipped if the loop ends with `break`.
+
+<TryIt lang="python">
+
+```python
+names = ["Dara", "Sokha", "Vanna"]
+
+for name in names:
+    if name == "Bopha":
+        print("Bopha is here.")
+        break
+else:
+    print("Bopha was not found.")
+```
+
+</TryIt>
+
+## Nested loops
+
+A loop inside a loop. The inner loop runs completely for every round of the outer loop.
+
+<TryIt lang="python">
+
+```python
+sizes = ["S", "M", "L"]
+colors = ["red", "blue"]
+
+for size in sizes:
+    for color in colors:
+        print(size, color)
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+# A small multiplication table
+for a in range(1, 4):
+    for b in range(1, 4):
+        print(f"{a} x {b} = {a * b}")
+    print("---")
+```
+
+</TryIt>
+
+## pass
+
+A `for` loop cannot be empty. Use `pass` as a placeholder.
+
+<TryIt lang="python">
+
+```python
+for i in range(3):
+    pass   # write the code later
+```
+
+</TryIt>
+
+## enumerate()
+
+`enumerate()` gives you both the index and the item. It is cleaner than `range(len(...))`.
+
+<TryIt lang="python">
+
+```python
+students = ["Dara", "Sokha", "Vanna"]
+
+for i, name in enumerate(students):
+    print(i, name)
+
+for rank, name in enumerate(students, start=1):
+    print(f"{rank}. {name}")
+```
+
+</TryIt>
+
+## zip()
+
+`zip()` loops over two (or more) lists at the same time, pairing their items.
+
+<TryIt lang="python">
+
+```python
+items = ["coffee", "tea", "juice"]
+prices = [5000, 3000, 6000]
+
+for item, price in zip(items, prices):
+    print(f"{item}: {price} riel")
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `zip()` stops at the shortest list. If one list has 3 items and the other has 5, you get 3 pairs.
+</Callout>
+
+To loop while a condition is true instead, see [Python While Loops](/en/docs/python/while-loops). For looping over dictionaries, see [Python Dictionaries](/en/docs/python/dictionaries).
+
+## Exercise
+
+<Quiz
+  question={"Which numbers does range(1, 4) give?"}
+  options={['1, 2, 3, 4', '0, 1, 2, 3', '1, 2, 3', '1, 4']}
+  answer={2}
+>
+  `range(start, stop)` starts at `start` and stops **before** `stop`.
+</Quiz>
+
+<Quiz
+  question={"Which function gives you the index and the item at the same time?"}
+  options={['enumerate()', 'zip()', 'range()', 'index()']}
+  answer={0}
+>
+  `enumerate()` returns pairs of `(index, item)`.
+</Quiz>

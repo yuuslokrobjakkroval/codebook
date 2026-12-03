@@ -1,0 +1,248 @@
+---
+title: JS Functions
+description: Write reusable blocks of code with function declarations, parameters, return values, defaults and function expressions.
+icon: SquareFunction
+---
+
+A **function** is a block of code designed to do one job. You write it once and run it (call it) as many times as you need.
+
+<TryIt lang="js">
+
+```js
+function sayHello() {
+  console.log("Hello!");
+}
+
+sayHello();  // Hello!
+sayHello();  // Hello!
+```
+
+</TryIt>
+
+## Function declaration
+
+A function declaration has:
+
+- the keyword `function`,
+- a **name** (same rules as variable names),
+- parentheses `( )` that may list **parameters**,
+- the code to run, inside curly braces.
+
+```js
+function name(parameter1, parameter2) {
+  // code to be executed
+}
+```
+
+<TryIt lang="js">
+
+```js
+function multiply(a, b) {
+  return a * b;
+}
+
+console.log(multiply(4, 3));  // 12
+```
+
+</TryIt>
+
+## Calling a function
+
+Defining a function does nothing by itself. The code inside runs only when the function is **called** (invoked), for example:
+
+- when your code calls it, as in `multiply(4, 3)`,
+- when an event happens, such as a button click (see [JS Events](/en/docs/javascript/events)),
+- automatically, from other code such as a timer.
+
+Without parentheses you get the function itself, not its result:
+
+<TryIt lang="js">
+
+```js
+function getCity() {
+  return "Siem Reap";
+}
+
+console.log(getCity());  // Siem Reap
+console.log(getCity);    // [Function: getCity]  (the function, not called)
+```
+
+</TryIt>
+
+## Parameters and arguments
+
+**Parameters** are the names listed in the function definition. **Arguments** are the real values you pass when you call it. Inside the function, parameters act like local variables.
+
+<TryIt lang="js">
+
+```js
+// name and city are parameters
+function greet(name, city) {
+  console.log(`Hello ${name} from ${city}!`);
+}
+
+// "Dara" and "Phnom Penh" are arguments
+greet("Dara", "Phnom Penh");   // Hello Dara from Phnom Penh!
+greet("Sokha", "Siem Reap");   // Hello Sokha from Siem Reap!
+greet("Vanna");                // Hello Vanna from undefined!
+```
+
+</TryIt>
+
+<Callout type="info">
+  JavaScript doesn't check how many arguments you pass. A missing argument becomes `undefined`, and extra arguments are ignored.
+</Callout>
+
+## Return values
+
+`return` sends a value back to the code that called the function. The function stops as soon as it reaches `return`.
+
+<TryIt lang="js">
+
+```js
+function add(a, b) {
+  return a + b;
+  console.log("never runs");  // after return, nothing runs
+}
+
+const total = add(5, 7);
+console.log(total);           // 12
+console.log(add(10, 20) * 2); // 60
+```
+
+</TryIt>
+
+A function without `return` gives back `undefined`:
+
+<TryIt lang="js">
+
+```js
+function logPrice(price) {
+  console.log(price + " riel");
+}
+
+const result = logPrice(5000);  // 5000 riel
+console.log(result);            // undefined
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `console.log` to **show** a value. Use `return` to **hand a value back** so other code can use it.
+</Callout>
+
+## Default parameters
+
+Give a parameter a default value. It is used when no argument (or `undefined`) is passed.
+
+<TryIt lang="js">
+
+```js
+function welcome(name = "friend", city = "Cambodia") {
+  return `Welcome, ${name}, to ${city}!`;
+}
+
+console.log(welcome("Sokha", "Kampot"));  // Welcome, Sokha, to Kampot!
+console.log(welcome("Dara"));             // Welcome, Dara, to Cambodia!
+console.log(welcome());                   // Welcome, friend, to Cambodia!
+```
+
+</TryIt>
+
+## Local variables
+
+Variables declared inside a function are **local**: they exist only inside it. Different functions can use the same local names without conflict.
+
+<TryIt lang="js">
+
+```js
+function showStudent() {
+  const student = "Sokha";
+  console.log(student);   // Sokha
+}
+
+showStudent();
+console.log(typeof student);  // undefined: student doesn't exist out here
+```
+
+</TryIt>
+
+More in [JS Scope](/en/docs/javascript/scope).
+
+## Function expressions
+
+A function can also be stored in a variable. This is a **function expression**. The function usually has no name of its own (it is **anonymous**); you call it through the variable.
+
+<TryIt lang="js">
+
+```js
+const toRiel = function (dollars) {
+  return dollars * 4100;
+};
+
+console.log(toRiel(5));   // 20500
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Function declarations are [hoisted](/en/docs/javascript/hoisting), so you can call them before the line where they are written. Function expressions can only be used after the line that creates them.
+</Callout>
+
+## Functions are values
+
+In JavaScript, functions are values just like numbers and strings. You can store them in variables, put them in arrays and objects, and pass them to other functions.
+
+<TryIt lang="js">
+
+```js
+function double(n) {
+  return n * 2;
+}
+
+function applyTwice(fn, value) {
+  return fn(fn(value));
+}
+
+console.log(applyTwice(double, 5));  // 20
+
+const tools = [double, Math.sqrt];
+console.log(tools[1](81));           // 9
+```
+
+</TryIt>
+
+A function passed to another function is called a **callback**. You will use callbacks a lot with [array methods](/en/docs/javascript/array-methods), [events](/en/docs/javascript/events) and [async code](/en/docs/javascript/callbacks).
+
+## Arrow functions
+
+Modern JavaScript has a shorter syntax for function expressions, called **arrow functions**:
+
+<TryIt lang="js">
+
+```js
+const square = (x) => x * x;
+console.log(square(4));  // 16
+```
+
+</TryIt>
+
+Arrow functions have their own lesson: [JS Arrow Functions](/en/docs/javascript/arrow-functions).
+
+## Exercise
+
+<Quiz
+  question={"In function greet(name) { ... } and the call greet(\"Dara\"), what is \"Dara\"?"}
+  options={['A parameter', 'An argument', 'A return value', 'A keyword']}
+  answer={1}
+>
+  `name` is the parameter (in the definition). `"Dara"` is the argument (the value passed in the call).
+</Quiz>
+
+<Quiz
+  question={"What does a function give back if it has no return statement?"}
+  options={['null', '0', 'an empty string', 'undefined']}
+  answer={3}
+>
+  A function without `return` gives back `undefined`. Use `return` to hand a value to the code that called it.
+</Quiz>

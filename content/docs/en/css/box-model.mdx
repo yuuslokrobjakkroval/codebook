@@ -1,0 +1,209 @@
+---
+title: CSS Box Model
+description: Understand content, padding, border and margin around every element, and how to calculate its size.
+icon: Box
+---
+
+Every HTML element is a rectangular **box**. The CSS box model describes the layers of that box. Understanding it is the key to spacing and layout in CSS.
+
+## The four parts
+
+From the inside out, every box has:
+
+| Part | Description |
+|---|---|
+| Content | The text and images |
+| Padding | Clear space around the content, inside the border. It shows the background color. |
+| Border | A line around the padding |
+| Margin | Clear space outside the border. It is always transparent. |
+
+```text
++-------------------------------+
+|            margin             |
+|  +-------------------------+  |
+|  |         border          |  |
+|  |  +-------------------+  |  |
+|  |  |      padding      |  |  |
+|  |  |  +-------------+  |  |  |
+|  |  |  |   content   |  |  |  |
+|  |  |  +-------------+  |  |  |
+|  |  +-------------------+  |  |
+|  +-------------------------+  |
++-------------------------------+
+```
+
+## See it in action
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: #eee;
+  }
+  .box {
+    width: 300px;
+    padding: 30px;
+    border: 10px solid teal;
+    margin: 40px;
+    background-color: lightyellow;
+  }
+</style>
+
+<div class="box">
+  This is the content. The yellow area around it is padding.
+  The teal line is the border. The gray space outside is margin.
+</div>
+```
+
+</TryIt>
+
+## Calculating the total size
+
+By default, `width` and `height` set the size of the **content only**. To find the full size on screen, add the padding and border:
+
+```text
+Total width  = width + left padding + right padding + left border + right border
+Total height = height + top padding + bottom padding + top border + bottom border
+```
+
+For the box above:
+
+```text
+300px (width)
++ 60px (30px padding left + 30px padding right)
++ 20px (10px border left + 10px border right)
+= 380px total width
+```
+
+The margin adds space **around** the box (another 40px on each side), but it is not part of the box's own size.
+
+<Callout type="warn" title="Common surprise">
+  Beginners often set `width: 100%` and add padding. The box then overflows its parent, because the padding is added on top of the 100%.
+</Callout>
+
+## box-sizing: border-box
+
+The `box-sizing` property changes how `width` and `height` are calculated:
+
+| Value | `width` includes |
+|---|---|
+| `content-box` | Content only (default) |
+| `border-box` | Content, padding **and** border |
+
+With `border-box`, the box is exactly as wide as you say. The padding and border fit inside:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 300px;
+    padding: 30px;
+    border: 10px solid teal;
+    margin-bottom: 12px;
+    background-color: lightyellow;
+  }
+  .border-box {
+    box-sizing: border-box;
+  }
+</style>
+
+<div class="box">content-box: 380px on screen</div>
+<div class="box border-box">border-box: exactly 300px on screen</div>
+```
+
+</TryIt>
+
+Most modern websites use `border-box` for every element:
+
+```css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+```
+
+`::before` and `::after` are explained in [CSS Pseudo-elements](/en/docs/css/pseudo-elements).
+
+## Practice: a product card
+
+<TryIt lang="html">
+
+```html
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  .card {
+    width: 260px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 20px auto;
+    font-family: Arial, sans-serif;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+  }
+  .price {
+    color: seagreen;
+    font-weight: bold;
+  }
+</style>
+
+<div class="card">
+  <h3>Kampot pepper</h3>
+  <p>100 g of black pepper from Kampot.</p>
+  <p class="price">$6.50</p>
+</div>
+```
+
+</TryIt>
+
+## Inspect boxes in your browser
+
+Every browser has developer tools that show the box model of any element:
+
+<Steps>
+<Step>
+
+Right-click an element on a page and choose **Inspect**.
+
+</Step>
+<Step>
+
+In the **Styles** or **Computed** panel, find the box model diagram.
+
+</Step>
+<Step>
+
+Hover over each layer. The browser highlights the content, padding, border and margin on the page.
+
+</Step>
+</Steps>
+
+<Callout title="Tip">
+  When spacing looks wrong, inspect the element first. You will often find an unexpected margin or padding.
+</Callout>
+
+Read more about each layer in [CSS Margins](/en/docs/css/margins), [CSS Padding](/en/docs/css/padding) and [CSS Borders](/en/docs/css/borders).
+
+## Exercise
+
+<Quiz
+  question={"A box has width: 200px, padding: 20px and border: 5px, with the default box-sizing. What is its total width?"}
+  options={['200px', '225px', '250px', '240px']}
+  answer={2}
+>
+  200 + 20 + 20 (padding) + 5 + 5 (border) = **250px**.
+</Quiz>
+
+<Quiz
+  question={"Which part of the box model is always transparent?"}
+  options={['Margin', 'Padding', 'Border', 'Content']}
+  answer={0}
+>
+  The **margin** is always transparent. The padding shows the element's background color.
+</Quiz>

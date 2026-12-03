@@ -1,0 +1,208 @@
+---
+title: JavaScript Numbers
+description: Work with whole numbers and decimals, NaN, Infinity, and number methods.
+icon: Hash
+---
+
+JavaScript has one main number type, called `number`. It is used for both whole numbers (integers) and decimals (floating-point numbers). There is no separate "int" or "float" type.
+
+## Integers and decimals
+
+<TryIt lang="js">
+
+```js
+const students = 30;         // integer
+const price = 2.75;          // decimal
+const big = 1500000;         // one and a half million
+const riel = 4_100;          // underscores make big numbers easier to read
+
+console.log(students, price, big, riel);
+console.log(typeof price);   // number
+```
+
+</TryIt>
+
+Very big or very small numbers can be written with an `e` (exponent):
+
+<TryIt lang="js">
+
+```js
+console.log(5e6);    // 5000000
+console.log(2e-3);   // 0.002
+```
+
+</TryIt>
+
+## Precision problems
+
+Computers store decimals in binary, so some decimals cannot be stored exactly. The most famous example:
+
+<TryIt lang="js">
+
+```js
+console.log(0.1 + 0.2);           // 0.30000000000000004
+console.log(0.1 + 0.2 === 0.3);   // false!
+```
+
+</TryIt>
+
+A common fix is to round the result, or to work in whole units (for example, cents instead of dollars).
+
+<TryIt lang="js">
+
+```js
+const sum = 0.1 + 0.2;
+console.log(Number(sum.toFixed(2)));  // 0.3
+
+// Work in cents: $0.10 + $0.20
+const cents = 10 + 20;
+console.log(cents / 100);  // 0.3
+```
+
+</TryIt>
+
+<Callout type="warn" title="Money">
+  For prices, store whole numbers (cents, or riel) and only convert to decimals when you display them.
+</Callout>
+
+## NaN: Not a Number
+
+`NaN` is a special value that means "this is not a valid number". You get it when math fails.
+
+<TryIt lang="js">
+
+```js
+console.log(100 / "apple");      // NaN
+console.log(Number("hello"));    // NaN
+console.log(typeof NaN);         // number (strange, but true)
+
+console.log(Number.isNaN(100 / "apple"));  // true
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `NaN` is not equal to anything, not even itself: `NaN === NaN` is `false`. Use `Number.isNaN()` to check for it.
+</Callout>
+
+## Infinity
+
+Dividing by zero, or going beyond the largest possible number, gives `Infinity`.
+
+<TryIt lang="js">
+
+```js
+console.log(10 / 0);    // Infinity
+console.log(-10 / 0);   // -Infinity
+console.log(2e400);     // Infinity (too big)
+```
+
+</TryIt>
+
+## Number methods
+
+| Method | Description |
+| --- | --- |
+| `toString()` | Returns the number as a string |
+| `toFixed(n)` | Returns a string with exactly `n` decimals |
+| `toPrecision(n)` | Returns a string with `n` total digits |
+
+<TryIt lang="js">
+
+```js
+const price = 3.14159;
+
+console.log(price.toString());     // "3.14159"
+console.log(price.toFixed(2));     // "3.14"
+console.log(price.toFixed(0));     // "3"
+console.log(price.toPrecision(3)); // "3.14"
+
+const total = 12.5;
+console.log(`$${total.toFixed(2)}`);  // $12.50
+```
+
+</TryIt>
+
+Note that these methods return **strings**, not numbers.
+
+## Converting to numbers
+
+Values from forms or text are often strings. Use these functions to turn them into numbers.
+
+| Function | What it does |
+| --- | --- |
+| `Number(value)` | Converts the whole value, or gives `NaN` |
+| `parseInt(text)` | Reads a whole number from the start of the text |
+| `parseFloat(text)` | Reads a decimal number from the start of the text |
+
+<TryIt lang="js">
+
+```js
+console.log(Number("42"));         // 42
+console.log(Number("42px"));       // NaN
+console.log(Number(""));           // 0
+console.log(Number(true));         // 1
+
+console.log(parseInt("42px"));     // 42
+console.log(parseInt("3.99"));     // 3
+console.log(parseFloat("3.99kg")); // 3.99
+```
+
+</TryIt>
+
+Learn more in [Type Conversion](/en/docs/javascript/type-conversion).
+
+## Checking for integers
+
+<TryIt lang="js">
+
+```js
+console.log(Number.isInteger(10));    // true
+console.log(Number.isInteger(10.5));  // false
+console.log(Number.isInteger("10"));  // false (it is a string)
+```
+
+</TryIt>
+
+## Safe integers and BigInt
+
+Numbers are only exact up to `Number.MAX_SAFE_INTEGER` (about 9 quadrillion). Beyond that, math can be wrong.
+
+<TryIt lang="js">
+
+```js
+console.log(Number.MAX_SAFE_INTEGER);        // 9007199254740991
+console.log(9007199254740991 + 2);           // 9007199254740992 (wrong!)
+```
+
+</TryIt>
+
+For really big whole numbers, use **BigInt**. Add an `n` to the end of the number. You cannot mix BigInt and normal numbers in the same calculation.
+
+<TryIt lang="js">
+
+```js
+const huge = 9007199254740991n;
+console.log(huge + 2n);       // 9007199254740993n
+console.log(typeof huge);     // bigint
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does (12.5).toFixed(2) return?"}
+  options={['12.5', '\"12.50\" (a string)', '13', '12.50 (a number)']}
+  answer={1}
+>
+  `toFixed()` always returns a **string** with the exact number of decimals.
+</Quiz>
+
+<Quiz
+  question={"What does parseInt(\"25kg\") return?"}
+  options={['NaN', '\"25kg\"', '0', '25']}
+  answer={3}
+>
+  `parseInt()` reads the number from the start of the text and stops at the first character that is not a digit.
+</Quiz>

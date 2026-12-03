@@ -1,0 +1,223 @@
+---
+title: Python OS Module
+description: Work with folders, paths, files and environment variables using the os module.
+icon: Folder
+---
+
+The `os` module lets your program talk to the operating system. You can find the current folder, list files, make and rename folders, build file paths, and read environment variables. It works the same way on Windows, macOS and Linux.
+
+```python
+import os
+```
+
+<Callout title="About the Try-it editor">
+  The Try-it editor runs Python inside your browser, with a small in-memory file system. The folders and files you see there are not the ones on your computer, and they disappear when the page reloads. On your own computer the same code works with your real files.
+</Callout>
+
+## Current working directory
+
+The **current working directory** is the folder your program is running in. Relative file names like `"notes.txt"` are looked up there.
+
+<TryIt lang="python">
+
+```python
+import os
+
+print(os.getcwd())
+```
+
+</TryIt>
+
+You can change it with `os.chdir(path)`.
+
+## List files and folders
+
+`os.listdir()` returns a [list](/en/docs/python/lists) of names in a folder. Without an argument it uses the current folder.
+
+<TryIt lang="python">
+
+```python
+import os
+
+with open("a.txt", "w") as f:
+    f.write("A")
+with open("b.txt", "w") as f:
+    f.write("B")
+
+print(os.listdir())
+```
+
+</TryIt>
+
+## Make folders
+
+`os.mkdir()` makes one folder. `os.makedirs()` makes a folder and any missing parent folders. Add `exist_ok=True` so it does not fail if the folder already exists.
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.mkdir("photos")
+os.makedirs("trips/2025/siem-reap", exist_ok=True)
+
+print(os.listdir())
+print(os.listdir("trips/2025"))
+```
+
+</TryIt>
+
+## Build paths with os.path.join()
+
+Windows uses `\` between folder names, and macOS and Linux use `/`. `os.path.join()` uses the right one for you.
+
+<TryIt lang="python">
+
+```python
+import os
+
+path = os.path.join("trips", "2025", "notes.txt")
+print(path)
+```
+
+</TryIt>
+
+## Check paths
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.makedirs("data", exist_ok=True)
+with open("data/sales.txt", "w") as f:
+    f.write("100")
+
+print(os.path.exists("data"))             # True
+print(os.path.isdir("data"))              # True
+print(os.path.isfile("data"))             # False
+print(os.path.isfile("data/sales.txt"))   # True
+print(os.path.exists("nothing.txt"))      # False
+```
+
+</TryIt>
+
+Other useful `os.path` functions:
+
+<TryIt lang="python">
+
+```python
+import os
+
+path = os.path.join("reports", "may_sales.csv")
+
+print(os.path.basename(path))   # may_sales.csv
+print(os.path.dirname(path))    # reports
+print(os.path.splitext(path))   # ('reports/may_sales', '.csv')
+print(os.path.abspath("x.txt")) # full path
+```
+
+</TryIt>
+
+## Rename and move
+
+`os.rename(old, new)` renames a file or folder. If the new name is in another folder, the file is moved.
+
+<TryIt lang="python">
+
+```python
+import os
+
+with open("draft.txt", "w") as f:
+    f.write("Hello")
+
+os.rename("draft.txt", "final.txt")
+print(os.path.exists("draft.txt"))   # False
+print(os.path.exists("final.txt"))   # True
+```
+
+</TryIt>
+
+To delete files and folders, see [Delete Files](/en/docs/python/delete-files).
+
+## Environment variables
+
+Environment variables are settings stored outside your program, such as passwords or API keys. Read them with `os.environ.get()`. It returns `None` (or a default you give) if the variable is not set.
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.environ["APP_MODE"] = "test"          # set one (for this program only)
+
+print(os.environ.get("APP_MODE"))         # test
+print(os.environ.get("API_KEY", "not set"))
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Do not write secrets like passwords or API keys in your code. Store them in environment variables and read them with `os.environ.get()`.
+</Callout>
+
+## OS functions
+
+| Function | Description |
+|---|---|
+| `os.getcwd()` | Returns the current working directory |
+| `os.chdir(path)` | Changes the current working directory |
+| `os.listdir(path)` | Lists the names in a folder |
+| `os.mkdir(path)` | Makes one folder |
+| `os.makedirs(path, exist_ok=True)` | Makes a folder and its parents |
+| `os.rename(old, new)` | Renames or moves a file or folder |
+| `os.remove(path)` | Deletes a file |
+| `os.rmdir(path)` | Deletes an empty folder |
+| `os.path.join(a, b)` | Joins parts into one path |
+| `os.path.exists(path)` | `True` if the path exists |
+| `os.path.isfile(path)` | `True` if the path is a file |
+| `os.path.isdir(path)` | `True` if the path is a folder |
+| `os.path.getsize(path)` | Size of a file in bytes |
+| `os.environ.get(name)` | Reads an environment variable |
+
+## Example: organize files by type
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.makedirs("downloads", exist_ok=True)
+for name in ["photo1.jpg", "report.pdf", "photo2.jpg", "song.mp3"]:
+    with open(os.path.join("downloads", name), "w") as f:
+        f.write("data")
+
+for name in os.listdir("downloads"):
+    ext = os.path.splitext(name)[1][1:]          # "jpg", "pdf", ...
+    folder = os.path.join("downloads", ext)
+    os.makedirs(folder, exist_ok=True)
+    os.rename(os.path.join("downloads", name), os.path.join(folder, name))
+
+for folder in sorted(os.listdir("downloads")):
+    print(folder, os.listdir(os.path.join("downloads", folder)))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which function returns the folder your program is running in?"}
+  options={['os.listdir()', 'os.getcwd()', 'os.path.join()', 'os.environ()']}
+  answer={1}
+>
+  `os.getcwd()` returns the current working directory.
+</Quiz>
+
+<Quiz
+  question={"Why use os.path.join() instead of adding strings with a slash?"}
+  options={['It is faster', 'It creates the folder', 'It checks the file exists', 'It uses the right separator for the operating system']}
+  answer={3}
+>
+  `os.path.join()` uses `\` on Windows and `/` on macOS and Linux.
+</Quiz>

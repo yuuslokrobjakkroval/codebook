@@ -1,0 +1,209 @@
+---
+title: JavaScript typeof
+description: Find out what type a value is with typeof, Array.isArray, instanceof, and the constructor property.
+icon: Search
+---
+
+Sometimes you need to know what kind of value you have: a number, a string, an array? The `typeof` operator tells you the type of a value as a string. This page also covers the tools to use when `typeof` is not enough. For an overview of the types themselves, see [Data Types](/en/docs/javascript/data-types).
+
+## The typeof operator
+
+Write `typeof` before a value or variable. It returns a string.
+
+<TryIt lang="js">
+
+```js
+console.log(typeof "Dara");     // string
+console.log(typeof 42);         // number
+console.log(typeof true);       // boolean
+console.log(typeof undefined);  // undefined
+console.log(typeof 10n);        // bigint
+console.log(typeof Symbol());   // symbol
+console.log(typeof { a: 1 });   // object
+console.log(typeof [1, 2]);     // object
+console.log(typeof null);       // object (!)
+console.log(typeof function () {}); // function
+```
+
+</TryIt>
+
+## typeof results table
+
+| Value | `typeof` result |
+| --- | --- |
+| `"hello"` | `"string"` |
+| `42`, `3.14`, `NaN`, `Infinity` | `"number"` |
+| `10n` | `"bigint"` |
+| `true`, `false` | `"boolean"` |
+| `undefined` | `"undefined"` |
+| `Symbol()` | `"symbol"` |
+| A function | `"function"` |
+| An object | `"object"` |
+| An array | `"object"` |
+| A date, Set or Map | `"object"` |
+| `null` | `"object"` (a famous bug) |
+
+Notice that `NaN` ("Not a Number") has the type `"number"`.
+
+## Using typeof in checks
+
+`typeof` is great for checking simple values before you use them.
+
+<TryIt lang="js">
+
+```js
+function double(value) {
+  if (typeof value !== "number") {
+    return "Please give me a number";
+  }
+  return value * 2;
+}
+
+console.log(double(21));    // 42
+console.log(double("21"));  // Please give me a number
+```
+
+</TryIt>
+
+It is also safe to use on a variable that was never declared:
+
+<TryIt lang="js">
+
+```js
+console.log(typeof notDeclared);  // undefined (no error)
+```
+
+</TryIt>
+
+## The typeof null quirk
+
+`typeof null` returns `"object"`. This is a bug from the first version of JavaScript in 1995. It can never be fixed, because fixing it would break old websites.
+
+To check for `null`, compare directly:
+
+<TryIt lang="js">
+
+```js
+const value = null;
+
+console.log(typeof value);    // object (misleading)
+console.log(value === null);  // true (correct check)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A check like `typeof x === "object"` is also true for `null`. If you want a real object, check `x !== null && typeof x === "object"`.
+</Callout>
+
+## Checking for arrays
+
+`typeof` says arrays are `"object"`. Use `Array.isArray()` instead.
+
+<TryIt lang="js">
+
+```js
+const cities = ["Phnom Penh", "Kampot"];
+const person = { name: "Sokha" };
+
+console.log(typeof cities);          // object
+console.log(Array.isArray(cities));  // true
+console.log(Array.isArray(person));  // false
+```
+
+</TryIt>
+
+## The instanceof operator
+
+`instanceof` checks whether an object was created from a certain class or constructor. It returns `true` or `false`. It is useful for objects like dates, Sets, Maps and your own [classes](/en/docs/javascript/classes).
+
+<TryIt lang="js">
+
+```js
+const today = new Date();
+const tags = new Set(["js", "html"]);
+const list = [1, 2, 3];
+
+console.log(today instanceof Date);   // true
+console.log(tags instanceof Set);     // true
+console.log(tags instanceof Map);     // false
+console.log(list instanceof Array);   // true
+console.log(list instanceof Object);  // true (arrays are objects too)
+```
+
+</TryIt>
+
+<Callout>
+  `instanceof` does not work for primitive values: `"Dara" instanceof String` is `false`. Use `typeof` for strings, numbers and booleans.
+</Callout>
+
+## The constructor property
+
+Every object (and most values) has a `constructor` property that points to the function that created it. Its `name` gives you a readable type name.
+
+<TryIt lang="js">
+
+```js
+console.log([1, 2].constructor === Array);  // true
+console.log(new Date().constructor.name);   // Date
+console.log(new Map().constructor.name);    // Map
+console.log("hi".constructor.name);         // String
+console.log((42).constructor.name);         // Number
+```
+
+</TryIt>
+
+`null` and `undefined` have no constructor, so reading `.constructor` on them throws an error.
+
+## Which check should I use?
+
+| To check for | Use |
+| --- | --- |
+| String, number, boolean, undefined, function | `typeof x === "..."` |
+| `null` | `x === null` |
+| Array | `Array.isArray(x)` |
+| Date, Set, Map, or your own class | `x instanceof Date` (etc.) |
+| A readable type name | `x.constructor.name` |
+
+## A helper function
+
+Combine the checks into one function that gives a useful answer for any value:
+
+<TryIt lang="js">
+
+```js
+function getType(x) {
+  if (x === null) return "null";
+  if (Array.isArray(x)) return "array";
+  if (typeof x === "object") return x.constructor.name.toLowerCase();
+  return typeof x;
+}
+
+console.log(getType("Dara"));      // string
+console.log(getType(null));        // null
+console.log(getType([1, 2]));      // array
+console.log(getType(new Date()));  // date
+console.log(getType({}));          // object
+```
+
+</TryIt>
+
+To change a value from one type to another, see [Type Conversion](/en/docs/javascript/type-conversion).
+
+## Exercise
+
+<Quiz
+  question={"What does typeof null return?"}
+  options={['\"object\"', '\"null\"', '\"undefined\"', 'An error']}
+  answer={0}
+>
+  `typeof null` returns "object". It is an old bug in JavaScript that can never be fixed.
+</Quiz>
+
+<Quiz
+  question={"What does typeof [1, 2, 3] return?"}
+  options={['\"array\"', '\"list\"', '\"object\"']}
+  answer={2}
+>
+  Arrays are objects, so `typeof` returns "object". Use `Array.isArray()` to check for arrays.
+</Quiz>

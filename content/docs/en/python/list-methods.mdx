@@ -1,0 +1,196 @@
+---
+title: Python List Methods
+description: A reference of every built-in list method, with short examples.
+icon: ListOrdered
+---
+
+Python lists have a set of built-in methods. A method is called with a dot after the list: `my_list.append(x)`. Most list methods change the list **in place** and return `None`.
+
+## Method reference
+
+| Method | Description |
+|---|---|
+| `append(x)` | Adds an item to the end of the list |
+| `clear()` | Removes all items from the list |
+| `copy()` | Returns a copy of the list |
+| `count(x)` | Returns how many times `x` appears |
+| `extend(iterable)` | Adds all items of another list (or iterable) to the end |
+| `index(x)` | Returns the index of the first item equal to `x` |
+| `insert(i, x)` | Adds `x` at position `i` |
+| `pop(i)` | Removes and returns the item at position `i` (the last item if `i` is missing) |
+| `remove(x)` | Removes the first item equal to `x` |
+| `reverse()` | Reverses the order of the list |
+| `sort()` | Sorts the list |
+
+## append()
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "banana"]
+fruits.append("durian")
+print(fruits)   # ['mango', 'banana', 'durian']
+```
+
+</TryIt>
+
+## clear()
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "banana"]
+fruits.clear()
+print(fruits)   # []
+```
+
+</TryIt>
+
+## copy()
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "banana"]
+basket = fruits.copy()
+basket.append("papaya")
+print(fruits)   # ['mango', 'banana']
+print(basket)   # ['mango', 'banana', 'papaya']
+```
+
+</TryIt>
+
+## count()
+
+<TryIt lang="python">
+
+```python
+votes = ["Dara", "Sokha", "Dara", "Vanna", "Dara"]
+print(votes.count("Dara"))   # 3
+print(votes.count("Bopha"))  # 0
+```
+
+</TryIt>
+
+## extend()
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh"]
+cities.extend(["Siem Reap", "Battambang"])
+cities.extend(("Kampot",))    # any iterable works, here a tuple
+print(cities)
+```
+
+</TryIt>
+
+## index()
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Siem Reap", "Battambang"]
+print(cities.index("Siem Reap"))   # 1
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `index()` and `remove()` raise a `ValueError` when the item is not in the list.
+</Callout>
+
+## insert()
+
+<TryIt lang="python">
+
+```python
+queue = ["Dara", "Vanna"]
+queue.insert(1, "Sokha")
+print(queue)   # ['Dara', 'Sokha', 'Vanna']
+```
+
+</TryIt>
+
+## pop()
+
+<TryIt lang="python">
+
+```python
+queue = ["Dara", "Sokha", "Vanna"]
+last = queue.pop()
+first = queue.pop(0)
+print(last, first)   # Vanna Dara
+print(queue)         # ['Sokha']
+```
+
+</TryIt>
+
+## remove()
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "banana", "mango"]
+fruits.remove("mango")   # only the first match
+print(fruits)            # ['banana', 'mango']
+```
+
+</TryIt>
+
+## reverse()
+
+<TryIt lang="python">
+
+```python
+numbers = [1, 2, 3, 4]
+numbers.reverse()
+print(numbers)   # [4, 3, 2, 1]
+```
+
+</TryIt>
+
+## sort()
+
+`sort()` accepts two optional arguments: `reverse=True` for descending order and `key=` for a function that decides the sort order.
+
+<TryIt lang="python">
+
+```python
+prices = [4000, 1500, 9000, 2500]
+prices.sort()
+print(prices)
+
+prices.sort(reverse=True)
+print(prices)
+
+names = ["Sokha", "Dara", "Chanthy"]
+names.sort(key=len)   # shortest name first
+print(names)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Because `sort()` returns `None`, writing `x = my_list.sort()` sets `x` to `None`. Use `x = sorted(my_list)` if you want a new sorted list.
+</Callout>
+
+Learn the basics in [Python Lists](/en/docs/python/lists).
+
+## Exercise
+
+<Quiz
+  question={"What does [3, 1, 3, 3].count(3) return?"}
+  options={['1', '2', '3', '4']}
+  answer={2}
+>
+  The value `3` appears three times in the list.
+</Quiz>
+
+<Quiz
+  question={"Which method removes and returns the last item of a list?"}
+  options={['remove()', 'pop()', 'clear()', 'del()']}
+  answer={1}
+>
+  `pop()` with no argument removes and returns the last item.
+</Quiz>

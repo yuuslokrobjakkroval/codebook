@@ -1,0 +1,226 @@
+---
+title: CSS Pseudo-classes
+description: Style elements in a special state, like hover, focus, or first child.
+icon: MousePointerClick
+---
+
+A **pseudo-class** selects an element when it is in a **special state**. For example: when the mouse is over it, when it has keyboard focus, or when it is the first item in a list.
+
+The syntax is a colon after the selector:
+
+```css
+selector:pseudo-class {
+  property: value;
+}
+```
+
+## :hover and :active
+
+`:hover` applies when the mouse is over the element. `:active` applies while the element is being clicked:
+
+<TryIt lang="html">
+
+```html
+<style>
+  button {
+    padding: 10px 20px;
+    background-color: seagreen;
+    color: white;
+    border: none;
+    font-size: 16px;
+  }
+  button:hover  { background-color: darkgreen; }
+  button:active { background-color: orange; }
+</style>
+
+<button>Hover and click me</button>
+```
+
+</TryIt>
+
+`:hover` works on any element, not only links. For link states, see [CSS Links](/en/docs/css/links).
+
+## :focus
+
+`:focus` applies when an element, like an input box, is selected with a click or the Tab key:
+
+<TryIt lang="html">
+
+```html
+<style>
+  input { padding: 8px; border: 2px solid #ccc; outline: none; }
+  input:focus { border-color: seagreen; background-color: #e8f5e9; }
+</style>
+
+<input type="text" placeholder="Your name, e.g. Sokha">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't remove the focus outline without adding another visible style. Keyboard users need it to see where they are.
+</Callout>
+
+## :first-child and :last-child
+
+`:first-child` selects an element that is the **first child** of its parent. `:last-child` selects the last one:
+
+<TryIt lang="html">
+
+```html
+<style>
+  li:first-child { color: seagreen; font-weight: bold; }
+  li:last-child  { color: crimson; }
+</style>
+
+<ul>
+  <li>Phnom Penh</li>
+  <li>Siem Reap</li>
+  <li>Battambang</li>
+</ul>
+```
+
+</TryIt>
+
+## :nth-child()
+
+`:nth-child()` selects children by position. You put a number, a keyword or a formula inside the brackets:
+
+| Example | Selects |
+|---|---|
+| `li:nth-child(2)` | The 2nd child |
+| `li:nth-child(odd)` | The 1st, 3rd, 5th... |
+| `li:nth-child(even)` | The 2nd, 4th, 6th... |
+| `li:nth-child(3n)` | Every 3rd child: 3, 6, 9... |
+
+<TryIt lang="html">
+
+```html
+<style>
+  li:nth-child(odd) { background-color: #e3f2fd; }
+  li:nth-child(3)   { font-weight: bold; }
+</style>
+
+<ol>
+  <li>Dara</li>
+  <li>Sokha</li>
+  <li>Vanna</li>
+  <li>Bopha</li>
+  <li>Rithy</li>
+</ol>
+```
+
+</TryIt>
+
+## :not()
+
+`:not()` selects elements that do **not** match a selector:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p:not(.special) { color: gray; }
+</style>
+
+<p>Normal paragraph.</p>
+<p class="special">Special paragraph.</p>
+<p>Normal paragraph.</p>
+```
+
+</TryIt>
+
+## :checked and :disabled
+
+These pseudo-classes are useful for forms. `:checked` matches a checked checkbox or radio button. `:disabled` matches a form control that cannot be used:
+
+<TryIt lang="html">
+
+```html
+<style>
+  input:checked + label { color: seagreen; font-weight: bold; }
+  button:disabled { background-color: #ccc; color: #666; cursor: not-allowed; }
+</style>
+
+<input type="checkbox" id="rice"><label for="rice">Add rice ($0.50)</label>
+<br><br>
+<button>Order</button>
+<button disabled>Sold out</button>
+```
+
+</TryIt>
+
+The selector `input:checked + label` uses the next sibling combinator. See [CSS Combinators](/en/docs/css/combinators).
+
+## Example: tooltip on hover
+
+Combine `:hover` with a hidden child element to make a simple tooltip:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted black;
+  }
+  .tooltip .text {
+    display: none;
+    position: absolute;
+    bottom: 125%;
+    left: 0;
+    width: 160px;
+    background-color: #333;
+    color: white;
+    padding: 6px;
+    border-radius: 4px;
+  }
+  .tooltip:hover .text {
+    display: block;
+  }
+</style>
+
+<p style="margin-top: 60px;">
+  Visit <span class="tooltip">Kampot<span class="text">Famous for pepper and river views</span></span>.
+</p>
+```
+
+</TryIt>
+
+## Reference table
+
+| Pseudo-class | Selects |
+|---|---|
+| `:hover` | Element under the mouse pointer |
+| `:active` | Element being clicked |
+| `:focus` | Element that has focus |
+| `:visited` | Links the user has visited |
+| `:first-child` | Element that is the first child of its parent |
+| `:last-child` | Element that is the last child of its parent |
+| `:nth-child(n)` | Element that is the nth child of its parent |
+| `:first-of-type` | First element of its type among its siblings |
+| `:not(selector)` | Elements that do not match the selector |
+| `:checked` | Checked checkboxes and radio buttons |
+| `:disabled` | Disabled form controls |
+| `:enabled` | Enabled form controls |
+| `:required` | Form controls with the `required` attribute |
+| `:empty` | Elements with no children or text |
+
+## Exercise
+
+<Quiz
+  question={"Which pseudo-class selects an input box while the user is typing in it?"}
+  options={[':active', ':hover', ':checked', ':focus']}
+  answer={3}
+>
+  `:focus` applies to the element that currently has focus, such as the input being typed in.
+</Quiz>
+
+<Quiz
+  question={"What does li:nth-child(even) select?"}
+  options={['Only the 2nd list item', 'The 2nd, 4th, 6th... list items', 'All list items with an even number of letters', 'The last list item']}
+  answer={1}
+>
+  `even` selects every second child: 2, 4, 6 and so on.
+</Quiz>

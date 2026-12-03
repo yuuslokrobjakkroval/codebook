@@ -1,0 +1,171 @@
+---
+title: CSS Outline
+description: Draw a line outside an element's border with the outline properties, and keep focus outlines accessible.
+icon: Highlighter
+---
+
+An **outline** is a line drawn **outside** an element's border, to make the element stand out. It looks like a border, but it behaves differently.
+
+## Outline vs border
+
+| | Border | Outline |
+|---|---|---|
+| Position | Part of the box | Drawn outside the border |
+| Takes up space | Yes, it changes the element's size | No, it does not move anything |
+| Different sides | Yes, each side can differ | No, all four sides are the same |
+| Rounded | With `border-radius` | Follows `border-radius` in modern browsers |
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    border: 2px solid black;
+    outline: 4px solid orange;
+    padding: 8px;
+    margin: 20px;
+  }
+</style>
+
+<p>The black line is the border. The orange line is the outline.</p>
+```
+
+</TryIt>
+
+## outline-style
+
+Like borders, an outline is only drawn when it has a style. The values are the same: `dotted`, `dashed`, `solid`, `double`, `groove`, `ridge`, `inset`, `outset`, `none` and `hidden`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { outline-color: crimson; outline-width: 3px; padding: 6px; margin: 14px; }
+  .dotted { outline-style: dotted; }
+  .dashed { outline-style: dashed; }
+  .solid  { outline-style: solid; }
+  .double { outline-style: double; outline-width: 5px; }
+</style>
+
+<p class="dotted">A dotted outline</p>
+<p class="dashed">A dashed outline</p>
+<p class="solid">A solid outline</p>
+<p class="double">A double outline</p>
+```
+
+</TryIt>
+
+## outline-color and outline-width
+
+`outline-color` takes any color value. `outline-width` takes a length like `4px`, or `thin`, `medium` or `thick`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { outline-style: solid; padding: 6px; margin: 16px; }
+  .a { outline-color: red; outline-width: thin; }
+  .b { outline-color: #3cb371; outline-width: medium; }
+  .c { outline-color: rgb(0, 0, 255); outline-width: 8px; }
+</style>
+
+<p class="a">thin red</p>
+<p class="b">medium green</p>
+<p class="c">8px blue</p>
+```
+
+</TryIt>
+
+## outline-offset
+
+`outline-offset` adds a transparent gap between the border and the outline:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    margin: 30px;
+    border: 1px solid black;
+    outline: 2px dashed teal;
+    outline-offset: 12px;
+    padding: 6px;
+  }
+</style>
+
+<p>There is a 12px gap between the border and the outline.</p>
+```
+
+</TryIt>
+
+## The outline shorthand
+
+The `outline` shorthand sets width, style and color in one line. The style is required:
+
+```css
+p.one   { outline: dashed; }
+p.two   { outline: dotted red; }
+p.three { outline: 5px solid yellow; }
+```
+
+`outline-offset` is not part of the shorthand. Set it separately.
+
+## Focus outlines and accessibility
+
+Browsers draw an outline around a link, button or input when it has **keyboard focus**. Press the Tab key in the example below:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a, button {
+    margin: 8px;
+  }
+  .custom:focus-visible {
+    outline: 3px solid darkorange;
+    outline-offset: 3px;
+  }
+</style>
+
+<a href="#">Default focus</a>
+<button>Default button</button>
+<button class="custom">Custom focus outline</button>
+```
+
+</TryIt>
+
+People who use a keyboard instead of a mouse need this outline. It shows them where they are on the page.
+
+<Callout type="error" title="Never just remove focus outlines">
+  `outline: none;` on links and buttons makes your site hard or impossible to use with a keyboard. If you don't like the default outline, replace it with your own style, as in the example above.
+</Callout>
+
+`:focus-visible` is a pseudo-class. It matches only when the browser thinks focus should be shown, usually for keyboard users. See [CSS Pseudo-classes](/en/docs/css/pseudo-classes).
+
+## Outline properties
+
+| Property | Description |
+|---|---|
+| `outline` | Shorthand for width, style and color |
+| `outline-style` | The style of the outline |
+| `outline-color` | The color of the outline |
+| `outline-width` | The thickness of the outline |
+| `outline-offset` | The space between the border and the outline |
+
+## Exercise
+
+<Quiz
+  question={"How is an outline different from a border?"}
+  options={['An outline is always red', 'An outline is drawn outside the border and takes up no space', 'An outline can only be dotted', 'An outline replaces the padding']}
+  answer={1}
+>
+  An outline is drawn **outside** the border and does not change the size or position of the element.
+</Quiz>
+
+<Quiz
+  question={"Why should you avoid outline: none on buttons and links?"}
+  options={['It makes the page load slowly', 'It is not valid CSS', 'It also removes the border', 'Keyboard users can no longer see which element has focus']}
+  answer={3}
+>
+  The focus outline shows keyboard users where they are. Replace it with your own style instead of removing it.
+</Quiz>

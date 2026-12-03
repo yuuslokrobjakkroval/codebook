@@ -1,0 +1,181 @@
+---
+title: Python Built-in Functions
+description: A reference list of the functions that are always available in Python, with short examples.
+icon: Library
+---
+
+Python has a set of **built-in functions** that are always available. You do not need to import anything to use them. You have already met many of them, such as `print()`, `len()` and `input()`.
+
+## Built-in functions reference
+
+| Function | Description |
+|---|---|
+| `abs(x)` | Returns the absolute (positive) value of a number |
+| `all(iterable)` | Returns `True` if every item is true |
+| `any(iterable)` | Returns `True` if at least one item is true |
+| `bin(x)` | Returns the binary version of a number as a string |
+| `bool(x)` | Converts a value to `True` or `False` |
+| `chr(i)` | Returns the character for a Unicode code |
+| `dict()` | Creates a dictionary |
+| `dir(obj)` | Lists the attributes and methods of an object |
+| `divmod(a, b)` | Returns the quotient and the remainder as a tuple |
+| `enumerate(iterable)` | Returns pairs of (index, item) |
+| `eval(text)` | Runs a string as a Python expression (avoid with user input) |
+| `filter(func, iterable)` | Keeps only the items for which the function returns `True` |
+| `float(x)` | Converts a value to a decimal number |
+| `format(value, spec)` | Formats a value, for example with a number of decimals |
+| `help(obj)` | Shows the help text of an object |
+| `hex(x)` | Returns the hexadecimal version of a number |
+| `id(obj)` | Returns the unique id of an object |
+| `input(prompt)` | Reads a line of text typed by the user |
+| `int(x)` | Converts a value to a whole number |
+| `isinstance(obj, type)` | Returns `True` if the object is of the given type |
+| `iter(obj)` | Returns an iterator |
+| `len(obj)` | Returns the number of items |
+| `list(iterable)` | Creates a list |
+| `map(func, iterable)` | Applies a function to every item |
+| `max(...)` | Returns the largest item |
+| `min(...)` | Returns the smallest item |
+| `next(iterator)` | Returns the next item of an iterator |
+| `oct(x)` | Returns the octal version of a number |
+| `open(file, mode)` | Opens a file and returns a file object |
+| `ord(c)` | Returns the Unicode code of a character |
+| `pow(x, y)` | Returns x to the power of y |
+| `print(...)` | Prints values to the screen |
+| `range(start, stop, step)` | Returns a sequence of numbers |
+| `repr(obj)` | Returns a printable, developer-friendly string |
+| `reversed(seq)` | Returns the items in reverse order |
+| `round(x, n)` | Rounds a number to `n` decimals |
+| `set(iterable)` | Creates a set |
+| `sorted(iterable)` | Returns a new sorted list |
+| `str(x)` | Converts a value to a string |
+| `sum(iterable)` | Adds up all items |
+| `tuple(iterable)` | Creates a tuple |
+| `type(obj)` | Returns the type of an object |
+| `zip(a, b, ...)` | Joins items from several iterables into tuples |
+
+<Callout title="Functions vs methods">
+  Built-in functions are called on their own, like `len(names)`. Methods belong to an object and use a dot, like `names.append("Dara")`. See [List Methods](/en/docs/python/list-methods) and [String Methods](/en/docs/python/string-methods).
+</Callout>
+
+## Type conversion
+
+`int()`, `float()`, `str()` and `bool()` convert values. Learn more in [Casting](/en/docs/python/casting).
+
+<TryIt lang="python">
+
+```python
+print(int("42") + 8)       # 50
+print(float("3.5"))        # 3.5
+print(str(100) + " riel")  # 100 riel
+print(bool(0), bool("hi")) # False True
+print(type(3.0))           # <class 'float'>
+print(isinstance(5, int))  # True
+```
+
+</TryIt>
+
+## Numbers
+
+<TryIt lang="python">
+
+```python
+print(abs(-7))                 # 7
+print(round(3.14159, 2))       # 3.14
+print(pow(2, 10))              # 1024
+print(divmod(17, 5))           # (3, 2)
+print(format(1234567.891, ",.2f"))  # 1,234,567.89
+```
+
+</TryIt>
+
+## Working with lists
+
+<TryIt lang="python">
+
+```python
+scores = [72, 95, 58, 81]
+
+print(len(scores))              # 4
+print(sum(scores))              # 306
+print(min(scores), max(scores)) # 58 95
+print(sorted(scores))           # [58, 72, 81, 95]
+print(list(reversed(scores)))   # [81, 58, 95, 72]
+print(any(s < 60 for s in scores))   # True
+print(all(s > 50 for s in scores))   # True
+```
+
+</TryIt>
+
+## enumerate() and zip()
+
+<TryIt lang="python">
+
+```python
+names = ["Dara", "Sokha", "Vanna"]
+cities = ["Phnom Penh", "Kampot", "Siem Reap"]
+
+for i, name in enumerate(names, start=1):
+    print(i, name)
+
+for name, city in zip(names, cities):
+    print(f"{name} lives in {city}")
+
+print(dict(zip(names, cities)))
+```
+
+</TryIt>
+
+## map() and filter()
+
+Both are often used with a [lambda](/en/docs/python/lambda) function.
+
+<TryIt lang="python">
+
+```python
+usd = [2, 5, 10, 25]
+
+riel = list(map(lambda x: x * 4100, usd))
+print(riel)
+
+big = list(filter(lambda x: x >= 10, usd))
+print(big)
+```
+
+</TryIt>
+
+## range(), set() and tuple()
+
+<TryIt lang="python">
+
+```python
+print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 11, 2)))   # [2, 4, 6, 8, 10]
+print(set([1, 2, 2, 3, 3]))    # {1, 2, 3}
+print(tuple("abc"))            # ('a', 'b', 'c')
+print(ord("A"), chr(66))       # 65 B
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Do not use built-in names like `list`, `str`, `sum` or `max` as variable names. If you write `sum = 10`, you can no longer call `sum()` in that program.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does sorted([3, 1, 2]) return?"}
+  options={['[3, 2, 1]', 'None', '[1, 2, 3]', 'It sorts the list in place and returns nothing']}
+  answer={2}
+>
+  `sorted()` returns a new sorted list and leaves the original unchanged.
+</Quiz>
+
+<Quiz
+  question={"Which built-in function returns pairs of (index, item)?"}
+  options={['enumerate()', 'zip()', 'range()', 'map()']}
+  answer={0}
+>
+  `enumerate()` gives each item together with its position.
+</Quiz>

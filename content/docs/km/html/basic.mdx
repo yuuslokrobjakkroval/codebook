@@ -1,0 +1,136 @@
+---
+title: ទំព័រដំបូងរបស់អ្នក
+description: បង្កើតឯកសារ HTML យល់ពីរចនាសម្ព័ន្ធរបស់វា ហើយបើកវានៅក្នុង browser។
+icon: FileCode
+---
+
+ទំព័រ HTML គ្រប់ទំព័រធ្វើតាមគ្រោងមូលដ្ឋានដូចគ្នា។
+
+## បង្កើតឯកសារ
+
+1. បង្កើតថតថ្មីមួយ ឧទាហរណ៍ `my-site`។
+2. បើកវានៅក្នុង VS Code។
+3. បង្កើតឯកសារមួយឈ្មោះ `index.html` ហើយបិទភ្ជាប់កូដនេះ៖
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My First Page</title>
+  </head>
+  <body>
+    <h1>Hello, world!</h1>
+    <p>This is my first web page.</p>
+  </body>
+</html>
+```
+
+</TryIt>
+
+## តួនាទីនៃផ្នែកនីមួយៗ
+
+| កូដ                        | អត្ថន័យ                                                     |
+| -------------------------- | ----------------------------------------------------------- |
+| `<!DOCTYPE html>`          | ប្រាប់ browser ថានេះជាឯកសារ HTML5 ទំនើប។                     |
+| `<html lang="en">`         | element ឫស។ `lang` កំណត់ភាសារបស់ទំព័រ (ប្រើ `km` សម្រាប់ខ្មែរ)។ |
+| `<head>`                   | ព័ត៌មាន **អំពី** ទំព័រ។ មិនបង្ហាញនៅលើទំព័រផ្ទាល់ទេ។             |
+| `<meta charset="UTF-8">`   | គាំទ្រតួអក្សរទាំងអស់ រួមទាំងអក្សរខ្មែរ។                          |
+| `<meta name="viewport">`   | ធ្វើឱ្យទំព័របង្ហាញបានល្អនៅលើទូរស័ព្ទ។                           |
+| `<title>`                  | អត្ថបទដែលបង្ហាញនៅលើ tab របស់ browser។                       |
+| `<body>`                   | អ្វីៗទាំងអស់ដែលមើលឃើញនៅលើទំព័រ។                              |
+
+## Element, tag និង attribute
+
+<TryIt lang="html">
+
+```html
+<a href="https://example.com">Visit Example</a>
+```
+
+</TryIt>
+
+- **Element (ធាតុ)៖** ផ្នែកទាំងមូល ចាប់ពី tag បើក រហូតដល់ tag បិទ។
+- **Tag (ស្លាក)៖** `<a>` បើក ហើយ `</a>` បិទ។
+- **Attribute (លក្ខណៈ)៖** ព័ត៌មានបន្ថែមនៅក្នុង tag បើក ដែលសរសេរជា `name="value"`។ នៅទីនេះគឺ `href`។
+- **ខ្លឹមសារ (content)៖** អត្ថបទដែលនៅចន្លោះ tag ទាំងពីរ។
+
+element ខ្លះគ្មានខ្លឹមសារ និងគ្មាន tag បិទទេ។ គេហៅវាថា **void element**៖
+
+<TryIt lang="html">
+
+```html
+<br>
+<img src="cat.jpg" alt="A cat">
+<meta charset="UTF-8">
+```
+
+</TryIt>
+
+## ការដាក់ element ក្នុងគ្នា (nesting)
+
+element អាចផ្ទុក element ផ្សេងទៀតបាន។ ត្រូវបិទវាតាមលំដាប់ផ្ទុយពីពេលបើក។
+
+<TryIt lang="html">
+
+```html
+<!-- ត្រឹមត្រូវ -->
+<p>This is <strong>important</strong>.</p>
+
+<!-- ខុស៖ tag ជាន់គ្នា -->
+<p>This is <strong>important.</p></strong>
+```
+
+</TryIt>
+
+<Callout type="info">
+  ចូរចូលបន្ទាត់ (indent) element ដែលនៅក្នុងគ្នាដោយដកឃ្លា ២។ Browser មិនខ្វល់ទេ ប៉ុន្តែវាធ្វើឱ្យកូដរបស់អ្នកងាយអានជាងមុនច្រើន។
+</Callout>
+
+## បើកវានៅក្នុង browser
+
+- ចុចពីរដងលើ `index.html` នៅក្នុងកម្មវិធីគ្រប់គ្រងឯកសារ **ឬ**
+- អូសឯកសារទៅដាក់ក្នុងផ្ទាំង browser។
+
+បន្ទាប់ពីកែ និងរក្សាទុកឯកសារ សូមចុច **F5** (ឬ **Ctrl+R**) នៅក្នុង browser ដើម្បីផ្ទុកឡើងវិញ។
+
+<Callout title="គន្លឹះ">
+  នៅក្នុង VS Code សូមដំឡើង extension **Live Server** រួចចុចខាងស្តាំលើឯកសារ ហើយជ្រើស **Open with Live Server**។ ទំព័រនឹងផ្ទុកឡើងវិញដោយស្វ័យប្រវត្តិរាល់ពេលអ្នករក្សាទុក។
+</Callout>
+
+## Comment (មតិយោបល់)
+
+Comment គឺជាកំណត់ចំណាំសម្រាប់មនុស្ស។ Browser មិនអើពើនឹងវាទេ។
+
+<TryIt lang="html">
+
+```html
+<!-- នេះជា comment។ វានឹងមិនបង្ហាញនៅលើទំព័រទេ។ -->
+```
+
+</TryIt>
+
+## មើលកូដប្រភព
+
+ចុចខាងស្តាំលើទំព័រវេបណាមួយ ហើយជ្រើស **View Page Source** (ឬចុច **Ctrl+U**) ដើម្បីមើល HTML របស់វា។ នេះជាវិធីដ៏ល្អក្នុងការរៀន។
+
+## លំហាត់
+
+<Quiz
+  question={"តើផ្នែកណានៃទំព័រ HTML ដែលផ្ទុករាល់អ្វីៗដែលមើលឃើញនៅលើទំព័រ?"}
+  options={['<head>', '<title>', '<body>', '<meta>']}
+  answer={2}
+>
+  `<body>` ផ្ទុកមាតិកាទាំងអស់ដែលបង្ហាញនៅលើទំព័រ។ `<head>` ផ្ទុកព័ត៌មាន**អំពី**ទំព័រ ដែលមិនបង្ហាញនៅលើទំព័រទេ។
+</Quiz>
+
+<Quiz
+  question={"តើបន្ទាត់មួយណាដែលដាក់ tag ក្នុងគ្នាបានត្រឹមត្រូវ?"}
+  options={['<p>This is <strong>important</strong>.</p>', '<p>This is <strong>important.</p></strong>', '<strong><p>This is important.</strong></p>']}
+  answer={0}
+>
+  បិទ tag តាមលំដាប់បញ្ច្រាសពីការបើក៖ `<strong>` ត្រូវបានបើកក្រោយគេ ដូច្នេះត្រូវបិទវាមុនគេ។ Tag មិនត្រូវជាន់គ្នាឡើយ។
+</Quiz>

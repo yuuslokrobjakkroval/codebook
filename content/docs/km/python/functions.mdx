@@ -1,0 +1,209 @@
+---
+title: Function
+description: ដាក់កូដជាក្រុមទៅក្នុង function ដែលអាចប្រើឡើងវិញបាន ជាមួយ def និង return។
+icon: SquareFunction
+---
+
+Function (អនុគមន៍) គឺជាប្លុកកូដដែលមានឈ្មោះ ហើយអ្នកអាចដំណើរការវាម្តងហើយម្តងទៀត។ អ្នកបានប្រើ function ដែលមានស្រាប់ដូចជា `print()`, `len()` និង `input()` រួចហើយ។
+
+## បង្កើត និងហៅ function
+
+<TryIt lang="python">
+
+```python
+def greet():
+    print("Hello!")
+    print("Welcome to the course.")
+
+greet()   # ហៅវា
+greet()   # ហៅវាម្តងទៀត
+```
+
+</TryIt>
+
+កូដនៅក្នុង `def` មិនធ្វើអ្វីទេ រហូតដល់អ្នក**ហៅ** function នោះ។
+
+## Parameter
+
+Parameter (ប៉ារ៉ាម៉ែត្រ) គឺជាទិន្នន័យបញ្ចូលទៅក្នុង function។
+
+<TryIt lang="python">
+
+```python
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Dara")
+greet("Sokha")
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+def show_price(item, price):
+    print(f"{item}: {price} riel")
+
+show_price("Iced coffee", 5000)
+```
+
+</TryIt>
+
+## return
+
+`return` បញ្ជូនតម្លៃត្រឡប់ទៅកន្លែងដែលហៅវិញ ដូច្នេះអ្នកអាចរក្សាទុក ឬប្រើវាម្តងទៀតបាន។
+
+<TryIt lang="python">
+
+```python
+def add(a, b):
+    return a + b
+
+result = add(3, 4)
+print(result)          # 7
+print(add(10, 20))     # 30
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+def usd_to_riel(usd):
+    return usd * 4100
+
+print(usd_to_riel(5))  # 20500
+```
+
+</TryIt>
+
+<Callout type="info">
+  Function ដែលគ្មាន `return` នឹងផ្តល់មកវិញនូវ `None`។ Function ក៏ឈប់ភ្លាមៗ នៅពេលវាជួប `return` ដែរ។
+</Callout>
+
+## Default argument
+
+ផ្តល់តម្លៃលំនាំដើមឱ្យ parameter មួយ ហើយអ្នកហៅអាចរំលងវាបាន។
+
+<TryIt lang="python">
+
+```python
+def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}!")
+
+greet("Dara")                  # Hello, Dara!
+greet("Sokha", "Good morning") # Good morning, Sokha!
+```
+
+</TryIt>
+
+## Keyword argument
+
+បញ្ជូន argument តាមឈ្មោះ។ លំដាប់លែងសំខាន់ ហើយការហៅក៏ងាយអានជាងមុន។
+
+<TryIt lang="python">
+
+```python
+def order(item, quantity, size="M"):
+    print(f"{quantity} x {item} ({size})")
+
+order("Tea", 2)
+order(quantity=3, item="Coffee")
+order("Juice", 1, size="L")
+```
+
+</TryIt>
+
+## Docstring
+
+Docstring គឺជា string នៅបន្ទាត់ទីមួយនៃ function ដែលពន្យល់ថាវាធ្វើអ្វី។
+
+<TryIt lang="python">
+
+```python
+def area(width, height):
+    """Return the area of a rectangle."""
+    return width * height
+
+help(area)   # បង្ហាញ docstring
+```
+
+</TryIt>
+
+## មូលដ្ឋាននៃ scope
+
+Variable ដែលបង្កើតនៅក្នុង function គឺជា **local**៖ វាមានតែនៅក្នុង function នោះប៉ុណ្ណោះ។
+
+<TryIt lang="python">
+
+```python
+def make_total():
+    total = 100       # local variable
+    return total
+
+print(make_total())   # 100
+print(total)          # NameError: total is not defined
+```
+
+</TryIt>
+
+Variable ដែលបង្កើតនៅខាងក្រៅ function គឺជា **global** ហើយអាចអានបាននៅក្នុង function៖
+
+<TryIt lang="python">
+
+```python
+rate = 4100   # global
+
+def to_riel(usd):
+    return usd * rate   # ការអាន global គឺមិនអីទេ
+
+print(to_riel(2))       # 8200
+```
+
+</TryIt>
+
+<Callout type="warn">
+  គួរបញ្ជូនតម្លៃចូលជា parameter ហើយយកលទ្ធផលដោយប្រើ `return` ជាជាងការកែប្រែ global variable នៅក្នុង function។ វាធ្វើឱ្យកូដរបស់អ្នកងាយយល់ជាង។
+</Callout>
+
+## ឧទាហរណ៍៖ function គណនានិទ្ទេស
+
+<TryIt lang="python">
+
+```python
+def get_grade(score):
+    """Turn a score (0-100) into a letter grade."""
+    if score >= 80:
+        return "A"
+    elif score >= 65:
+        return "B"
+    elif score >= 50:
+        return "C"
+    return "F"
+
+for s in [92, 70, 55, 30]:
+    print(s, get_grade(s))
+```
+
+</TryIt>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ function ដែលគ្មាន return ផ្តល់អ្វីមកវិញ?"}
+  options={['0', 'string ទទេ', 'កំហុស (error)', 'None']}
+  answer={3}
+>
+  Function ដែលគ្មាន `return` ផ្តល់ `None` មកវិញ។
+</Quiz>
+
+<Quiz
+  question={"បើមាន def greet(name, greeting=\"Hello\") តើ greet(\"Dara\") បង្ហាញអ្វី?"}
+  options={['Hello, Dara!', 'Dara, Hello!', 'កំហុស៖ ខ្វះ greeting', ', Dara!']}
+  answer={0}
+>
+  `greeting` មានតម្លៃលំនាំដើម `"Hello"` ដូច្នេះអ្នកហៅអាចរំលងវាបាន។
+</Quiz>
+
+បន្ទាប់៖ [List និង Dict](/km/docs/python/lists-and-dicts)។

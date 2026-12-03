@@ -1,0 +1,227 @@
+---
+title: Form
+description: ប្រមូលព័ត៌មានពីអ្នកប្រើ ដោយប្រើ input, label, ម៉ឺនុយជ្រើសរើស និងប៊ូតុង។
+icon: TextCursorInput
+---
+
+Form (ទម្រង់បែបបទ) អនុញ្ញាតឱ្យអ្នកប្រើផ្ញើព័ត៌មាន៖ ការចុះឈ្មោះ ការស្វែងរក មតិយោបល់ ការបញ្ជាទិញ។
+
+## Element form
+
+<TryIt lang="html">
+
+```html
+<form action="/signup" method="post">
+  <!-- input ដាក់នៅទីនេះ -->
+</form>
+```
+
+</TryIt>
+
+- `action` គឺជា URL ដែលទទួលទិន្នន័យ។
+- `method` គឺ `get` (ទិន្នន័យនៅក្នុង URL ល្អសម្រាប់ការស្វែងរក) ឬ `post` (ទិន្នន័យលាក់នៅក្នុង request ល្អសម្រាប់ពាក្យសម្ងាត់ និងការចុះឈ្មោះ)។
+
+<Callout type="info">
+  HTML គ្រាន់តែបង្កើត form ប៉ុណ្ណោះ។ ការរក្សាទុកទិន្នន័យត្រូវការ server (ឧទាហរណ៍ ជាមួយ Node.js, PHP ឬ Python)។ សម្រាប់ពេលនេះ សូមផ្តោតលើរចនាសម្ព័ន្ធសិន។
+</Callout>
+
+## Input និង label
+
+<TryIt lang="html">
+
+```html
+<label for="name">Your name</label>
+<input type="text" id="name" name="name">
+```
+
+</TryIt>
+
+- `<label>` ពិពណ៌នាអំពី input។ `for` របស់វាត្រូវតែដូចគ្នានឹង `id` របស់ input។
+- `name` គឺជាឈ្មោះ (key) ដែលប្រើនៅពេលផ្ញើទិន្នន័យ។
+
+ការចុចលើ label នឹងផ្តោតទៅលើ input របស់វា ហើយ screen reader អាន label នោះឮៗ។
+
+អ្នកក៏អាចរុំ input នៅក្នុង label បានដែរ៖
+
+<TryIt lang="html">
+
+```html
+<label>
+  Your name
+  <input type="text" name="name">
+</label>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  input នីមួយៗត្រូវការ label។ `placeholder` **មិនមែន**ជាការជំនួស label ទេ ព្រោះវាបាត់ទៅវិញនៅពេលអ្នកប្រើចាប់ផ្តើមវាយ។
+</Callout>
+
+## ប្រភេទ input
+
+attribute `type` ផ្លាស់ប្តូររូបរាង និងឥរិយាបថរបស់ input។
+
+<TryIt lang="html">
+
+```html
+<input type="text" name="username">
+<input type="email" name="email">
+<input type="password" name="password">
+<input type="number" name="age" min="1" max="120">
+<input type="tel" name="phone">
+<input type="date" name="birthday">
+<input type="color" name="favorite">
+<input type="range" name="volume" min="0" max="10">
+<input type="file" name="photo">
+<input type="search" name="q">
+```
+
+</TryIt>
+
+នៅលើទូរស័ព្ទ `email`, `tel` និង `number` ក៏បង្ហាញក្តារចុចដែលត្រូវគ្នាផងដែរ។
+
+### Checkbox និង radio button
+
+Checkbox អនុញ្ញាតឱ្យជ្រើស **ច្រើន**។ Radio button អនុញ្ញាតឱ្យជ្រើសតែ **មួយ** ក្នុងមួយក្រុម (`name` ដូចគ្នា)។
+
+<TryIt lang="html">
+
+```html
+<p>Skills:</p>
+<label><input type="checkbox" name="skills" value="html"> HTML</label>
+<label><input type="checkbox" name="skills" value="css"> CSS</label>
+
+<p>Level:</p>
+<label><input type="radio" name="level" value="beginner" checked> Beginner</label>
+<label><input type="radio" name="level" value="advanced"> Advanced</label>
+```
+
+</TryIt>
+
+## ម៉ឺនុយជ្រើសរើស (select)
+
+<TryIt lang="html">
+
+```html
+<label for="province">Province</label>
+<select id="province" name="province">
+  <option value="">-- Choose --</option>
+  <option value="pp">Phnom Penh</option>
+  <option value="sr">Siem Reap</option>
+  <option value="bb">Battambang</option>
+</select>
+```
+
+</TryIt>
+
+## Textarea
+
+សម្រាប់អត្ថបទវែង ដែលមានច្រើនបន្ទាត់៖
+
+<TryIt lang="html">
+
+```html
+<label for="message">Message</label>
+<textarea id="message" name="message" rows="5" cols="40"></textarea>
+```
+
+</TryIt>
+
+## ប៊ូតុង (button)
+
+<TryIt lang="html">
+
+```html
+<button type="submit">Send</button>
+<button type="reset">Clear</button>
+<button type="button">Just a button</button>
+```
+
+</TryIt>
+
+ប៊ូតុង `submit` ផ្ញើ form។ ប្រភេទ `button` មិនធ្វើអ្វីទេ រហូតដល់អ្នកបន្ថែម JavaScript។
+
+## ការផ្ទៀងផ្ទាត់ (validation)
+
+Browser អាចពិនិត្យ input មុនពេលផ្ញើ ដោយមិនចាំបាច់មាន JavaScript៖
+
+<TryIt lang="html">
+
+```html
+<input type="email" name="email" required>
+<input type="text" name="code" minlength="4" maxlength="8">
+<input type="text" name="zip" pattern="[0-9]{5}" title="5 digits">
+<input type="text" name="nickname" placeholder="e.g. Dara">
+```
+
+</TryIt>
+
+| Attribute                 | តួនាទី                                     |
+| ------------------------- | ------------------------------------------ |
+| `required`                | វាលនេះមិនអាចទុកទទេបានទេ។                    |
+| `minlength` / `maxlength` | កំណត់ចំនួនតួអក្សរ។                          |
+| `min` / `max`             | កំណត់ដែនកំណត់លេខ និងកាលបរិច្ឆេទ។              |
+| `pattern`                 | ត្រូវតែត្រូវនឹង regular expression មួយ។       |
+| `placeholder`             | អត្ថបទណែនាំពណ៌ប្រផេះនៅក្នុងវាល។               |
+
+## ឧទាហរណ៍ពេញលេញ
+
+<TryIt lang="html">
+
+```html
+<form action="/register" method="post">
+  <fieldset>
+    <legend>Register</legend>
+
+    <label for="fullname">Full name</label>
+    <input type="text" id="fullname" name="fullname" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="course">Course</label>
+    <select id="course" name="course">
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="js">JavaScript</option>
+    </select>
+
+    <label for="note">Note</label>
+    <textarea id="note" name="note" rows="4"></textarea>
+
+    <label>
+      <input type="checkbox" name="agree" required>
+      I agree to the rules
+    </label>
+
+    <button type="submit">Register</button>
+  </fieldset>
+</form>
+```
+
+</TryIt>
+
+`<fieldset>` ដាក់វាលដែលពាក់ព័ន្ធគ្នាជាក្រុម ហើយ `<legend>` ផ្តល់ចំណងជើងដល់ក្រុមនោះ។
+
+<Callout title="គន្លឹះ">
+  ការផ្ទៀងផ្ទាត់ដោយ browser មានប្រយោជន៍សម្រាប់អ្នកប្រើ ប៉ុន្តែវាមិនមែនជាសុវត្ថិភាពទេ។ Server ត្រូវតែពិនិត្យទិន្នន័យម្តងទៀតជានិច្ច។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើភ្ជាប់ <label> ទៅនឹង <input> របស់វាដោយរបៀបណា?"}
+  options={['for របស់ label ដូចនឹង id របស់ input', 'name របស់ label ដូចនឹង name របស់ input', 'បន្ថែម placeholder ទៅ input', 'id របស់ label ដូចនឹង for របស់ input']}
+  answer={0}
+>
+  Attribute `for` របស់ `<label>` ត្រូវតែដូចនឹង `id` របស់ input។ `placeholder` មិនអាចជំនួស label បានទេ។
+</Quiz>
+
+<Quiz
+  question={"តើអ្វីដែលដាក់ប៊ូតុង radio ច្រើននៅក្នុងក្រុមតែមួយ ដើម្បីឱ្យអាចជ្រើសបានតែមួយ?"}
+  options={['value ដូចគ្នា', 'id ដូចគ្នា', 'នៅក្នុង <label> តែមួយ', 'name ដូចគ្នា']}
+  answer={3}
+>
+  ប៊ូតុង radio ដែលមាន `name` ដូចគ្នាបង្កើតបានជាក្រុមមួយ។ ផ្ទុយទៅវិញ checkbox អនុញ្ញាតឱ្យជ្រើសបានច្រើន។
+</Quiz>

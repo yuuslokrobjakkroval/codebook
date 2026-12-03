@@ -1,0 +1,189 @@
+---
+title: JS Output
+description: Show results with innerHTML, document.write, window.alert, console.log and window.print.
+icon: Terminal
+---
+
+JavaScript has no single "print" command. Instead, there are several ways to show data:
+
+| Method | Shows output |
+|---|---|
+| `innerHTML` | Inside an HTML element |
+| `document.write()` | Directly into the HTML document |
+| `window.alert()` | In a pop-up alert box |
+| `console.log()` | In the browser console |
+| `window.print()` | Opens the print dialog for the page |
+
+## Using innerHTML
+
+To show data inside an element, find it with `document.getElementById(id)` and set its `innerHTML` property.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Shopping total</h2>
+<p id="demo"></p>
+
+<script>
+let total = 2500 + 3000;
+document.getElementById("demo").innerHTML = "Total: " + total + " riel";
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Changing `innerHTML` is the most common way to show results on a page. If you only need plain text (no HTML tags), you can also use `textContent`.
+</Callout>
+
+## Using document.write()
+
+`document.write()` writes straight into the page while it is loading. It is handy for quick tests.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>My page</h2>
+
+<script>
+document.write("5 + 6 = " + (5 + 6));
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+But if you call `document.write()` **after** the page has loaded, it erases the whole page:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>My page</h2>
+<p>Click the button and everything disappears.</p>
+
+<button onclick="document.write('Oops! The page is gone.')">Try it</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Avoid document.write()">
+  `document.write()` deletes existing content when used after loading, slows pages down, and is blocked in some situations. Use it only for testing. In real code, use `innerHTML` or other [DOM methods](/en/docs/javascript/dom-methods).
+</Callout>
+
+## Using window.alert()
+
+An alert box shows a message and waits for the user to press OK.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<button onclick="window.alert('Welcome to Siem Reap!')">Say hello</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+The `window` object is the global object in the browser, so you can skip the word `window`. `alert("Hi")` is the same as `window.alert("Hi")`.
+
+<Callout type="info">
+  Alerts block the whole page until they are closed. They are fine for learning, but annoying for real users.
+</Callout>
+
+## Using console.log()
+
+`console.log()` writes to the browser console (press `F12`, then open **Console**). It is the main tool for **debugging**: checking what your code is doing. In this course, JavaScript examples show the console output under the code.
+
+<TryIt lang="js">
+
+```js
+let name = "Vanna";
+let age = 19;
+
+console.log(name);              // Vanna
+console.log("Age:", age);       // Age: 19
+console.log(5 + 6);             // 11
+console.log(name, "is", age);   // Vanna is 19
+```
+
+</TryIt>
+
+The console has a few more helpers:
+
+<TryIt lang="js">
+
+```js
+console.warn("Low battery");        // a warning
+console.error("Something broke");   // an error message
+console.table([
+  { name: "Dara", city: "Kampot" },
+  { name: "Sokha", city: "Takeo" }
+]);
+```
+
+</TryIt>
+
+## JavaScript print
+
+JavaScript cannot talk to your printer directly. The only "print" it has is `window.print()`, which opens the browser's print dialog for the current page.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Receipt</h2>
+<p>Iced coffee: 6000 riel</p>
+
+<button onclick="window.print()">Print this page</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which method should you use to check values while debugging?"}
+  options={['document.write()', 'console.log()', 'window.print()', 'innerHTML']}
+  answer={1}
+>
+  `console.log()` writes to the console without changing the page, which makes it perfect for debugging.
+</Quiz>
+
+<Quiz
+  question={"What happens when document.write() runs after the page has finished loading?"}
+  options={['It adds text to the end of the page', 'Nothing happens', 'It opens a pop-up', 'It replaces the whole page']}
+  answer={3}
+>
+  After loading, `document.write()` overwrites the entire document. That is why you should avoid it.
+</Quiz>

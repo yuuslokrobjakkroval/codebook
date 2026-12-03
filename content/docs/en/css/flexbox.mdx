@@ -1,0 +1,439 @@
+---
+title: CSS Flexbox
+description: Arrange items in a row or column with flexible sizes and spacing.
+icon: Columns3
+---
+
+Flexbox (the Flexible Box Layout) lines up items in **one direction**: a row or a column. It makes it easy to space items, align them, and let them grow or shrink to fit. It is perfect for navigation bars, toolbars, card rows, and centering.
+
+## Flex container and flex items
+
+Set `display: flex` on the **parent**. The parent becomes a **flex container**, and its direct children become **flex items**:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container {
+    display: flex;
+    background-color: steelblue;
+    padding: 8px;
+  }
+  .container div {
+    background-color: lightblue;
+    margin: 6px;
+    padding: 20px;
+    font-size: 24px;
+  }
+</style>
+
+<div class="container">
+  <div>1</div>
+  <div>2</div>
+  <div>3</div>
+</div>
+```
+
+</TryIt>
+
+Flexbox has two axes:
+
+- The **main axis** follows `flex-direction` (left to right by default).
+- The **cross axis** is perpendicular to it (top to bottom by default).
+
+## Container properties
+
+| Property | Description |
+|---|---|
+| `flex-direction` | Direction of the main axis: `row`, `row-reverse`, `column`, `column-reverse` |
+| `flex-wrap` | Whether items move to a new line: `nowrap`, `wrap`, `wrap-reverse` |
+| `flex-flow` | Shorthand for `flex-direction` and `flex-wrap` |
+| `justify-content` | Aligns items on the main axis |
+| `align-items` | Aligns items on the cross axis |
+| `align-content` | Aligns the lines when there are several (with `wrap`) |
+| `gap` | Space between items |
+
+## flex-direction
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container {
+    display: flex;
+    flex-direction: column;
+    background-color: steelblue;
+    padding: 8px;
+  }
+  .reverse { flex-direction: row-reverse; }
+  .container div {
+    background-color: lightblue;
+    margin: 6px;
+    padding: 12px;
+  }
+</style>
+
+<div class="container">
+  <div>1</div>
+  <div>2</div>
+  <div>3</div>
+</div>
+<br />
+<div class="container reverse">
+  <div>1</div>
+  <div>2</div>
+  <div>3</div>
+</div>
+```
+
+</TryIt>
+
+## flex-wrap and flex-flow
+
+By default (`nowrap`), all items squeeze onto one line. `flex-wrap: wrap` lets them move to the next line when there is no room:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    background-color: steelblue;
+    padding: 8px;
+  }
+  .container div {
+    width: 120px;
+    background-color: lightblue;
+    margin: 6px;
+    padding: 12px;
+  }
+</style>
+
+<div class="container">
+  <div>1</div><div>2</div><div>3</div><div>4</div>
+  <div>5</div><div>6</div><div>7</div><div>8</div>
+</div>
+```
+
+</TryIt>
+
+`flex-flow` is a shorthand: `flex-flow: row wrap;` is the same as `flex-direction: row;` plus `flex-wrap: wrap;`.
+
+## justify-content (main axis)
+
+| Value | Description |
+|---|---|
+| `flex-start` | Items at the start (default) |
+| `flex-end` | Items at the end |
+| `center` | Items in the center |
+| `space-between` | First and last item at the edges, equal space between |
+| `space-around` | Equal space around each item |
+| `space-evenly` | Exactly equal space everywhere |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .row {
+    display: flex;
+    background-color: steelblue;
+    margin-bottom: 8px;
+    padding: 4px;
+  }
+  .row div {
+    background-color: lightblue;
+    padding: 8px 14px;
+  }
+  .a { justify-content: center; }
+  .b { justify-content: space-between; }
+  .c { justify-content: space-evenly; }
+</style>
+
+<div class="row a"><div>1</div><div>2</div><div>3</div></div>
+<div class="row b"><div>1</div><div>2</div><div>3</div></div>
+<div class="row c"><div>1</div><div>2</div><div>3</div></div>
+```
+
+</TryIt>
+
+## align-items (cross axis)
+
+| Value | Description |
+|---|---|
+| `stretch` | Items fill the container's height (default) |
+| `flex-start` | Items at the top |
+| `flex-end` | Items at the bottom |
+| `center` | Items in the middle |
+| `baseline` | Items line up by their text baseline |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container {
+    display: flex;
+    height: 140px;
+    align-items: center;
+    background-color: steelblue;
+  }
+  .container div {
+    background-color: lightblue;
+    margin: 6px;
+    padding: 12px;
+  }
+  .container .tall { padding: 30px 12px; }
+</style>
+
+<div class="container">
+  <div>1</div>
+  <div class="tall">2</div>
+  <div>3</div>
+</div>
+```
+
+</TryIt>
+
+## align-content
+
+`align-content` spaces the **lines** of a wrapping container. It has no effect when all items fit on one line. It takes the same values as `justify-content`, plus `stretch`:
+
+```css
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  height: 300px;
+  align-content: space-between;
+}
+```
+
+## gap
+
+`gap` adds space **between** items only, never at the outer edges. Use one value, or two values for rows and columns:
+
+```css
+.container {
+  display: flex;
+  gap: 16px;          /* rows and columns */
+  gap: 10px 20px;     /* row-gap column-gap */
+}
+```
+
+<Callout type="warn">
+  `justify-content` always works on the **main axis**. With `flex-direction: column`, that axis is vertical, so `justify-content` moves items up and down and `align-items` moves them left and right.
+</Callout>
+
+## Item properties
+
+| Property | Description | Default |
+|---|---|---|
+| `order` | Changes the visual order of an item | `0` |
+| `flex-grow` | How much the item grows to fill free space | `0` |
+| `flex-shrink` | How much the item shrinks when space is short | `1` |
+| `flex-basis` | The starting size before growing or shrinking | `auto` |
+| `flex` | Shorthand for grow, shrink and basis | `0 1 auto` |
+| `align-self` | Overrides `align-items` for one item | `auto` |
+
+## order
+
+Items with a lower `order` come first. Items with the same order keep their HTML order:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container { display: flex; gap: 6px; }
+  .container div { background-color: lightblue; padding: 14px; }
+  .first { order: -1; background-color: gold !important; }
+</style>
+
+<div class="container">
+  <div>1</div>
+  <div>2</div>
+  <div class="first">3 (order: -1)</div>
+</div>
+```
+
+</TryIt>
+
+## flex-grow, flex-shrink and flex-basis
+
+- `flex-grow: 1` lets an item take a share of the free space. An item with `flex-grow: 2` gets twice as much free space as one with `1`.
+- `flex-shrink: 0` stops an item from shrinking.
+- `flex-basis: 200px` sets the starting width (in a row) before growing or shrinking.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container { display: flex; gap: 6px; background-color: steelblue; padding: 6px; }
+  .container div { background-color: lightblue; padding: 14px; }
+  .g1 { flex-grow: 1; }
+  .g2 { flex-grow: 2; }
+  .fixed { flex-basis: 100px; flex-shrink: 0; }
+</style>
+
+<div class="container">
+  <div class="fixed">100px</div>
+  <div class="g1">grow 1</div>
+  <div class="g2">grow 2</div>
+</div>
+```
+
+</TryIt>
+
+## The flex shorthand
+
+| Shorthand | Means |
+|---|---|
+| `flex: 1` | `1 1 0`: grow and share space equally |
+| `flex: auto` | `1 1 auto`: grow, based on content size |
+| `flex: none` | `0 0 auto`: never grow or shrink |
+| `flex: 1 1 200px` | Start at 200px, then grow or shrink |
+
+<Callout>
+  `flex: 1` on every item gives you equal columns. It is one of the most useful lines in CSS.
+</Callout>
+
+## align-self
+
+`align-self` aligns a single item on the cross axis, overriding the container's `align-items`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container {
+    display: flex;
+    height: 140px;
+    align-items: flex-start;
+    background-color: steelblue;
+  }
+  .container div { background-color: lightblue; margin: 6px; padding: 12px; }
+  .bottom { align-self: flex-end; }
+  .middle { align-self: center; }
+</style>
+
+<div class="container">
+  <div>start</div>
+  <div class="middle">center</div>
+  <div class="bottom">end</div>
+</div>
+```
+
+</TryIt>
+
+## Example: perfect centering
+
+Two lines center anything, horizontally and vertically:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center {
+    display: flex;
+    justify-content: center;   /* horizontal */
+    align-items: center;       /* vertical */
+    height: 200px;
+    background-color: #eef;
+  }
+  .center p {
+    padding: 20px;
+    background-color: steelblue;
+    color: white;
+  }
+</style>
+
+<div class="center">
+  <p>I am in the middle!</p>
+</div>
+```
+
+</TryIt>
+
+## Example: navigation bar
+
+<TryIt lang="html">
+
+```html
+<style>
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #333;
+    font-family: sans-serif;
+  }
+  .navbar a { color: white; text-decoration: none; }
+  .logo { font-weight: bold; }
+  .links { display: flex; gap: 16px; }
+</style>
+
+<nav class="navbar">
+  <a href="#" class="logo">Angkor Tours</a>
+  <div class="links">
+    <a href="#">Home</a>
+    <a href="#">Trips</a>
+    <a href="#">Contact</a>
+  </div>
+</nav>
+```
+
+</TryIt>
+
+## Example: responsive flex layout
+
+With `flex-wrap` and `flex: 1 1 200px`, cards sit side by side on wide screens and stack on narrow ones, with no media query at all. A [media query](/en/docs/css/media-queries) can still change the direction for small screens:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .card {
+    flex: 1 1 200px;
+    padding: 16px;
+    background-color: lightblue;
+    border-radius: 8px;
+    font-family: sans-serif;
+  }
+  @media (max-width: 500px) {
+    .cards { flex-direction: column; }
+  }
+</style>
+
+<div class="cards">
+  <div class="card">Phnom Penh</div>
+  <div class="card">Siem Reap</div>
+  <div class="card">Battambang</div>
+  <div class="card">Kampot</div>
+</div>
+```
+
+</TryIt>
+
+For two-dimensional layouts (rows **and** columns at once), use [CSS Grid](/en/docs/css/grid).
+
+## Exercise
+
+<Quiz
+  question={"With display: flex and the default flex-direction: row, which property spaces items along the main (horizontal) axis?"}
+  options={['align-items', 'flex-wrap', 'flex-direction', 'justify-content']}
+  answer={3}
+>
+  `justify-content` works on the main axis, and `align-items` works on the cross axis. With `flex-direction: column` the two swap direction.
+</Quiz>
+
+<Quiz
+  question={"Which item property lets an item take up the free space in the container?"}
+  options={['flex-grow', 'order', 'align-self', 'flex-wrap']}
+  answer={0}
+>
+  `flex-grow: 1` lets the item grow to fill free space. `flex: 1` does the same as a shorthand.
+</Quiz>

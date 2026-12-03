@@ -1,0 +1,139 @@
+---
+title: Pull requests
+description: Propose changes on a branch, get them reviewed, and merge them into main.
+icon: GitPullRequest
+---
+
+A **pull request** (PR) asks for your branch to be merged into another branch, usually `main`. It shows the changes, lets teammates review and comment, runs automated checks, and keeps a record of why the change was made.
+
+## The pull request workflow
+
+<Steps>
+  <Step>
+    Start from an up-to-date `main` and create a branch:
+
+    ```bash
+    git switch main
+    git pull
+    git switch -c feature/menu-prices
+    ```
+  </Step>
+  <Step>
+    Make changes and commit them:
+
+    ```bash
+    git add menu.html
+    git commit -m "Show menu prices in riel and dollars"
+    ```
+  </Step>
+  <Step>
+    Push the branch to GitHub:
+
+    ```bash
+    git push -u origin feature/menu-prices
+    ```
+  </Step>
+  <Step>
+    Open GitHub. A yellow banner shows **Compare & pull request**. Click it, choose `main` as the base branch, write a title and description, and click **Create pull request**.
+  </Step>
+</Steps>
+
+You can keep pushing new commits to the same branch. The pull request updates automatically.
+
+<Callout>
+  Not ready for review yet? Choose **Create draft pull request**. Click **Ready for review** when you are done.
+</Callout>
+
+## Write a good description
+
+A clear description makes the review faster. Answer three questions: what changed, why, and how to test it.
+
+```text
+## What
+Show menu prices in both riel and US dollars.
+
+## Why
+Customers in Siem Reap asked for dollar prices.
+
+## How to test
+1. Open menu.html
+2. Check that each item shows "10,000 ៛ / $2.50"
+
+Closes #12
+```
+
+Tips:
+
+- Keep pull requests small. One feature or fix per PR.
+- Use a short title in the imperative mood: "Add dollar prices", not "Added stuff".
+- Add screenshots for visual changes.
+
+## Reviews and requested changes
+
+Reviewers open the **Files changed** tab, comment on lines, and then submit one of:
+
+| Review result | Meaning |
+|---|---|
+| **Comment** | General feedback, no decision |
+| **Approve** | The change is good to merge |
+| **Request changes** | Something must be fixed before merging |
+
+To answer requested changes, commit the fixes on the same branch and push:
+
+```bash
+git add menu.html
+git commit -m "Format dollar prices with two decimals"
+git push
+```
+
+Reply to each comment or click **Resolve conversation** when it is fixed. Then click the re-request review icon next to the reviewer's name.
+
+## Merge options
+
+When the PR is approved and checks pass, click the merge button. GitHub offers three methods:
+
+| Option | What happens | History looks like |
+|---|---|---|
+| **Create a merge commit** | All commits are kept, plus one merge commit | Full detail, with a branch shape |
+| **Squash and merge** | All commits are combined into one commit on `main` | One clean commit per PR |
+| **Rebase and merge** | Commits are replayed on top of `main`, no merge commit | Straight line, every commit kept |
+
+After merging, delete the branch on GitHub (there is a button), then clean up locally:
+
+```bash
+git switch main
+git pull
+git branch -d feature/menu-prices
+```
+
+See [Merge, rebase, and cherry-pick](/en/docs/git/merge-rebase-cherry-pick) for how these work in Git itself.
+
+## Link and close issues
+
+Write a keyword and an issue number in the PR description, and GitHub closes the issue automatically when the PR is merged into the default branch:
+
+```text
+Closes #12
+Fixes #15
+Resolves #20
+```
+
+Writing just `#12` (without a keyword) only links to the issue. It does not close it. See [Issues](/en/docs/git/issues).
+
+## Exercise
+
+<Quiz
+  question={"Which merge option combines all the commits of a pull request into a single commit on main?"}
+  options={['Create a merge commit', 'Rebase and merge', 'Fast-forward', 'Squash and merge']}
+  answer={3}
+>
+  **Squash and merge** turns the whole PR into one commit. The other options keep each commit.
+</Quiz>
+
+<Quiz
+  question={"A reviewer requested changes on your pull request. What should you do?"}
+  options={['Commit the fixes on the same branch and push', 'Close the PR and open a new one', 'Merge it anyway', 'Delete the branch']}
+  answer={0}
+>
+  New commits pushed to the same branch appear in the existing pull request automatically.
+</Quiz>

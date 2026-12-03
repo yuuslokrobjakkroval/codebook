@@ -1,0 +1,169 @@
+---
+title: Spread and Rest
+description: Use the three dots (...) to expand arrays and objects, or to collect many values into one.
+icon: Layers
+---
+
+JavaScript uses three dots `...` for two related jobs:
+
+- **Spread** expands an array or object into separate values.
+- **Rest** collects many separate values into one array or object.
+
+The rule of thumb: on the **right** side or in a function call, `...` spreads. In a parameter list or on the **left** side of destructuring, `...` collects (rest).
+
+## Spread with arrays
+
+Spread copies the items of an array into a new array.
+
+<TryIt lang="js">
+
+```js
+const fruits = ["mango", "banana"];
+
+// Copy an array
+const copy = [...fruits];
+copy.push("durian");
+
+console.log(fruits);  // ["mango", "banana"] (unchanged)
+console.log(copy);    // ["mango", "banana", "durian"]
+
+// Merge arrays
+const veggies = ["morning glory", "cucumber"];
+const market = [...fruits, ...veggies, "rice"];
+console.log(market);
+```
+
+</TryIt>
+
+Spread also turns a string into an array of characters: `[..."Khmer"]`.
+
+## Spread with objects
+
+Spread copies the properties of an object. When two objects have the same property, the **last one wins**.
+
+<TryIt lang="js">
+
+```js
+const user = { name: "Dara", city: "Phnom Penh" };
+
+// Copy
+const clone = { ...user };
+
+// Merge and override
+const updated = { ...user, city: "Kampot", age: 30 };
+
+console.log(clone);    // { name: "Dara", city: "Phnom Penh" }
+console.log(updated);  // { name: "Dara", city: "Kampot", age: 30 }
+
+// Defaults pattern
+const defaults = { theme: "light", lang: "en" };
+const chosen = { lang: "km" };
+console.log({ ...defaults, ...chosen });  // { theme: "light", lang: "km" }
+```
+
+</TryIt>
+
+<Callout type="warn" title="Shallow copy">
+  Spread makes a **shallow** copy. Nested arrays and objects are still shared between the original and the copy. Use `structuredClone(obj)` for a deep copy.
+</Callout>
+
+## Spread into function calls
+
+Spread passes array items as separate arguments.
+
+<TryIt lang="js">
+
+```js
+const prices = [2.5, 1.25, 4, 0.75];
+
+console.log(Math.max(...prices));  // 4
+console.log(Math.min(...prices));  // 0.75
+
+function greet(first, last) {
+  return `Hello, ${first} ${last}!`;
+}
+const parts = ["Sok", "Vanna"];
+console.log(greet(...parts));  // Hello, Sok Vanna!
+```
+
+</TryIt>
+
+## Rest parameters
+
+In a function definition, `...name` collects all remaining arguments into a real array.
+
+<TryIt lang="js">
+
+```js
+function total(...amounts) {
+  let sum = 0;
+  for (const n of amounts) {
+    sum += n;
+  }
+  return sum;
+}
+
+console.log(total(1000, 2000));        // 3000
+console.log(total(500, 500, 500, 500)); // 2000
+console.log(total());                  // 0
+
+// Rest after normal parameters
+function order(customer, ...items) {
+  console.log(customer, "ordered", items.length, "items:", items);
+}
+order("Sokha", "noodles", "tea", "fried rice");
+```
+
+</TryIt>
+
+<Callout title="Rule">
+  The rest parameter must be the **last** parameter. `function f(...a, b)` is a syntax error.
+</Callout>
+
+## Rest in destructuring
+
+Rest also works in [destructuring](/en/docs/javascript/destructuring) to grab "everything else".
+
+<TryIt lang="js">
+
+```js
+const [winner, ...others] = ["Dara", "Sokha", "Vanna", "Bopha"];
+console.log(winner);  // Dara
+console.log(others);  // ["Sokha", "Vanna", "Bopha"]
+
+const student = { id: 7, name: "Srey", password: "secret" };
+const { password, ...safe } = student;
+console.log(safe);    // { id: 7, name: "Srey" }
+```
+
+</TryIt>
+
+The second example is a handy way to remove a property without changing the original object.
+
+## Spread vs rest
+
+| Where | Name | What it does |
+|---|---|---|
+| Array literal `[...a]` | Spread | Expands items into a new array |
+| Object literal `{ ...o }` | Spread | Copies properties into a new object |
+| Function call `f(...a)` | Spread | Passes items as separate arguments |
+| Parameters `function f(...args)` | Rest | Collects arguments into an array |
+| Destructuring `const [x, ...more] = a` | Rest | Collects remaining items |
+
+## Exercise
+
+<Quiz
+  question={"What is the result of [...[1, 2], ...[3]]?"}
+  options={['[[1, 2], [3]]', '[1, 2, 3]', '[1, 2, [3]]', '6']}
+  answer={1}
+>
+  Spread expands each array, so the items are placed side by side in one new array: `[1, 2, 3]`.
+</Quiz>
+
+<Quiz
+  question={"In function f(a, ...b) {}, what is b when you call f(1, 2, 3)?"}
+  options={['2', '[1, 2, 3]', '3', '[2, 3]']}
+  answer={3}
+>
+  `a` takes the first argument, and the rest parameter `b` collects the remaining ones into an array: `[2, 3]`.
+</Quiz>

@@ -1,0 +1,163 @@
+---
+title: លក្ខខណ្ឌ
+description: ធ្វើការសម្រេចចិត្តក្នុងកម្មវិធីរបស់អ្នកជាមួយ if, elif និង else។
+icon: Split
+---
+
+លក្ខខណ្ឌ (condition) អនុញ្ញាតឱ្យកម្មវិធីរបស់អ្នកជ្រើសរើសថាត្រូវធ្វើអ្វី ដោយផ្អែកលើតម្លៃដែលជា `True` ឬ `False`។
+
+## សញ្ញាប្រមាណវិធីប្រៀបធៀប
+
+<TryIt lang="python">
+
+```python
+x = 10
+print(x == 10)   # True   ស្មើ
+print(x != 5)    # True   មិនស្មើ
+print(x > 3)     # True   ធំជាង
+print(x < 3)     # False  តូចជាង
+print(x >= 10)   # True   ធំជាង ឬស្មើ
+print(x <= 9)    # False  តូចជាង ឬស្មើ
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `=` ផ្តល់តម្លៃ។ `==` ប្រៀបធៀបតម្លៃពីរ។ ការច្រឡំវាជាកំហុសដែលកើតឡើងញឹកញាប់បំផុត។
+</Callout>
+
+## if, elif, else
+
+<TryIt lang="python">
+
+```python
+score = 75
+
+if score >= 80:
+    print("Grade A")
+elif score >= 65:
+    print("Grade B")
+elif score >= 50:
+    print("Grade C")
+else:
+    print("Fail")
+```
+
+</TryIt>
+
+- `if` ពិនិត្យលក្ខខណ្ឌទីមួយ។
+- `elif` ("else if") ត្រូវបានពិនិត្យតែនៅពេលលក្ខខណ្ឌខាងលើជា `False` ប៉ុណ្ណោះ។ អ្នកអាចមានច្រើន។
+- `else` ដំណើរការនៅពេលគ្មានលក្ខខណ្ឌខាងលើណាមួយត្រូវ។ វាជាជម្រើស (មិនចាំបាច់)។
+
+មានតែប្លុក**មួយ**ប៉ុណ្ណោះដែលដំណើរការ៖ គឺប្លុកដំបូងដែលលក្ខខណ្ឌរបស់វាជា `True`។
+
+## ច្បាប់ចូលបន្ទាត់ (indentation)
+
+Python ប្រើការចូលបន្ទាត់ (ដកឃ្លានៅដើមបន្ទាត់) ដើម្បីដាក់កូដជាក្រុម។ គ្រប់បន្ទាត់ក្នុងប្លុកមួយត្រូវចូលបន្ទាត់ស្មើគ្នា ជាធម្មតា **4 ដកឃ្លា**។
+
+<TryIt lang="python">
+
+```python
+age = 18
+
+if age >= 18:
+    print("You can vote.")       # នៅក្នុង if
+    print("Remember your ID.")   # នៅក្នុង if
+print("Done.")                   # នៅខាងក្រៅ ដំណើរការជានិច្ច
+```
+
+</TryIt>
+
+<Callout type="error" title="IndentationError">
+  ការភ្លេចសញ្ញា `:` ឬការលាយ tab និងដកឃ្លាបញ្ចូលគ្នា នឹងបង្កកំហុស។ សូមកំណត់ឱ្យកម្មវិធីកែកូដរបស់អ្នកបញ្ចូល 4 ដកឃ្លានៅពេលអ្នកចុច Tab។
+</Callout>
+
+## and, or, not
+
+ផ្សំលក្ខខណ្ឌបញ្ចូលគ្នា៖
+
+<TryIt lang="python">
+
+```python
+age = 25
+has_license = True
+
+if age >= 18 and has_license:
+    print("You can drive.")
+
+day = "Sunday"
+if day == "Saturday" or day == "Sunday":
+    print("Weekend!")
+
+is_raining = False
+if not is_raining:
+    print("Let's go to the market.")
+```
+
+</TryIt>
+
+- `and` – ទាំងពីរត្រូវតែជា `True`។
+- `or` – យ៉ាងហោចណាស់មួយត្រូវតែជា `True`។
+- `not` – ប្តូរ `True` ទៅជា `False` និងផ្ទុយមកវិញ។
+
+## ពិនិត្យអត្ថបទ
+
+<TryIt lang="python">
+
+```python
+city = input("Which city do you live in? ")
+
+if city == "Phnom Penh":
+    print("The capital!")
+elif city in ["Siem Reap", "Battambang", "Kampot"]:
+    print("A lovely province town.")
+else:
+    print(f"{city} sounds nice.")
+```
+
+</TryIt>
+
+ពាក្យគន្លឹះ `in` ពិនិត្យថាតើតម្លៃមួយស្ថិតនៅក្នុង list ឬ string ឬអត់។
+
+## ឧទាហរណ៍៖ ការបញ្ចុះតម្លៃក្នុងហាង
+
+<TryIt lang="python">
+
+```python
+total = float(input("Total in dollars: "))
+is_member = input("Member? (y/n): ") == "y"
+
+if total >= 50 and is_member:
+    discount = 0.10
+elif total >= 50:
+    discount = 0.05
+else:
+    discount = 0
+
+pay = total - total * discount
+print(f"You pay ${pay:.2f}")
+```
+
+</TryIt>
+
+`:.2f` នៅក្នុង f-string បង្ហាញលេខជាមួយខ្ទង់ទសភាគ 2។
+
+## លំហាត់
+
+<Quiz
+  question={"តើ operator មួយណាពិនិត្យថាតម្លៃពីរស្មើគ្នា?"}
+  options={['=', '==', '!=', '=>']}
+  answer={1}
+>
+  `==` ប្រៀបធៀបតម្លៃពីរ។ សញ្ញា `=` តែមួយ ប្រើសម្រាប់ផ្តល់តម្លៃទៅ variable។
+</Quiz>
+
+<Quiz
+  question={"បើ score = 85 ហើយ if / elif ពិនិត្យ score >= 50 មុន បន្ទាប់មក score >= 80 តើមានអ្វីកើតឡើង?"}
+  options={['Block ទាំងពីរដំណើរការ', 'មានតែ block score >= 80 ដំណើរការ', 'គ្មាន block ណាដំណើរការទេ', 'មានតែ block score >= 50 ដំណើរការ']}
+  answer={3}
+>
+  មានតែ block **មួយ** ប៉ុណ្ណោះដែលដំណើរការ៖ គឺ block ដំបូងដែលលក្ខខណ្ឌរបស់វាជា `True`។ ដោយសារ `85 >= 50` ត្រូវបានពិនិត្យមុន block នោះដំណើរការ ហើយ block ផ្សេងទៀតត្រូវរំលង។ សូមដាក់លក្ខខណ្ឌតឹងរ៉ឹងជាងនៅខាងមុខ។
+</Quiz>
+
+បន្ទាប់៖ [Loop](/km/docs/python/loops)។

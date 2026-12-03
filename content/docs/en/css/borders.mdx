@@ -1,0 +1,198 @@
+---
+title: CSS Borders
+description: Draw borders around elements and control their style, width, color and corners.
+icon: Square
+---
+
+The CSS border properties draw a line around an element. You choose the **style**, **width** and **color** of the line, and you can style each side separately.
+
+## border-style
+
+`border-style` is the most important border property. **Without it, no border is shown.**
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { padding: 8px; border-width: 4px; border-color: steelblue; }
+  .dotted { border-style: dotted; }
+  .dashed { border-style: dashed; }
+  .solid  { border-style: solid; }
+  .double { border-style: double; }
+  .groove { border-style: groove; }
+  .ridge  { border-style: ridge; }
+  .inset  { border-style: inset; }
+  .outset { border-style: outset; }
+  .mix    { border-style: dotted dashed solid double; }
+</style>
+
+<p class="dotted">dotted</p>
+<p class="dashed">dashed</p>
+<p class="solid">solid</p>
+<p class="double">double</p>
+<p class="groove">groove</p>
+<p class="ridge">ridge</p>
+<p class="inset">inset</p>
+<p class="outset">outset</p>
+<p class="mix">a mixed border</p>
+```
+
+</TryIt>
+
+| Value | Description |
+|---|---|
+| `none` | No border (default) |
+| `hidden` | A hidden border |
+| `dotted` | A dotted line |
+| `dashed` | A dashed line |
+| `solid` | A solid line |
+| `double` | Two lines |
+| `groove`, `ridge`, `inset`, `outset` | 3D effects that depend on the color |
+
+## border-width
+
+`border-width` sets the thickness. Use a length like `5px` or `0.2em`, or a keyword: `thin`, `medium` or `thick`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { border-style: solid; padding: 8px; }
+  .one { border-width: 5px; }
+  .two { border-width: medium; }
+  .three { border-width: 2px 10px 4px 20px; }
+</style>
+
+<p class="one">5px</p>
+<p class="two">medium</p>
+<p class="three">top 2px, right 10px, bottom 4px, left 20px</p>
+```
+
+</TryIt>
+
+## border-color
+
+`border-color` sets the color, with any color value (name, HEX, RGB, HSL). You can give up to four colors, one per side:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { border-style: solid; border-width: 5px; padding: 8px; }
+  .one { border-color: red; }
+  .two { border-color: #3cb371; }
+  .three { border-color: red green blue yellow; }
+</style>
+
+<p class="one">red</p>
+<p class="two">#3cb371</p>
+<p class="three">red, green, blue, yellow</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  If you don't set `border-color`, the border uses the element's text color.
+</Callout>
+
+## One to four values
+
+`border-style`, `border-width` and `border-color` all accept one to four values. The sides go **clockwise from the top**:
+
+| Values | Example | Meaning |
+|---|---|---|
+| 4 | `dotted solid double dashed` | top, right, bottom, left |
+| 3 | `dotted solid double` | top, left and right, bottom |
+| 2 | `dotted solid` | top and bottom, left and right |
+| 1 | `dotted` | all four sides |
+
+## Individual sides
+
+Each side also has its own properties, like `border-top-style`, `border-right-width` and `border-left-color`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    padding: 8px;
+    border-top-style: dotted;
+    border-right-style: solid;
+    border-bottom-style: dotted;
+    border-left-style: solid;
+  }
+</style>
+
+<p>Different border styles on each side.</p>
+```
+
+</TryIt>
+
+## The border shorthand
+
+The `border` shorthand sets width, style and color in one line. The style is **required**; the others are optional:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    border: 4px solid tomato;
+    padding: 10px;
+  }
+  .note {
+    border-left: 6px solid dodgerblue;
+    background-color: #eef6ff;
+    padding: 10px;
+  }
+</style>
+
+<p class="card">Dara's noodle shop, open every day.</p>
+<p class="note">Tip: a left border is great for notes.</p>
+```
+
+</TryIt>
+
+There are also shorthand properties for each side: `border-top`, `border-right`, `border-bottom` and `border-left`.
+
+## Rounded borders
+
+`border-radius` rounds the corners of a border:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { border: 2px solid teal; padding: 8px; }
+  .r1 { border-radius: 5px; }
+  .r2 { border-radius: 12px; }
+  .r3 { border-radius: 24px; }
+</style>
+
+<p>Normal border</p>
+<p class="r1">Round border</p>
+<p class="r2">Rounder border</p>
+<p class="r3">Roundest border</p>
+```
+
+</TryIt>
+
+You can learn much more in [CSS Rounded Corners](/en/docs/css/rounded-corners).
+
+## Exercise
+
+<Quiz
+  question={"You set border-width: 5px and border-color: red, but no border appears. What is missing?"}
+  options={['border-radius', 'border-style', 'border-side', 'border-display']}
+  answer={1}
+>
+  A border is only drawn when `border-style` is set to something other than `none`.
+</Quiz>
+
+<Quiz
+  question={"What does border-width: 2px 8px; do?"}
+  options={['Top and bottom are 2px, left and right are 8px', 'Top is 2px, all other sides are 8px', 'Left is 2px, right is 8px', 'All sides are between 2px and 8px']}
+  answer={0}
+>
+  With two values, the first is for top and bottom, and the second is for left and right.
+</Quiz>

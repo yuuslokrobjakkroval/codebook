@@ -1,0 +1,66 @@
+---
+title: ដំឡើង និងកំណត់រចនាសម្ព័ន្ធ Git
+description: រៀបចំ Git នៅលើកុំព្យូទ័ររបស់អ្នក។
+icon: Settings
+---
+
+## ពិនិត្យការដំឡើង
+
+ពិនិត្យមើលថា Git ត្រូវបានដំឡើងរួចហើយឬនៅ៖
+
+```bash
+git --version
+```
+
+ប្រសិនបើរកមិនឃើញពាក្យបញ្ជានេះ សូមទាញយក Git ពី [git-scm.com](https://git-scm.com/downloads)។
+
+## កំណត់អត្តសញ្ញាណរបស់អ្នក
+
+កំណត់ឈ្មោះ និងអ៊ីមែលរបស់អ្នកនិពន្ធ (ជាធម្មតាធ្វើតែម្តងគត់ក្នុងកុំព្យូទ័រមួយ)៖
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+## មើលការកំណត់
+
+```bash
+git config --list
+git config user.name
+git config user.email
+```
+
+## ឈ្មោះ branch លំនាំដើម
+
+កំណត់ឈ្មោះ branch ដំបូងលំនាំដើម៖
+
+```bash
+git config --global init.defaultBranch main
+```
+
+## កម្មវិធីកែសម្រួលលំនាំដើម
+
+កំណត់កម្មវិធីកែសម្រួលលំនាំដើម (ឧទាហរណ៍៖ VS Code)៖
+
+```bash
+git config --global core.editor "code --wait"
+```
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាកំណត់ឈ្មោះអ្នកនិពន្ធរបស់អ្នកសម្រាប់គ្រប់ repository នៅលើកុំព្យូទ័រនេះ?"}
+  options={['git config --global user.name "Your Name"', 'git config user.name', 'git config --list', 'git init --name "Your Name"']}
+  answer={0}
+>
+  ជម្រើស `--global` រក្សាទុកការកំណត់សម្រាប់គណនីអ្នកប្រើរបស់អ្នក ដូច្នេះវាអនុវត្តចំពោះគ្រប់ repository នៅលើកុំព្យូទ័រនេះ។
+</Quiz>
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាធ្វើឱ្យ repository ថ្មីចាប់ផ្តើមជាមួយ branch ឈ្មោះ main?"}
+  options={['git branch -m main', 'git config --global core.editor main', 'git switch -c main', 'git config --global init.defaultBranch main']}
+  answer={3}
+>
+  `git config --global init.defaultBranch main` កំណត់ឈ្មោះ branch ដំបូងដែល `git init` បង្កើត។
+</Quiz>

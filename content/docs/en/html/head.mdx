@@ -1,0 +1,187 @@
+---
+title: HTML Head
+description: Learn what goes in the head section, including title, style, link, meta, script and base.
+icon: FileText
+---
+
+The `<head>` element is a container for information about the page (metadata). It sits between `<html>` and `<body>`. Most of its content is not shown on the page, but the browser and search engines use it.
+
+## The head element
+
+These elements can go inside `<head>`:
+
+| Element | Description |
+|---|---|
+| `<title>` | The title of the page, shown in the browser tab |
+| `<style>` | CSS rules for this page |
+| `<link>` | Links to outside resources, like a style sheet or a favicon |
+| `<meta>` | Information like character set, description and viewport |
+| `<script>` | JavaScript code or a link to a JavaScript file |
+| `<base>` | The base URL for all relative URLs on the page |
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dara's Guesthouse</title>
+  <style>
+    body { font-family: sans-serif; background-color: #f5f5f5; }
+  </style>
+</head>
+<body>
+  <h1>Dara's Guesthouse</h1>
+  <p>Rooms from $15 a night in Kampot.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+## The title element
+
+`<title>` is required. It sets the text in the browser tab, the default bookmark name and the headline in search results. See [HTML Page Title](/en/docs/html/page-title).
+
+```html
+<title>Tours in Siem Reap | Angkor Travel</title>
+```
+
+## The style element
+
+`<style>` holds CSS for this page only.
+
+<TryIt lang="html">
+
+```html
+<head>
+  <style>
+    h1 { color: darkred; }
+    p { color: navy; }
+  </style>
+</head>
+<body>
+  <h1>Battambang</h1>
+  <p>A city of old colonial buildings.</p>
+</body>
+```
+
+</TryIt>
+
+## The link element
+
+`<link>` connects the page to an outside file. It is most often used for an external style sheet or a favicon.
+
+```html
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/favicon.ico">
+```
+
+See [HTML CSS](/en/docs/html/css) and [HTML Favicon](/en/docs/html/favicon).
+
+## The meta element
+
+`<meta>` gives information about the page. Here are the most common ones:
+
+```html
+<!-- Character set: lets the page show Khmer, emojis and all languages -->
+<meta charset="UTF-8">
+
+<!-- Description: often shown under the title in search results -->
+<meta name="description" content="Free HTML lessons for beginners in Cambodia">
+
+<!-- Keywords: words related to the page (search engines mostly ignore them today) -->
+<meta name="keywords" content="HTML, CSS, JavaScript, tutorial">
+
+<!-- Author of the page -->
+<meta name="author" content="Sokha Chan">
+
+<!-- Reload the page every 30 seconds -->
+<meta http-equiv="refresh" content="30">
+
+<!-- Viewport: makes the page look right on phones -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+### The viewport
+
+The viewport is the visible area of the page. It is much smaller on a phone than on a computer. Without the viewport `<meta>` tag, phones show a tiny zoomed-out version of the page.
+
+| Part | Meaning |
+|---|---|
+| `width=device-width` | Make the page as wide as the device screen |
+| `initial-scale=1.0` | Start without any zoom |
+
+<Callout title="Tip">
+  Put `<meta charset="UTF-8">` and the viewport tag on every page you make. See [HTML Responsive](/en/docs/html/responsive) and [HTML Charset](/en/docs/html/charset).
+</Callout>
+
+## The script element
+
+`<script>` holds JavaScript. You can put it in the head or the body.
+
+<TryIt lang="html">
+
+```html
+<head>
+  <script>
+    function greet() {
+      document.getElementById("demo").innerHTML = "Welcome to Phnom Penh!";
+    }
+  </script>
+</head>
+<body>
+  <p id="demo">Click the button.</p>
+  <button type="button" onclick="greet()">Greet</button>
+</body>
+```
+
+</TryIt>
+
+See [HTML JavaScript](/en/docs/html/javascript).
+
+## The base element
+
+`<base>` sets the base URL and/or default target for all relative links on the page. A page can have only one `<base>`, and it must come before any element that uses a URL.
+
+<TryIt lang="html">
+
+```html
+<head>
+  <base href="https://www.w3.org/" target="_blank">
+</head>
+<body>
+  <!-- This link goes to https://www.w3.org/standards/ in a new tab -->
+  <a href="standards/">Web standards</a>
+</body>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `<base>` changes every relative link on the page, which can be surprising. Use it only when you really need it.
+</Callout>
+
+## Can I leave out the head?
+
+Browsers will still show a page without `<head>`, `<html>` or `<body>` tags. But you should always write them: it makes the page clearer, valid and easier to maintain. See [HTML Style Guide](/en/docs/html/style-guide).
+
+## Exercise
+
+<Quiz
+  question={"Which meta tag makes a page display correctly on mobile phones?"}
+  options={['<meta charset="UTF-8">', '<meta name="author">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">', '<meta name="keywords">']}
+  answer={2}
+>
+  The viewport tag tells the browser to use the device's real screen width.
+</Quiz>
+
+<Quiz
+  question={"Which element connects a page to an external CSS file?"}
+  options={['<style src="...">', '<link rel="stylesheet" href="...">', '<css href="...">', '<script src="...">']}
+  answer={1}
+>
+  `<link rel="stylesheet">` loads an external style sheet. `<style>` is for CSS written inside the page.
+</Quiz>

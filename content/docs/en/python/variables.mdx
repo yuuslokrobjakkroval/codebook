@@ -1,0 +1,225 @@
+---
+title: Python Variables
+description: Create variables, name them correctly, assign many values at once and print them.
+icon: Variable
+---
+
+A variable is a name that stores a value. Think of it as a labeled box: you put a value in it and use the name to get the value back later.
+
+## Creating variables
+
+Python has no command for declaring a variable. A variable is created the moment you assign a value to it with `=`.
+
+<TryIt lang="python">
+
+```python
+name = "Dara"
+age = 20
+print(name)
+print(age)
+```
+
+</TryIt>
+
+A variable does not have a fixed type. You can give it a new value of a different type at any time:
+
+<TryIt lang="python">
+
+```python
+x = 4          # x is an int
+x = "Sokha"    # now x is a str
+print(x)
+```
+
+</TryIt>
+
+## Casting
+
+If you want to choose the type of a value, use **casting**:
+
+<TryIt lang="python">
+
+```python
+x = str(3)    # '3'
+y = int(3)    # 3
+z = float(3)  # 3.0
+print(x, y, z)
+```
+
+</TryIt>
+
+Learn more on the [Python Casting](/en/docs/python/casting) page.
+
+## Get the type
+
+Use the `type()` function to see the type of a variable:
+
+<TryIt lang="python">
+
+```python
+city = "Phnom Penh"
+price = 5000
+rate = 4.5
+print(type(city))   # <class 'str'>
+print(type(price))  # <class 'int'>
+print(type(rate))   # <class 'float'>
+```
+
+</TryIt>
+
+<Callout type="info">
+  Strings can use single or double quotes: `"Dara"` and `'Dara'` are the same. Variable names are case-sensitive: `age` and `Age` are different variables.
+</Callout>
+
+## Variable names
+
+A variable name can be short (`x`) or descriptive (`total_price`). The rules are:
+
+- It must start with a letter or an underscore `_`.
+- It cannot start with a number.
+- It can only contain letters, numbers and underscores (`A-z`, `0-9`, `_`).
+- It is case-sensitive.
+- It cannot be a Python keyword, such as `if`, `for` or `class`. See [Python Keywords](/en/docs/python/keywords).
+
+```python
+# Legal names
+my_name = "Vanna"
+_city = "Battambang"
+price2 = 3000
+TOTAL = 100
+
+# Illegal names (errors)
+2price = 3000
+my-name = "Vanna"
+my name = "Vanna"
+```
+
+<Callout title="Tip">
+  Python programmers usually write variable names in **snake_case**: lowercase words joined with underscores, like `student_name` or `total_price`.
+</Callout>
+
+## Many values to multiple variables
+
+You can assign values to several variables in one line:
+
+<TryIt lang="python">
+
+```python
+x, y, z = "Phnom Penh", "Siem Reap", "Kampot"
+print(x)
+print(y)
+print(z)
+```
+
+</TryIt>
+
+You can also give the **same value** to several variables:
+
+<TryIt lang="python">
+
+```python
+a = b = c = 0
+print(a, b, c)
+```
+
+</TryIt>
+
+## Unpacking a collection
+
+If you have a list or tuple of values, you can put each value into its own variable. This is called **unpacking**.
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "durian", "rambutan"]
+a, b, c = fruits
+print(a)
+print(b)
+print(c)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  The number of variables must match the number of values. Otherwise Python raises a `ValueError`.
+</Callout>
+
+## Output variables
+
+The `print()` function is often used to show variables. Separate several values with commas:
+
+<TryIt lang="python">
+
+```python
+name = "Sokha"
+age = 21
+print("Name:", name, "Age:", age)
+```
+
+</TryIt>
+
+You can join strings with `+`, but you can't add a string and a number:
+
+<TryIt lang="python">
+
+```python
+first = "Sok"
+last = "Dara"
+print(first + " " + last)
+
+age = 21
+print("Age: " + age)   # TypeError
+```
+
+</TryIt>
+
+An f-string is often the easiest way. Put `f` before the quotes and the variable name inside curly brackets:
+
+<TryIt lang="python">
+
+```python
+name = "Vanna"
+price = 2.5
+print(f"{name} paid ${price}")
+```
+
+</TryIt>
+
+See [String Formatting](/en/docs/python/string-formatting) for more.
+
+## Global variables
+
+A variable created outside a function is a **global** variable. It can be used inside and outside functions.
+
+<TryIt lang="python">
+
+```python
+country = "Cambodia"   # global
+
+def show():
+    print("I live in", country)
+
+show()
+```
+
+</TryIt>
+
+A variable created inside a function is **local** to that function. Learn the details on the [Python Scope](/en/docs/python/scope) page.
+
+## Exercise
+
+<Quiz
+  question={"Which of these is a legal variable name?"}
+  options={['2price', 'my-name', 'total_price', 'for']}
+  answer={2}
+>
+  `total_price` uses only letters and an underscore. Names can't start with a number, contain `-`, or be keywords like `for`.
+</Quiz>
+
+<Quiz
+  question={"What does x, y = 1, 2 do?"}
+  options={['Gives an error', 'Sets x to 1 and y to 2', 'Sets both x and y to 2', 'Creates a list']}
+  answer={1}
+>
+  Python assigns the values in order: `x` gets `1` and `y` gets `2`.
+</Quiz>

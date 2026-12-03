@@ -1,0 +1,171 @@
+---
+title: Python Keywords
+description: A reference list of all Python keywords with a short description of each.
+icon: Key
+---
+
+**Keywords** are reserved words that have a special meaning in Python. You cannot use them as names for variables, functions or classes. Python has 35 keywords. They are all lowercase, except `True`, `False` and `None`.
+
+## Keywords reference
+
+| Keyword | Description |
+|---|---|
+| `and` | Logical operator: true if both sides are true |
+| `as` | Creates an alias, as in `import numpy as np` or `with open(...) as f` |
+| `assert` | Checks a condition while debugging and raises an error if it is false |
+| `async` | Defines an asynchronous function (coroutine) |
+| `await` | Waits for an asynchronous result inside an `async` function |
+| `break` | Stops a loop early |
+| `class` | Defines a class |
+| `continue` | Skips to the next round of a loop |
+| `def` | Defines a function |
+| `del` | Deletes a variable, or an item from a list or dictionary |
+| `elif` | "Else if": checks another condition |
+| `else` | Runs when the conditions before it are false |
+| `except` | Catches an error in a `try` block |
+| `False` | The boolean value false |
+| `finally` | Code that always runs after `try`, error or not |
+| `for` | Starts a for loop |
+| `from` | Imports specific parts of a module |
+| `global` | Lets a function change a global variable |
+| `if` | Starts a condition |
+| `import` | Imports a module |
+| `in` | Checks if a value is in a sequence, or loops over one |
+| `is` | Checks if two variables are the same object |
+| `lambda` | Creates a small anonymous function |
+| `None` | Means "no value" |
+| `nonlocal` | Lets a nested function change a variable of the outer function |
+| `not` | Logical operator: reverses true and false |
+| `or` | Logical operator: true if at least one side is true |
+| `pass` | Does nothing; a placeholder for code you write later |
+| `raise` | Raises an error on purpose |
+| `return` | Exits a function and sends back a value |
+| `True` | The boolean value true |
+| `try` | Starts a block that may raise an error |
+| `while` | Starts a while loop |
+| `with` | Opens a resource and closes it automatically |
+| `yield` | Returns a value from a generator function and pauses it |
+
+## Soft keywords
+
+Some words are only keywords in special places. You can still use them as normal names elsewhere, but it is better not to.
+
+| Soft keyword | Used in |
+|---|---|
+| `match` | The [match statement](/en/docs/python/match) |
+| `case` | Each pattern inside `match` |
+| `_` | The "anything else" pattern in `match` |
+| `type` | Type alias statements (Python 3.12+) |
+
+## The keyword module
+
+The `keyword` module lists the keywords of your Python version.
+
+<TryIt lang="python">
+
+```python
+import keyword
+
+print(len(keyword.kwlist), "keywords")
+print(keyword.kwlist)
+print(keyword.softkwlist)
+```
+
+</TryIt>
+
+Check if a word is a keyword with `iskeyword()`:
+
+<TryIt lang="python">
+
+```python
+import keyword
+
+for word in ["for", "name", "class", "price", "None", "none"]:
+    print(f"{word:<6}", keyword.iskeyword(word))
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Keywords are case-sensitive. `None` is a keyword, but `none` is not.
+</Callout>
+
+## Using a keyword as a name fails
+
+<TryIt lang="python">
+
+```python
+class = "Grade 10"   # SyntaxError: invalid syntax
+```
+
+</TryIt>
+
+If you need a name like that, add an underscore: `class_ = "Grade 10"`.
+
+## Keywords in action
+
+Many keywords in one small program:
+
+<TryIt lang="python">
+
+```python
+def check_scores(scores):
+    """Print pass or fail, skip missing scores, stop at a bad value."""
+    for name, score in scores.items():
+        if score is None:
+            continue
+        elif not isinstance(score, int):
+            print("Bad value for", name)
+            break
+        if score >= 50 and score <= 100:
+            print(name, "passed")
+        else:
+            print(name, "failed")
+    return True
+
+result = check_scores({"Dara": 85, "Sokha": None, "Vanna": 42, "Bopha": "x"})
+print(result)
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+try:
+    total = 100 / 0
+except ZeroDivisionError as err:
+    print("Error:", err)
+finally:
+    print("Done")
+
+square = lambda x: x * x
+print(square(9))
+
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+print(list(countdown(3)))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which of these is NOT a Python keyword?"}
+  options={['pass', 'lambda', 'print', 'yield']}
+  answer={2}
+>
+  `print` is a built-in function, not a keyword. See [Built-in Functions](/en/docs/python/built-in-functions).
+</Quiz>
+
+<Quiz
+  question={"Which keyword skips the rest of the current loop round and goes to the next one?"}
+  options={['continue', 'break', 'pass', 'return']}
+  answer={0}
+>
+  `continue` jumps to the next round. `break` stops the loop completely.
+</Quiz>

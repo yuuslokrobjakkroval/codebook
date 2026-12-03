@@ -1,0 +1,197 @@
+---
+title: JavaScript Window - The Browser Object Model
+description: Use the window object and its parts (location, history, navigator, screen) and the alert, confirm and prompt boxes.
+icon: Monitor
+---
+
+The **BOM** (Browser Object Model) lets JavaScript talk to the **browser** itself, not just the page. At the top of the BOM is the `window` object: it represents the browser window (or tab) that shows your page.
+
+## The window object
+
+`window` is the **global object** in the browser. Global variables, functions and even `document` are properties of `window`, so you usually don't need to write `window.` at all.
+
+<TryIt lang="html">
+
+```html
+<p id="out"></p>
+
+<script>
+  var city = "Phnom Penh";
+
+  document.getElementById("out").textContent =
+    "window.city = " + window.city +
+    " | same document? " + (window.document === document);
+</script>
+```
+
+</TryIt>
+
+| Part of `window` | What it is for |
+|---|---|
+| `window.document` | The page ([DOM](/en/docs/javascript/dom-intro)) |
+| `window.location` | The current URL |
+| `window.history` | The back/forward history |
+| `window.navigator` | Information about the browser |
+| `window.screen` | Information about the user's screen |
+| `window.localStorage` | Saved data ([Local Storage](/en/docs/javascript/local-storage)) |
+
+## Window size
+
+`innerWidth` and `innerHeight` give the size of the visible page area in pixels. The `resize` event fires when it changes.
+
+<TryIt lang="html">
+
+```html
+<p id="size"></p>
+
+<script>
+  function showSize() {
+    document.getElementById("size").textContent =
+      "Width: " + window.innerWidth + "px, Height: " + window.innerHeight + "px";
+  }
+  showSize();
+  window.addEventListener("resize", showSize);
+</script>
+```
+
+</TryIt>
+
+## window.location
+
+`location` holds the current URL. You can read its parts or change it to go to another page.
+
+| Property / method | Description |
+|---|---|
+| `location.href` | The full URL. Set it to go to a new page. |
+| `location.hostname` | The domain name, like `example.com` |
+| `location.pathname` | The path, like `/en/docs/javascript/window` |
+| `location.protocol` | `http:` or `https:` |
+| `location.search` | The query string, like `?q=angkor` |
+| `location.reload()` | Reloads the page |
+| `location.assign(url)` | Goes to a new page |
+
+<TryIt lang="html">
+
+```html
+<pre id="out"></pre>
+<button onclick="location.reload()">Reload</button>
+
+<script>
+  document.getElementById("out").textContent =
+    "href:     " + location.href + "\n" +
+    "protocol: " + location.protocol + "\n" +
+    "pathname: " + location.pathname;
+</script>
+```
+
+</TryIt>
+
+<Callout>
+  Inside the Try-it box the code runs in a small embedded frame, so `location` may show something like `about:srcdoc` instead of a normal URL. On a real page you see the real address.
+</Callout>
+
+## window.history
+
+`history` lets you move back and forward, like the browser buttons.
+
+```js
+history.back();     // like clicking Back
+history.forward();  // like clicking Forward
+history.go(-2);     // go back two pages
+console.log(history.length); // number of entries in this tab's history
+```
+
+## window.navigator
+
+`navigator` tells you about the browser and device.
+
+<TryIt lang="html">
+
+```html
+<pre id="out"></pre>
+
+<script>
+  document.getElementById("out").textContent =
+    "Language:   " + navigator.language + "\n" +
+    "Online:     " + navigator.onLine + "\n" +
+    "Cookies on: " + navigator.cookieEnabled + "\n" +
+    "User agent: " + navigator.userAgent;
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't rely on `userAgent` to detect a browser: it is easy to fake and often misleading. Test whether a feature exists instead, like `if ("geolocation" in navigator)`.
+</Callout>
+
+## window.screen
+
+`screen` describes the user's whole screen, not just the browser window.
+
+<TryIt lang="html">
+
+```html
+<p id="out"></p>
+
+<script>
+  document.getElementById("out").textContent =
+    "Screen: " + screen.width + " x " + screen.height +
+    " (available: " + screen.availWidth + " x " + screen.availHeight + ")";
+</script>
+```
+
+</TryIt>
+
+## Popup boxes: alert, confirm, prompt
+
+| Method | Shows | Returns |
+|---|---|---|
+| `alert(msg)` | A message with an OK button | `undefined` |
+| `confirm(msg)` | A message with OK and Cancel | `true` or `false` |
+| `prompt(msg, default)` | A message with a text box | The text, or `null` on Cancel |
+
+<TryIt lang="html">
+
+```html
+<button onclick="askName()">Say hello</button>
+<p id="out"></p>
+
+<script>
+  function askName() {
+    const name = prompt("What is your name?", "Dara");
+    if (name === null) return; // user clicked Cancel
+
+    if (confirm("Are you from Cambodia, " + name + "?")) {
+      alert("Soursdey, " + name + "!");
+    } else {
+      alert("Welcome, " + name + "!");
+    }
+    document.getElementById("out").textContent = "Greeted " + name;
+  }
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Popup boxes block the whole page until the user answers, and some sandboxed frames block them completely. Use them for learning and quick tests; real sites usually show messages in the page instead.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property gives the width of the visible page area?"}
+  options={['screen.width', 'window.innerWidth', 'document.width', 'navigator.width']}
+  answer={1}
+>
+  `window.innerWidth` is the width of the browser's content area. `screen.width` is the whole screen.
+</Quiz>
+
+<Quiz
+  question={"What does confirm() return when the user clicks Cancel?"}
+  options={['null', 'undefined', 'false', 'An empty string']}
+  answer={2}
+>
+  `confirm` returns `true` for OK and `false` for Cancel. It is `prompt` that returns `null` on Cancel.
+</Quiz>

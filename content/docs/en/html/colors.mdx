@@ -1,0 +1,179 @@
+---
+title: HTML Colors
+description: Set colors with color names, RGB, HEX and HSL values, including transparent RGBA and HSLA.
+icon: Palette
+---
+
+Colors make a page attractive and easy to read. In HTML, colors are set with CSS, usually through the `style` attribute. You can write a color as a name, an RGB value, a HEX value, or an HSL value.
+
+<TryIt lang="html">
+
+```html
+<h1 style="background-color:tomato;">Tomato</h1>
+<h1 style="background-color:orange;">Orange</h1>
+<h1 style="background-color:dodgerblue;">DodgerBlue</h1>
+<h1 style="background-color:mediumseagreen;">MediumSeaGreen</h1>
+<h1 style="background-color:slateblue;">SlateBlue</h1>
+```
+
+</TryIt>
+
+## Color names
+
+Browsers know 140 standard color names, like `red`, `blue`, `gold`, `tomato` and `skyblue`. Names are easy to read, but you only get those 140 colors.
+
+## Background color
+
+Use `background-color` to color the area behind an element:
+
+<TryIt lang="html">
+
+```html
+<h1 style="background-color:dodgerblue;">Phnom Penh</h1>
+<p style="background-color:tomato;">
+  Phnom Penh is the capital and largest city of Cambodia.
+</p>
+```
+
+</TryIt>
+
+## Text color
+
+Use `color` to color the text itself:
+
+<TryIt lang="html">
+
+```html
+<h1 style="color:tomato;">Siem Reap</h1>
+<p style="color:dodgerblue;">Home of Angkor Wat.</p>
+<p style="color:mediumseagreen;">Visited by millions every year.</p>
+```
+
+</TryIt>
+
+## Border color
+
+Use `border` to draw a line around an element, with its color as the last part:
+
+<TryIt lang="html">
+
+```html
+<h1 style="border:2px solid tomato;">Tomato border</h1>
+<h1 style="border:2px solid dodgerblue;">DodgerBlue border</h1>
+<h1 style="border:2px solid violet;">Violet border</h1>
+```
+
+</TryIt>
+
+## RGB colors
+
+`rgb(red, green, blue)` mixes red, green and blue light. Each value is from 0 to 255.
+
+- `rgb(255, 0, 0)` is red: full red, no green, no blue.
+- `rgb(0, 0, 0)` is black: no light at all.
+- `rgb(255, 255, 255)` is white: all light at full.
+
+<TryIt lang="html">
+
+```html
+<h2 style="background-color:rgb(255, 99, 71);">rgb(255, 99, 71)</h2>
+<h2 style="background-color:rgb(60, 179, 113);">rgb(60, 179, 113)</h2>
+<h2 style="background-color:rgb(106, 90, 205);">rgb(106, 90, 205)</h2>
+<h2 style="background-color:rgb(180, 180, 180);">rgb(180, 180, 180)</h2>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  When red, green and blue are all equal, you get a shade of gray, from black (0) to white (255).
+</Callout>
+
+## HEX colors
+
+A HEX color is written `#rrggbb`. Each pair is a hexadecimal number from `00` (0) to `ff` (255). It means the same as RGB, in a shorter form.
+
+- `#ff0000` is red.
+- `#00ff00` is green.
+- `#000000` is black, `#ffffff` is white.
+
+<TryIt lang="html">
+
+```html
+<h2 style="background-color:#ff6347;">#ff6347</h2>
+<h2 style="background-color:#3cb371;">#3cb371</h2>
+<h2 style="background-color:#6a5acd;">#6a5acd</h2>
+<h2 style="background-color:#f0f;">#f0f (short for #ff00ff)</h2>
+```
+
+</TryIt>
+
+HEX is the most common way to write colors in real projects.
+
+## HSL colors
+
+`hsl(hue, saturation, lightness)` describes colors the way people think about them:
+
+| Part | Range | Meaning |
+| --- | --- | --- |
+| Hue | 0 to 360 | A degree on the color wheel: 0 is red, 120 is green, 240 is blue |
+| Saturation | 0% to 100% | 0% is gray, 100% is the full color |
+| Lightness | 0% to 100% | 0% is black, 50% is normal, 100% is white |
+
+<TryIt lang="html">
+
+```html
+<h2 style="background-color:hsl(0, 100%, 50%);">hsl(0, 100%, 50%)</h2>
+<h2 style="background-color:hsl(120, 100%, 30%);">hsl(120, 100%, 30%)</h2>
+<h2 style="background-color:hsl(240, 100%, 70%);">hsl(240, 100%, 70%)</h2>
+<h2 style="background-color:hsl(240, 100%, 90%);">hsl(240, 100%, 90%)</h2>
+```
+
+</TryIt>
+
+## Transparent colors: RGBA and HSLA
+
+Add a fourth value, **alpha**, to make a color see-through. Alpha goes from `0.0` (fully transparent) to `1.0` (not transparent at all).
+
+<TryIt lang="html">
+
+```html
+<h2 style="background-color:rgba(255, 99, 71, 1);">rgba alpha 1</h2>
+<h2 style="background-color:rgba(255, 99, 71, 0.6);">rgba alpha 0.6</h2>
+<h2 style="background-color:rgba(255, 99, 71, 0.2);">rgba alpha 0.2</h2>
+<h2 style="background-color:hsla(9, 100%, 64%, 0.4);">hsla alpha 0.4</h2>
+```
+
+</TryIt>
+
+## Same color, four ways
+
+| Format | Tomato |
+| --- | --- |
+| Name | `tomato` |
+| RGB | `rgb(255, 99, 71)` |
+| HEX | `#ff6347` |
+| HSL | `hsl(9, 100%, 64%)` |
+
+<Callout type="warn" title="Check your contrast">
+  Light text on a light background is hard to read. Make sure text and background colors are very different, so everyone can read your page.
+</Callout>
+
+Learn more in the [CSS course](/en/docs/css).
+
+## Exercise
+
+<Quiz
+  question={"Which value is pure red?"}
+  options={['rgb(0, 0, 255)', 'rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(255, 255, 255)']}
+  answer={1}
+>
+  The first number is red. `rgb(255, 0, 0)` has full red and no green or blue.
+</Quiz>
+
+<Quiz
+  question={"In rgba(255, 99, 71, 0.5), what does 0.5 control?"}
+  options={['Brightness', 'Size', 'Hue', 'Transparency']}
+  answer={3}
+>
+  The fourth value is the alpha channel. It sets how transparent the color is.
+</Quiz>

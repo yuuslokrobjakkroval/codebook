@@ -1,0 +1,184 @@
+---
+title: Python Delete Files
+description: Delete files with os.remove(), check that they exist first, and remove empty folders with os.rmdir().
+icon: Trash
+---
+
+To delete files and folders, you use the built-in `os` module. Import it first:
+
+```python
+import os
+```
+
+You can learn more about this module on the [OS Module](/en/docs/python/os-module) page.
+
+## Delete a file
+
+Use `os.remove()` with the file name.
+
+<TryIt lang="python">
+
+```python
+import os
+
+# Create a file so we have something to delete
+with open("old_notes.txt", "w") as f:
+    f.write("Some old notes")
+
+print(os.path.exists("old_notes.txt"))   # True
+
+os.remove("old_notes.txt")
+
+print(os.path.exists("old_notes.txt"))   # False
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Files deleted with `os.remove()` do **not** go to the Recycle Bin. They are gone for good.
+</Callout>
+
+## Check if the file exists
+
+Deleting a file that does not exist raises `FileNotFoundError`:
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.remove("missing.txt")   # FileNotFoundError
+```
+
+</TryIt>
+
+To avoid the error, check with `os.path.exists()` first:
+
+<TryIt lang="python">
+
+```python
+import os
+
+file_name = "missing.txt"
+
+if os.path.exists(file_name):
+    os.remove(file_name)
+    print(file_name, "deleted")
+else:
+    print(file_name, "does not exist")
+```
+
+</TryIt>
+
+You can also use [try...except](/en/docs/python/try-except):
+
+<TryIt lang="python">
+
+```python
+import os
+
+try:
+    os.remove("missing.txt")
+except FileNotFoundError:
+    print("Nothing to delete.")
+```
+
+</TryIt>
+
+## Delete a folder
+
+Use `os.rmdir()` to delete a folder. The folder must be **empty**.
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.mkdir("photos")
+print(os.path.exists("photos"))   # True
+
+os.rmdir("photos")
+print(os.path.exists("photos"))   # False
+```
+
+</TryIt>
+
+If the folder still has files in it, `os.rmdir()` raises an `OSError`. Delete the files first:
+
+<TryIt lang="python">
+
+```python
+import os
+
+os.mkdir("trip")
+with open("trip/day1.txt", "w") as f:
+    f.write("Angkor Wat")
+with open("trip/day2.txt", "w") as f:
+    f.write("Tonle Sap")
+
+# Delete every file inside the folder, then the folder
+for name in os.listdir("trip"):
+    os.remove(os.path.join("trip", name))
+
+os.rmdir("trip")
+print("trip folder deleted:", not os.path.exists("trip"))
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  The `shutil` module has `shutil.rmtree("folder")`, which deletes a folder and everything inside it in one step. Use it with great care.
+</Callout>
+
+## Functions for deleting
+
+| Function | Description |
+|---|---|
+| `os.remove(path)` | Deletes a file |
+| `os.rmdir(path)` | Deletes an empty folder |
+| `os.path.exists(path)` | Returns `True` if the file or folder exists |
+| `os.path.isfile(path)` | Returns `True` if the path is a file |
+| `os.path.isdir(path)` | Returns `True` if the path is a folder |
+| `shutil.rmtree(path)` | Deletes a folder and all of its content |
+
+## Example: clean up temporary files
+
+Delete every file that ends with `.tmp` and keep the rest.
+
+<TryIt lang="python">
+
+```python
+import os
+
+# Create some files
+for name in ["a.tmp", "b.tmp", "report.txt"]:
+    with open(name, "w") as f:
+        f.write("data")
+
+for name in os.listdir("."):
+    if name.endswith(".tmp") and os.path.isfile(name):
+        os.remove(name)
+        print("Deleted", name)
+
+print("Still here:", os.path.exists("report.txt"))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which function deletes a file?"}
+  options={['os.delete()', 'os.remove()', 'os.rmdir()', 'file.delete()']}
+  answer={1}
+>
+  `os.remove()` deletes a file. `os.rmdir()` is for empty folders.
+</Quiz>
+
+<Quiz
+  question={"What happens if you call os.rmdir() on a folder that still has files in it?"}
+  options={['The folder and files are deleted', 'Only the files are deleted', 'Nothing happens', 'An OSError is raised']}
+  answer={3}
+>
+  `os.rmdir()` only removes empty folders. Delete the files first, or use `shutil.rmtree()`.
+</Quiz>

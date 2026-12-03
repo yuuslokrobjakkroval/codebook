@@ -1,0 +1,154 @@
+---
+title: CSS Text Effects
+description: Control text overflow, line wrapping, word breaking and writing direction.
+icon: Type
+---
+
+Long words, long URLs and long titles can break a layout. CSS has properties to decide what happens when text does not fit, and even which direction text flows.
+
+| Property | Description |
+|---|---|
+| `text-overflow` | How hidden overflowing text is shown (clip or ellipsis) |
+| `overflow-wrap` | Whether long words may break to avoid overflow |
+| `word-wrap` | The old name of `overflow-wrap` |
+| `word-break` | Line-breaking rules for words |
+| `writing-mode` | Horizontal or vertical text flow |
+
+## text-overflow
+
+`text-overflow: ellipsis` shows "..." when text is too long for one line. It needs two helpers:
+
+- `white-space: nowrap` keeps the text on one line.
+- `overflow: hidden` hides what does not fit.
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    width: 220px;
+    border: 1px solid #ccc;
+    padding: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .clip { text-overflow: clip; }
+  .dots { text-overflow: ellipsis; }
+</style>
+
+<p class="clip">Fresh mango sticky rice from Kampot market</p>
+<p class="dots">Fresh mango sticky rice from Kampot market</p>
+```
+
+</TryIt>
+
+<Callout>
+  Show the full text on hover by removing the limits: `p:hover { overflow: visible; white-space: normal; }`. Or add a `title` attribute so a tooltip shows it.
+</Callout>
+
+## overflow-wrap (word-wrap)
+
+A very long word or URL can stick out of its box. `overflow-wrap: break-word` lets the browser break it onto the next line:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    width: 160px;
+    border: 1px solid #ccc;
+    padding: 6px;
+  }
+  .wrap { overflow-wrap: break-word; }
+</style>
+
+<p>https://www.example.com/a/very/long/path/to/a/page</p>
+<p class="wrap">https://www.example.com/a/very/long/path/to/a/page</p>
+```
+
+</TryIt>
+
+`word-wrap: break-word` does the same thing. It is the older name, and browsers still support it.
+
+## word-break
+
+`word-break` sets how words break at the end of a line:
+
+| Value | Description |
+|---|---|
+| `normal` | Default line-breaking rules |
+| `break-all` | May break **between any two letters**, even in short words |
+| `keep-all` | Does not break inside words (for Chinese, Japanese, Korean text) |
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    width: 140px;
+    border: 1px solid #ccc;
+    padding: 6px;
+  }
+  .keep { word-break: keep-all; }
+  .all { word-break: break-all; }
+</style>
+
+<p class="keep">This paragraph has some super-long-words-in-it.</p>
+<p class="all">This paragraph has some super-long-words-in-it.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `overflow-wrap: break-word` only breaks a word when it would otherwise overflow. `word-break: break-all` breaks words everywhere, which is harder to read. Prefer `overflow-wrap` for normal text.
+</Callout>
+
+## writing-mode
+
+`writing-mode` sets whether lines run horizontally or vertically:
+
+| Value | Description |
+|---|---|
+| `horizontal-tb` | Normal: left to right, lines go top to bottom |
+| `vertical-rl` | Vertical text, lines go right to left |
+| `vertical-lr` | Vertical text, lines go left to right |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .label {
+    writing-mode: vertical-rl;
+    background: #04aa6d;
+    color: white;
+    padding: 8px 4px;
+    font-family: sans-serif;
+  }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+</style>
+
+<div class="row">
+  <span class="label">MENU</span>
+  <p>Vertical labels are useful for side tabs, table headers and East Asian text.</p>
+</div>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which three properties together cut off a single line of text with \"...\"?"}
+  options={['word-break, overflow-wrap, writing-mode', 'white-space: nowrap, overflow: hidden, text-overflow: ellipsis', 'text-align, overflow: scroll, word-wrap', 'display: none, overflow: visible, white-space: normal']}
+  answer={1}
+>
+  `white-space: nowrap` keeps one line, `overflow: hidden` hides the rest, and `text-overflow: ellipsis` shows the dots.
+</Quiz>
+
+<Quiz
+  question={"Which property lets a long URL break onto the next line only when it would overflow?"}
+  options={['writing-mode: vertical-rl', 'text-overflow: clip', 'word-break: keep-all', 'overflow-wrap: break-word']}
+  answer={3}
+>
+  `overflow-wrap: break-word` (old name `word-wrap`) breaks a long word only when it does not fit.
+</Quiz>

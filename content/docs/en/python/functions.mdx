@@ -1,0 +1,238 @@
+---
+title: Python Functions
+description: Group code into reusable functions with def, arguments and return.
+icon: SquareFunction
+---
+
+A function is a named block of code that runs only when it is called. You can pass data into a function (arguments), and a function can send data back (a return value). Functions let you write code once and use it many times. You have already used built-in functions like `print()` and `len()`.
+
+## Create and call a function
+
+Define a function with the `def` keyword. Call it by writing its name followed by brackets.
+
+<TryIt lang="python">
+
+```python
+def greet():
+    print("Hello!")
+    print("Welcome to the course.")
+
+greet()   # call it
+greet()   # call it again
+```
+
+</TryIt>
+
+The code inside `def` does nothing until you **call** the function.
+
+## Arguments
+
+Information is passed into a function as **arguments**. You list them inside the brackets, separated by commas.
+
+<TryIt lang="python">
+
+```python
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Dara")
+greet("Sokha")
+```
+
+</TryIt>
+
+<Callout title="Parameters or arguments?">
+  A **parameter** is the variable in the function definition (`name`). An **argument** is the value you send when you call it (`"Dara"`). People often use the two words for the same thing.
+</Callout>
+
+By default, a function must be called with the right number of arguments:
+
+<TryIt lang="python">
+
+```python
+def full_name(first, last):
+    print(first + " " + last)
+
+full_name("Sok", "Dara")
+full_name("Sok")   # TypeError: missing 1 required argument
+```
+
+</TryIt>
+
+## Default parameter values
+
+Give a parameter a default value. The caller may then skip it.
+
+<TryIt lang="python">
+
+```python
+def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}!")
+
+greet("Dara")                   # Hello, Dara!
+greet("Sokha", "Good morning")  # Good morning, Sokha!
+```
+
+</TryIt>
+
+## Keyword arguments
+
+Pass arguments by name with `key=value`. The order no longer matters, and the call is easier to read.
+
+<TryIt lang="python">
+
+```python
+def order(item, quantity, size="M"):
+    print(f"{quantity} x {item} ({size})")
+
+order("Tea", 2)
+order(quantity=3, item="Coffee")
+order("Juice", 1, size="L")
+```
+
+</TryIt>
+
+## Arbitrary arguments: `*args`
+
+If you do not know how many arguments will be passed, add `*` before the parameter name. The function receives a **tuple** of all the values.
+
+<TryIt lang="python">
+
+```python
+def total(*prices):
+    print(prices)
+    return sum(prices)
+
+print(total(5000, 3000))
+print(total(1000, 2000, 4000, 500))
+```
+
+</TryIt>
+
+## Arbitrary keyword arguments: `**kwargs`
+
+Add `**` before the parameter name to accept any number of keyword arguments. The function receives a **dictionary**.
+
+<TryIt lang="python">
+
+```python
+def profile(**info):
+    for key, value in info.items():
+        print(f"{key}: {value}")
+
+profile(name="Vanna", age=21, city="Siem Reap")
+```
+
+</TryIt>
+
+## Return values
+
+`return` sends a value back to the caller, so you can store or reuse it. The function stops as soon as it reaches `return`.
+
+<TryIt lang="python">
+
+```python
+def usd_to_riel(usd):
+    return usd * 4000
+
+price = usd_to_riel(5)
+print(price)               # 20000
+print(usd_to_riel(2.5))    # 10000.0
+```
+
+</TryIt>
+
+<Callout>
+  A function without `return` gives back `None`.
+</Callout>
+
+## The pass statement
+
+A function body cannot be empty. Use `pass` as a placeholder.
+
+<TryIt lang="python">
+
+```python
+def coming_soon():
+    pass
+
+coming_soon()   # does nothing, no error
+```
+
+</TryIt>
+
+## Positional-only and keyword-only arguments
+
+In the parameter list, a `/` means "everything before me must be positional", and a `*` means "everything after me must be passed by keyword".
+
+<TryIt lang="python">
+
+```python
+def area(width, height, /):
+    return width * height
+
+def connect(host, *, port=80):
+    print(f"Connecting to {host}:{port}")
+
+print(area(3, 4))           # OK
+connect("example.com", port=8080)   # OK
+connect("example.com", 8080)        # TypeError: port must be a keyword
+```
+
+</TryIt>
+
+## Recursion
+
+A function can call itself. This is called **recursion**. Every recursive function needs a stopping case, or it will call itself forever.
+
+<TryIt lang="python">
+
+```python
+def countdown(n):
+    if n == 0:          # stopping case
+        print("Happy New Year!")
+        return
+    print(n)
+    countdown(n - 1)    # the function calls itself
+
+countdown(3)
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))   # 120
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Python limits how deep recursion can go (about 1000 calls). For long repetitions, use a [for loop](/en/docs/python/for-loops) instead.
+</Callout>
+
+For small one-line functions, see [Python Lambda](/en/docs/python/lambda). To learn where variables live, see [Python Scope](/en/docs/python/scope).
+
+## Exercise
+
+<Quiz
+  question={"What does a function without a return statement give back?"}
+  options={['0', 'An empty string', 'An error', 'None']}
+  answer={3}
+>
+  A function without `return` gives back `None`.
+</Quiz>
+
+<Quiz
+  question={"Inside def f(*args), what type is args?"}
+  options={['list', 'tuple', 'dict', 'set']}
+  answer={1}
+>
+  `*args` collects the extra positional arguments into a **tuple**.
+</Quiz>

@@ -1,0 +1,51 @@
+---
+title: បង្កើត និង Clone Repository
+description: ចាប់ផ្តើម repository ថ្មី ឬចម្លង repository ដែលមានស្រាប់។
+icon: FolderGit2
+---
+
+## ចាប់ផ្តើមតាមដានថតដែលមានស្រាប់
+
+```bash
+cd path/to/project
+git init
+```
+
+## Clone remote repository ដែលមានស្រាប់
+
+```bash
+git clone https://github.com/USERNAME/REPOSITORY.git
+cd REPOSITORY
+```
+
+Clone ទៅក្នុងថតដែលមានឈ្មោះផ្សេង៖
+
+```bash
+git clone https://github.com/USERNAME/REPOSITORY.git my-folder
+```
+
+## បង្កើត README និង commit ដំបូង
+
+```bash
+echo "# My Project" > README.md
+git add README.md
+git commit -m "docs: add README"
+```
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាចាប់ផ្តើមតាមដាន folder គម្រោងដែលមានស្រាប់ជាមួយ Git?"}
+  options={['git clone', 'git init', 'git start', 'git add .']}
+  answer={1}
+>
+  ដំណើរការ `git init` នៅក្នុង folder នោះ ដើម្បីបង្កើត Git repository ថ្មីនៅទីនោះ។
+</Quiz>
+
+<Quiz
+  question={"តើ git clone https://github.com/USERNAME/REPOSITORY.git my-folder ធ្វើអ្វី?"}
+  options={['បង្កើត branch ថ្មីមួយឈ្មោះ my-folder', 'Push folder my-folder ទៅកាន់ GitHub', 'ចម្លង remote repository ចូលទៅក្នុង folder ក្នុងម៉ាស៊ីនឈ្មោះ my-folder', 'ប្តូរឈ្មោះ remote repository ទៅជា my-folder']}
+  answer={2}
+>
+  Argument ចុងក្រោយរបស់ `git clone` គឺជាឈ្មោះ folder ក្នុងម៉ាស៊ីនដែលត្រូវ clone ចូល។
+</Quiz>

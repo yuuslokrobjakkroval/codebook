@@ -1,0 +1,324 @@
+---
+title: CSS Grid
+description: Build two-dimensional layouts with rows and columns.
+icon: LayoutGrid
+---
+
+CSS Grid arranges items in **rows and columns at the same time**. Use [Flexbox](/en/docs/css/flexbox) for a single line of items, and Grid for whole page layouts, galleries and dashboards.
+
+## Grid container and grid items
+
+Set `display: grid` on the parent and describe the columns. The direct children become **grid items** and fill the cells in order:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 100px 100px 100px;
+    gap: 10px;
+    background-color: steelblue;
+    padding: 10px;
+  }
+  .grid div {
+    background-color: lightblue;
+    padding: 20px;
+    text-align: center;
+    font-size: 20px;
+  }
+</style>
+
+<div class="grid">
+  <div>1</div><div>2</div><div>3</div>
+  <div>4</div><div>5</div><div>6</div>
+</div>
+```
+
+</TryIt>
+
+Words to know:
+
+- **Grid lines**: the lines between columns and rows. They are numbered from 1.
+- **Grid track**: one column or one row.
+- **Grid cell**: one box where a row and a column meet.
+- **Grid area**: a rectangle of one or more cells.
+
+## Container properties
+
+| Property | Description |
+|---|---|
+| `grid-template-columns` | Number and size of the columns |
+| `grid-template-rows` | Number and size of the rows |
+| `grid-template-areas` | Named layout areas |
+| `gap`, `row-gap`, `column-gap` | Space between rows and columns |
+| `justify-items` | Aligns items horizontally inside their cells |
+| `align-items` | Aligns items vertically inside their cells |
+| `justify-content` | Aligns the whole grid horizontally in the container |
+| `align-content` | Aligns the whole grid vertically in the container |
+| `grid-auto-rows` | Size of rows created automatically |
+
+## grid-template-columns and the fr unit
+
+The `fr` unit means "one **fraction** of the free space". `1fr 2fr` gives the second column twice the space of the first:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: 60px 100px;
+    gap: 10px;
+  }
+  .grid div { background-color: lightblue; padding: 10px; }
+</style>
+
+<div class="grid">
+  <div>1fr</div><div>2fr</div><div>1fr</div>
+  <div>row 2</div><div>row 2</div><div>row 2</div>
+</div>
+```
+
+</TryIt>
+
+You can mix units: `grid-template-columns: 200px 1fr;` makes a fixed sidebar and a flexible main column.
+
+## repeat() and minmax()
+
+`repeat(4, 1fr)` is short for `1fr 1fr 1fr 1fr`.
+
+`minmax(150px, 1fr)` means "at least 150px, at most 1fr".
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(80px, auto); /* rows at least 80px tall */
+}
+```
+
+## auto-fit: responsive without media queries
+
+`repeat(auto-fit, minmax(150px, 1fr))` creates **as many columns as fit**, each at least 150px wide. Resize the window to see the columns change:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .gallery div {
+    height: 80px;
+    background-color: khaki;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+  }
+</style>
+
+<div class="gallery">
+  <div>Phnom Penh</div>
+  <div>Siem Reap</div>
+  <div>Battambang</div>
+  <div>Kampot</div>
+  <div>Kep</div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  `auto-fill` is similar, but it keeps empty columns when there are few items. `auto-fit` stretches the existing items to fill the row.
+</Callout>
+
+## Alignment
+
+`justify-items` and `align-items` align items **inside their cells**. `place-items` sets both at once:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 90px;
+    gap: 8px;
+    justify-items: center;
+    align-items: center;
+    background-color: #eef;
+  }
+  .grid div { background-color: steelblue; color: white; padding: 8px; }
+</style>
+
+<div class="grid">
+  <div>1</div><div>2</div><div>3</div>
+</div>
+```
+
+</TryIt>
+
+| Value | Description |
+|---|---|
+| `stretch` | Fill the cell (default) |
+| `start` | Start of the cell |
+| `end` | End of the cell |
+| `center` | Middle of the cell |
+
+`justify-content` and `align-content` move the **whole grid** when it is smaller than its container. They take values like `start`, `center`, `space-between`.
+
+## Item properties
+
+| Property | Description | Example |
+|---|---|---|
+| `grid-column` | Which columns the item covers | `1 / 3`, `span 2` |
+| `grid-row` | Which rows the item covers | `2 / 4`, `span 3` |
+| `grid-area` | Name of an area, or row/column lines | `header`, `1 / 1 / 3 / 3` |
+| `justify-self` | Horizontal alignment for one item | `center` |
+| `align-self` | Vertical alignment for one item | `end` |
+
+## grid-column, grid-row and span
+
+`grid-column: 1 / 3` means "start at line 1, end at line 3", so the item covers 2 columns. `span 2` means "cover 2 tracks from where you are":
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 70px;
+    gap: 8px;
+  }
+  .grid div { background-color: lightblue; padding: 8px; }
+  .wide { grid-column: 1 / 3; background-color: gold !important; }
+  .tall { grid-row: span 2; background-color: salmon !important; }
+  .full { grid-column: 1 / -1; background-color: lightgreen !important; }
+</style>
+
+<div class="grid">
+  <div class="wide">grid-column: 1 / 3</div>
+  <div class="tall">grid-row: span 2</div>
+  <div>3</div>
+  <div>4</div>
+  <div class="full">grid-column: 1 / -1 (full width)</div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  The line `-1` is always the **last** line, so `grid-column: 1 / -1` makes an item span the full width.
+</Callout>
+
+## grid-template-areas and grid-area
+
+Give each item a name with `grid-area`, then "draw" the layout with strings. Each string is one row; a `.` is an empty cell:
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer footer";
+}
+
+.header  { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main    { grid-area: main; }
+.footer  { grid-area: footer; }
+```
+
+<Callout type="warn">
+  Every row string must have the **same number** of cells, and each named area must be a rectangle. Otherwise the whole `grid-template-areas` rule is ignored.
+</Callout>
+
+## Example: page layout
+
+A classic page with header, navigation, main content, sidebar and footer. Below 600px the layout becomes a single column:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: 150px 1fr 150px;
+    grid-template-areas:
+      "header header header"
+      "nav    main   aside"
+      "footer footer footer";
+    gap: 8px;
+    min-height: 300px;
+    font-family: sans-serif;
+  }
+  .page > * { padding: 12px; border-radius: 6px; }
+  header { grid-area: header; background-color: steelblue; color: white; }
+  nav    { grid-area: nav;    background-color: lightblue; }
+  main   { grid-area: main;   background-color: #f4f4f4; }
+  aside  { grid-area: aside;  background-color: khaki; }
+  footer { grid-area: footer; background-color: #333; color: white; }
+
+  @media (max-width: 600px) {
+    .page {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "header"
+        "nav"
+        "main"
+        "aside"
+        "footer";
+    }
+  }
+</style>
+
+<div class="page">
+  <header>Visit Cambodia</header>
+  <nav>Home<br />Trips<br />Contact</nav>
+  <main>
+    <h3>Welcome</h3>
+    <p>Explore Phnom Penh, Siem Reap and Kampot.</p>
+  </main>
+  <aside>Tip: the dry season is November to April.</aside>
+  <footer>Contact: Dara, Vanna and Sokha</footer>
+</div>
+```
+
+</TryIt>
+
+## Grid or Flexbox?
+
+| Use Flexbox when | Use Grid when |
+|---|---|
+| Items go in one line (row **or** column) | You need rows **and** columns |
+| Content decides the size | The layout decides the size |
+| Navbars, toolbars, centering | Page layouts, galleries, dashboards |
+
+You can combine them: a Grid page layout with Flexbox inside each area.
+
+## Exercise
+
+<Quiz
+  question={"What does grid-template-columns: repeat(3, 1fr) create?"}
+  options={['3 rows of equal height', '3 columns of equal width', 'One column, 3 times wider', 'A 3px gap']}
+  answer={1}
+>
+  `repeat(3, 1fr)` is short for `1fr 1fr 1fr`: three columns that share the space equally.
+</Quiz>
+
+<Quiz
+  question={"Which value makes a grid item span the full width of the grid?"}
+  options={['grid-column: 1 / 2', 'grid-row: span 1', 'grid-area: full', 'grid-column: 1 / -1']}
+  answer={3}
+>
+  `-1` is the last grid line, so `grid-column: 1 / -1` goes from the first line to the last.
+</Quiz>

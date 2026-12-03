@@ -1,0 +1,191 @@
+---
+title: JS Syntax
+description: The rules of how JavaScript programs are written - values, operators, expressions, keywords, identifiers and more.
+icon: Code
+---
+
+**Syntax** is the set of rules for how a JavaScript program is written. A program is a list of **statements**, and the browser runs them one by one, from top to bottom.
+
+<TryIt lang="js">
+
+```js
+let x, y, z;      // Statement 1: declare variables
+x = 5;            // Statement 2: assign a value
+y = 6;            // Statement 3
+z = x + y;        // Statement 4: calculate
+console.log(z);   // 11
+```
+
+</TryIt>
+
+Statements usually end with a semicolon `;`. JavaScript can often add missing semicolons for you, but writing them yourself is a good habit.
+
+## JavaScript values
+
+JavaScript has two kinds of values:
+
+- **Literals**: fixed values written directly in the code.
+- **Variables**: named containers whose values can change.
+
+### Literals
+
+Numbers are written with or without decimals. Strings are text in double or single quotes.
+
+<TryIt lang="js">
+
+```js
+console.log(10.50);          // a number literal
+console.log(1001);           // a number literal
+console.log("Sokha");        // a string literal
+console.log('Battambang');   // single quotes work too
+```
+
+</TryIt>
+
+### Variables
+
+Variables store values. Declare them with `let`, `const` or `var`, and assign a value with the equals sign `=`.
+
+<TryIt lang="js">
+
+```js
+let city;
+city = "Phnom Penh";
+const country = "Cambodia";
+console.log(city, country);  // Phnom Penh Cambodia
+```
+
+</TryIt>
+
+Read more in [JS Variables](/en/docs/javascript/variables).
+
+## JavaScript operators
+
+Operators do work on values. Arithmetic operators such as `+ - * /` calculate, and `=` assigns.
+
+<TryIt lang="js">
+
+```js
+let price = 4000 * 3;   // * multiplies
+let change = 20000 - price;
+console.log(change);    // 8000
+```
+
+</TryIt>
+
+See all of them in [JS Operators](/en/docs/javascript/operators).
+
+## JavaScript expressions
+
+An **expression** is a combination of values, variables and operators that produces a single value. Producing that value is called **evaluating** the expression.
+
+<TryIt lang="js">
+
+```js
+let x = 10;
+console.log(5 * 10);              // 50
+console.log(x * 10);              // 100
+console.log("Dara" + " " + "Sok"); // Dara Sok
+```
+
+</TryIt>
+
+## JavaScript keywords
+
+**Keywords** are reserved words that tell JavaScript what to do. You can't use them as variable names.
+
+| Keyword | Meaning |
+|---|---|
+| `let` | Declares a block variable |
+| `const` | Declares a block constant |
+| `var` | Declares a variable (older style) |
+| `if` | Runs code only when a condition is true |
+| `for` | Repeats a block of code |
+| `function` | Declares a function |
+| `return` | Leaves a function and sends back a value |
+| `try` | Handles errors in a block of code |
+
+## JavaScript comments
+
+Not all code is executed. Text after `//`, or between `/*` and `*/`, is a **comment** and is ignored.
+
+<TryIt lang="js">
+
+```js
+let total = 5 + 6;   // I will be executed
+// total = 100;      // I will NOT be executed
+console.log(total);  // 11
+```
+
+</TryIt>
+
+More in [JS Comments](/en/docs/javascript/comments).
+
+## JavaScript identifiers
+
+**Identifiers** are the names you give to variables, functions and other things. The rules:
+
+- A name can contain letters, digits, underscores `_` and dollar signs `$`.
+- A name must **not** start with a digit.
+- A name can't be a reserved keyword.
+
+<TryIt lang="js">
+
+```js
+let firstName = "Vanna";   // OK
+let _count = 3;            // OK
+let $price = 2.5;          // OK
+let item2 = "mango";       // OK
+// let 2item = "mango";    // Error: can't start with a digit
+console.log(firstName, _count, $price, item2);
+```
+
+</TryIt>
+
+## JavaScript is case sensitive
+
+`lastName` and `lastname` are two **different** variables. Keywords are case sensitive too: `let` works, but `LET` or `Let` does not.
+
+<TryIt lang="js">
+
+```js
+let lastName = "Chea";
+let lastname = "Kim";
+console.log(lastName);  // Chea
+console.log(lastname);  // Kim
+```
+
+</TryIt>
+
+## camelCase
+
+Names can't contain spaces or hyphens, so programmers join words in different styles:
+
+| Style | Example | Used for |
+|---|---|---|
+| Lower camelCase | `firstName`, `totalPrice` | Variables and functions (the JavaScript standard) |
+| Upper camelCase (PascalCase) | `FirstName`, `Student` | Classes |
+| Underscore (snake_case) | `first_name` | Common in Python, rare in JavaScript |
+| Hyphens | `first-name` | Not allowed: `-` means minus |
+
+<Callout title="Tip">
+  Use lower camelCase for your variables and functions. It is what almost all JavaScript code uses.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which of these is a valid JavaScript variable name?"}
+  options={['2ndPlace', 'first-name', 'totalPrice', 'let']}
+  answer={2}
+>
+  `totalPrice` follows the rules. Names can't start with a digit, can't contain a hyphen, and can't be a keyword.
+</Quiz>
+
+<Quiz
+  question={"Are myCity and mycity the same variable?"}
+  options={['Yes, JavaScript ignores case', 'No, JavaScript is case sensitive', 'Only inside functions']}
+  answer={1}
+>
+  JavaScript is case sensitive, so `myCity` and `mycity` are two different variables.
+</Quiz>

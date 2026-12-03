@@ -1,0 +1,199 @@
+---
+title: Function
+description: ខ្ចប់កូដជាប្លុកដែលអាចប្រើឡើងវិញបាន ជាមួយ parameter តម្លៃ return និង arrow function។
+icon: SquareFunction
+---
+
+**Function (អនុគមន៍)** គឺជាប្លុកកូដដែលមានឈ្មោះ ដែលអ្នកអាចដំណើរការនៅពេលណាដែលអ្នកត្រូវការ។ សរសេរតែម្តង ប្រើបានច្រើនដង។
+
+## ការប្រកាស function (function declaration)
+
+<TryIt lang="js">
+
+```js
+function sayHello() {
+  console.log("Hello!");
+}
+
+sayHello();  // Hello!
+sayHello();  // Hello!
+```
+
+</TryIt>
+
+ការកំណត់ function តែម្នាក់ឯងមិនធ្វើអ្វីទេ។ អ្នកត្រូវតែ **ហៅ (call)** វាដោយប្រើវង់ក្រចក៖ `sayHello()`។
+
+## Parameter
+
+Parameter គឺជាទិន្នន័យបញ្ចូល។ អ្នករាយវានៅក្នុងវង់ក្រចក ហើយបញ្ជូនតម្លៃ (ហៅថា **argument**) នៅពេលអ្នកហៅ function។
+
+<TryIt lang="js">
+
+```js
+function greet(name, city) {
+  console.log(`Hello ${name} from ${city}!`);
+}
+
+greet("Dara", "Phnom Penh");   // Hello Dara from Phnom Penh!
+greet("Sokha", "Siem Reap");   // Hello Sokha from Siem Reap!
+```
+
+</TryIt>
+
+## តម្លៃ return
+
+`return` បញ្ជូនតម្លៃមួយត្រឡប់ទៅកន្លែងដែលហៅវា។ Function ឈប់ភ្លាមៗនៅពេលវាដល់ `return`។
+
+<TryIt lang="js">
+
+```js
+function add(a, b) {
+  return a + b;
+}
+
+const total = add(5, 7);
+console.log(total);          // 12
+console.log(add(10, 20));    // 30
+```
+
+</TryIt>
+
+<Callout type="info">
+  Function ដែលគ្មាន `return` ផ្តល់មកវិញនូវ `undefined`។ ប្រើ `console.log` ដើម្បីបង្ហាញតម្លៃ ហើយប្រើ `return` ដើម្បីប្រគល់តម្លៃទៅឱ្យកូដផ្សេងទៀត។
+</Callout>
+
+## Parameter លំនាំដើម (default parameter)
+
+ផ្តល់តម្លៃបម្រុងឱ្យ parameter ក្នុងករណីដែលគ្មាន argument ត្រូវបានបញ្ជូនមក។
+
+<TryIt lang="js">
+
+```js
+function welcome(name = "friend") {
+  return `Welcome, ${name}!`;
+}
+
+console.log(welcome("Sokha"));  // Welcome, Sokha!
+console.log(welcome());         // Welcome, friend!
+```
+
+</TryIt>
+
+## Arrow function
+
+Arrow function គឺជាវិធីសរសេរ function ខ្លីជាង។ វាត្រូវបានប្រើយ៉ាងទូលំទូលាយក្នុង JavaScript សម័យថ្មី។
+
+<TryIt lang="js">
+
+```js
+// Function ធម្មតា
+function square(x) {
+  return x * x;
+}
+
+// Arrow function ដែលមាន body
+const squareArrow = (x) => {
+  return x * x;
+};
+
+// ទម្រង់ខ្លី៖ expression តែមួយ return ដោយស្វ័យប្រវត្តិ
+const squareShort = (x) => x * x;
+
+console.log(squareShort(4));  // 16
+```
+
+</TryIt>
+
+ឧទាហរណ៍បន្ថែម៖
+
+<TryIt lang="js">
+
+```js
+const double = (n) => n * 2;
+const fullName = (first, last) => `${first} ${last}`;
+const sayHi = () => console.log("Hi!");
+
+console.log(double(21));                // 42
+console.log(fullName("Sok", "Dara"));   // Sok Dara
+sayHi();                                // Hi!
+```
+
+</TryIt>
+
+<Callout type="warn">
+  ទម្រង់ខ្លី return ដោយស្វ័យប្រវត្តិតែនៅពេល **គ្មានដង្កៀបអង្កាញ់ (curly braces)** ប៉ុណ្ណោះ។ ប្រសិនបើអ្នកបន្ថែមដង្កៀប អ្នកត្រូវសរសេរ `return` ដោយខ្លួនឯង។
+</Callout>
+
+## មូលដ្ឋាននៃ scope
+
+**Scope (វិសាលភាព)** កំណត់ថា variable មួយអាចប្រើបាននៅកន្លែងណា។ Variable ដែលបង្កើតនៅក្នុង function (ឬប្លុកណាមួយក្នុងដង្កៀបអង្កាញ់) មានតែនៅខាងក្នុងវាប៉ុណ្ណោះ។
+
+<TryIt lang="js">
+
+```js
+const school = "RUPP";   // global៖ ប្រើបានគ្រប់កន្លែង
+
+function showStudent() {
+  const student = "Sokha";       // local៖ មានតែក្នុង function នេះ
+  console.log(student, school);  // Sokha RUPP
+}
+
+showStudent();
+console.log(school);    // RUPP
+console.log(student);   // ReferenceError: student is not defined
+```
+
+</TryIt>
+
+ប្លុកដំណើរការដូចគ្នាជាមួយ `let` និង `const`៖
+
+<TryIt lang="js">
+
+```js
+if (true) {
+  const message = "inside";
+  console.log(message);  // inside
+}
+// console.log(message); // ReferenceError
+```
+
+</TryIt>
+
+<Callout title="គន្លឹះ">
+  រក្សា variable ក្នុង scope តូចបំផុតដែលអ្នកត្រូវការ។ វាការពារផ្នែកផ្សេងៗនៃកូដរបស់អ្នកពីការផ្លាស់ប្តូរទិន្នន័យរបស់គ្នាទៅវិញទៅមកដោយចៃដន្យ។
+</Callout>
+
+## សាកល្បងមើល
+
+សរសេរ function មួយដែលបំប្លែងប្រាក់ដុល្លារអាមេរិកទៅជាប្រាក់រៀល (ប្រហែល 4,100 រៀលក្នុងមួយដុល្លារ)៖
+
+<TryIt lang="js">
+
+```js
+const toRiel = (dollars, rate = 4100) => dollars * rate;
+
+console.log(toRiel(5));        // 20500
+console.log(toRiel(10, 4000)); // 40000
+```
+
+</TryIt>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ function ផ្តល់តម្លៃអ្វីមកវិញ ប្រសិនបើវាគ្មាន return?"}
+  options={['null', '0', 'undefined', 'string ទទេ']}
+  answer={2}
+>
+  Function ដែលគ្មាន `return` ផ្តល់ `undefined` មកវិញ។ ប្រើ `return` ដើម្បីបញ្ជូនតម្លៃទៅកូដដែលហៅវា។
+</Quiz>
+
+<Quiz
+  question={"តើ double(4) ផ្តល់អ្វីមកវិញ ប្រសិនបើ const double = (n) => { n * 2; };?"}
+  options={['undefined', '8', 'NaN', 'error មួយ']}
+  answer={0}
+>
+  Arrow function នេះមានសញ្ញា `{ }` ដូច្នេះវាមិន return ដោយស្វ័យប្រវត្តិទេ។ សរសេរ `(n) => n * 2` ឬបន្ថែម `return n * 2;` ក្នុង `{ }` ដើម្បីទទួលបាន `8`។
+</Quiz>
+
+បន្ទាប់៖ [Array និង Object](/km/docs/javascript/arrays-and-objects)។

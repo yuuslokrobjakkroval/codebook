@@ -1,0 +1,199 @@
+---
+title: Regular Expressions
+description: Search, test and replace text with patterns using JavaScript regular expressions.
+icon: Search
+---
+
+A **regular expression** (regex or RegExp) is a pattern that describes text. You use it to check if text matches a format (like a phone number), to find parts of a string, or to replace text.
+
+## Creating a regex
+
+The usual way is a **regex literal**: the pattern between two slashes, followed by optional flags.
+
+<TryIt lang="js">
+
+```js
+const pattern = /angkor/i;          // literal: /pattern/flags
+const same = new RegExp("angkor", "i");  // constructor (useful for dynamic patterns)
+
+console.log(pattern.test("Visit Angkor Wat"));  // true
+console.log(same.test("Visit Angkor Wat"));     // true
+```
+
+</TryIt>
+
+## Flags
+
+Flags change how the pattern searches. Write them after the closing slash.
+
+| Flag | Name | Meaning |
+|---|---|---|
+| `g` | global | Find **all** matches, not only the first |
+| `i` | ignore case | `A` and `a` are the same |
+| `m` | multiline | `^` and `$` match at the start and end of **each line** |
+
+<TryIt lang="js">
+
+```js
+const text = "Rice, rice and more RICE";
+
+console.log(text.match(/rice/));    // first match only
+console.log(text.match(/rice/g));   // ["rice"]
+console.log(text.match(/rice/gi));  // ["Rice", "rice", "RICE"]
+
+const lines = "Dara\nSokha\nDavid";
+console.log(lines.match(/^D\w+/gm));  // ["Dara", "David"]
+```
+
+</TryIt>
+
+## test()
+
+`regex.test(string)` returns `true` or `false`. It is the simplest way to check a format.
+
+<TryIt lang="js">
+
+```js
+const hasNumber = /\d/;
+
+console.log(hasNumber.test("password"));   // false
+console.log(hasNumber.test("password1"));  // true
+```
+
+</TryIt>
+
+## match() and matchAll()
+
+`string.match(regex)` returns the matches. Without `g` it returns details about the first match (including groups). With `g` it returns an array of all matched strings. It returns `null` if nothing matches.
+
+`string.matchAll(regex)` needs the `g` flag and gives you every match **with its details and groups**.
+
+<TryIt lang="js">
+
+```js
+const receipt = "Coffee $1.50, Noodles $2.75, Water $0.50";
+
+// All prices as strings
+console.log(receipt.match(/\$\d+\.\d+/g));
+
+// Parentheses create capture groups
+for (const m of receipt.matchAll(/(\w+) \$(\d+\.\d+)/g)) {
+  console.log(`${m[1]} costs ${m[2]} (found at index ${m.index})`);
+}
+
+console.log("no digits".match(/\d/));  // null
+```
+
+</TryIt>
+
+## replace() with a regex
+
+`string.replace(regex, newText)` replaces matches. Use the `g` flag to replace all of them. In the replacement, `$1`, `$2` refer to captured groups.
+
+<TryIt lang="js">
+
+```js
+const msg = "I love Kampot. Kampot pepper is famous.";
+
+console.log(msg.replace(/Kampot/, "Kep"));    // only the first
+console.log(msg.replace(/kampot/gi, "Kep"));  // all, ignoring case
+
+// Remove extra spaces
+console.log("too    many     spaces".replace(/\s+/g, " "));
+
+// Reorder with groups: "2025-03-15" -> "15/03/2025"
+console.log("2025-03-15".replace(/(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1"));
+```
+
+</TryIt>
+
+## Character classes
+
+| Pattern | Matches |
+|---|---|
+| `.` | Any character except a line break |
+| `\d` | A digit, 0 to 9 |
+| `\D` | Not a digit |
+| `\w` | A word character: letter, digit or underscore |
+| `\W` | Not a word character |
+| `\s` | Whitespace: space, tab, line break |
+| `\S` | Not whitespace |
+| `[abc]` | One of a, b or c |
+| `[^abc]` | Any character except a, b or c |
+| `[a-z]` | Any lowercase letter from a to z |
+| `^` | Start of the string (or line with `m`) |
+| `$` | End of the string (or line with `m`) |
+| `\b` | A word boundary |
+
+## Quantifiers
+
+Quantifiers say **how many** times the item before them repeats.
+
+| Quantifier | Meaning |
+|---|---|
+| `*` | 0 or more |
+| `+` | 1 or more |
+| `?` | 0 or 1 (optional) |
+| `{3}` | Exactly 3 |
+| `{2,4}` | From 2 to 4 |
+| `{2,}` | 2 or more |
+
+<Callout title="Tip">
+  To match a special character literally, put a backslash before it: `\.` matches a dot, `\$` a dollar sign, `\?` a question mark.
+</Callout>
+
+## Common patterns
+
+### Cambodian phone number
+
+Cambodian mobile numbers start with `0`, then a 2-digit prefix, then 6 or 7 digits, often written like `012 345 678`.
+
+<TryIt lang="js">
+
+```js
+const phone = /^0\d{2}[ -]?\d{3}[ -]?\d{3,4}$/;
+
+const tests = ["012 345 678", "012345678", "097-123-4567", "12 345 678", "012 34 5678x"];
+for (const t of tests) {
+  console.log(t.padEnd(14), phone.test(t));
+}
+```
+
+</TryIt>
+
+### Simple email check
+
+<TryIt lang="js">
+
+```js
+const email = /^[\w.+-]+@[\w-]+\.[\w.]+$/;
+
+console.log(email.test("dara@example.com"));     // true
+console.log(email.test("sokha.chan@mail.edu.kh")); // true
+console.log(email.test("not-an-email"));         // false
+console.log(email.test("bopha@site"));           // false
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A simple email regex only checks the basic shape. Real validation is very complex: the best test is to send a confirmation email.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which flag makes a regex find all matches instead of only the first?"}
+  options={['i', 'm', 'g', 'a']}
+  answer={2}
+>
+  The `g` (global) flag finds every match in the string.
+</Quiz>
+
+<Quiz
+  question={"What does the pattern \\d{3} match?"}
+  options={['Exactly three digits', 'The letter d three times', 'Any three characters', 'One to three digits']}
+  answer={0}
+>
+  `\d` is a digit, and the quantifier with 3 inside curly braces means exactly three times.
+</Quiz>

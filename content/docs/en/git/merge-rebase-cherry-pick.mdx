@@ -1,0 +1,73 @@
+---
+title: Merge, rebase, and cherry-pick
+description: Combine work from different branches.
+icon: GitMerge
+---
+
+## Merge another branch into the current branch
+
+```bash
+git switch main
+git merge feature/login
+```
+
+Abort a merge in progress:
+
+```bash
+git merge --abort
+```
+
+## Rebase a feature branch onto main
+
+```bash
+git switch feature/login
+git fetch origin
+git rebase origin/main
+```
+
+Abort a rebase:
+
+```bash
+git rebase --abort
+```
+
+Continue after resolving conflicts:
+
+```bash
+git add .
+git rebase --continue
+```
+
+## Copy one commit onto the current branch
+
+```bash
+git cherry-pick COMMIT_HASH
+```
+
+Abort a cherry-pick:
+
+```bash
+git cherry-pick --abort
+```
+
+<Callout type="warn">
+  Do not rebase commits that other people already depend on unless your team has agreed to rewrite that history.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command copies one specific commit onto the current branch?"}
+  options={['git merge COMMIT_HASH', 'git rebase COMMIT_HASH', 'git revert COMMIT_HASH', 'git cherry-pick COMMIT_HASH']}
+  answer={3}
+>
+  `git cherry-pick` applies the changes of a single commit onto the branch you are on.
+</Quiz>
+
+<Quiz
+  question={"During a rebase, you have resolved the conflicts. What should you run next?"}
+  options={['git add . and then git rebase --continue', 'git rebase --abort', 'git merge --abort', 'git commit --amend']}
+  answer={0}
+>
+  Stage the resolved files with `git add`, then run `git rebase --continue`. Use `git rebase --abort` only if you want to cancel.
+</Quiz>

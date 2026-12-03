@@ -1,0 +1,147 @@
+---
+title: HTML Iframes
+description: Show another web page inside your page with the iframe element.
+icon: Frame
+---
+
+An iframe (inline frame) shows another web page inside the current page. Iframes are used to embed maps, videos, forms and other content from other websites.
+
+## Iframe syntax
+
+The `src` attribute holds the URL of the page to show. Always add a `title`: screen readers read it to describe what the iframe contains.
+
+<TryIt lang="html">
+
+```html
+<iframe src="https://example.com" title="Example website"></iframe>
+```
+
+</TryIt>
+
+## Iframe size
+
+Set the size with the `width` and `height` attributes (in pixels) or with CSS. The default size is 300 by 150 pixels.
+
+<TryIt lang="html">
+
+```html
+<iframe src="https://example.com" width="400" height="200" title="Example with attributes"></iframe>
+
+<iframe src="https://example.com" style="width:100%; height:200px;" title="Example with CSS"></iframe>
+```
+
+</TryIt>
+
+## Iframe border
+
+Iframes have a thin border by default. Remove it or change it with the CSS `border` property.
+
+<TryIt lang="html">
+
+```html
+<iframe src="https://example.com" style="border:none;" title="No border"></iframe>
+
+<iframe src="https://example.com" style="border:3px solid tomato; border-radius:8px;" title="Red border"></iframe>
+```
+
+</TryIt>
+
+## Showing your own HTML with srcdoc
+
+Instead of a URL, the `srcdoc` attribute holds a small HTML document directly.
+
+<TryIt lang="html">
+
+```html
+<iframe srcdoc="<h2>Hello from Battambang</h2><p>This page lives inside the iframe.</p>"
+        width="300" height="120" title="Inline content"></iframe>
+```
+
+</TryIt>
+
+## Iframe as a target for links
+
+Give the iframe a `name`. Then a link with the same value in its `target` attribute opens inside the iframe.
+
+<TryIt lang="html">
+
+```html
+<iframe srcdoc="<p>Click a link below.</p>" name="viewer" height="150" width="100%" title="Viewer"></iframe>
+
+<p><a href="https://example.com" target="viewer">Open example.com in the iframe</a></p>
+```
+
+</TryIt>
+
+## Embedding maps and videos
+
+Many sites give you ready-made iframe code. For example, on Google Maps use **Share, Embed a map**, and on YouTube use **Share, Embed**.
+
+<TryIt lang="html">
+
+```html
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="YouTube video player"
+  allowfullscreen>
+</iframe>
+```
+
+</TryIt>
+
+See [HTML YouTube](/en/docs/html/youtube) for more.
+
+## Security note
+
+An iframe loads a page from another website, which runs its own code. Keep these points in mind:
+
+- Only embed pages from websites you trust.
+- Use the `sandbox` attribute to block scripts, forms and pop-ups inside the iframe. Add back only what you need, for example `sandbox="allow-scripts"`.
+- Use `loading="lazy"` so iframes lower on the page load only when the user scrolls near them.
+- Many websites (banks, Google search, Facebook) refuse to be shown in an iframe. You will see an empty frame or an error. That is a security feature, not a bug in your code.
+
+<TryIt lang="html">
+
+```html
+<iframe src="https://example.com" sandbox loading="lazy" width="400" height="200" title="Sandboxed example"></iframe>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Never ask users to type passwords or payment details into a page inside an iframe from another site. They cannot easily see which website they are really using.
+</Callout>
+
+## Iframe attributes
+
+| Attribute | Description |
+|---|---|
+| `src` | The URL of the page to show |
+| `srcdoc` | HTML to show instead of a URL |
+| `title` | A description for screen readers |
+| `width`, `height` | The size in pixels |
+| `name` | A name, so links can target the iframe |
+| `sandbox` | Adds extra security restrictions |
+| `allow` | Allows features like fullscreen, camera or autoplay |
+| `allowfullscreen` | Lets the content go fullscreen |
+| `loading` | `lazy` delays loading until the iframe is near the screen |
+
+## Exercise
+
+<Quiz
+  question={"Which attribute of the iframe tells screen readers what it contains?"}
+  options={['src', 'name', 'title', 'alt']}
+  answer={2}
+>
+  `title` describes the iframe content. Iframes do not have an `alt` attribute.
+</Quiz>
+
+<Quiz
+  question={"A link should open inside an iframe with name=\"viewer\". What do you add to the link?"}
+  options={['href="viewer"', 'target="viewer"', 'name="viewer"', 'frame="viewer"']}
+  answer={1}
+>
+  The link's `target` must match the iframe's `name`.
+</Quiz>

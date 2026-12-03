@@ -1,0 +1,221 @@
+---
+title: CSS Attribute Selectors
+description: Select HTML elements by their attributes and attribute values.
+icon: Brackets
+---
+
+**Attribute selectors** select elements based on their attributes, like `type`, `href`, `title` or `lang`. They are very useful for styling forms and links without adding extra classes.
+
+## [attribute]
+
+Square brackets select elements that **have** an attribute, whatever its value:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a[target] {
+    background-color: yellow;
+  }
+</style>
+
+<a href="https://example.com">Normal link</a><br>
+<a href="https://example.com" target="_blank">Opens in a new tab</a><br>
+<a href="https://example.com" target="_top">Opens in the top frame</a>
+```
+
+</TryIt>
+
+## [attribute="value"]
+
+Select elements whose attribute has an **exact** value:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a[target="_blank"] {
+    background-color: yellow;
+  }
+</style>
+
+<a href="https://example.com">Normal link</a><br>
+<a href="https://example.com" target="_blank">Opens in a new tab</a><br>
+<a href="https://example.com" target="_top">Opens in the top frame</a>
+```
+
+</TryIt>
+
+## [attribute~="value"]: contains a word
+
+`~=` matches when the attribute is a **space-separated list of words** and one of the words is exactly the value:
+
+<TryIt lang="html">
+
+```html
+<style>
+  [title~="flower"] {
+    border: 4px solid orange;
+  }
+</style>
+
+<p title="lotus flower">lotus flower</p>
+<p title="flower">flower</p>
+<p title="flowers">flowers (no match: not the whole word)</p>
+```
+
+</TryIt>
+
+## [attribute|="value"]: starts with a whole value
+
+`|=` matches when the value is exactly `value`, **or** `value` followed by a hyphen. It is mostly used for language codes:
+
+<TryIt lang="html">
+
+```html
+<style>
+  [lang|="en"] {
+    background: lightblue;
+  }
+</style>
+
+<p lang="en">Hello!</p>
+<p lang="en-US">Hi there!</p>
+<p lang="km">Suosdei!</p>
+```
+
+</TryIt>
+
+## [attribute^="value"]: starts with
+
+`^=` matches when the attribute value **starts with** the text:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a[href^="https"] {
+    color: green;
+    font-weight: bold;
+  }
+</style>
+
+<a href="https://example.com">Secure link</a><br>
+<a href="http://example.com">Insecure link</a>
+```
+
+</TryIt>
+
+## [attribute$="value"]: ends with
+
+`$=` matches when the attribute value **ends with** the text. Great for file types:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a[href$=".pdf"]::after {
+    content: " (PDF)";
+    color: red;
+  }
+</style>
+
+<a href="/files/report.pdf">Annual report</a><br>
+<a href="/files/menu.html">Restaurant menu</a>
+```
+
+</TryIt>
+
+## [attribute*="value"]: contains
+
+`*=` matches when the text appears **anywhere** in the value:
+
+<TryIt lang="html">
+
+```html
+<style>
+  [class*="btn"] {
+    padding: 6px 12px;
+    background: #04aa6d;
+    color: white;
+  }
+</style>
+
+<span class="btn">btn</span>
+<span class="big-btn">big-btn</span>
+<span class="label">label (no match)</span>
+```
+
+</TryIt>
+
+## Summary
+
+- `[attr]`: has the attribute.
+- `[attr="v"]`: value is exactly `v`.
+- `[attr~="v"]`: value is a list of words, and one word is `v`.
+- `[attr|="v"]`: value is `v` or starts with `v-`.
+- `[attr^="v"]`: value starts with `v`.
+- `[attr$="v"]`: value ends with `v`.
+- `[attr*="v"]`: value contains `v` anywhere.
+
+<Callout>
+  Add `i` before the closing bracket to ignore upper and lower case: `a[href$=".PDF" i]` matches `.pdf` and `.PDF`.
+</Callout>
+
+## Styling forms with attribute selectors
+
+Attribute selectors are perfect for forms, because inputs differ by their `type` attribute:
+
+<TryIt lang="html">
+
+```html
+<style>
+  input[type="text"],
+  input[type="email"] {
+    width: 220px;
+    padding: 8px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    display: block;
+  }
+  input[type="submit"] {
+    background-color: #04aa6d;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+  }
+  input[required] {
+    border-left: 4px solid orange;
+  }
+</style>
+
+<form>
+  <input type="text" placeholder="Name (Sokha)" required>
+  <input type="email" placeholder="Email">
+  <input type="submit" value="Send">
+</form>
+```
+
+</TryIt>
+
+Learn more on the [CSS Forms](/en/docs/css/forms) page.
+
+## Exercise
+
+<Quiz
+  question={"Which selector matches links whose href ends with .pdf?"}
+  options={['a[href^=".pdf"]', 'a[href*=".pdf"]', 'a[href$=".pdf"]', 'a[href~=".pdf"]']}
+  answer={2}
+>
+  `$=` means "ends with". `^=` means "starts with" and `*=` means "contains".
+</Quiz>
+
+<Quiz
+  question={"What does input[type=\"email\"] select?"}
+  options={['Input elements whose type attribute is exactly email', 'All input elements', 'Elements with a class named email', 'Inputs that contain the word email in their value']}
+  answer={0}
+>
+  `[attr="value"]` matches elements whose attribute has exactly that value.
+</Quiz>

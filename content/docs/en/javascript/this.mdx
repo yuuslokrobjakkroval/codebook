@@ -1,0 +1,222 @@
+---
+title: The this Keyword
+description: Learn what this refers to in methods, functions, event handlers and arrow functions, and how to set it with call, apply and bind.
+icon: MousePointerClick
+---
+
+The `this` keyword refers to an **object**. Which object depends on **how** the code is called, not where it is written. This page shows the most common cases.
+
+| Where `this` is used | What `this` refers to |
+|---|---|
+| In an object method | The object that owns the method |
+| Alone (top level of a script) | The global object (`window` in browsers) |
+| In a regular function | The global object, or `undefined` in strict mode |
+| In an event handler | The element that received the event |
+| In an arrow function | The `this` of the surrounding code |
+| With `call`, `apply`, `bind` | Whatever object you pass in |
+
+## this in a method
+
+When a function is called as a method, `obj.method()`, `this` is the object before the dot.
+
+<TryIt lang="js">
+
+```js
+const student = {
+  firstName: "Sokha",
+  lastName: "Chan",
+  fullName: function () {
+    return this.firstName + " " + this.lastName;
+  },
+};
+
+console.log(student.fullName());  // Sokha Chan
+```
+
+</TryIt>
+
+`this` lets one method work for any object that uses it:
+
+<TryIt lang="js">
+
+```js
+function describe() {
+  return `${this.name} costs $${this.price}`;
+}
+
+const coffee = { name: "Iced coffee", price: 1.5, describe };
+const tea = { name: "Green tea", price: 1, describe };
+
+console.log(coffee.describe());  // Iced coffee costs $1.5
+console.log(tea.describe());     // Green tea costs $1
+```
+
+</TryIt>
+
+## this alone
+
+At the top level of a script, `this` is the global object. In a browser that is `window`.
+
+<TryIt lang="js">
+
+```js
+console.log(this === window);  // true (in a browser script)
+```
+
+</TryIt>
+
+In a [module](/en/docs/javascript/modules), top-level `this` is `undefined`.
+
+## this in a regular function
+
+In a plain function call (no object before the dot), `this` is the global object. In [strict mode](/en/docs/javascript/strict-mode) it is `undefined`.
+
+<TryIt lang="js">
+
+```js
+function normal() {
+  return this === window;
+}
+
+function strict() {
+  "use strict";
+  return this;
+}
+
+console.log(normal());  // true
+console.log(strict());  // undefined
+```
+
+</TryIt>
+
+<Callout type="warn" title="Losing this">
+If you copy a method into a variable and call it alone, it loses its object:
+
+```js
+const getName = student.fullName;
+getName(); // this is no longer student
+```
+
+Use `bind` (below) to fix it.
+</Callout>
+
+## this in event handlers
+
+In an event handler added with `addEventListener` and a regular function, `this` is the element that received the event.
+
+<TryIt lang="html">
+
+```html
+<button id="btn">Click me</button>
+
+<script>
+  document.getElementById("btn").addEventListener("click", function () {
+    this.textContent = "Clicked!";
+    this.style.background = "gold";
+  });
+</script>
+```
+
+</TryIt>
+
+You can learn more in [DOM Event Listener](/en/docs/javascript/dom-event-listener).
+
+## this in arrow functions
+
+[Arrow functions](/en/docs/javascript/arrow-functions) don't have their own `this`. They use the `this` from the code around them. That is useful inside methods, for example with timers or array callbacks.
+
+<TryIt lang="js">
+
+```js
+const shop = {
+  name: "Dara's Shop",
+  items: ["rice", "fish sauce", "palm sugar"],
+  list() {
+    // The arrow function uses the this of list(), which is shop
+    this.items.forEach((item) => {
+      console.log(`${this.name} sells ${item}`);
+    });
+  },
+};
+
+shop.list();
+```
+
+</TryIt>
+
+<Callout type="warn">
+Don't use an arrow function as an object method. It doesn't get the object as `this`:
+
+```js
+const user = { name: "Vanna", hi: () => this.name };
+user.hi(); // not "Vanna": this is not user here
+```
+</Callout>
+
+## call, apply and bind
+
+These three methods let you choose `this` yourself.
+
+| Method | What it does |
+|---|---|
+| `fn.call(obj, a, b)` | Calls `fn` now with `this` set to `obj`; arguments listed one by one |
+| `fn.apply(obj, [a, b])` | Same as `call`, but arguments come in an array |
+| `fn.bind(obj)` | Returns a **new** function with `this` fixed to `obj`; doesn't call it |
+
+<TryIt lang="js">
+
+```js
+function introduce(greeting, city) {
+  return `${greeting}, I'm ${this.name} from ${city}`;
+}
+
+const dara = { name: "Dara" };
+const sokha = { name: "Sokha" };
+
+console.log(introduce.call(dara, "Hello", "Phnom Penh"));
+console.log(introduce.apply(sokha, ["Hi", "Siem Reap"]));
+
+const vannaIntro = introduce.bind({ name: "Vanna" });
+console.log(vannaIntro("Hey", "Battambang"));
+```
+
+</TryIt>
+
+`bind` fixes the "losing this" problem:
+
+<TryIt lang="js">
+
+```js
+const counter = {
+  count: 0,
+  increase() {
+    this.count++;
+    return this.count;
+  },
+};
+
+const inc = counter.increase.bind(counter);
+inc();
+inc();
+console.log(counter.count);  // 2
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"In obj.greet(), what does this refer to inside greet (a regular function)?"}
+  options={['The global object', 'obj', 'The greet function itself', 'undefined']}
+  answer={1}
+>
+  When a function is called as a method, `this` is the object before the dot: `obj`.
+</Quiz>
+
+<Quiz
+  question={"Which method returns a new function with this permanently set, without calling it?"}
+  options={['call', 'apply', 'bind', 'return']}
+  answer={2}
+>
+  `bind` returns a new function. `call` and `apply` call the function right away.
+</Quiz>

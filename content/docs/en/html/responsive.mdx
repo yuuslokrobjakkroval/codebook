@@ -1,0 +1,202 @@
+---
+title: HTML Responsive Web Design
+description: Make web pages that look good on phones, tablets, and desktops.
+icon: Smartphone
+---
+
+**Responsive web design** means a page adjusts itself to fit any screen: a small phone, a tablet, or a big desktop monitor.
+Most people in Cambodia browse the web on phones, so a page that only works on a large screen loses most of its visitors.
+You build responsive pages with a little HTML and some CSS.
+
+## The viewport meta tag
+
+The **viewport** is the visible area of the page. Without help, phones pretend to be a wide desktop screen and shrink the page until the text is tiny.
+
+Add this line inside `<head>` on every page:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+- `width=device-width` makes the page as wide as the device screen.
+- `initial-scale=1.0` sets the zoom level when the page first loads.
+
+<Callout type="warn">
+  Forgetting the viewport tag is the most common reason a page looks tiny on a phone, even when the CSS is correct.
+</Callout>
+
+## Responsive images
+
+If the CSS `max-width` property is `100%`, an image shrinks when the screen is narrow, but it never grows bigger than its real size.
+
+<TryIt lang="html">
+
+```html
+<style>
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+
+<img src="https://picsum.photos/800/400" alt="A landscape photo">
+<p>Make the window narrow: the image shrinks to fit.</p>
+```
+
+</TryIt>
+
+Using `width: 100%` instead also works, but then the image can stretch larger than its original size and look blurry.
+
+### Different images for different screens
+
+The `<picture>` element lets the browser choose an image based on the screen width. The browser uses the first `<source>` whose `media` condition matches, and falls back to the `<img>`.
+
+<TryIt lang="html">
+
+```html
+<picture>
+  <source srcset="https://picsum.photos/id/10/400/300" media="(max-width: 600px)">
+  <source srcset="https://picsum.photos/id/20/800/400" media="(max-width: 1000px)">
+  <img src="https://picsum.photos/id/30/1200/500" alt="Photo" style="max-width: 100%;">
+</picture>
+```
+
+</TryIt>
+
+Small screens download a small file, which saves mobile data. Learn more on the [HTML Images](/en/docs/html/images) page.
+
+## Responsive text size
+
+Text size can use the `vw` unit, which means "viewport width". `1vw` is 1% of the screen width, so the text grows and shrinks with the window.
+
+<TryIt lang="html">
+
+```html
+<h1 style="font-size: 8vw;">Hello, Phnom Penh!</h1>
+<p style="font-size: 2.5vw;">Resize the window to see the text change size.</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Pure `vw` text can become too small on phones. Many developers use it only for big headings and keep normal text in `rem` or `px`.
+</Callout>
+
+## Media queries
+
+A **media query** is a CSS rule that only applies when a condition is true, for example when the screen is narrower than 600 pixels.
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: lightgreen;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      background-color: lightblue;
+    }
+  }
+</style>
+
+<p>The background is light blue when the window is 600px wide or less.</p>
+```
+
+</TryIt>
+
+A common pattern: columns sit side by side on large screens and stack on small screens.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .column {
+    float: left;
+    width: 33.33%;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 600px) {
+    .column {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="column" style="background:#f4b400;">Phnom Penh</div>
+<div class="column" style="background:#0f9d58;">Siem Reap</div>
+<div class="column" style="background:#4285f4;">Battambang</div>
+```
+
+</TryIt>
+
+## A responsive page example
+
+This page puts the ideas together: a viewport tag, a flexible image, and a layout that switches from two columns to one.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sokha's Cafe</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; }
+    header { background: #333; color: white; padding: 16px; text-align: center; }
+    .container { display: flex; gap: 16px; padding: 16px; }
+    .main { flex: 2; }
+    .side { flex: 1; background: #f1f1f1; padding: 12px; }
+    img { max-width: 100%; height: auto; }
+
+    @media (max-width: 600px) {
+      .container { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Sokha's Cafe</h1></header>
+  <div class="container">
+    <div class="main">
+      <h2>Welcome</h2>
+      <img src="https://picsum.photos/800/400" alt="Inside the cafe">
+      <p>Fresh iced coffee in the heart of Siem Reap.</p>
+    </div>
+    <div class="side">
+      <h3>Opening hours</h3>
+      <p>Every day, 7:00 to 21:00</p>
+    </div>
+  </div>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout>
+  CSS frameworks such as Bootstrap give you ready-made responsive layouts, but it is worth understanding media queries first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which tag stops phones from shrinking the whole page to a tiny size?"}
+  options={['<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">', '<picture>', '<link rel="stylesheet">']}
+  answer={1}
+>
+  The viewport meta tag tells the browser to use the real width of the device.
+</Quiz>
+
+<Quiz
+  question={"Why is max-width: 100% often better than width: 100% for images?"}
+  options={['It loads the image faster', 'It hides the image on phones', 'The image can shrink but never grows bigger than its real size', 'It changes the image format']}
+  answer={2}
+>
+  With `max-width: 100%` the image scales down on small screens but is never stretched beyond its original size.
+</Quiz>

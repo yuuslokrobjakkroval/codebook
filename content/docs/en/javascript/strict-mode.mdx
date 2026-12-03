@@ -1,0 +1,153 @@
+---
+title: Strict Mode
+description: Turn on "use strict" to catch common mistakes and write safer JavaScript.
+icon: Shield
+---
+
+**Strict mode** is a safer version of JavaScript. It turns some silent mistakes into real errors, so you find bugs earlier. You turn it on with a single line: `"use strict";`.
+
+## Turning on strict mode
+
+Put `"use strict";` at the very **top** of a script or a function. It is just a string, so older browsers that don't understand it simply ignore it.
+
+<TryIt lang="js">
+
+```js
+"use strict";
+
+let city = "Phnom Penh";
+console.log(city);
+
+try {
+  cty = "Kampot";  // typo: cty was never declared
+} catch (err) {
+  console.log(err.name + ": " + err.message);
+}
+```
+
+</TryIt>
+
+Without strict mode, the typo `cty = "Kampot"` would silently create a new global variable. With strict mode, it throws a `ReferenceError`.
+
+<Callout type="warn">
+  `"use strict";` only works at the beginning of a script or function. If anything (except comments) comes before it, it is ignored.
+</Callout>
+
+## What strict mode prevents
+
+| Not allowed in strict mode | Why |
+|---|---|
+| Using a variable without declaring it | Catches typos that create accidental globals |
+| Assigning to a read-only property | Fails loudly instead of silently |
+| Deleting a variable or function with `delete` | `delete` is only for object properties |
+| Duplicate parameter names, like `function f(a, a)` | Confusing and almost always a mistake |
+| Octal numbers like `010` | Easy to misread as ten |
+| Using `with` | Makes code hard to understand |
+| Words like `let`, `static`, `public`, `interface` as variable names | Reserved for the language |
+| `this` becoming the global object in normal functions | `this` is `undefined` instead |
+
+<TryIt lang="js">
+
+```js
+"use strict";
+
+const product = {};
+Object.defineProperty(product, "price", { value: 100, writable: false });
+
+try {
+  product.price = 50;  // read-only property
+} catch (err) {
+  console.log(err.name + ": " + err.message);
+}
+
+try {
+  Object.freeze(product);
+  product.name = "Rice";  // frozen object
+} catch (err) {
+  console.log(err.name + ": " + err.message);
+}
+```
+
+</TryIt>
+
+## this in strict mode
+
+In a normal function call, `this` is the global object in sloppy (non-strict) mode, but `undefined` in strict mode. This prevents functions from changing global data by accident. Learn more in [The this Keyword](/en/docs/javascript/this).
+
+<TryIt lang="js">
+
+```js
+function sloppy() {
+  return typeof this;
+}
+
+function strict() {
+  "use strict";
+  return typeof this;
+}
+
+console.log(sloppy());  // object (the global object)
+console.log(strict());  // undefined
+```
+
+</TryIt>
+
+## Strict mode in functions
+
+You can turn on strict mode for one function only. The rest of the script stays in normal mode.
+
+<TryIt lang="js">
+
+```js
+oldCode = "this works (but is a bad idea)";
+console.log(oldCode);
+
+function safeCode() {
+  "use strict";
+  try {
+    newCode = "this fails";
+  } catch (err) {
+    console.log("Inside the function:", err.name);
+  }
+}
+
+safeCode();
+```
+
+</TryIt>
+
+## Modules and classes are strict by default
+
+You don't need `"use strict";` in:
+
+- **JavaScript modules** (files loaded with `type="module"` or using `import`/`export`). See [Modules](/en/docs/javascript/modules).
+- **Class bodies**. All code inside a `class` runs in strict mode. See [Classes](/en/docs/javascript/classes).
+
+```html
+<script type="module">
+  // Already strict: no "use strict" needed
+  x = 10;  // ReferenceError
+</script>
+```
+
+<Callout title="Tip">
+  Modern projects that use modules are strict everywhere automatically. For a plain script, add `"use strict";` at the top as a good habit.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Where must you write \"use strict\"; for it to work?"}
+  options={['Anywhere in the file', 'At the very top of a script or function', 'At the end of the file', 'Inside a comment']}
+  answer={1}
+>
+  The directive is only recognized as the first statement of a script or function.
+</Quiz>
+
+<Quiz
+  question={"In strict mode, what happens when you assign a value to a variable that was never declared?"}
+  options={['A global variable is created', 'Nothing happens', 'The value is ignored', 'A ReferenceError is thrown']}
+  answer={3}
+>
+  Strict mode throws a `ReferenceError` instead of silently creating a global variable.
+</Quiz>

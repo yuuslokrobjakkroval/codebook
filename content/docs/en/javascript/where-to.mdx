@@ -1,0 +1,200 @@
+---
+title: JS Where To
+description: Put JavaScript in a page with the script tag, in the head, the body, or an external file.
+icon: FileCode
+---
+
+In a web page, JavaScript code goes inside a `<script>` element. You can place scripts in the `<head>`, in the `<body>`, or in a separate `.js` file.
+
+## The script tag
+
+Code between `<script>` and `</script>` runs when the browser reaches it.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>My First Script</h2>
+<p id="demo"></p>
+
+<script>
+document.getElementById("demo").innerHTML = "Hello from Kampot!";
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="info">
+  Old examples write `<script type="text/javascript">`. The `type` attribute is not needed: JavaScript is the default language in HTML.
+</Callout>
+
+## JavaScript in the head
+
+Here a function is defined in the `<head>` and called when a button is clicked. The function is ready long before anyone clicks.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<script>
+function showPrice() {
+  document.getElementById("demo").innerHTML = "Coffee costs 5000 riel.";
+}
+</script>
+</head>
+<body>
+
+<p id="demo">Click to see the price.</p>
+<button onclick="showPrice()">Show price</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## JavaScript in the body
+
+The same function can sit at the bottom of the `<body>`.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="demo">Click to see the price.</p>
+<button onclick="showPrice()">Show price</button>
+
+<script>
+function showPrice() {
+  document.getElementById("demo").innerHTML = "Coffee costs 5000 riel.";
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+A script that **changes elements right away** must run after those elements exist. If this script were in the `<head>`, `getElementById("demo")` would find nothing, because the paragraph is not loaded yet:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="demo">Old text</p>
+
+<script>
+// This works: the paragraph above already exists
+document.getElementById("demo").innerHTML = "New text";
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## External JavaScript
+
+Larger scripts are kept in their own file with the `.js` extension, for example `app.js`:
+
+```js
+// app.js
+function showPrice() {
+  document.getElementById("demo").innerHTML = "Coffee costs 5000 riel.";
+}
+```
+
+Then link the file with the `src` attribute:
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="demo">Click to see the price.</p>
+<button onclick="showPrice()">Show price</button>
+
+<script src="app.js"></script>
+
+</body>
+</html>
+```
+
+Advantages of external files:
+
+- HTML and JavaScript are kept apart, so both are easier to read.
+- The same file can be used by many pages.
+- The browser **caches** the file, so later pages load faster.
+
+<Callout type="warn">
+  An external file contains only JavaScript. Do not put `<script>` tags inside a `.js` file. Also, a `<script>` with a `src` ignores any code written between its tags.
+</Callout>
+
+## External references
+
+The `src` can be a path in your site or a full URL:
+
+```html
+<script src="app.js"></script>
+<script src="/js/app.js"></script>
+<script src="https://example.com/js/app.js"></script>
+```
+
+## The defer attribute
+
+A normal script stops the browser from reading the rest of the HTML until the script has downloaded and run. The `defer` attribute tells the browser to download the script in the background and run it **after** the HTML is fully read.
+
+```html
+<head>
+  <script src="app.js" defer></script>
+</head>
+```
+
+With `defer`, you can put scripts in the `<head>` and still safely use elements in the body. Deferred scripts run in the order they appear.
+
+| Attribute | Downloads | Runs |
+|---|---|---|
+| none | Blocks the page | Immediately |
+| `defer` | In the background | After the HTML is parsed, in order |
+| `async` | In the background | As soon as it downloads, in any order |
+
+## Script placement tips
+
+- Put scripts at the **end of the body**, or in the head with `defer`.
+- Use external files for anything longer than a few lines.
+- Use `async` only for independent scripts, such as analytics, that don't need the page or other scripts.
+- Later, [modules](/en/docs/javascript/modules) use `<script type="module">`, which is deferred automatically.
+
+## Exercise
+
+<Quiz
+  question={"Which attribute links an external JavaScript file?"}
+  options={['href', 'link', 'src', 'file']}
+  answer={2}
+>
+  Use `src`, for example `<script src="app.js"></script>`.
+</Quiz>
+
+<Quiz
+  question={"What does the defer attribute do?"}
+  options={['Runs the script after the HTML has been parsed', 'Runs the script before the page loads', 'Stops the script from running', 'Runs the script only once per day']}
+  answer={0}
+>
+  `defer` downloads the script in the background and runs it after the whole HTML document has been read.
+</Quiz>

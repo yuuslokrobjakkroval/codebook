@@ -1,0 +1,96 @@
+---
+title: លុបឯកសារ និងសម្អាតថត
+description: លុបឯកសារដែលកំពុងតាមដាន ឈប់តាមដានឯកសារ និងលុបខ្លឹមសារដែលមិនទាន់តាមដាន។
+icon: Eraser
+---
+
+## លុបឯកសារដែលកំពុងតាមដាន ចេញពី Git និងថតធ្វើការ
+
+```bash
+git rm file.txt
+```
+
+## លុបថតដែលកំពុងតាមដាន
+
+```bash
+git rm -r folder/
+```
+
+## ឈប់តាមដានឯកសារ ប៉ុន្តែរក្សាវានៅលើកុំព្យូទ័រ
+
+```bash
+git rm --cached file.txt
+```
+
+## ឈប់តាមដានថត ប៉ុន្តែរក្សាឯកសារនៅលើកុំព្យូទ័រ
+
+```bash
+git rm -r --cached folder/
+```
+
+## បង្កើត Git index ឡើងវិញ ដោយរក្សាឯកសារធ្វើការ
+
+```bash
+git rm -r --cached .
+git add .
+```
+
+<Callout type="warn">
+  សូមប្រើវាដោយប្រុងប្រយ័ត្ន ហើយពិនិត្យ `.gitignore` ជាមុនសិន។
+</Callout>
+
+## លុបឯកសារ និងថតដែលមិនទាន់តាមដាន
+
+<Steps>
+<Step>
+### មើលជាមុនសិន
+
+```bash
+git clean -n
+git clean -nd
+```
+</Step>
+<Step>
+### លុបឯកសារដែលមិនទាន់តាមដាន
+
+```bash
+git clean -f
+```
+</Step>
+<Step>
+### លុបឯកសារ និងថតដែលមិនទាន់តាមដាន
+
+```bash
+git clean -fd
+```
+</Step>
+</Steps>
+
+លុបឯកសារដែលត្រូវបានមិនអើពើ (ignored) ផងដែរ (គ្រោះថ្នាក់ខ្លាំង សូមមើលជាមុនសិន)៖
+
+```bash
+git clean -ndx
+git clean -fdx
+```
+
+<Callout type="error">
+  `git clean` មិនលុបឯកសារដែលកំពុងតាមដានទេ។ ជម្រើសបង្ខំ (force) របស់វាអាចលុបការងារដែលមិនទាន់តាមដានជាអចិន្ត្រៃយ៍។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាឈប់តាមដាន file.txt ប៉ុន្តែរក្សាវានៅលើកុំព្យូទ័ររបស់អ្នក?"}
+  options={['git rm --cached file.txt', 'git rm file.txt', 'git clean -f', 'git restore --staged file.txt']}
+  answer={0}
+>
+  `git rm --cached` ដកឯកសារចេញពី Git តែប៉ុណ្ណោះ។ `git rm` ធម្មតាលុបវាចេញពី folder ការងាររបស់អ្នកផងដែរ។
+</Quiz>
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាលុបឯកសារ និង directory ដែលមិនទាន់តាមដាន?"}
+  options={['git rm -r folder/', 'git clean -nd', 'git reset --hard', 'git clean -fd']}
+  answer={3}
+>
+  `git clean -fd` លុបឯកសារ និង folder ដែលមិនទាន់តាមដាន។ `git clean -nd` គ្រាន់តែបង្ហាញពួកវាជាមុនប៉ុណ្ណោះ។
+</Quiz>

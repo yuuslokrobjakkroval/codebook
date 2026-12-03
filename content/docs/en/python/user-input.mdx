@@ -1,0 +1,171 @@
+---
+title: User Input
+description: Ask the user for input with input(), convert it to numbers and validate it.
+icon: Keyboard
+---
+
+Programs become more useful when they can talk to the user. The built-in `input()` function asks a question, waits for the user to type an answer, and gives it back to your program as a string.
+
+<Callout>
+  In the Try it editor, `input()` shows a small prompt box in your browser. Type your answer there and press OK.
+</Callout>
+
+## The input() function
+
+Put the question inside the brackets. Store the answer in a variable.
+
+<TryIt lang="python">
+
+```python
+name = input("What is your name? ")
+print(f"Hello, {name}! Welcome to the course.")
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  End your question with a space, like `"What is your name? "`. Otherwise the user's answer is glued to the question in the terminal.
+</Callout>
+
+## input() always returns a string
+
+Even if the user types a number, `input()` gives you text.
+
+<TryIt lang="python">
+
+```python
+age = input("How old are you? ")
+print(type(age))   # <class 'str'>
+print(age + 1)     # TypeError: can only concatenate str
+```
+
+</TryIt>
+
+## Convert input with int() and float()
+
+Wrap `input()` in `int()` for whole numbers, or `float()` for decimals. See [Casting](/en/docs/python/casting).
+
+<TryIt lang="python">
+
+```python
+age = int(input("How old are you? "))
+print(f"In 5 years you will be {age + 5}.")
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+usd = float(input("Amount in dollars: "))
+riel = usd * 4100
+print(f"${usd} = {riel:,.0f} riel")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If the user types something that isn't a number, like `ten`, then `int()` raises a `ValueError` and the program stops. The next sections show how to handle that.
+</Callout>
+
+## Handle bad input with try/except
+
+Use [try and except](/en/docs/python/try-except) to catch the error and show a friendly message.
+
+<TryIt lang="python">
+
+```python
+try:
+    qty = int(input("How many coffees? "))
+    print(f"Total: {qty * 5000} riel")
+except ValueError:
+    print("Please type a whole number, like 2.")
+```
+
+</TryIt>
+
+## Check the value
+
+A number can be valid but still make no sense, like an age of -3. Check it with `if`.
+
+<TryIt lang="python">
+
+```python
+score = int(input("Enter your score (0-100): "))
+
+if 0 <= score <= 100:
+    print("Score saved:", score)
+else:
+    print("The score must be between 0 and 100.")
+```
+
+</TryIt>
+
+## Validate input in a loop
+
+To keep asking until the user gives a good answer, use a `while True` loop and `break` when the input is valid. Run this code on your own computer, where you can answer many times in the terminal:
+
+```python
+while True:
+    answer = input("Enter your age: ")
+    try:
+        age = int(answer)
+    except ValueError:
+        print("That is not a number. Try again.")
+        continue
+
+    if age < 0 or age > 120:
+        print("Please enter a real age. Try again.")
+    else:
+        break
+
+print(f"Thank you. You are {age} years old.")
+```
+
+A sample run in the terminal:
+
+```text
+Enter your age: twenty
+That is not a number. Try again.
+Enter your age: -4
+Please enter a real age. Try again.
+Enter your age: 19
+Thank you. You are 19 years old.
+```
+
+Learn more about loops in [While Loops](/en/docs/python/while-loops).
+
+## Clean up text input
+
+Users often add extra spaces or use different capital letters. Use `strip()` to remove extra spaces, and `title()` (or `lower()`) to fix the capital letters before comparing.
+
+<TryIt lang="python">
+
+```python
+city = input("Which city do you live in? ").strip().title()
+
+if city == "Phnom Penh":
+    print("You live in the capital!")
+else:
+    print(f"{city} is a nice place.")
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What type does input() always return?"}
+  options={['int', 'float', 'It depends on what the user types', 'str']}
+  answer={3}
+>
+  `input()` always returns a string. Convert it with `int()` or `float()` if you need a number.
+</Quiz>
+
+<Quiz
+  question={"What happens with int(input()) if the user types hello?"}
+  options={['It returns 0', 'It raises a ValueError', 'It returns None', 'It asks again automatically']}
+  answer={1}
+>
+  `int()` can't turn "hello" into a number, so it raises a `ValueError`.
+</Quiz>

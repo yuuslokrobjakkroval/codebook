@@ -1,0 +1,139 @@
+---
+title: HTML Basic Examples
+description: Simple examples of HTML documents, headings, paragraphs, links and images, and how to view a page's source.
+icon: FileCode
+---
+
+In this lesson you will see the most basic HTML examples. Do not worry if you meet tags you have not learned yet. Each one gets its own lesson later in the course.
+
+## HTML documents
+
+Every HTML document starts with a document type declaration: `<!DOCTYPE html>`.
+
+The document itself begins with `<html>` and ends with `</html>`. The visible part is between `<body>` and `</body>`.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My First Page</title>
+</head>
+<body>
+
+  <h1>My First Heading</h1>
+  <p>My first paragraph.</p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+| Code | Meaning |
+| --- | --- |
+| `<!DOCTYPE html>` | Tells the browser this is a modern HTML5 document |
+| `<html lang="en">` | The root element. `lang` sets the page language |
+| `<head>` | Information about the page. Not shown on the page |
+| `<meta charset="UTF-8">` | Supports all characters, including Khmer |
+| `<title>` | Text shown in the browser tab |
+| `<body>` | Everything visible on the page |
+
+## The DOCTYPE declaration
+
+The `<!DOCTYPE>` declaration tells the browser what kind of document it is. It must appear **once**, at the very top of the page. It is not case sensitive, but this is the common way to write it:
+
+```html
+<!DOCTYPE html>
+```
+
+## HTML headings
+
+Headings are defined with the `<h1>` to `<h6>` tags. `<h1>` is the most important heading and `<h6>` the least important.
+
+<TryIt lang="html">
+
+```html
+<h1>This is heading 1</h1>
+<h2>This is heading 2</h2>
+<h3>This is heading 3</h3>
+<h4>This is heading 4</h4>
+<h5>This is heading 5</h5>
+<h6>This is heading 6</h6>
+```
+
+</TryIt>
+
+## HTML paragraphs
+
+Paragraphs are defined with the `<p>` tag:
+
+<TryIt lang="html">
+
+```html
+<p>Dara lives in Phnom Penh.</p>
+<p>Sokha lives in Battambang.</p>
+```
+
+</TryIt>
+
+## HTML links
+
+Links are defined with the `<a>` tag. The destination of the link goes in the `href` attribute:
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.wikipedia.org">Visit Wikipedia</a>
+```
+
+</TryIt>
+
+**Attributes** give extra information about an element. You will learn about them in [HTML Attributes](/en/docs/html/attributes).
+
+## HTML images
+
+Images are defined with the `<img>` tag. The image file goes in `src`, a text description in `alt`, and the size in `width` and `height`:
+
+<TryIt lang="html">
+
+```html
+<img src="https://picsum.photos/id/1018/300/200" alt="Mountains and a lake" width="300" height="200">
+```
+
+</TryIt>
+
+<Callout type="warn" title="Always add alt text">
+  The `alt` text is shown if the image cannot load, and it is read aloud by screen readers. Never leave it out.
+</Callout>
+
+## How to view HTML source
+
+Have you ever seen a web page and wondered how it was built?
+
+- **View page source:** Press **Ctrl+U** (or right-click the page and choose **View Page Source**). A new tab shows the page's HTML.
+- **Inspect an element:** Right-click any part of a page and choose **Inspect**. The developer tools open and show the HTML and CSS of that part. You can even edit it live to experiment.
+
+<Callout title="Tip">
+  Viewing the source of real websites is a great way to learn. Your changes in the Inspect panel are temporary and only on your own computer.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which tag is used to create a link?"}
+  options={['<link>', '<href>', '<url>', '<a>']}
+  answer={3}
+>
+  Links use the `<a>` tag, with the address in the `href` attribute.
+</Quiz>
+
+<Quiz
+  question={"Which attribute holds the address of an image file?"}
+  options={['alt', 'src', 'href', 'file']}
+  answer={1}
+>
+  `src` (source) tells the browser where the image file is. `alt` is the text description.
+</Quiz>

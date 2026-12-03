@@ -1,0 +1,208 @@
+---
+title: CSS Transitions
+description: Change property values smoothly over a given time.
+icon: Timer
+---
+
+Normally, when a CSS value changes (for example on `:hover`), the change happens **instantly**. A transition makes the change happen **smoothly** over time, such as half a second.
+
+## How a transition works
+
+You need two things:
+
+1. The **property** you want to animate.
+2. The **duration** of the effect.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 100px;
+    height: 100px;
+    background-color: tomato;
+    transition: width 1s;
+  }
+  .box:hover {
+    width: 300px;
+  }
+</style>
+
+<p>Hover over the box:</p>
+<div class="box"></div>
+```
+
+</TryIt>
+
+<Callout>
+  Put `transition` on the **normal** state, not on `:hover`. Then the element animates both when the mouse enters and when it leaves.
+</Callout>
+
+## Transition properties
+
+| Property | Description | Example |
+|---|---|---|
+| `transition-property` | Which property to animate | `width`, `background-color`, `all` |
+| `transition-duration` | How long it takes | `0.5s`, `300ms` |
+| `transition-timing-function` | The speed curve | `ease`, `linear`, `ease-in-out` |
+| `transition-delay` | Wait before starting | `0s`, `1s` |
+| `transition` | Shorthand for all four | `width 1s ease 0s` |
+
+## transition-property and transition-duration
+
+You can animate several properties. Separate them with commas:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .btn {
+    padding: 12px 24px;
+    background-color: steelblue;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    transition-property: background-color, border-radius;
+    transition-duration: 0.5s, 1s;
+  }
+  .btn:hover {
+    background-color: darkorange;
+    border-radius: 30px;
+  }
+</style>
+
+<button class="btn">Hover me</button>
+```
+
+</TryIt>
+
+`transition-property: all` animates every property that changes. It is easy, but naming the properties is clearer and faster.
+
+## transition-timing-function
+
+The timing function sets the **speed curve**: does the change start slow, end slow, or keep the same speed?
+
+| Value | Description |
+|---|---|
+| `ease` | Slow start, fast middle, slow end (default) |
+| `linear` | Same speed from start to end |
+| `ease-in` | Slow start |
+| `ease-out` | Slow end |
+| `ease-in-out` | Slow start and slow end |
+| `cubic-bezier(n, n, n, n)` | Your own curve |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .bar {
+    width: 80px;
+    margin: 6px 0;
+    padding: 6px;
+    background-color: lightgreen;
+    font-family: sans-serif;
+    transition: width 2s;
+  }
+  .race:hover .bar { width: 320px; }
+  .b1 { transition-timing-function: ease; }
+  .b2 { transition-timing-function: linear; }
+  .b3 { transition-timing-function: ease-in; }
+  .b4 { transition-timing-function: ease-out; }
+  .b5 { transition-timing-function: ease-in-out; }
+</style>
+
+<div class="race">
+  <p>Hover here to start the race:</p>
+  <div class="bar b1">ease</div>
+  <div class="bar b2">linear</div>
+  <div class="bar b3">ease-in</div>
+  <div class="bar b4">ease-out</div>
+  <div class="bar b5">ease-in-out</div>
+</div>
+```
+
+</TryIt>
+
+## transition-delay
+
+`transition-delay` waits before the transition starts:
+
+```css
+.box {
+  transition-property: width;
+  transition-duration: 1s;
+  transition-delay: 0.5s;
+}
+```
+
+## The transition shorthand
+
+The shorthand order is: property, duration, timing function, delay.
+
+```css
+.box {
+  transition: width 1s ease-in-out 0.5s;
+}
+
+/* several properties */
+.card {
+  transition: background-color 0.3s, transform 0.3s ease-out;
+}
+```
+
+<Callout type="warn">
+  The first time value is always the **duration**, the second is the **delay**. `transition: width 0.5s 1s` means "take 0.5s, start after 1s".
+</Callout>
+
+## Transition + transform
+
+Transitions and [2D transforms](/en/docs/css/transforms-2d) work very well together. Animating `transform` and `opacity` is also the smoothest choice for the browser:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    width: 180px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    font-family: sans-serif;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+  }
+</style>
+
+<div class="card">
+  <h3>Phnom Penh</h3>
+  <p>Hover to lift this card.</p>
+</div>
+```
+
+</TryIt>
+
+## Which properties can transition?
+
+Only properties with values **in between** can be animated: colors, lengths, numbers, `transform`, `opacity` and so on. A property like `display` (`none` to `block`) jumps instantly. To fade something in, use `opacity` instead.
+
+## Exercise
+
+<Quiz
+  question={"In transition: color 2s 1s, what is 1s?"}
+  options={['The duration', 'The delay', 'The timing function', 'The number of repeats']}
+  answer={1}
+>
+  The first time is the duration (2s) and the second time is the delay (1s).
+</Quiz>
+
+<Quiz
+  question={"Which timing function keeps the same speed from start to end?"}
+  options={['ease', 'ease-in', 'ease-out', 'linear']}
+  answer={3}
+>
+  `linear` has a constant speed. The default, `ease`, starts slow, speeds up, then ends slow.
+</Quiz>

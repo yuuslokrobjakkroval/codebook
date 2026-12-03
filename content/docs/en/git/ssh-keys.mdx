@@ -1,0 +1,171 @@
+---
+title: SSH keys and access tokens
+description: Connect to GitHub securely with an SSH key or a personal access token.
+icon: Key
+---
+
+GitHub must know who you are before it lets you push. There are two ways to connect: **HTTPS** with a personal access token, or **SSH** with a key pair. Both are secure. Pick one and set it up once.
+
+## HTTPS vs SSH
+
+| | HTTPS | SSH |
+|---|---|---|
+| Remote URL | `https://github.com/dara-sok/shop.git` | `git@github.com:dara-sok/shop.git` |
+| You log in with | A personal access token (not your password) | A private key on your computer |
+| Setup | Easy, works everywhere | A few steps, once per computer |
+| Blocked by firewalls | Rarely (port 443) | Sometimes (port 22) |
+
+Check which one your repository uses:
+
+```bash
+git remote -v
+```
+
+```text
+origin  https://github.com/dara-sok/shop.git (fetch)
+origin  https://github.com/dara-sok/shop.git (push)
+```
+
+## Generate an SSH key
+
+An SSH key is a pair of files: a **private key** that stays on your computer and a **public key** that you give to GitHub. Create one with the modern `ed25519` type:
+
+```bash
+ssh-keygen -t ed25519 -C "dara@example.com"
+```
+
+```text
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/dara/.ssh/id_ed25519):
+Enter passphrase (empty for no passphrase):
+Your identification has been saved in /home/dara/.ssh/id_ed25519
+Your public key has been saved in /home/dara/.ssh/id_ed25519.pub
+```
+
+Press Enter to accept the default file. A passphrase is recommended: it protects the key if someone copies your files.
+
+<Callout type="error" title="Never share the private key">
+  Only the file ending in `.pub` is safe to share. Never upload, email, or commit `id_ed25519` (without `.pub`).
+</Callout>
+
+## Add the key to ssh-agent
+
+The ssh-agent remembers your unlocked key, so you don't type the passphrase on every push.
+
+<Tabs items={['Windows', 'macOS', 'Linux']}>
+  <Tab value="Windows">
+    Use **Git Bash** (installed with Git for Windows):
+
+    ```bash
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/id_ed25519
+    ```
+
+    Your keys live in `C:\Users\YOUR-NAME\.ssh\`.
+  </Tab>
+  <Tab value="macOS">
+    ```bash
+    eval "$(ssh-agent -s)"
+    ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+    ```
+
+    To load the key automatically, add this to `~/.ssh/config`:
+
+    ```text
+    Host github.com
+      AddKeysToAgent yes
+      UseKeychain yes
+      IdentityFile ~/.ssh/id_ed25519
+    ```
+  </Tab>
+  <Tab value="Linux">
+    ```bash
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/id_ed25519
+    ```
+
+    Most desktop environments start an agent for you after login.
+  </Tab>
+</Tabs>
+
+## Add the public key to GitHub
+
+Print the public key and copy the whole line:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+```text
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyOnly dara@example.com
+```
+
+Then on GitHub: **Settings > SSH and GPG keys > New SSH key**. Give it a title such as "Dara laptop", paste the key, and click **Add SSH key**.
+
+## Test the connection
+
+```bash
+ssh -T git@github.com
+```
+
+The first time, type `yes` to trust GitHub's host. Then you should see:
+
+```text
+Hi dara-sok! You've successfully authenticated, but GitHub does not provide shell access.
+```
+
+## Switch a remote from HTTPS to SSH
+
+```bash
+git remote set-url origin git@github.com:dara-sok/shop.git
+git remote -v
+```
+
+From now on, `git push` and `git pull` use your SSH key. When cloning new repositories, pick the **SSH** tab under the green **Code** button.
+
+## Personal access tokens (HTTPS)
+
+If you prefer HTTPS, GitHub asks for a **personal access token** instead of your password.
+
+<Steps>
+  <Step>
+    On GitHub go to **Settings > Developer settings > Personal access tokens**.
+  </Step>
+  <Step>
+    Choose **Fine-grained tokens > Generate new token**. Set an expiry date, pick the repositories, and give **Contents: Read and write** permission.
+  </Step>
+  <Step>
+    Copy the token right away. GitHub shows it only once.
+  </Step>
+  <Step>
+    The next time `git push` asks for a password, paste the token.
+  </Step>
+</Steps>
+
+A credential helper saves the token so you don't paste it every time. Git for Windows and macOS set one up by default. On Linux you can use:
+
+```bash
+git config --global credential.helper store   # Saves in a plain text file
+```
+
+<Callout type="warn">
+  Treat a token like a password. Never put it in code or in a commit. If it leaks, delete it on GitHub and create a new one.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which file do you paste into GitHub's SSH key settings?"}
+  options={['~/.ssh/id_ed25519.pub', '~/.ssh/id_ed25519', '~/.ssh/known_hosts', '~/.gitconfig']}
+  answer={0}
+>
+  The `.pub` file is the public key. The file without `.pub` is your private key and must never leave your computer.
+</Quiz>
+
+<Quiz
+  question={"When you push over HTTPS and Git asks for a password, what should you enter?"}
+  options={['Your GitHub account password', 'Your SSH passphrase', 'A personal access token', 'Your email address']}
+  answer={2}
+>
+  GitHub no longer accepts account passwords for Git over HTTPS. Use a personal access token, or switch to SSH.
+</Quiz>

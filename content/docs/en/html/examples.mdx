@@ -1,0 +1,344 @@
+---
+title: HTML Examples
+description: A collection of short, runnable HTML examples grouped by topic.
+icon: Lightbulb
+---
+
+Learning by doing is the fastest way to learn HTML. Every example below is runnable: change the code, click **Run**, and see what happens. Each section links to the lesson that explains it.
+
+## Basic HTML
+
+### A complete HTML document
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My First Page</title>
+</head>
+<body>
+  <h1>Hello, Cambodia!</h1>
+  <p>This is my first web page.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+### Headings
+
+<TryIt lang="html">
+
+```html
+<h1>Heading 1</h1>
+<h2>Heading 2</h2>
+<h3>Heading 3</h3>
+<h4>Heading 4</h4>
+<h5>Heading 5</h5>
+<h6>Heading 6</h6>
+```
+
+</TryIt>
+
+Learn more: [HTML Basic](/en/docs/html/basic), [HTML Headings](/en/docs/html/headings).
+
+## Text
+
+### Paragraphs and line breaks
+
+<TryIt lang="html">
+
+```html
+<p>Phnom Penh is the capital of Cambodia.</p>
+<p>Siem Reap is home to Angkor Wat.<br>Battambang is famous for its bamboo train.</p>
+<hr>
+<p>A horizontal line separates the sections above.</p>
+```
+
+</TryIt>
+
+### Text formatting
+
+<TryIt lang="html">
+
+```html
+<p><b>Bold</b>, <strong>important</strong>, <i>italic</i>, <em>emphasized</em></p>
+<p><mark>Highlighted</mark>, <small>small</small>, <del>deleted</del>, <ins>inserted</ins></p>
+<p>H<sub>2</sub>O and x<sup>2</sup></p>
+```
+
+</TryIt>
+
+Learn more: [HTML Paragraphs](/en/docs/html/paragraphs), [HTML Formatting](/en/docs/html/formatting).
+
+### Styles with the style attribute
+
+<TryIt lang="html">
+
+```html
+<h1 style="color:navy; text-align:center;">Angkor Wat</h1>
+<p style="background-color:#fdf0d5; font-size:20px;">Built in the 12th century.</p>
+```
+
+</TryIt>
+
+Learn more: [HTML Styles](/en/docs/html/styles).
+
+## Links
+
+### Links to pages and sections
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.wikipedia.org">Visit Wikipedia</a>
+<br>
+<a href="https://www.wikipedia.org" target="_blank">Open in a new tab</a>
+<br>
+<a href="mailto:dara@example.com">Email Dara</a>
+```
+
+</TryIt>
+
+Learn more: [HTML Links](/en/docs/html/links).
+
+## Images
+
+### An image with alt text
+
+<TryIt lang="html">
+
+```html
+<img src="https://picsum.photos/300/180" alt="A random landscape photo" width="300" height="180">
+```
+
+</TryIt>
+
+### An image as a link
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.wikipedia.org">
+  <img src="https://picsum.photos/120/80" alt="Go to Wikipedia" width="120" height="80">
+</a>
+```
+
+</TryIt>
+
+Learn more: [HTML Images](/en/docs/html/images).
+
+## Tables
+
+### A basic table
+
+<TryIt lang="html">
+
+```html
+<table border="1">
+  <tr>
+    <th>Name</th>
+    <th>City</th>
+    <th>Age</th>
+  </tr>
+  <tr>
+    <td>Dara</td>
+    <td>Phnom Penh</td>
+    <td>21</td>
+  </tr>
+  <tr>
+    <td>Sokha</td>
+    <td>Siem Reap</td>
+    <td>24</td>
+  </tr>
+</table>
+```
+
+</TryIt>
+
+### A styled table with colspan
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 6px 12px; }
+  th { background: #264653; color: white; }
+</style>
+<table>
+  <tr><th colspan="2">Price list</th></tr>
+  <tr><td>Iced coffee</td><td>6,000 riel</td></tr>
+  <tr><td>Fried rice</td><td>8,000 riel</td></tr>
+</table>
+```
+
+</TryIt>
+
+Learn more: [HTML Tables](/en/docs/html/tables).
+
+## Lists
+
+### Unordered, ordered, and description lists
+
+<TryIt lang="html">
+
+```html
+<ul>
+  <li>Phnom Penh</li>
+  <li>Siem Reap</li>
+</ul>
+
+<ol>
+  <li>Open the editor</li>
+  <li>Write HTML</li>
+  <li>Save and refresh</li>
+</ol>
+
+<dl>
+  <dt>Amok</dt>
+  <dd>A Khmer fish curry steamed in banana leaves.</dd>
+</dl>
+```
+
+</TryIt>
+
+Learn more: [HTML Lists](/en/docs/html/lists).
+
+## Forms
+
+### A simple form
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="fname">First name</label>
+  <input type="text" id="fname" name="fname" value="Vanna"><br><br>
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email"><br><br>
+  <button type="submit">Send</button>
+</form>
+```
+
+</TryIt>
+
+### Radio buttons, checkboxes, and a select
+
+<TryIt lang="html">
+
+```html
+<form>
+  <p>Size:</p>
+  <label><input type="radio" name="size" value="s"> Small</label>
+  <label><input type="radio" name="size" value="l" checked> Large</label>
+
+  <p><label><input type="checkbox" name="ice"> Extra ice</label></p>
+
+  <label for="city">City</label>
+  <select id="city" name="city">
+    <option>Phnom Penh</option>
+    <option>Siem Reap</option>
+    <option>Battambang</option>
+  </select>
+</form>
+```
+
+</TryIt>
+
+Learn more: [HTML Forms](/en/docs/html/forms), [HTML Input Types](/en/docs/html/input-types).
+
+## Semantic layout
+
+### A page layout with semantic elements
+
+<TryIt lang="html">
+
+```html
+<style>
+  header, nav, main, aside, footer { padding: 10px; margin: 4px; }
+  header { background: #2a9d8f; color: white; }
+  nav { background: #e9c46a; }
+  .row { display: flex; }
+  main { flex: 3; background: #f4f4f4; }
+  aside { flex: 1; background: #f4a261; }
+  footer { background: #264653; color: white; }
+</style>
+
+<header><h1>Cambodia Travel</h1></header>
+<nav><a href="#">Home</a> | <a href="#">Places</a> | <a href="#">Contact</a></nav>
+<div class="row">
+  <main>
+    <article>
+      <h2>Siem Reap</h2>
+      <p>Visit the temples of Angkor.</p>
+    </article>
+  </main>
+  <aside>Tip: start early to see the sunrise.</aside>
+</div>
+<footer>© 2026 Cambodia Travel</footer>
+```
+
+</TryIt>
+
+Learn more: [HTML Semantics](/en/docs/html/semantics), [HTML Layout](/en/docs/html/layout).
+
+## Graphics and media
+
+### Canvas and SVG
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="150" height="100" style="border:1px solid #ccc;"></canvas>
+<svg width="150" height="100">
+  <circle cx="75" cy="50" r="40" fill="tomato" />
+</svg>
+
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.fillStyle = "steelblue";
+  ctx.fillRect(20, 20, 110, 60);
+</script>
+```
+
+</TryIt>
+
+### Video
+
+<TryIt lang="html">
+
+```html
+<video width="320" controls>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+```
+
+</TryIt>
+
+Learn more: [HTML Canvas](/en/docs/html/canvas), [HTML SVG](/en/docs/html/svg), [HTML Video](/en/docs/html/video).
+
+<Callout title="Tip">
+  Don't only read the examples. Change a color, add a row, break something on purpose. Fixing small mistakes is how you really learn.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which element creates a table header cell?"}
+  options={['<td>', '<th>', '<thead>', '<tr>']}
+  answer={1}
+>
+  `<th>` is a header cell. `<td>` is a normal data cell and `<tr>` is a row.
+</Quiz>
+
+<Quiz
+  question={"Which list type is used for a term and its description?"}
+  options={['<ul>', '<ol>', '<li>', '<dl>']}
+  answer={3}
+>
+  A description list `<dl>` holds terms (`<dt>`) and their descriptions (`<dd>`).
+</Quiz>

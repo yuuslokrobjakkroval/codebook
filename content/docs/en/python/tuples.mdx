@@ -1,0 +1,203 @@
+---
+title: Python Tuples
+description: Store a fixed group of items in a tuple, and learn how to access and unpack them.
+icon: Brackets
+---
+
+A tuple stores many items in one variable, like a list. The difference is that a tuple is **unchangeable**: once created, you cannot add, remove or change its items. Tuples are written with round brackets. They are ordered and allow duplicates.
+
+<TryIt lang="python">
+
+```python
+location = ("Siem Reap", 13.36, 103.86)
+print(location)
+print(len(location))
+print(type(location))
+```
+
+</TryIt>
+
+Use a tuple for data that should not change, such as coordinates, a date, or the days of the week.
+
+## Tuple with one item
+
+To make a tuple with only one item, you must add a comma after it. Without the comma, Python sees a normal value in brackets.
+
+<TryIt lang="python">
+
+```python
+a = ("Dara",)
+b = ("Dara")
+
+print(type(a))   # tuple
+print(type(b))   # str
+```
+
+</TryIt>
+
+<Callout type="warn">
+  The comma makes the tuple, not the brackets. `x = 1, 2, 3` is also a tuple.
+</Callout>
+
+## Access items
+
+Use indexes and slices, just like with lists.
+
+<TryIt lang="python">
+
+```python
+days = ("Mon", "Tue", "Wed", "Thu", "Fri")
+print(days[0])     # Mon
+print(days[-1])    # Fri
+print(days[1:3])   # ('Tue', 'Wed')
+print("Wed" in days)
+```
+
+</TryIt>
+
+## Tuples cannot be changed
+
+Trying to change an item gives an error.
+
+<TryIt lang="python">
+
+```python
+days = ("Mon", "Tue", "Wed")
+days[0] = "Sun"   # TypeError
+```
+
+</TryIt>
+
+There is a workaround: convert the tuple to a list, change the list, and convert it back.
+
+<TryIt lang="python">
+
+```python
+fruits = ("mango", "banana", "durian")
+
+temp = list(fruits)
+temp[1] = "rambutan"
+temp.append("papaya")
+fruits = tuple(temp)
+
+print(fruits)
+```
+
+</TryIt>
+
+You can also "add" by creating a new tuple with `+`:
+
+<TryIt lang="python">
+
+```python
+fruits = ("mango", "banana")
+fruits = fruits + ("longan",)
+print(fruits)
+```
+
+</TryIt>
+
+## Unpacking
+
+Unpacking puts each item of a tuple into its own variable. The number of variables must match the number of items.
+
+<TryIt lang="python">
+
+```python
+student = ("Sokha", 19, "Battambang")
+name, age, city = student
+
+print(name)
+print(age)
+print(city)
+```
+
+</TryIt>
+
+If there are more items than variables, put `*` before one variable. It collects the rest into a list.
+
+<TryIt lang="python">
+
+```python
+scores = (95, 88, 72, 60, 51)
+
+first, second, *rest = scores
+print(first, second)   # 95 88
+print(rest)            # [72, 60, 51]
+
+top, *middle, last = scores
+print(middle)          # [88, 72, 60]
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Unpacking makes swapping two variables easy: `a, b = b, a`.
+</Callout>
+
+## Loop through a tuple
+
+<TryIt lang="python">
+
+```python
+cities = ("Phnom Penh", "Siem Reap", "Kampot")
+
+for city in cities:
+    print(city)
+
+for i in range(len(cities)):
+    print(i, cities[i])
+```
+
+</TryIt>
+
+## Join and multiply tuples
+
+<TryIt lang="python">
+
+```python
+a = ("a", "b")
+b = (1, 2)
+
+print(a + b)   # ('a', 'b', 1, 2)
+print(a * 3)   # ('a', 'b', 'a', 'b', 'a', 'b')
+```
+
+</TryIt>
+
+## Tuple methods
+
+Tuples have only two methods, because they cannot change.
+
+| Method | Description |
+|---|---|
+| `count(x)` | Returns how many times `x` appears in the tuple |
+| `index(x)` | Returns the index of the first item equal to `x` |
+
+<TryIt lang="python">
+
+```python
+grades = ("A", "B", "A", "C", "A")
+print(grades.count("A"))   # 3
+print(grades.index("C"))   # 3
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which line creates a tuple with one item?"}
+  options={['x = ("Dara")', 'x = ("Dara",)', 'x = ["Dara"]', 'x = tuple "Dara"']}
+  answer={1}
+>
+  A one-item tuple needs a comma: `("Dara",)`.
+</Quiz>
+
+<Quiz
+  question={"After a, *b = (1, 2, 3), what is b?"}
+  options={['2', '(2, 3)', '[2, 3]', '3']}
+  answer={2}
+>
+  The starred variable collects the remaining items into a **list**: `[2, 3]`.
+</Quiz>

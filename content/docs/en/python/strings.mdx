@@ -1,0 +1,253 @@
+---
+title: Python Strings
+description: Create strings, read characters by index, slice, join and use escape characters.
+icon: Type
+---
+
+A string is text. In Python, strings are surrounded by either single quotes or double quotes. `'hello'` is the same as `"hello"`.
+
+<TryIt lang="python">
+
+```python
+print("Hello")
+print('Hello')
+```
+
+</TryIt>
+
+## Quotes inside quotes
+
+You can use one kind of quote inside a string surrounded by the other kind:
+
+<TryIt lang="python">
+
+```python
+print("It's a sunny day in Kampot")
+print('Sokha said "Good morning"')
+```
+
+</TryIt>
+
+## Assign a string to a variable
+
+<TryIt lang="python">
+
+```python
+city = "Phnom Penh"
+print(city)
+```
+
+</TryIt>
+
+## Multi-line strings
+
+Use three quotes (`"""` or `'''`) for a string that spans several lines:
+
+<TryIt lang="python">
+
+```python
+message = """Dear Dara,
+Thank you for visiting Siem Reap.
+See you next year!"""
+print(message)
+```
+
+</TryIt>
+
+The line breaks are kept in the string.
+
+## Strings are arrays
+
+A string is a sequence of characters. Each character has a position called an **index**. The first index is `0`.
+
+<TryIt lang="python">
+
+```python
+word = "Python"
+print(word[0])   # P
+print(word[1])   # y
+print(word[5])   # n
+```
+
+</TryIt>
+
+Negative indexes count from the end. `-1` is the last character:
+
+<TryIt lang="python">
+
+```python
+word = "Python"
+print(word[-1])  # n
+print(word[-2])  # o
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Using an index that doesn't exist, like `word[10]`, raises an `IndexError`.
+</Callout>
+
+## Looping through a string
+
+Because a string is a sequence, you can loop through its characters with a `for` loop:
+
+<TryIt lang="python">
+
+```python
+for letter in "mango":
+    print(letter)
+```
+
+</TryIt>
+
+Learn more on the [For Loops](/en/docs/python/for-loops) page.
+
+## String length
+
+The `len()` function returns the number of characters:
+
+<TryIt lang="python">
+
+```python
+name = "Vanna"
+print(len(name))           # 5
+print(len("Phnom Penh"))   # 10 (the space counts)
+```
+
+</TryIt>
+
+## Check a string with in and not in
+
+Use `in` to check if some text is inside a string. The result is `True` or `False`.
+
+<TryIt lang="python">
+
+```python
+text = "The best rice comes from Battambang"
+print("rice" in text)        # True
+print("coffee" in text)      # False
+print("coffee" not in text)  # True
+
+if "Battambang" in text:
+    print("Yes, Battambang is mentioned.")
+```
+
+</TryIt>
+
+## Slicing
+
+You can get a part of a string with **slicing**: `text[start:end]`. The slice includes `start` but **not** `end`.
+
+<TryIt lang="python">
+
+```python
+city = "Siem Reap"
+print(city[0:4])   # Siem
+print(city[5:9])   # Reap
+```
+
+</TryIt>
+
+Leave out `start` to begin at the first character, or leave out `end` to go to the last:
+
+<TryIt lang="python">
+
+```python
+city = "Siem Reap"
+print(city[:4])    # Siem
+print(city[5:])    # Reap
+```
+
+</TryIt>
+
+Negative indexes also work in slices:
+
+<TryIt lang="python">
+
+```python
+file_name = "report.pdf"
+print(file_name[-3:])     # pdf
+print(file_name[:-4])     # report
+print(file_name[::-1])    # fdp.troper (reversed)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  An easy way to remember: in `text[2:5]`, you get `5 - 2 = 3` characters.
+</Callout>
+
+## Concatenation
+
+Use `+` to join strings together, and `*` to repeat a string:
+
+<TryIt lang="python">
+
+```python
+first = "Sok"
+last = "Dara"
+full = first + " " + last
+print(full)
+print("Ha" * 3)   # HaHaHa
+```
+
+</TryIt>
+
+You can't join a string and a number with `+`. Convert the number with `str()`, or use an f-string:
+
+<TryIt lang="python">
+
+```python
+age = 21
+print("Age: " + str(age))
+print(f"Age: {age}")
+```
+
+</TryIt>
+
+See [String Formatting](/en/docs/python/string-formatting) for more about f-strings.
+
+## Escape characters
+
+To put special characters in a string, use a backslash `\` followed by a character:
+
+| Code | Result |
+|---|---|
+| `\'` | Single quote |
+| `\"` | Double quote |
+| `\\` | Backslash |
+| `\n` | New line |
+| `\t` | Tab |
+
+<TryIt lang="python">
+
+```python
+print("Sokha said \"Hello\"")
+print("Line 1\nLine 2")
+print("Name:\tDara")
+print("C:\\Users\\Dara")
+```
+
+</TryIt>
+
+<Callout type="info">
+  Strings are **immutable**: you can't change a character in place. `word[0] = "J"` gives an error. Instead, create a new string. See [String Methods](/en/docs/python/string-methods).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does \"Python\"[1] return?"}
+  options={['P', 'y', 't', 'Py']}
+  answer={1}
+>
+  Indexes start at `0`, so index `1` is the second character: `y`.
+</Quiz>
+
+<Quiz
+  question={"What does \"Siem Reap\"[:4] return?"}
+  options={['Siem ', 'Reap', 'Siem', 'iem ']}
+  answer={2}
+>
+  The slice starts at index `0` and stops before index `4`, so the result is `Siem`.
+</Quiz>

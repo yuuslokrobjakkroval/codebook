@@ -1,0 +1,217 @@
+---
+title: JavaScript Web Storage
+description: Save data in the browser with localStorage and sessionStorage, and store objects with JSON.
+icon: Database
+---
+
+**Web Storage** lets a page save data in the browser as **key/value** pairs. The data stays even after the page reloads. It is simpler than [cookies](/en/docs/javascript/cookies) and holds much more (about 5 MB per site).
+
+There are two kinds:
+
+| | `localStorage` | `sessionStorage` |
+|---|---|---|
+| Lasts | Until deleted by code or the user | Until the tab is closed |
+| Shared between tabs | Yes, for the same site | No, one tab only |
+| Typical use | Theme, saved notes, settings | A form draft, a step in a wizard |
+
+Both have exactly the same methods.
+
+<Callout type="warn" title="About the Try-it box">
+  The Try-it examples run in a sandboxed frame where storage is often **blocked**. Accessing `localStorage` there can throw a `SecurityError`. That is why the examples wrap storage in `try...catch` and fall back gracefully. Copy them into your own HTML file to see the data really survive a reload.
+</Callout>
+
+## Storage methods
+
+| Method / property | Description |
+|---|---|
+| `setItem(key, value)` | Saves a value under a key |
+| `getItem(key)` | Returns the value, or `null` if the key does not exist |
+| `removeItem(key)` | Deletes one key |
+| `clear()` | Deletes all keys for this site |
+| `key(n)` | Returns the name of the key at position `n` |
+| `length` | The number of stored keys |
+
+```js
+localStorage.setItem("name", "Dara");
+console.log(localStorage.getItem("name")); // Dara
+localStorage.removeItem("name");
+console.log(localStorage.getItem("name")); // null
+localStorage.clear();
+```
+
+## A safe example
+
+<TryIt lang="html">
+
+```html
+<input id="name" placeholder="Your name">
+<button onclick="save()">Save</button>
+<button onclick="removeName()">Remove</button>
+<p id="out"></p>
+
+<script>
+  const out = document.getElementById("out");
+
+  function getStorage() {
+    try {
+      const test = "__test__";
+      localStorage.setItem(test, test);
+      localStorage.removeItem(test);
+      return localStorage;
+    } catch (e) {
+      out.textContent = "Storage is blocked here (" + e.name + "). Try this in your own file.";
+      return null;
+    }
+  }
+
+  const store = getStorage();
+
+  function show() {
+    if (!store) return;
+    const name = store.getItem("name");
+    out.textContent = name ? "Saved name: " + name : "No name saved yet.";
+  }
+
+  function save() {
+    if (!store) return;
+    store.setItem("name", document.getElementById("name").value);
+    show();
+  }
+
+  function removeName() {
+    if (!store) return;
+    store.removeItem("name");
+    show();
+  }
+
+  show();
+</script>
+```
+
+</TryIt>
+
+## Values are always strings
+
+Storage only keeps **strings**. Numbers and booleans are converted, and objects become the useless text `"[object Object]"`.
+
+<TryIt lang="js">
+
+```js
+// Simulating what storage does: it calls String() on the value
+console.log(String(5));                  // "5"
+console.log(String(true));               // "true"
+console.log(String({ name: "Sokha" }));  // "[object Object]"
+```
+
+</TryIt>
+
+## Storing objects with JSON
+
+Convert objects and arrays to a string with `JSON.stringify` before saving, and back with `JSON.parse` after reading. See [JSON](/en/docs/javascript/json).
+
+```js
+const cart = [
+  { item: "Mango", qty: 3 },
+  { item: "Coconut", qty: 1 },
+];
+
+localStorage.setItem("cart", JSON.stringify(cart));
+
+const saved = JSON.parse(localStorage.getItem("cart")) || [];
+console.log(saved[0].item); // Mango
+```
+
+<Callout title="Tip">
+  `getItem` returns `null` for a missing key, and `JSON.parse(null)` is `null`. Adding `|| []` (or `|| {}`) gives you a safe default.
+</Callout>
+
+## Example: notes that survive a reload
+
+<TryIt lang="html">
+
+```html
+<input id="note" placeholder="Write a note">
+<button id="add">Add</button>
+<button id="clear">Clear all</button>
+<ul id="list"></ul>
+<p id="warn" style="color:crimson"></p>
+
+<script>
+  let notes = [];
+  let canSave = true;
+
+  try {
+    notes = JSON.parse(localStorage.getItem("notes")) || [];
+  } catch (e) {
+    canSave = false;
+    document.getElementById("warn").textContent =
+      "Storage is blocked in this preview, so notes won't be kept after reload.";
+  }
+
+  function saveNotes() {
+    if (canSave) localStorage.setItem("notes", JSON.stringify(notes));
+  }
+
+  function render() {
+    const list = document.getElementById("list");
+    list.textContent = "";
+    notes.forEach((text) => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById("add").addEventListener("click", () => {
+    const input = document.getElementById("note");
+    if (input.value.trim() === "") return;
+    notes.push(input.value);
+    input.value = "";
+    saveNotes();
+    render();
+  });
+
+  document.getElementById("clear").addEventListener("click", () => {
+    notes = [];
+    saveNotes();
+    render();
+  });
+
+  render();
+</script>
+```
+
+</TryIt>
+
+Combine this idea with the dark theme from [DOM CSS](/en/docs/javascript/dom-css): save `"dark"` or `"light"` when the user clicks, and read it when the page loads.
+
+## sessionStorage
+
+`sessionStorage` works the same way, but the data disappears when the tab closes.
+
+```js
+sessionStorage.setItem("step", "2");
+console.log(sessionStorage.getItem("step")); // "2"
+```
+
+<Callout type="error" title="Security">
+  Any script on your page can read Web Storage. Never store passwords, card numbers or login tokens in it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does localStorage.getItem(\"age\") return if the key does not exist?"}
+  options={['undefined', 'An empty string', 'null', '0']}
+  answer={2}
+>
+  `getItem` returns `null` when there is no such key.
+</Quiz>
+
+<Quiz
+  question={"How should you save an array in localStorage?"}
+  options={['localStorage.setItem("list", JSON.stringify(list))', 'localStorage.setItem("list", list)', 'localStorage.list.push(list)', 'localStorage.setItem("list", list.toString())']}
+  answer={0}
+>
+  Storage keeps only strings, so convert with `JSON.stringify`, and read back with `JSON.parse`.
+</Quiz>

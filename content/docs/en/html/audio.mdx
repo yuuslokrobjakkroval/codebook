@@ -1,0 +1,159 @@
+---
+title: HTML Audio
+description: Play sound and music on a web page with the audio element.
+icon: Play
+---
+
+The `<audio>` element plays sound in the browser: music, podcasts, lessons, or sound effects. It works a lot like the [video element](/en/docs/html/video).
+
+## The audio element
+
+<TryIt lang="html">
+
+```html
+<audio controls>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+```
+
+</TryIt>
+
+How it works:
+
+- `controls` shows a player with play, pause, a time bar, and volume.
+- `<source>` points to the sound file. `type` tells the browser the format.
+- The text inside is shown only in browsers that cannot play audio.
+
+<Callout type="warn">
+  Without `controls`, the audio player is invisible. The user then cannot see it or stop it.
+</Callout>
+
+## Autoplay
+
+`autoplay` starts the sound by itself. Browsers almost always block autoplay with sound, so it only works together with `muted`.
+
+<TryIt lang="html">
+
+```html
+<audio controls autoplay muted>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg">
+</audio>
+```
+
+</TryIt>
+
+Muted autoplay is not very useful for audio, so in practice let the user press play.
+
+## Loop
+
+`loop` plays the sound again and again.
+
+<TryIt lang="html">
+
+```html
+<audio controls loop>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg">
+</audio>
+```
+
+</TryIt>
+
+## Multiple sources
+
+The browser plays the first `<source>` it supports. Put the best format first and a safe one (MP3) as a backup.
+
+```html
+<audio controls>
+  <source src="song.ogg" type="audio/ogg">
+  <source src="song.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+```
+
+See [HTML Media](/en/docs/html/media) for the list of audio formats.
+
+## Audio attributes
+
+| Attribute | Description |
+|---|---|
+| `src` | The sound file (if you don't use `<source>`) |
+| `controls` | Shows the audio player |
+| `autoplay` | Starts playing automatically |
+| `muted` | Starts with the sound off |
+| `loop` | Plays again when finished |
+| `preload` | Hint: `none`, `metadata`, or `auto` |
+
+## Controlling audio with JavaScript
+
+You can build your own buttons with the `play()` and `pause()` methods.
+
+<TryIt lang="html">
+
+```html
+<audio id="roar">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="document.getElementById('roar').play()">Play</button>
+<button onclick="document.getElementById('roar').pause()">Pause</button>
+<button onclick="restart()">Restart</button>
+
+<label>Volume
+  <input type="range" min="0" max="1" step="0.1" value="1" oninput="setVolume(this.value)">
+</label>
+
+<script>
+  const sound = document.getElementById("roar");
+
+  function restart() {
+    sound.currentTime = 0;
+    sound.play();
+  }
+
+  function setVolume(v) {
+    sound.volume = v;
+  }
+</script>
+```
+
+</TryIt>
+
+You can also make sound without any HTML element:
+
+```js
+const ding = new Audio("ding.mp3");
+ding.play();
+```
+
+| Method / Property | Description |
+|---|---|
+| `play()` | Starts playing |
+| `pause()` | Pauses |
+| `currentTime` | The current position, in seconds |
+| `duration` | The length of the sound, in seconds |
+| `volume` | Volume from `0` to `1` |
+| `loop` | `true` to repeat |
+| `ended` | `true` when the sound has finished |
+
+<Callout title="Tip">
+  For a podcast or a Khmer lesson recording, also give a written transcript on the page. It helps deaf users and people who cannot play sound.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What happens if you leave out the controls attribute and do not use JavaScript?"}
+  options={['The audio plays with a default player', 'Nothing is shown and the user cannot play it', 'The browser shows an error', 'The audio plays automatically']}
+  answer={1}
+>
+  Without `controls` the audio element is invisible, so the user has no way to play it.
+</Quiz>
+
+<Quiz
+  question={"Which property moves the audio back to the beginning?"}
+  options={['sound.start = 0', 'sound.reset()', 'sound.currentTime = 0', 'sound.duration = 0']}
+  answer={2}
+>
+  `currentTime` is the position in seconds. Setting it to `0` goes back to the start.
+</Quiz>

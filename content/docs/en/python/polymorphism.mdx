@@ -1,0 +1,151 @@
+---
+title: Polymorphism
+description: Use the same function or method name on many different types and classes.
+icon: Shuffle
+---
+
+**Polymorphism** means "many forms". In programming, it means the same function or method name can work with different types of objects, each in its own way. It lets you write one piece of code that works for many kinds of data.
+
+## Functions that work on many types
+
+You have already used polymorphism. The built-in `len()` function works on strings, lists, tuples, dictionaries and more.
+
+<TryIt lang="python">
+
+```python
+print(len("Phnom Penh"))                    # 10 characters
+print(len(["Dara", "Sokha", "Vanna"]))      # 3 items
+print(len(("rice", "fish")))                # 2 items
+print(len({"name": "Dara", "age": 17}))     # 2 keys
+```
+
+</TryIt>
+
+The `+` operator is polymorphic too: it adds numbers but joins strings and lists.
+
+<TryIt lang="python">
+
+```python
+print(5 + 3)                  # 8
+print("Siem " + "Reap")       # Siem Reap
+print([1, 2] + [3, 4])        # [1, 2, 3, 4]
+```
+
+</TryIt>
+
+## Class polymorphism
+
+Different classes can have methods with the **same name**. You can then call that method on any of the objects without checking which class it came from.
+
+<TryIt lang="python">
+
+```python
+class Car:
+    def move(self):
+        print("Drive on the road")
+
+class Boat:
+    def move(self):
+        print("Sail on the Mekong")
+
+class Plane:
+    def move(self):
+        print("Fly to Siem Reap")
+
+for vehicle in [Car(), Boat(), Plane()]:
+    vehicle.move()
+```
+
+</TryIt>
+
+The loop calls `move()` on every object. Each class answers in its own way.
+
+## Inheritance polymorphism
+
+With [inheritance](/en/docs/python/inheritance), child classes can **override** a parent's method. The same method call then gives different results depending on the object.
+
+<TryIt lang="python">
+
+```python
+class Payment:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def pay(self):
+        print(f"Paying ${self.amount}")
+
+class Cash(Payment):
+    def pay(self):
+        print(f"Paying ${self.amount} in cash")
+
+class Card(Payment):
+    def pay(self):
+        print(f"Paying ${self.amount} by card")
+
+class QRCode(Payment):
+    def pay(self):
+        print(f"Scanning a QR code to pay ${self.amount}")
+
+payments = [Cash(5), Card(20), QRCode(3.5), Payment(1)]
+for p in payments:
+    p.pay()
+```
+
+</TryIt>
+
+<Callout title="Why it helps">
+  To add a new payment type, you only write a new class. The loop that calls `pay()` doesn't change at all.
+</Callout>
+
+## Duck typing
+
+Python doesn't check an object's class before calling a method. It only checks that the method **exists**. This is called **duck typing**: "If it walks like a duck and quacks like a duck, it is a duck."
+
+<TryIt lang="python">
+
+```python
+class Duck:
+    def sound(self):
+        return "Quack!"
+
+class Cat:
+    def sound(self):
+        return "Meow!"
+
+class Robot:
+    def sound(self):
+        return "Beep!"
+
+def make_sound(thing):
+    print(thing.sound())   # works for any object with a sound() method
+
+make_sound(Duck())
+make_sound(Cat())
+make_sound(Robot())
+```
+
+</TryIt>
+
+`Duck`, `Cat` and `Robot` share no parent class, but all three work with `make_sound()`.
+
+<Callout type="warn">
+  If an object doesn't have the method, you get an `AttributeError`. You can handle it with [try and except](/en/docs/python/try-except).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does polymorphism mean?"}
+  options={['A class can only have one method', 'The same name can work with different types of objects', 'Variables can\'t change type', 'A function can only be called once']}
+  answer={1}
+>
+  Polymorphism means "many forms": one name, many behaviours.
+</Quiz>
+
+<Quiz
+  question={"In duck typing, what does Python check before calling thing.sound()?"}
+  options={['That thing inherits from Duck', 'That thing is a string', 'Nothing: it only needs a sound() method to exist', 'That thing was created with __init__()']}
+  answer={2}
+>
+  Python doesn't care about the class. If the method exists, the call works.
+</Quiz>

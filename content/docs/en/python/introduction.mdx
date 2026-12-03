@@ -1,0 +1,118 @@
+---
+title: Python Introduction
+description: What Python is, what it is used for, and why it is a good first language.
+icon: Info
+---
+
+Python is a programming language created by Guido van Rossum and first released in 1991. Today it is one of the most popular languages in the world, and a great first language for beginners.
+
+## What is Python used for?
+
+Python is a general-purpose language. That means you can use it for many kinds of work:
+
+| Area | Examples |
+|---|---|
+| Web development | Server code for websites (Django, Flask) |
+| Automation | Renaming files, sending reports, filling spreadsheets |
+| Data analysis | Reading tables, calculating totals, making charts (pandas, Matplotlib) |
+| Artificial intelligence | Machine learning and AI models |
+| Science and math | Calculations and simulations (NumPy) |
+| Small tools | Scripts that save you time every day |
+
+## Why Python?
+
+- **Easy to read.** Python code looks almost like English.
+- **Short.** You often need fewer lines than in other languages.
+- **Runs everywhere.** Windows, macOS, Linux and even in the browser.
+- **Interpreted.** Code runs line by line as soon as you write it. There is no separate compile step, so you can test ideas quickly.
+- **Huge community.** Thousands of free libraries and tutorials.
+
+<TryIt lang="python">
+
+```python
+students = ["Dara", "Sokha", "Vanna"]
+
+for student in students:
+    print("Hello,", student)
+```
+
+</TryIt>
+
+Even without knowing Python, you can probably guess what this code does.
+
+## Python syntax compared to other languages
+
+Python was designed to be readable. Compare how other languages and Python print a message when a number is large.
+
+In JavaScript, blocks use curly brackets and lines often end with a semicolon:
+
+```js
+let price = 25000;
+if (price > 10000) {
+  console.log("Expensive");
+}
+```
+
+In Python, there are no brackets and no semicolons. Python uses **new lines** to end a statement and **indentation** (spaces at the start of a line) to group code:
+
+<TryIt lang="python">
+
+```python
+price = 25000
+if price > 10000:
+    print("Expensive")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In Python, indentation is not just for looks. It is part of the syntax. You will learn more on the [Python Syntax](/en/docs/python/syntax) page.
+</Callout>
+
+## Python 3
+
+There are two major versions of Python: Python 2 and Python 3. Python 2 is old and no longer supported since 2020.
+
+This course uses **Python 3**. Always install and learn Python 3.
+
+<TryIt lang="python">
+
+```python
+import sys
+print(sys.version)
+```
+
+</TryIt>
+
+The example above prints the Python version that runs your code.
+
+## Python is case-sensitive
+
+Python treats uppercase and lowercase letters as different. `print` works, but `Print` does not.
+
+<TryIt lang="python">
+
+```python
+print("This works")
+Print("This gives an error")
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does Python use to group lines of code into a block?"}
+  options={['Curly brackets', 'Indentation', 'Semicolons', 'Parentheses']}
+  answer={1}
+>
+  Python uses indentation (spaces at the start of a line) to define blocks of code.
+</Quiz>
+
+<Quiz
+  question={"Which version of Python should you learn today?"}
+  options={['Python 1', 'Python 2', 'Python 3', 'It does not matter']}
+  answer={2}
+>
+  Python 2 is no longer supported. Python 3 is the current version.
+</Quiz>

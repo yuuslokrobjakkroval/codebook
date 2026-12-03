@@ -1,0 +1,49 @@
+---
+title: Check status and inspect changes
+description: See exactly what changed before you commit.
+icon: Search
+---
+
+| Purpose | Command |
+|---|---|
+| Full working-tree status | `git status` |
+| Short status | `git status --short` |
+| Current branch | `git branch --show-current` |
+| Unstaged differences | `git diff` |
+| Staged differences | `git diff --staged` |
+| Differences between branches | `git diff main..feature` |
+| Show a commit | `git show COMMIT_HASH` |
+| List tracked files | `git ls-files` |
+| Show ignored files | `git status --ignored` |
+
+## Reading short status
+
+A short status uses symbols such as `M` (modified), `A` (added), and `??` (untracked).
+
+```bash
+git status --short
+```
+
+```text
+ M src/app.js
+A  src/login.js
+?? notes.txt
+```
+
+## Exercise
+
+<Quiz
+  question={"Which command shows the differences that are already staged for the next commit?"}
+  options={['git diff', 'git show', 'git diff --staged', 'git ls-files']}
+  answer={2}
+>
+  `git diff` shows unstaged changes, while `git diff --staged` shows what will go into the next commit.
+</Quiz>
+
+<Quiz
+  question={"In the output of git status --short, what does ?? before a file name mean?"}
+  options={['The file is modified', 'The file is staged as a new file', 'The file has a merge conflict', 'The file is untracked']}
+  answer={3}
+>
+  In `git status --short`, `??` marks an untracked file, `M` a modified file, and `A` an added file.
+</Quiz>

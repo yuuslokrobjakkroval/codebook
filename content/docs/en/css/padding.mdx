@@ -1,0 +1,155 @@
+---
+title: CSS Padding
+description: Create space inside an element, between its content and its border.
+icon: Frame
+---
+
+Padding creates space **inside** an element, between its content and its border. The element's background color fills the padding area.
+
+## Padding for each side
+
+CSS has a property for each side:
+
+- `padding-top`
+- `padding-right`
+- `padding-bottom`
+- `padding-left`
+
+Each one accepts a length (`px`, `em`, `rem`, ...) or a percentage of the parent's width.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    border: 2px solid black;
+    background-color: lightblue;
+    padding-top: 50px;
+    padding-right: 30px;
+    padding-bottom: 50px;
+    padding-left: 80px;
+  }
+</style>
+
+<div class="box">Different padding on each side. The blue background fills the padding.</div>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Negative values are **not** allowed for padding.
+</Callout>
+
+## The padding shorthand
+
+The `padding` property sets all four sides at once, clockwise from the top:
+
+| Declaration | Top | Right | Bottom | Left |
+|---|---|---|---|---|
+| `padding: 25px 50px 75px 100px;` | 25px | 50px | 75px | 100px |
+| `padding: 25px 50px 75px;` | 25px | 50px | 75px | 50px |
+| `padding: 25px 50px;` | 25px | 50px | 25px | 50px |
+| `padding: 25px;` | 25px | 25px | 25px | 25px |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .button {
+    display: inline-block;
+    background-color: seagreen;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 6px;
+  }
+</style>
+
+<p>Padding makes a button easier to click:</p>
+<span class="button">Order now</span>
+```
+
+</TryIt>
+
+## Padding and width
+
+The `width` property sets the width of the **content area** only. Padding (and border) are added **on top** of it.
+
+So a box with `width: 300px` and `padding: 25px` is actually **350px** wide on screen:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    background-color: lightyellow;
+    border: 1px solid #999;
+    margin-bottom: 10px;
+  }
+  .a {
+    width: 300px;
+  }
+  .b {
+    width: 300px;
+    padding: 25px;
+  }
+</style>
+
+<div class="a">width 300px, no padding</div>
+<div class="b">width 300px + 25px padding = 350px wide</div>
+```
+
+</TryIt>
+
+## box-sizing: border-box
+
+To keep the width at 300px no matter how much padding you add, use `box-sizing: border-box`. Now the padding is taken **from inside** the width:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    width: 300px;
+    padding: 25px;
+    background-color: lightyellow;
+    border: 1px solid #999;
+    margin-bottom: 10px;
+  }
+  .border-box {
+    box-sizing: border-box;
+  }
+</style>
+
+<div>content-box: 350px wide</div>
+<div class="border-box">border-box: exactly 300px wide</div>
+```
+
+</TryIt>
+
+Many developers put this at the top of every style sheet, so all sizes are easy to predict:
+
+```css
+* {
+  box-sizing: border-box;
+}
+```
+
+You will learn the full details in [CSS Box Model](/en/docs/css/box-model).
+
+## Exercise
+
+<Quiz
+  question={"Where is padding placed?"}
+  options={['Outside the border', 'Between the content and the border', 'Between two separate elements', 'Only at the top of an element']}
+  answer={1}
+>
+  Padding is the space **inside** the border, around the content. Margin is outside the border.
+</Quiz>
+
+<Quiz
+  question={"A div has width: 200px; padding: 10px; and the default box-sizing. How wide is it, not counting borders?"}
+  options={['200px', '210px', '190px', '220px']}
+  answer={3}
+>
+  With the default `content-box`, padding is added on both sides: 200 + 10 + 10 = **220px**.
+</Quiz>

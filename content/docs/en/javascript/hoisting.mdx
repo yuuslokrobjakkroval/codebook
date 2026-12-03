@@ -1,0 +1,169 @@
+---
+title: Hoisting
+description: Understand how JavaScript moves declarations to the top, and why let and const behave differently from var.
+icon: Upload
+---
+
+**Hoisting** is JavaScript's behavior of processing declarations before running the code. It looks as if declarations are "moved to the top" of their scope. Hoisting works differently for `var`, `let`/`const` and functions, and knowing the difference prevents confusing bugs.
+
+## var is hoisted
+
+A `var` declaration is hoisted, but its **value is not**. Before the assignment line, the variable exists and holds `undefined`.
+
+<TryIt lang="js">
+
+```js
+console.log(city);  // undefined (no error!)
+var city = "Battambang";
+console.log(city);  // Battambang
+```
+
+</TryIt>
+
+JavaScript reads the code above as if it were written like this:
+
+```js
+var city;           // declaration moved up
+console.log(city);  // undefined
+city = "Battambang";
+console.log(city);
+```
+
+<Callout type="warn">
+  Getting `undefined` instead of an error hides mistakes. This is one reason to avoid `var`.
+</Callout>
+
+## let and const: the temporal dead zone
+
+`let` and `const` are also hoisted, but they are **not initialized**. From the start of the block until the declaration line, the variable is in the **temporal dead zone** (TDZ). Using it there throws a `ReferenceError`.
+
+<TryIt lang="js">
+
+```js
+try {
+  console.log(price);  // in the TDZ
+} catch (err) {
+  console.log(err.name + ": " + err.message);
+}
+
+let price = 4500;
+console.log(price);  // 4500
+```
+
+</TryIt>
+
+The error is a good thing: it tells you right away that you used the variable too early.
+
+<TryIt lang="js">
+
+```js
+const name = "Global";
+
+function show() {
+  // The inner name is hoisted to the top of this function,
+  // so it shadows the global one, but it's still in the TDZ.
+  try {
+    console.log(name);
+  } catch (err) {
+    console.log(err.name);  // ReferenceError
+  }
+  const name = "Local";
+  console.log(name);        // Local
+}
+
+show();
+```
+
+</TryIt>
+
+## Function hoisting
+
+**Function declarations** are hoisted completely, body and all. You can call them before they appear in the code.
+
+<TryIt lang="js">
+
+```js
+console.log(add(2, 3));  // 5
+
+function add(a, b) {
+  return a + b;
+}
+```
+
+</TryIt>
+
+**Function expressions** and **arrow functions** stored in variables follow the rules of the variable (`var`, `let` or `const`), so they can't be called early.
+
+<TryIt lang="js">
+
+```js
+try {
+  greet("Dara");
+} catch (err) {
+  console.log(err.name + ": " + err.message);
+}
+
+const greet = (name) => console.log("Hello, " + name);
+
+greet("Dara");  // Hello, Dara
+```
+
+</TryIt>
+
+## Summary
+
+| Declaration | Hoisted? | Value before the line |
+|---|---|---|
+| `var x = 1` | Yes | `undefined` |
+| `let x = 1` | Yes, but in the TDZ | `ReferenceError` |
+| `const x = 1` | Yes, but in the TDZ | `ReferenceError` |
+| `function f()` | Yes, fully | The whole function works |
+| `const f = () => ...` | Like `const` | `ReferenceError` |
+| `class C` | Yes, but in the TDZ | `ReferenceError` |
+
+## Best practice: declare at the top
+
+To avoid hoisting surprises, **declare variables at the top** of their scope and before you use them. Then the code reads in the same order it runs.
+
+<TryIt lang="js">
+
+```js
+function orderSummary(items) {
+  // Declarations first
+  const taxRate = 0.1;
+  let subtotal = 0;
+
+  // Then the logic
+  for (const item of items) {
+    subtotal += item.price;
+  }
+  const total = subtotal * (1 + taxRate);
+  return total.toFixed(2);
+}
+
+console.log(orderSummary([{ price: 2.5 }, { price: 4 }]));  // 7.15
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `let` and `const` instead of `var`. In [strict mode](/en/docs/javascript/strict-mode), using a variable that was never declared is also an error, which catches even more mistakes.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does console.log(x); var x = 5; print?"}
+  options={['5', 'undefined', 'ReferenceError', 'null']}
+  answer={1}
+>
+  The `var` declaration is hoisted but the value `5` is not, so `x` is `undefined` at that moment.
+</Quiz>
+
+<Quiz
+  question={"Which of these can be called before the line where it is written?"}
+  options={['const f = () => 1;', 'let f = function () { return 1; };', 'function f() { return 1; }', 'None of them']}
+  answer={2}
+>
+  Function declarations are hoisted completely, so they can be called before they appear in the code.
+</Quiz>

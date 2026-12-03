@@ -1,0 +1,155 @@
+---
+title: PIP
+description: Install, list and remove Python packages with pip, and share them with requirements.txt.
+icon: Download
+---
+
+**pip** is Python's package manager. A **package** is code that other people wrote and shared, such as `requests` for downloading web pages or `pandas` for working with tables. pip downloads packages from the Python Package Index ([pypi.org](https://pypi.org)) and installs them for you.
+
+<Callout>
+  The commands on this page run in a **terminal** (Command Prompt, PowerShell or Terminal), not inside a Python file. They can't run in the Try it editor.
+</Callout>
+
+## Check if pip is installed
+
+pip comes with Python 3.4 and newer. Check its version:
+
+```bash
+pip --version
+```
+
+The output looks like this:
+
+```text
+pip 24.3 from C:\Users\Dara\AppData\Local\Programs\Python\Python313\Lib\site-packages\pip (python 3.13)
+```
+
+If `pip` is not found, try `python -m pip` instead (on macOS and Linux, often `python3 -m pip`). This always uses the pip that belongs to your Python:
+
+```bash
+python -m pip --version
+```
+
+## Install a package
+
+Use `pip install` followed by the package name:
+
+```bash
+pip install requests
+```
+
+You can install a specific version, or upgrade a package you already have:
+
+```bash
+pip install requests==2.32.3
+pip install --upgrade requests
+```
+
+## Use a package
+
+After installing, import the package in your Python code like any module:
+
+```python
+import requests
+
+response = requests.get("https://example.com")
+print(response.status_code)
+```
+
+See [Requests Module](/en/docs/python/requests-module) for more.
+
+## Remove a package
+
+```bash
+pip uninstall requests
+```
+
+pip asks you to confirm. Type `y` and press Enter. Add `-y` to skip the question:
+
+```bash
+pip uninstall -y requests
+```
+
+## List installed packages
+
+```bash
+pip list
+```
+
+```text
+Package            Version
+------------------ ---------
+certifi            2024.8.30
+idna               3.10
+pip                24.3
+requests           2.32.3
+urllib3            2.2.3
+```
+
+To see details about one package:
+
+```bash
+pip show requests
+```
+
+## pip freeze and requirements.txt
+
+`pip freeze` prints your installed packages in a format that pip can read back. Save it to a file called `requirements.txt`:
+
+```bash
+pip freeze > requirements.txt
+```
+
+The file looks like this:
+
+```text
+certifi==2024.8.30
+idna==3.10
+requests==2.32.3
+urllib3==2.2.3
+```
+
+Share this file with your project. Anyone can then install the exact same packages with one command:
+
+```bash
+pip install -r requirements.txt
+```
+
+<Callout title="Tip">
+  Use a [virtual environment](/en/docs/python/venv) for each project. Then `pip freeze` lists only that project's packages, not every package on your computer.
+</Callout>
+
+## Command summary
+
+| Command | Description |
+|---|---|
+| `pip --version` | Show the pip version |
+| `pip install name` | Install a package |
+| `pip install --upgrade name` | Upgrade a package |
+| `pip uninstall name` | Remove a package |
+| `pip list` | List installed packages |
+| `pip show name` | Show details about a package |
+| `pip freeze > requirements.txt` | Save installed packages to a file |
+| `pip install -r requirements.txt` | Install every package in the file |
+
+<Callout type="warn">
+  If you get a "permission denied" error, don't use `sudo pip`. Create a [virtual environment](/en/docs/python/venv) instead, or add `--user` to the install command.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command installs the requests package?"}
+  options={['python install requests', 'pip get requests', 'pip install requests', 'import requests']}
+  answer={2}
+>
+  `pip install` followed by the package name downloads and installs it.
+</Quiz>
+
+<Quiz
+  question={"Which command installs every package listed in requirements.txt?"}
+  options={['pip install -r requirements.txt', 'pip freeze requirements.txt', 'pip list requirements.txt', 'pip load requirements.txt']}
+  answer={0}
+>
+  `-r` tells pip to read package names from a file.
+</Quiz>

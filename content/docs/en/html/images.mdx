@@ -1,0 +1,192 @@
+---
+title: HTML Images
+description: Add images to a web page with the img element, alt text, sizes, image maps, background images and the picture element.
+icon: Image
+---
+
+Images make a web page more interesting and easier to understand. In HTML, you add an image with the `<img>` element.
+
+## The img element
+
+`<img>` is an empty element: it has attributes but no closing tag. It needs two attributes:
+
+- `src`: the path (URL) to the image file.
+- `alt`: a text description of the image.
+
+<TryIt lang="html">
+
+```html
+<img src="images/angkor.jpg" alt="Angkor Wat temple at sunrise">
+```
+
+</TryIt>
+
+The image is not copied into the page. The browser loads it from the `src` address when the page opens. If the file cannot be found, the browser shows a broken-image icon and the `alt` text.
+
+## The alt attribute
+
+The `alt` text matters for three reasons:
+
+- Screen readers read it aloud to people who cannot see the image.
+- It is shown when the image fails to load.
+- Search engines use it to understand the image.
+
+<TryIt lang="html">
+
+```html
+<!-- Good: describes the image -->
+<img src="market.jpg" alt="Fruit stalls at the Central Market in Phnom Penh">
+
+<!-- Decorative image: empty alt, so screen readers skip it -->
+<img src="divider.png" alt="">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Always include `alt`. Don't start it with "image of" or "picture of": the screen reader already says it is an image.
+</Callout>
+
+## Width and height
+
+You can set the size with the `width` and `height` attributes (in pixels, no unit) or with the CSS `style` attribute.
+
+<TryIt lang="html">
+
+```html
+<img src="logo.png" alt="Shop logo" width="200" height="100">
+
+<img src="logo.png" alt="Shop logo" style="width:200px; height:100px;">
+```
+
+</TryIt>
+
+Always set the size. The browser can then reserve space before the image loads, so the page does not jump.
+
+<Callout>
+  To make an image shrink on small screens, use CSS: `max-width: 100%; height: auto;`. See [HTML Responsive](/en/docs/html/responsive).
+</Callout>
+
+## Images in another folder or website
+
+If the image is in a sub-folder, include the folder in `src`. You can also load an image from another website with an absolute URL.
+
+<TryIt lang="html">
+
+```html
+<img src="/images/html5.gif" alt="HTML5 icon" width="128" height="128">
+
+<img src="https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg" alt="W3C logo" width="100">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Images from other websites may be copyrighted, and they can be removed or changed at any time. Host your own images when you can.
+</Callout>
+
+## Image as a link and floating images
+
+Put an image inside `<a>` to make it a link. Use the CSS `float` property to let text flow around an image.
+
+<TryIt lang="html">
+
+```html
+<a href="index.html">
+  <img src="logo.png" alt="Home page" width="60" height="60">
+</a>
+
+<p>
+  <img src="lotus.jpg" alt="A pink lotus flower" style="float:right; width:80px; height:80px;">
+  The lotus is a flower you will see in ponds all over Cambodia.
+  The image floats to the right of this text.
+</p>
+```
+
+</TryIt>
+
+## Image maps (brief)
+
+An image map adds clickable areas to one image. Use `<map>` with `<area>` elements, and connect it to the image with `usemap`.
+
+<TryIt lang="html">
+
+```html
+<img src="workplace.jpg" alt="A desk with a computer and a phone" usemap="#desk" width="400" height="300">
+
+<map name="desk">
+  <area shape="rect" coords="34,44,270,350" alt="Computer" href="computer.html">
+  <area shape="circle" coords="337,300,44" alt="Phone" href="phone.html">
+</map>
+```
+
+</TryIt>
+
+The `shape` can be `rect`, `circle` or `poly`. The `coords` are pixel positions on the image.
+
+## Background images
+
+To put an image behind other content, use the CSS `background-image` property.
+
+<TryIt lang="html">
+
+```html
+<div style="background-image: url('beach.jpg'); background-size: cover; background-color: lightblue; padding: 40px;">
+  <h2>Welcome to Kep</h2>
+  <p>This text sits on top of a background image.</p>
+</div>
+```
+
+</TryIt>
+
+Learn more in [CSS Backgrounds](/en/docs/css/backgrounds).
+
+## The picture element
+
+`<picture>` lets you offer different images for different screens or formats. The browser uses the first `<source>` that matches, and falls back to the `<img>` at the end.
+
+<TryIt lang="html">
+
+```html
+<picture>
+  <source media="(min-width: 650px)" srcset="temple-large.jpg">
+  <source srcset="temple.webp" type="image/webp">
+  <img src="temple-small.jpg" alt="Bayon temple faces" style="width:auto;">
+</picture>
+```
+
+</TryIt>
+
+<Callout>
+  Always end `<picture>` with an `<img>`. Old browsers that do not know `<picture>` will show it.
+</Callout>
+
+## Common image formats
+
+| Format | File extension | Good for |
+|---|---|---|
+| JPEG | `.jpg`, `.jpeg` | Photos |
+| PNG | `.png` | Logos, screenshots, images with transparency |
+| GIF | `.gif` | Simple animations |
+| SVG | `.svg` | Icons and logos that must stay sharp at any size |
+| WebP | `.webp` | Photos and graphics, smaller files than JPEG and PNG |
+| AVIF | `.avif` | Very small, high-quality photos (newer browsers) |
+| ICO | `.ico` | Favicons |
+
+## Exercise
+
+<Quiz
+  question={"What alt text should a purely decorative image have?"}
+  options={['The file name of the image', 'Text starting with "image of"', 'An empty value: alt=""', 'No alt attribute at all']}
+  answer={2}
+>
+  An empty `alt=""` tells screen readers to skip the image. Always include the `alt` attribute, even when it is empty.
+</Quiz>
+
+<Quiz
+  question={"Which element lets you offer different image files for different screen sizes?"}
+  options={['<picture>', '<figure>', '<map>', '<area>']}
+  answer={0}
+>
+  `<picture>` holds several `<source>` elements and a fallback `<img>`. The browser picks the first source that matches.
+</Quiz>

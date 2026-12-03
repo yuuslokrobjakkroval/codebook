@@ -1,0 +1,51 @@
+---
+title: Create and clone repositories
+description: Start a new repository or copy an existing one.
+icon: FolderGit2
+---
+
+## Start tracking an existing folder
+
+```bash
+cd path/to/project
+git init
+```
+
+## Clone an existing remote repository
+
+```bash
+git clone https://github.com/USERNAME/REPOSITORY.git
+cd REPOSITORY
+```
+
+Clone into a folder with a different name:
+
+```bash
+git clone https://github.com/USERNAME/REPOSITORY.git my-folder
+```
+
+## Create a README and first commit
+
+```bash
+echo "# My Project" > README.md
+git add README.md
+git commit -m "docs: add README"
+```
+
+## Exercise
+
+<Quiz
+  question={"Which command starts tracking an existing project folder with Git?"}
+  options={['git clone', 'git init', 'git start', 'git add .']}
+  answer={1}
+>
+  Run `git init` inside the folder to create a new Git repository there.
+</Quiz>
+
+<Quiz
+  question={"What does git clone https://github.com/USERNAME/REPOSITORY.git my-folder do?"}
+  options={['Creates a new branch named my-folder', 'Pushes the my-folder folder to GitHub', 'Copies the remote repository into a local folder named my-folder', 'Renames the remote repository to my-folder']}
+  answer={2}
+>
+  The last argument of `git clone` is the name of the local folder to clone into.
+</Quiz>

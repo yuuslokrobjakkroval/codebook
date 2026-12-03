@@ -1,0 +1,146 @@
+---
+title: JS Comments
+description: Explain your code with single-line and multi-line comments, and use comments to stop code from running.
+icon: MessageSquare
+---
+
+**Comments** are notes in your code. JavaScript ignores them completely. Use them to explain what the code does, so that other people (and you, a month from now) can understand it.
+
+## Single-line comments
+
+A single-line comment starts with `//`. Everything after `//` on that line is ignored.
+
+<TryIt lang="js">
+
+```js
+// Show a greeting
+console.log("Hello, Dara!");
+
+// Change the city
+let city = "Kampot";
+console.log(city);
+```
+
+</TryIt>
+
+A comment can also go at the end of a line of code:
+
+<TryIt lang="js">
+
+```js
+let price = 1500;       // price of one bread in riel
+let count = 4;          // number of breads
+let total = price * count;  // 6000
+console.log(total);
+```
+
+</TryIt>
+
+## Multi-line comments
+
+Multi-line comments start with `/*` and end with `*/`. Everything in between is ignored, even across many lines.
+
+<TryIt lang="js">
+
+```js
+/*
+  This program calculates the price of a tuk-tuk ride.
+  The base fare is 4000 riel.
+  Each kilometer costs 2000 riel more.
+*/
+let km = 3;
+let fare = 4000 + km * 2000;
+console.log(fare);  // 10000
+```
+
+</TryIt>
+
+<Callout type="info">
+  Most programmers use `//` for short notes and `/* */` for longer explanations, such as a description at the top of a file or function.
+</Callout>
+
+## Using comments to prevent execution
+
+Comments are useful when testing. Put `//` in front of a line to "switch it off" without deleting it. This is called **commenting out** code.
+
+<TryIt lang="js">
+
+```js
+let name = "Sokha";
+// name = "Vanna";
+console.log(name);  // Sokha, because the second line is ignored
+```
+
+</TryIt>
+
+You can switch off a whole block with `/* */`:
+
+<TryIt lang="js">
+
+```js
+console.log("Step 1");
+/*
+console.log("Step 2");
+console.log("Step 3");
+*/
+console.log("Step 4");
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  In most code editors, select some lines and press `Ctrl + /` (`Cmd + /` on Mac) to comment or uncomment them all at once.
+</Callout>
+
+## Comments in HTML pages
+
+Inside a `<script>` tag, use JavaScript comments. Outside it, in the HTML itself, use HTML comments: `<!-- ... -->`.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<!-- This is an HTML comment -->
+<p id="demo"></p>
+
+<script>
+// This is a JavaScript comment
+document.getElementById("demo").innerHTML = "Comments are not shown.";
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## Writing good comments
+
+- Explain **why** the code does something, not just what it does.
+- Keep comments short and up to date. A wrong comment is worse than none.
+- Don't comment obvious things, such as `x = 5; // set x to 5`.
+
+<Callout type="warn">
+  Multi-line comments can't be nested. In `/* outer /* inner */ still outer */`, the first `*/` ends the comment, so `still outer */` becomes broken code.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which symbol starts a single-line comment in JavaScript?"}
+  options={['#', '//', '<!--', '--']}
+  answer={1}
+>
+  A single-line comment starts with `//`. `<!--` is for HTML, and `#` is used in Python.
+</Quiz>
+
+<Quiz
+  question={"What does it mean to \"comment out\" a line of code?"}
+  options={['Delete it forever', 'Make it run twice', 'Turn it into a comment so it does not run', 'Print it to the console']}
+  answer={2}
+>
+  Commenting out turns code into a comment, so JavaScript skips it. Remove the comment marks to run it again.
+</Quiz>

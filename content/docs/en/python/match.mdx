@@ -1,0 +1,180 @@
+---
+title: Python Match
+description: Choose between many cases with the match statement (Python 3.10 and later).
+icon: Shuffle
+---
+
+The `match` statement compares one value against several **patterns** and runs the code for the first pattern that matches. It is a clean replacement for a long chain of `if...elif...elif` when you compare one variable with many fixed values.
+
+<Callout>
+  `match` was added in **Python 3.10**. Older versions of Python give a `SyntaxError`.
+</Callout>
+
+## Syntax
+
+```text
+match expression:
+    case value1:
+        code block
+    case value2:
+        code block
+    case _:
+        code block (default)
+```
+
+## A simple match
+
+<TryIt lang="python">
+
+```python
+day = 4
+
+match day:
+    case 1:
+        print("Monday")
+    case 2:
+        print("Tuesday")
+    case 3:
+        print("Wednesday")
+    case 4:
+        print("Thursday")
+    case 5:
+        print("Friday")
+```
+
+</TryIt>
+
+Only the first matching `case` runs. Unlike `switch` in some other languages, there is no "fall through" and no `break` is needed.
+
+## The default case: _
+
+The underscore `_` matches anything. Put it last to handle every value that no other case matched.
+
+<TryIt lang="python">
+
+```python
+city = "Kampot"
+
+match city:
+    case "Phnom Penh":
+        print("The capital city")
+    case "Siem Reap":
+        print("Home of Angkor Wat")
+    case _:
+        print("Another beautiful place")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If no case matches and there is no `_` case, nothing happens. No error is raised.
+</Callout>
+
+## Combine values with |
+
+Use the `|` character (meaning "or") to run the same code for several values.
+
+<TryIt lang="python">
+
+```python
+day = "Sun"
+
+match day:
+    case "Mon" | "Tue" | "Wed" | "Thu" | "Fri":
+        print("Workday: go to school")
+    case "Sat" | "Sun":
+        print("Weekend: rest!")
+    case _:
+        print("Unknown day")
+```
+
+</TryIt>
+
+## Guards: if in a case
+
+Add `if` after a pattern to check an extra condition. This is called a **guard**. The case matches only when the pattern fits **and** the guard is true.
+
+<TryIt lang="python">
+
+```python
+month = 4
+day = "Mon"
+
+match day:
+    case "Sat" | "Sun" if month == 4:
+        print("Khmer New Year weekend!")
+    case "Sat" | "Sun":
+        print("A normal weekend")
+    case _ if month == 4:
+        print("A workday in April")
+    case _:
+        print("A normal workday")
+```
+
+</TryIt>
+
+## Capture a value
+
+A plain name in a case captures the value so you can use it. Here, the guard checks the captured number.
+
+<TryIt lang="python">
+
+```python
+score = 72
+
+match score:
+    case 100:
+        print("Perfect!")
+    case n if n >= 80:
+        print(f"{n}: Grade A")
+    case n if n >= 50:
+        print(f"{n}: Pass")
+    case _:
+        print("Fail")
+```
+
+</TryIt>
+
+## Match tuples
+
+`match` can also look inside a tuple or list and pull out its parts.
+
+<TryIt lang="python">
+
+```python
+point = (0, 5)
+
+match point:
+    case (0, 0):
+        print("At the origin")
+    case (0, y):
+        print(f"On the y-axis at {y}")
+    case (x, 0):
+        print(f"On the x-axis at {x}")
+    case (x, y):
+        print(f"At {x}, {y}")
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  For simple yes/no decisions, keep using [If...Else](/en/docs/python/if-else). Use `match` when you compare one value against many options.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which pattern is used as the default case in a match statement?"}
+  options={['case default:', 'case _:', 'case else:', 'case *:']}
+  answer={1}
+>
+  The underscore `_` matches anything, so `case _:` works as the default.
+</Quiz>
+
+<Quiz
+  question={"How do you run the same case for \"Sat\" or \"Sun\"?"}
+  options={['case "Sat" or "Sun":', 'case "Sat", "Sun":', 'case "Sat" | "Sun":', 'case "Sat" and "Sun":']}
+  answer={2}
+>
+  The `|` character combines several values in one case.
+</Quiz>

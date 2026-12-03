@@ -1,0 +1,141 @@
+---
+title: Forks
+description: Copy someone else's repository to your account, keep it in sync, and contribute changes back.
+icon: GitFork
+---
+
+A **fork** is your own copy of someone else's repository on GitHub. You can change your fork freely, and then ask the original project to accept your changes with a pull request. This is how most open-source contributions work.
+
+## Fork vs clone
+
+| | Fork | Clone |
+|---|---|---|
+| Where | On GitHub (server side) | On your computer |
+| Creates | A new repository under your account | A local copy of a repository |
+| Needs push access to the original | No | Only if you want to push to it |
+| Typical use | Contributing to projects you don't own | Working on any repository locally |
+
+You usually do both: fork on GitHub, then clone **your fork** to your computer.
+
+## Fork a repository
+
+1. Open the project on GitHub, for example `khmer-tools/calendar`.
+2. Click **Fork** in the top-right corner.
+3. Choose your account as the owner and click **Create fork**.
+
+You now have `dara-sok/calendar`. Clone it:
+
+```bash
+git clone https://github.com/dara-sok/calendar.git
+cd calendar
+```
+
+## Add the upstream remote
+
+Your clone has one remote, `origin`, pointing at your fork. Add a second remote, usually called `upstream`, that points at the original project:
+
+```bash
+git remote add upstream https://github.com/khmer-tools/calendar.git
+git remote -v
+```
+
+```text
+origin    https://github.com/dara-sok/calendar.git (fetch)
+origin    https://github.com/dara-sok/calendar.git (push)
+upstream  https://github.com/khmer-tools/calendar.git (fetch)
+upstream  https://github.com/khmer-tools/calendar.git (push)
+```
+
+| Remote | Points to | You use it to |
+|---|---|---|
+| `origin` | Your fork | Push your branches |
+| `upstream` | The original project | Fetch new changes from the maintainers |
+
+## Sync your fork
+
+The original project keeps moving. Bring its new commits into your fork regularly:
+
+<Tabs items={['Merge', 'Rebase']}>
+  <Tab value="Merge">
+    ```bash
+    git switch main
+    git fetch upstream
+    git merge upstream/main
+    git push origin main
+    ```
+  </Tab>
+  <Tab value="Rebase">
+    ```bash
+    git switch main
+    git fetch upstream
+    git rebase upstream/main
+    git push origin main
+    ```
+  </Tab>
+</Tabs>
+
+If you never commit directly on your fork's `main`, both give the same result: a fast-forward.
+
+You can also click **Sync fork** on your fork's GitHub page, then run `git pull` locally.
+
+<Callout>
+  Keep your fork's `main` clean: never commit to it directly. Do all your work on feature branches. Then syncing is always a simple fast-forward.
+</Callout>
+
+## Contribute back
+
+<Steps>
+  <Step>
+    Sync `main` with upstream (see above), then create a branch:
+
+    ```bash
+    git switch -c fix/khmer-month-names
+    ```
+  </Step>
+  <Step>
+    Make your change and commit it:
+
+    ```bash
+    git add .
+    git commit -m "Fix spelling of Khmer month names"
+    ```
+  </Step>
+  <Step>
+    Push the branch to **your fork**:
+
+    ```bash
+    git push -u origin fix/khmer-month-names
+    ```
+  </Step>
+  <Step>
+    On GitHub, click **Compare & pull request**. The base repository is the original project, the head repository is your fork. See [Pull requests](/en/docs/git/pull-requests).
+  </Step>
+</Steps>
+
+If upstream changes while your pull request is open, update your branch:
+
+```bash
+git fetch upstream
+git rebase upstream/main
+git push --force-with-lease
+```
+
+Read the project's `CONTRIBUTING.md` file before you start. It often explains coding style, tests, and how to name branches.
+
+## Exercise
+
+<Quiz
+  question={"In a typical fork setup, what does the upstream remote point to?"}
+  options={['Your fork on GitHub', 'The original project you forked from', 'Your local main branch', 'A backup of your fork']}
+  answer={1}
+>
+  `origin` is your fork (where you push). `upstream` is the original project (where you fetch new changes from).
+</Quiz>
+
+<Quiz
+  question={"Which commands bring the latest changes from the original project into your local main?"}
+  options={['git push upstream main', 'git clone upstream', 'git fetch upstream, then git merge upstream/main', 'git remote add upstream main']}
+  answer={2}
+>
+  Fetch the new commits from `upstream`, then merge (or rebase) `upstream/main` into your `main`.
+</Quiz>

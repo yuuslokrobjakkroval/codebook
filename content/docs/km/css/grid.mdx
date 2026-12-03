@@ -1,0 +1,159 @@
+---
+title: Grid
+description: បង្កើតប្លង់ពីរវិមាត្រដោយប្រើជួរដេក និងជួរឈរ។
+icon: LayoutGrid
+---
+
+CSS Grid តម្រៀប item ជា **ជួរដេក និងជួរឈរក្នុងពេលតែមួយ**។ ប្រើ Flexbox សម្រាប់ item មួយជួរ ហើយប្រើ Grid សម្រាប់ប្លង់ទំព័រទាំងមូល ឬវិចិត្រសាលកាត (card gallery)។
+
+## បង្កើត grid
+
+<TryIt lang="html">
+
+```html
+<div class="grid">
+  <div>1</div>
+  <div>2</div>
+  <div>3</div>
+  <div>4</div>
+  <div>5</div>
+  <div>6</div>
+</div>
+```
+
+</TryIt>
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: 200px 200px 200px;   /* ជួរឈរបី */
+  gap: 16px;
+}
+```
+
+item ទាំងអស់បំពេញ grid ពីឆ្វេងទៅស្ដាំ បន្ទាប់មកចុះទៅជួរដេកបន្ទាប់ដោយស្វ័យប្រវត្តិ។
+
+## ឯកតា fr
+
+`fr` មានន័យថា "ចំណែកមួយនៃទំហំទំនេរ"៖
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;   /* ជួរឈរបីស្មើគ្នា */
+}
+
+.sidebar-layout {
+  display: grid;
+  grid-template-columns: 1fr 3fr;       /* sidebar បាន ១ ចំណែក, main បាន ៣ */
+}
+```
+
+## repeat()
+
+`repeat()` ជួយឱ្យវាយតិច៖
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);   /* ដូចគ្នានឹង 1fr 1fr 1fr 1fr */
+  gap: 16px;
+}
+```
+
+លំនាំដ៏មានប្រយោជន៍មួយ បង្កើតជួរឈរច្រើនតាមដែលអាចដាក់បាន ដោយនីមួយៗមានទទឹងយ៉ាងតិច 200px៖
+
+```css
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+```
+
+<Callout type="info">
+  លំនាំ `auto-fit` + `minmax()` មានលក្ខណៈ responsive ដោយមិនចាំបាច់ប្រើ media query ណាមួយឡើយ។
+</Callout>
+
+## gap និងជួរដេក
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 100px auto;   /* ជួរដេកទីមួយ 100px, ទីពីរតាមខ្លឹមសារ */
+  row-gap: 24px;
+  column-gap: 16px;
+  /* ឬ៖ gap: 24px 16px; */
+}
+```
+
+## លាតលើជួរឈរច្រើន (spanning)
+
+item មួយអាចលាតសន្ធឹងលើជួរឈរច្រើន៖
+
+```css
+.featured {
+  grid-column: span 2;   /* យកជួរឈរពីរ */
+}
+```
+
+## Grid areas (មូលដ្ឋាន)
+
+ដាក់ឈ្មោះឱ្យតំបន់នៃប្លង់ ហើយដាក់ element ចូលទៅក្នុងពួកវា៖
+
+<TryIt lang="html">
+
+```html
+<div class="page">
+  <header>Header</header>
+  <aside>Sidebar</aside>
+  <main>Main content</main>
+  <footer>Footer</footer>
+</div>
+```
+
+</TryIt>
+
+```css
+.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  gap: 16px;
+}
+
+header { grid-area: header; }
+aside  { grid-area: sidebar; }
+main   { grid-area: main; }
+footer { grid-area: footer; }
+```
+
+string នីមួយៗគឺជាជួរដេកមួយ ហើយពាក្យនីមួយៗគឺជាជួរឈរមួយ។ ការដាក់ឈ្មោះដដែលៗធ្វើឱ្យតំបន់នោះលាតលើក្រឡាទាំងនោះ។
+
+<Callout type="warn">
+  គ្រប់ជួរដេកក្នុង `grid-template-areas` ត្រូវតែមានចំនួនជួរឈរស្មើគ្នា ហើយតំបន់នីមួយៗត្រូវតែជារាងចតុកោណ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ grid-template-columns: 1fr 3fr បង្កើតអ្វី?"}
+  options={['ជួរឈរពីរ ទំហំ 1px និង 3px', 'ជួរឈរមួយដែលលាតលើជួរដេក 3', 'ជួរឈរពីរ ដែលជួរទីពីរធំជាងជួរទីមួយបីដង', 'ជួរឈរបួនស្មើគ្នា']}
+  answer={2}
+>
+  `fr` មានន័យថាចំណែកនៃទំហំទំនេរ។ `1fr 3fr` ចែកវាជា 4 ចំណែក៖ ជួរឈរទីមួយទទួលបាន 1 ចំណែក ហើយជួរទីពីរទទួលបាន 3។
+</Quiz>
+
+<Quiz
+  question={"តើ declaration មួយណាដែលបង្កើតជួរឈរច្រើនតាមដែលអាចដាក់បាន ដែលនីមួយៗទទឹងយ៉ាងតិច 200px ដោយមិនប្រើ media query?"}
+  options={['grid-template-columns: 200px 200px 200px;', 'grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));', 'grid-column: span 200px;', 'gap: 200px;']}
+  answer={1}
+>
+  លំនាំ `auto-fit` + `minmax()` ដាក់ជួរឈរឱ្យបានច្រើនតាមដែលអាចធ្វើបាន ហើយ responsive ដោយមិនចាំបាច់មាន media query។
+</Quiz>
+
+បន្ទាប់៖ [Responsive design](/km/docs/css/responsive)។

@@ -1,0 +1,193 @@
+---
+title: HTML Drag and Drop API
+description: Let users drag elements and drop them in another place on the page.
+icon: Move
+---
+
+Drag and drop means you "grab" an element with the mouse, move it, and let it go somewhere else. HTML has a built-in Drag and Drop API, used for to-do boards, file uploads, and games.
+
+## How it works
+
+<Steps>
+<Step>
+Make an element **draggable** with `draggable="true"`.
+</Step>
+<Step>
+When dragging starts (`dragstart`), save which element is being dragged.
+</Step>
+<Step>
+Over the drop area (`dragover`), allow dropping with `preventDefault()`.
+</Step>
+<Step>
+When it is dropped (`drop`), move the element into the drop area.
+</Step>
+</Steps>
+
+## Make an element draggable
+
+Links and images are draggable by default. For other elements, add `draggable="true"`.
+
+<TryIt lang="html">
+
+```html
+<p draggable="true" style="background:#ffd166; padding:10px; width:150px;">
+  Drag me!
+</p>
+```
+
+</TryIt>
+
+You can now drag it, but nothing accepts the drop yet.
+
+## The drag events
+
+| Event | Fires on | When |
+|---|---|---|
+| `dragstart` | The dragged element | The user starts dragging |
+| `drag` | The dragged element | Again and again while dragging |
+| `dragend` | The dragged element | Dragging stops |
+| `dragenter` | The drop target | The dragged item enters it |
+| `dragover` | The drop target | The item is moved over it |
+| `dragleave` | The drop target | The item leaves it |
+| `drop` | The drop target | The item is dropped on it |
+
+## dataTransfer
+
+Each drag event has a `dataTransfer` object. It carries data from the drag to the drop.
+
+```js
+// When dragging starts: save the id of the dragged element
+event.dataTransfer.setData("text", event.target.id);
+
+// When dropping: read it back
+const id = event.dataTransfer.getData("text");
+```
+
+## dragover and drop
+
+By default, elements do **not** accept drops. In the `dragover` event, call `event.preventDefault()` to allow it. In the `drop` event, call it again so the browser does not open the dragged item as a link.
+
+<Callout type="warn">
+  Forgetting `preventDefault()` in `dragover` is the most common mistake. Without it, the `drop` event never fires.
+</Callout>
+
+## Full example: move a box between two areas
+
+Drag the orange box and the image between the two areas.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .area {
+    width: 200px;
+    min-height: 140px;
+    padding: 10px;
+    margin: 10px;
+    border: 2px dashed #888;
+    display: inline-block;
+    vertical-align: top;
+  }
+  .area.over { background: #e0f7fa; border-color: #0097a7; }
+  .item { margin: 5px; cursor: grab; }
+  #box { width: 80px; height: 80px; background: orange; }
+</style>
+
+<div class="area" id="left">
+  <div class="item" id="box" draggable="true"></div>
+  <img class="item" id="photo" src="https://picsum.photos/80" width="80" height="80" alt="A photo" draggable="true">
+</div>
+<div class="area" id="right"></div>
+
+<script>
+  // 1. Save the id when dragging starts
+  document.querySelectorAll(".item").forEach(function (item) {
+    item.addEventListener("dragstart", function (event) {
+      event.dataTransfer.setData("text", event.target.id);
+    });
+  });
+
+  // 2. Allow drops and 3. move the element on drop
+  document.querySelectorAll(".area").forEach(function (area) {
+    area.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      area.classList.add("over");
+    });
+    area.addEventListener("dragleave", function () {
+      area.classList.remove("over");
+    });
+    area.addEventListener("drop", function (event) {
+      event.preventDefault();
+      area.classList.remove("over");
+      const id = event.dataTransfer.getData("text");
+      area.appendChild(document.getElementById(id));
+    });
+  });
+</script>
+```
+
+</TryIt>
+
+What happens:
+
+- `dragstart` saves the `id` of the item in `dataTransfer`.
+- `dragover` calls `preventDefault()` so the area accepts the drop, and adds a highlight.
+- `drop` reads the `id`, finds the element, and moves it with `appendChild()`.
+
+## A simple to-do board
+
+The same idea makes a small task board.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .col { display:inline-block; vertical-align:top; width:160px; min-height:120px;
+         margin:5px; padding:8px; background:#f1f1f1; }
+  .task { background:white; padding:6px; margin:4px 0; border:1px solid #ccc; }
+</style>
+
+<div class="col" ondragover="event.preventDefault()" ondrop="dropTask(event)">
+  <b>To do</b>
+  <div class="task" id="t1" draggable="true" ondragstart="dragTask(event)">Learn HTML</div>
+  <div class="task" id="t2" draggable="true" ondragstart="dragTask(event)">Visit Battambang</div>
+</div>
+<div class="col" ondragover="event.preventDefault()" ondrop="dropTask(event)">
+  <b>Done</b>
+</div>
+
+<script>
+  function dragTask(event) {
+    event.dataTransfer.setData("text", event.target.id);
+  }
+  function dropTask(event) {
+    event.preventDefault();
+    const task = document.getElementById(event.dataTransfer.getData("text"));
+    event.currentTarget.appendChild(task);
+  }
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  The HTML Drag and Drop API does not work with touch on most phones. For mobile support, many sites use pointer events or a library.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which attribute makes a div draggable?"}
+  options={['drag="on"', 'movable="true"', 'dropzone="true"', 'draggable="true"']}
+  answer={3}
+>
+  `draggable="true"` lets the user drag the element.
+</Quiz>
+
+<Quiz
+  question={"What must you call in the dragover event so that a drop is allowed?"}
+  options={['event.preventDefault()', 'event.stopDrag()', 'event.dataTransfer.clear()', 'event.allowDrop()']}
+  answer={0}
+>
+  Elements do not accept drops by default. `preventDefault()` in `dragover` allows the drop.
+</Quiz>

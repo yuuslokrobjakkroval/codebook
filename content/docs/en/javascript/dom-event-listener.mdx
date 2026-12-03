@@ -1,0 +1,209 @@
+---
+title: JavaScript Event Listener
+description: Use addEventListener and removeEventListener, understand bubbling and capturing, and use event delegation.
+icon: Zap
+---
+
+`addEventListener` is the modern, recommended way to handle [events](/en/docs/javascript/dom-events). It lets you attach **many** handlers to one element, remove them later, and control how events travel through the page.
+
+## addEventListener
+
+```js
+element.addEventListener(event, function, options);
+```
+
+| Parameter | Description |
+|---|---|
+| `event` | The event name **without** "on": `"click"`, not `"onclick"` |
+| `function` | The function to run. It receives the event object. |
+| `options` | Optional. `true` for capturing, or an object like `{ once: true }` |
+
+<TryIt lang="html">
+
+```html
+<button id="btn">Click me</button>
+<p id="out"></p>
+
+<script>
+  document.getElementById("btn").addEventListener("click", (e) => {
+    document.getElementById("out").textContent =
+      "Clicked at " + new Date().toLocaleTimeString();
+  });
+</script>
+```
+
+</TryIt>
+
+## Multiple handlers
+
+Unlike `onclick`, you can add as many listeners as you like. They run in the order you added them.
+
+<TryIt lang="html">
+
+```html
+<button id="order">Place order</button>
+<ul id="log"></ul>
+
+<script>
+  const btn = document.getElementById("order");
+  const log = (msg) => {
+    const li = document.createElement("li");
+    li.textContent = msg;
+    document.getElementById("log").appendChild(li);
+  };
+
+  btn.addEventListener("click", () => log("1. Save the order"));
+  btn.addEventListener("click", () => log("2. Send a receipt to Dara"));
+  btn.addEventListener("click", () => log("3. Update the stock"));
+</script>
+```
+
+</TryIt>
+
+## removeEventListener
+
+To remove a listener, pass the **same function** you added. That means it must be a named function (or stored in a variable), not an inline arrow.
+
+<TryIt lang="html">
+
+```html
+<button id="vote">Vote (only 3 times)</button>
+<p id="votes">Votes: 0</p>
+
+<script>
+  const btn = document.getElementById("vote");
+  let votes = 0;
+
+  function addVote() {
+    votes++;
+    document.getElementById("votes").textContent = "Votes: " + votes;
+    if (votes === 3) {
+      btn.removeEventListener("click", addVote);
+      btn.textContent = "Voting closed";
+    }
+  }
+
+  btn.addEventListener("click", addVote);
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  `btn.removeEventListener("click", () => addVote())` does nothing. It creates a **new** function, which was never added. Use the same function reference.
+</Callout>
+
+<Callout title="Tip">
+  For a one-time handler, use `{ once: true }`: `btn.addEventListener("click", fn, { once: true })`.
+</Callout>
+
+## Event bubbling and capturing
+
+When you click an element inside other elements, the event travels in three phases:
+
+1. **Capturing**: down from `document` to the target.
+2. **Target**: at the clicked element.
+3. **Bubbling**: back up from the target to `document`.
+
+By default, listeners run during **bubbling**: the inner element first, then its parents. Pass `true` as the third argument to listen during **capturing** instead.
+
+<TryIt lang="html">
+
+```html
+<div id="outer" style="padding:20px; background:#cde">
+  Outer
+  <div id="inner" style="padding:20px; background:#fdc">
+    Inner (click me)
+  </div>
+</div>
+<ol id="log"></ol>
+
+<script>
+  const log = (msg) => {
+    const li = document.createElement("li");
+    li.textContent = msg;
+    document.getElementById("log").appendChild(li);
+  };
+
+  outer.addEventListener("click", () => log("outer (bubbling)"));
+  inner.addEventListener("click", () => log("inner (bubbling)"));
+  outer.addEventListener("click", () => log("outer (capturing)"), true);
+</script>
+```
+
+</TryIt>
+
+Click "Inner" and you will see: outer (capturing), inner (bubbling), outer (bubbling).
+
+To stop an event from going further up, call `e.stopPropagation()`. Use it rarely: other code may depend on the event bubbling.
+
+## Event delegation
+
+Because events bubble, you can put **one** listener on a parent instead of one on every child. Then check `e.target` to see which child was clicked. This is called **event delegation**.
+
+It also works for children you add **later**, which is perfect for lists.
+
+<TryIt lang="html">
+
+```html
+<style>
+  li { cursor: pointer; padding: 4px; }
+  li.done { text-decoration: line-through; color: gray; }
+  li button { margin-left: 8px; }
+</style>
+
+<input id="task" placeholder="New task">
+<button id="add">Add</button>
+<ul id="todos">
+  <li>Buy rice in the market<button class="del">x</button></li>
+  <li>Call Sokha<button class="del">x</button></li>
+</ul>
+
+<script>
+  const list = document.getElementById("todos");
+  const input = document.getElementById("task");
+
+  document.getElementById("add").addEventListener("click", () => {
+    if (input.value.trim() === "") return;
+    const li = document.createElement("li");
+    li.textContent = input.value;
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "x";
+    li.appendChild(del);
+    list.appendChild(li);
+    input.value = "";
+  });
+
+  // ONE listener handles every item, even new ones
+  list.addEventListener("click", (e) => {
+    if (e.target.classList.contains("del")) {
+      e.target.parentElement.remove();
+    } else if (e.target.tagName === "LI") {
+      e.target.classList.toggle("done");
+    }
+  });
+</script>
+```
+
+</TryIt>
+
+Click a task to mark it done, or click "x" to delete it. New tasks work too, with no extra listeners.
+
+## Exercise
+
+<Quiz
+  question={"Which code correctly listens for clicks?"}
+  options={['btn.addEventListener("onclick", fn)', 'btn.addEventListener(fn, "click")', 'btn.addEventListener("click", fn())', 'btn.addEventListener("click", fn)']}
+  answer={3}
+>
+  Use the event name without "on", and pass the function itself without calling it.
+</Quiz>
+
+<Quiz
+  question={"What is event delegation?"}
+  options={['Removing all listeners at once', 'Using one listener on a parent to handle events from its children', 'Running listeners in the capturing phase', 'Calling stopPropagation in every handler']}
+  answer={1}
+>
+  Events bubble up, so one listener on the parent can handle clicks on any child, including children added later. Check `e.target` to see which one was clicked.
+</Quiz>

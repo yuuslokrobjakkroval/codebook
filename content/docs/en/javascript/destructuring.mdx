@@ -1,0 +1,207 @@
+---
+title: Destructuring
+description: Unpack values from arrays and objects into separate variables in one line.
+icon: Puzzle
+---
+
+**Destructuring** is a short way to take values out of an array or an object and put them into variables. Instead of writing one line per value, you write the "shape" you want on the left side of `=`.
+
+## Array destructuring
+
+Use square brackets on the left side. Values are taken **by position**.
+
+<TryIt lang="js">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Battambang"];
+
+// Without destructuring
+const first = cities[0];
+const second = cities[1];
+
+// With destructuring
+const [a, b, c] = cities;
+
+console.log(a);  // Phnom Penh
+console.log(b);  // Siem Reap
+console.log(c);  // Battambang
+```
+
+</TryIt>
+
+## Skipping items
+
+Leave a gap with an extra comma to skip a value.
+
+<TryIt lang="js">
+
+```js
+const scores = [90, 75, 60, 45];
+
+const [top, , third] = scores;
+
+console.log(top);    // 90
+console.log(third);  // 60
+```
+
+</TryIt>
+
+## Default values
+
+If a position is missing (`undefined`), you can give a default with `=`.
+
+<TryIt lang="js">
+
+```js
+const colors = ["red"];
+
+const [main, accent = "blue"] = colors;
+
+console.log(main);    // red
+console.log(accent);  // blue (default used)
+```
+
+</TryIt>
+
+## Swapping variables
+
+Destructuring makes swapping two variables easy, without a temporary variable.
+
+<TryIt lang="js">
+
+```js
+let x = 1;
+let y = 2;
+
+[x, y] = [y, x];
+
+console.log(x, y);  // 2 1
+```
+
+</TryIt>
+
+## Object destructuring
+
+Use curly braces on the left side. Values are taken **by property name**, so the order doesn't matter.
+
+<TryIt lang="js">
+
+```js
+const student = { name: "Sokha", age: 20, city: "Siem Reap" };
+
+const { name, city } = student;
+
+console.log(name);  // Sokha
+console.log(city);  // Siem Reap
+```
+
+</TryIt>
+
+## Renaming
+
+Write `property: newName` to store the value in a variable with a different name.
+
+<TryIt lang="js">
+
+```js
+const product = { title: "Iced coffee", price: 1.5 };
+
+const { title: drink, price: cost } = product;
+
+console.log(drink);  // Iced coffee
+console.log(cost);   // 1.5
+```
+
+</TryIt>
+
+## Defaults in objects
+
+Defaults work for objects too, and you can combine them with renaming.
+
+<TryIt lang="js">
+
+```js
+const settings = { theme: "dark" };
+
+const { theme, language = "km", fontSize: size = 16 } = settings;
+
+console.log(theme);     // dark
+console.log(language);  // km
+console.log(size);      // 16
+```
+
+</TryIt>
+
+## Nested destructuring
+
+You can reach inside nested objects and arrays by repeating the shape.
+
+<TryIt lang="js">
+
+```js
+const order = {
+  id: 101,
+  customer: { name: "Vanna", address: { city: "Battambang" } },
+  items: ["rice", "fish"],
+};
+
+const {
+  customer: { name, address: { city } },
+  items: [firstItem],
+} = order;
+
+console.log(name);       // Vanna
+console.log(city);       // Battambang
+console.log(firstItem);  // rice
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In a nested pattern like `customer: { name }`, only `name` becomes a variable. `customer` itself is not created.
+</Callout>
+
+## In function parameters
+
+Destructuring is very common in function parameters. The function picks only the properties it needs.
+
+<TryIt lang="js">
+
+```js
+function showUser({ name, age = 18 }) {
+  console.log(`${name} is ${age} years old`);
+}
+
+showUser({ name: "Dara", age: 25 });  // Dara is 25 years old
+showUser({ name: "Sokha" });          // Sokha is 18 years old
+
+// Arrays work too
+function sum([a, b]) {
+  return a + b;
+}
+console.log(sum([3, 4]));  // 7
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Destructuring pairs well with the rest syntax `...` to collect "everything else". See [Spread and Rest](/en/docs/javascript/spread-rest).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"After const [a, , b] = [10, 20, 30]; what is b?"}
+  options={['10', '20', '30', 'undefined']}
+  answer={2}
+>
+  The empty slot skips `20`, so `b` gets the third value, `30`.
+</Quiz>
+
+<Quiz
+  question={"What does const { city: town } = { city: \"Kampot\" }; create?"}
+  options={['A variable named town with the value \"Kampot\"', 'A variable named city', 'Both city and town', 'An error']}
+  answer={0}
+>
+  `city: town` reads the `city` property and stores it in a new variable called `town`.
+</Quiz>

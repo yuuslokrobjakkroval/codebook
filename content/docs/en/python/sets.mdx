@@ -1,0 +1,197 @@
+---
+title: Python Sets
+description: Store unique items in a set, and combine sets with union, intersection and difference.
+icon: Circle
+---
+
+A set stores many items in one variable. Sets are written with curly brackets. A set is **unordered** (items have no index), and it has **no duplicates**. You can add and remove items, but you cannot change an item in place.
+
+<TryIt lang="python">
+
+```python
+fruits = {"mango", "banana", "durian"}
+print(fruits)
+print(len(fruits))
+print(type(fruits))
+```
+
+</TryIt>
+
+<Callout>
+  Because sets are unordered, the items may print in a different order than you wrote them.
+</Callout>
+
+## No duplicates
+
+A set keeps only one copy of each value. This makes sets a quick way to remove duplicates from a list.
+
+<TryIt lang="python">
+
+```python
+votes = ["Dara", "Sokha", "Dara", "Vanna", "Sokha"]
+unique = set(votes)
+print(unique)        # 3 names, no repeats
+print(len(unique))   # 3
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `{}` creates an empty **dictionary**, not a set. Use `set()` for an empty set.
+</Callout>
+
+## Access items
+
+Sets have no index, so `fruits[0]` does not work. Loop over the set, or check membership with `in`.
+
+<TryIt lang="python">
+
+```python
+fruits = {"mango", "banana", "durian"}
+
+for f in fruits:
+    print(f)
+
+print("mango" in fruits)   # True
+```
+
+</TryIt>
+
+## Add items
+
+Use `add()` for one item and `update()` for many.
+
+<TryIt lang="python">
+
+```python
+cities = {"Phnom Penh", "Siem Reap"}
+cities.add("Kampot")
+cities.update(["Kep", "Battambang"])
+print(cities)
+```
+
+</TryIt>
+
+## Remove items
+
+<TryIt lang="python">
+
+```python
+cities = {"Phnom Penh", "Siem Reap", "Kampot", "Kep"}
+
+cities.remove("Kep")       # error if missing
+cities.discard("Takeo")    # no error if missing
+item = cities.pop()        # removes a random item
+print(item)
+print(cities)
+
+cities.clear()
+print(cities)              # set()
+```
+
+</TryIt>
+
+## Union, intersection and difference
+
+Sets can be combined like in mathematics. Each operation has a method and an operator.
+
+| Operation | Method | Operator | Result |
+|---|---|---|---|
+| Union | `a.union(b)` | `a \| b` | all items from both sets |
+| Intersection | `a.intersection(b)` | `a & b` | items in both sets |
+| Difference | `a.difference(b)` | `a - b` | items in `a` but not in `b` |
+| Symmetric difference | `a.symmetric_difference(b)` | `a ^ b` | items in one set but not both |
+
+<TryIt lang="python">
+
+```python
+english = {"Dara", "Sokha", "Vanna"}
+math = {"Sokha", "Vanna", "Bopha"}
+
+print(english | math)   # in either class
+print(english & math)   # in both classes
+print(english - math)   # only in English
+print(english ^ math)   # in exactly one class
+```
+
+</TryIt>
+
+The `_update` methods change the set in place instead of returning a new one:
+
+<TryIt lang="python">
+
+```python
+a = {1, 2, 3}
+a.intersection_update({2, 3, 4})
+print(a)   # {2, 3}
+```
+
+</TryIt>
+
+## frozenset
+
+A `frozenset` is a set that cannot be changed. It has no `add()` or `remove()`. Because it is unchangeable, it can be used as a dictionary key or as an item inside another set.
+
+<TryIt lang="python">
+
+```python
+weekend = frozenset(["Sat", "Sun"])
+print(weekend)
+print("Sun" in weekend)   # True
+weekend.add("Fri")        # AttributeError
+```
+
+</TryIt>
+
+## Set methods
+
+| Method | Description |
+|---|---|
+| `add(x)` | Adds an item |
+| `clear()` | Removes all items |
+| `copy()` | Returns a copy of the set |
+| `difference(other)` | Returns items not in `other` |
+| `difference_update(other)` | Removes items that are in `other` |
+| `discard(x)` | Removes `x` if present (no error if missing) |
+| `intersection(other)` | Returns items in both sets |
+| `intersection_update(other)` | Keeps only items in both sets |
+| `isdisjoint(other)` | Returns `True` if the sets share no items |
+| `issubset(other)` | Returns `True` if every item is in `other` |
+| `issuperset(other)` | Returns `True` if the set contains every item of `other` |
+| `pop()` | Removes and returns a random item |
+| `remove(x)` | Removes `x` (error if missing) |
+| `symmetric_difference(other)` | Returns items in exactly one of the sets |
+| `symmetric_difference_update(other)` | Keeps only items in exactly one of the sets |
+| `union(other)` | Returns all items from both sets |
+| `update(other)` | Adds all items from `other` |
+
+<TryIt lang="python">
+
+```python
+small = {"Dara", "Sokha"}
+big = {"Dara", "Sokha", "Vanna"}
+
+print(small.issubset(big))       # True
+print(big.issuperset(small))     # True
+print(small.isdisjoint({"Kosal"}))  # True
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does len(set([1, 1, 2, 2, 3])) return?"}
+  options={['5', '2', '3', '1']}
+  answer={2}
+>
+  A set keeps only unique values: `1`, `2` and `3`.
+</Quiz>
+
+<Quiz
+  question={"Which code creates an empty set?"}
+  options={['set()', '{}', '[]', 'set[]']}
+  answer={0}
+>
+  `{}` creates an empty dictionary. Use `set()` for an empty set.
+</Quiz>

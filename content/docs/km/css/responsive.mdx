@@ -1,0 +1,195 @@
+---
+title: Responsive design
+description: ធ្វើឱ្យទំព័រមើលទៅល្អលើទូរស័ព្ទ ថេប្លេត និងកុំព្យូទ័រ។
+icon: Smartphone
+---
+
+ទំព័រ responsive (ឆ្លើយតបតាមអេក្រង់) សម្របប្លង់របស់វាទៅតាមទំហំអេក្រង់។ អ្នកត្រូវការឧបករណ៍បី៖ viewport meta tag ឯកតាធៀប (relative units) និង media query។
+
+## Viewport meta tag
+
+បើគ្មានបន្ទាត់នេះទេ ទូរស័ព្ទនឹងពង្រីកចេញ (zoom out) ហើយបង្ហាញទំព័រកុំព្យូទ័រតូចល្អិត។ សូមដាក់វានៅក្នុង `<head>` នៃគ្រប់ឯកសារ HTML៖
+
+<TryIt lang="html">
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+</TryIt>
+
+## ឯកតាធៀប (Relative units)
+
+ទទឹង `px` ថេរនឹងខូចនៅលើអេក្រង់តូច។ គួរប្រើឯកតាដែលបត់បែនបាន៖
+
+| ឯកតា | អត្ថន័យ |
+| --- | --- |
+| `%` | ភាគរយនៃទំហំរបស់ parent |
+| `rem` | ពហុគុណនៃទំហំអក្សរ root |
+| `vw` / `vh` | 1% នៃទទឹង / កម្ពស់ viewport |
+| `fr` | ចំណែកនៃទំហំទំនេរក្នុង grid |
+
+```css
+img {
+  max-width: 100%;   /* រូបភាពមិនដែលលើសពី container របស់វា */
+  height: auto;
+}
+
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+```
+
+## Media queries
+
+media query អនុវត្ត rule តែនៅពេលលក្ខខណ្ឌមួយពិតប៉ុណ្ណោះ ឧទាហរណ៍ ទទឹងអេក្រង់អប្បបរមា៖
+
+```css
+/* style មូលដ្ឋាន៖ គ្រប់អេក្រង់ */
+body {
+  font-size: 1rem;
+}
+
+/* អេក្រង់ទទឹង 768px ឬធំជាង */
+@media (min-width: 768px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+```
+
+## Mobile-first
+
+សរសេរ style សម្រាប់ **អេក្រង់តូចជាមុនសិន** បន្ទាប់មកបន្ថែម media query `min-width` សម្រាប់អេក្រង់ធំជាង។ style សម្រាប់ទូរស័ព្ទនៅតែសាមញ្ញ ហើយអេក្រង់ធំៗបន្ថែមពីលើវា។
+
+```css
+.layout {
+  display: flex;
+  flex-direction: column;   /* ទូរស័ព្ទ៖ តម្រៀបពីលើចុះក្រោម */
+}
+
+@media (min-width: 768px) {
+  .layout {
+    flex-direction: row;    /* ថេប្លេត និងធំជាង៖ នៅក្បែរគ្នា */
+  }
+}
+```
+
+<Callout type="info" title="Breakpoint ទូទៅ">
+  ប្រហែល `640px` (ទូរស័ព្ទធំ) `768px` (ថេប្លេត) និង `1024px` (កុំព្យូទ័រយួរដៃ)។ ជ្រើសរើស breakpoint នៅកន្លែងដែលការរចនារបស់អ្នកចាប់ផ្ដើមមើលទៅខុស មិនមែនសម្រាប់ឧបករណ៍ជាក់លាក់ណាមួយទេ។
+</Callout>
+
+## លំហាត់៖ ប្លង់កាត responsive
+
+បង្កើតបញ្ជីកាត៖ ១ ជួរឈរលើទូរស័ព្ទ ២ លើថេប្លេត និង ៣ លើកុំព្យូទ័រ។
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Cards</title>
+</head>
+<body>
+  <main class="cards">
+    <article class="card"><h2>HTML</h2><p>Structure of the page.</p></article>
+    <article class="card"><h2>CSS</h2><p>Style and layout.</p></article>
+    <article class="card"><h2>JavaScript</h2><p>Interactivity.</p></article>
+    <article class="card"><h2>Git</h2><p>Version control.</p></article>
+  </main>
+</body>
+</html>
+```
+
+</TryIt>
+
+```css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background-color: #f3f4f6;
+}
+
+/* Mobile first៖ ជួរឈរមួយ */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 90%;
+  max-width: 1100px;
+  margin: 2rem auto;
+}
+
+.card {
+  padding: 1.5rem;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+}
+
+/* ថេប្លេត៖ ជួរឈរពីរ */
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* កុំព្យូទ័រ៖ ជួរឈរបី */
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+```
+
+<Steps>
+<Step>
+### បើកទំព័រ
+
+បើក `index.html` នៅក្នុង browser របស់អ្នក។
+</Step>
+<Step>
+### ប្តូរទំហំផ្ទាំង
+
+អូសផ្ទាំងឱ្យតូចចង្អៀត និងធំទូលាយ ឬបើក DevTools ហើយបើក device mode។
+</Step>
+<Step>
+### មើលជួរឈរផ្លាស់ប្តូរ
+
+អ្នកគួរតែឃើញ ១ បន្ទាប់មក ២ ហើយ ៣ ជួរឈរ នៅពេលអេក្រង់ធំឡើង។
+</Step>
+</Steps>
+
+<Callout type="info" title="បញ្ហាប្រឈម">
+  ជំនួស media query ទាំងពីរដោយ `grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));` ពីមេរៀន [Grid](/km/docs/css/grid)។ តើមានអ្វីផ្លាស់ប្តូរ?
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើមានអ្វីកើតឡើងលើទូរសព្ទ ប្រសិនបើអ្នកមិនដាក់ viewport meta tag?"}
+  options={['ទូរសព្ទពង្រីកចេញ ហើយបង្ហាញទំព័រទំហំ desktop តូចល្អិត', 'ទំព័រមិនផ្ទុកសោះ', 'media query ទាំងអស់អនុវត្តក្នុងពេលតែមួយ', 'រូបភាពត្រូវបានលាក់']}
+  answer={0}
+>
+  បើគ្មាន `<meta name="viewport" content="width=device-width, initial-scale=1" />` ទូរសព្ទធ្វើពុតជាអេក្រង់ desktop ធំ ហើយពង្រីកចេញ។
+</Quiz>
+
+<Quiz
+  question={"ក្នុង stylesheet បែប mobile-first តើអ្នកបន្ថែម style សម្រាប់អេក្រង់ធំជាងដោយរបៀបណា?"}
+  options={['សរសេរ style desktop មុន រួចបន្ថែម max-width query', 'បង្កើតឯកសារ HTML ដាច់ដោយឡែកសម្រាប់ឧបករណ៍នីមួយៗ', 'ប្រើទទឹង px ថេរគ្រប់កន្លែង', 'សរសេរ style មូលដ្ឋានសម្រាប់អេក្រង់តូច រួចបន្ថែម min-width media query']}
+  answer={3}
+>
+  mobile-first មានន័យថា style សម្រាប់អេក្រង់តូចមកមុន ហើយប្លុក `@media (min-width: ...)` បន្ថែមពីលើវាសម្រាប់អេក្រង់ធំជាង។
+</Quiz>

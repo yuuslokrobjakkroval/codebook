@@ -1,0 +1,149 @@
+---
+title: HTML id Attribute
+description: Give one element a unique name with the id attribute, and use it in CSS, bookmarks and JavaScript.
+icon: Hash
+---
+
+The `id` attribute gives an element a unique name. No two elements on the same page may have the same id. You can use the id to style the element with CSS, to link to it, and to find it with JavaScript.
+
+## Using the id attribute
+
+In CSS, select an id with a hash character (`#`) followed by the id name.
+
+<TryIt lang="html">
+
+```html
+<style>
+#main-title {
+  background-color: lightblue;
+  color: black;
+  padding: 20px;
+  text-align: center;
+}
+</style>
+
+<h1 id="main-title">Welcome to Siem Reap</h1>
+<p>This paragraph is not affected.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Id names are case sensitive. An id must contain at least one character, cannot start with a number, and cannot contain spaces (space, tab and so on).
+</Callout>
+
+## Difference between class and id
+
+A class name can be used by many elements. An id must be used by only one element on the page.
+
+| | class | id |
+|---|---|---|
+| How many elements | Many | Only one |
+| CSS selector | `.name` | `#name` |
+| Per element | Can have several classes | Can have only one id |
+| Typical use | Shared styles | One unique element, bookmarks, JavaScript |
+
+<TryIt lang="html">
+
+```html
+<style>
+#my-header { background-color: lightblue; padding: 20px; text-align: center; }
+.city { background-color: tomato; color: white; padding: 10px; }
+</style>
+
+<h1 id="my-header">My Cities</h1>
+
+<h2 class="city">Phnom Penh</h2>
+<p>The capital of Cambodia.</p>
+
+<h2 class="city">Kampot</h2>
+<p>A quiet riverside town.</p>
+```
+
+</TryIt>
+
+See [HTML Classes](/en/docs/html/classes) for more about classes.
+
+## Bookmarks with id
+
+Ids are used to create bookmarks. A link with `href="#name"` jumps to the element with that id.
+
+<TryIt lang="html">
+
+```html
+<p><a href="#c4">Jump to Chapter 4</a></p>
+<p><a href="#c8">Jump to Chapter 8</a></p>
+
+<h2>Chapter 1</h2><p>Text...</p>
+<h2>Chapter 2</h2><p>Text...</p>
+<h2>Chapter 3</h2><p>Text...</p>
+<h2 id="c4">Chapter 4</h2><p>Text...</p>
+<h2>Chapter 5</h2><p>Text...</p>
+<h2>Chapter 6</h2><p>Text...</p>
+<h2>Chapter 7</h2><p>Text...</p>
+<h2 id="c8">Chapter 8</h2><p>Text...</p>
+```
+
+</TryIt>
+
+You can also link to a bookmark on another page: `<a href="tours.html#prices">See prices</a>`. More in [HTML Links](/en/docs/html/links).
+
+## Using id in JavaScript
+
+JavaScript can find an element by its id with `document.getElementById()`. Then you can change it.
+
+<TryIt lang="html">
+
+```html
+<h2 id="greeting">Hello!</h2>
+<button onclick="changeText()">Say hello in Khmer</button>
+
+<script>
+function changeText() {
+  document.getElementById("greeting").innerHTML = "Suostei!";
+}
+</script>
+```
+
+</TryIt>
+
+`getElementById()` returns one element (or `null` if no element has that id). That is why ids must be unique.
+
+<TryIt lang="html">
+
+```html
+<p id="total">Total: 0 riel</p>
+<button onclick="addItem()">Add a coffee (6,000 riel)</button>
+
+<script>
+let total = 0;
+function addItem() {
+  total += 6000;
+  const el = document.getElementById("total");
+  el.textContent = "Total: " + total + " riel";
+  el.style.color = "green";
+}
+</script>
+```
+
+</TryIt>
+
+Learn more in [JavaScript DOM Methods](/en/docs/javascript/dom-methods).
+
+## Exercise
+
+<Quiz
+  question={"Which CSS selector selects the element with id=\"logo\"?"}
+  options={['.logo', 'logo', '#logo', '*logo']}
+  answer={2}
+>
+  A `#` followed by the id name selects by id.
+</Quiz>
+
+<Quiz
+  question={"How many elements on one page may use the same id value?"}
+  options={['Only one', 'Two', 'As many as you want', 'One per section']}
+  answer={0}
+>
+  An id must be unique on the page. Use a class when several elements need the same name.
+</Quiz>

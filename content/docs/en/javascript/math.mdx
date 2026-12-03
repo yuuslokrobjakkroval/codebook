@@ -1,0 +1,200 @@
+---
+title: JavaScript Math
+description: Round numbers, find powers and roots, pick the biggest or smallest, and make random numbers.
+icon: Calculator
+---
+
+The `Math` object holds useful math tools. You don't create it: just write `Math.` and the name of the method, for example `Math.round(4.7)`.
+
+## Rounding
+
+| Method | What it does | `4.7` | `4.3` | `-4.7` |
+| --- | --- | --- | --- | --- |
+| `Math.round()` | Nearest whole number | 5 | 4 | -5 |
+| `Math.ceil()` | Rounds **up** | 5 | 5 | -4 |
+| `Math.floor()` | Rounds **down** | 4 | 4 | -5 |
+| `Math.trunc()` | Removes the decimal part | 4 | 4 | -4 |
+
+<TryIt lang="js">
+
+```js
+console.log(Math.round(4.7));   // 5
+console.log(Math.round(4.5));   // 5
+console.log(Math.ceil(4.1));    // 5
+console.log(Math.floor(4.9));   // 4
+console.log(Math.trunc(-4.7));  // -4
+console.log(Math.floor(-4.7));  // -5
+```
+
+</TryIt>
+
+A real example: how many minibuses do you need for 45 students if each bus holds 12?
+
+<TryIt lang="js">
+
+```js
+const students = 45;
+const seats = 12;
+
+const buses = Math.ceil(students / seats);
+console.log(`You need ${buses} buses.`);  // You need 4 buses.
+```
+
+</TryIt>
+
+<Callout>
+  To round to 2 decimals, use `Math.round(n * 100) / 100`, or `n.toFixed(2)` which gives a string. See [JavaScript Numbers](/en/docs/javascript/numbers).
+</Callout>
+
+## Powers and roots
+
+<TryIt lang="js">
+
+```js
+console.log(Math.pow(2, 3));   // 8  (2 x 2 x 2)
+console.log(2 ** 3);           // 8  (same thing, shorter)
+console.log(Math.sqrt(81));    // 9
+console.log(Math.cbrt(27));    // 3  (cube root)
+```
+
+</TryIt>
+
+## Absolute value
+
+`Math.abs()` removes the minus sign. It is useful for finding the distance between two numbers.
+
+<TryIt lang="js">
+
+```js
+console.log(Math.abs(-7));  // 7
+console.log(Math.abs(7));   // 7
+
+const tempPhnomPenh = 34;
+const tempMondulkiri = 22;
+console.log(Math.abs(tempMondulkiri - tempPhnomPenh));  // 12
+```
+
+</TryIt>
+
+## Smallest and largest
+
+`Math.min()` and `Math.max()` return the smallest or largest of the numbers you give them. To use an array, spread it with `...`.
+
+<TryIt lang="js">
+
+```js
+console.log(Math.min(5, 2, 9));  // 2
+console.log(Math.max(5, 2, 9));  // 9
+
+const scores = [72, 95, 64, 88];
+console.log(Math.max(...scores));  // 95
+console.log(Math.min(...scores));  // 64
+```
+
+</TryIt>
+
+## Math.PI
+
+`Math.PI` is the number π (about 3.14159). Use it for circles.
+
+<TryIt lang="js">
+
+```js
+const radius = 5;
+const area = Math.PI * radius ** 2;
+
+console.log(Math.PI);           // 3.141592653589793
+console.log(area.toFixed(2));   // 78.54
+```
+
+</TryIt>
+
+## Random numbers
+
+`Math.random()` returns a random decimal from 0 up to (but not including) 1. Run this a few times:
+
+<TryIt lang="js">
+
+```js
+console.log(Math.random());  // e.g. 0.7281...
+```
+
+</TryIt>
+
+### Random whole numbers
+
+Multiply and round down to get a whole number. This gives 0 to 9:
+
+<TryIt lang="js">
+
+```js
+const n = Math.floor(Math.random() * 10);
+console.log(n);
+```
+
+</TryIt>
+
+### Random integer in a range
+
+This function returns a random whole number from `min` to `max`, including both:
+
+<TryIt lang="js">
+
+```js
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+console.log(randomInt(1, 6));      // roll a dice: 1 to 6
+console.log(randomInt(100, 200));  // 100 to 200
+```
+
+</TryIt>
+
+### Pick a random item
+
+<TryIt lang="js">
+
+```js
+const foods = ["amok", "lok lak", "nom banh chok", "kuy teav"];
+const index = Math.floor(Math.random() * foods.length);
+
+console.log(`Today's lunch: ${foods[index]}`);
+```
+
+</TryIt>
+
+## Math method reference
+
+| Method | Description |
+| --- | --- |
+| `Math.abs(x)` | Absolute value |
+| `Math.cbrt(x)` | Cube root |
+| `Math.ceil(x)` | Rounds up |
+| `Math.floor(x)` | Rounds down |
+| `Math.max(a, b, ...)` | Largest value |
+| `Math.min(a, b, ...)` | Smallest value |
+| `Math.pow(x, y)` | x to the power of y |
+| `Math.random()` | Random number from 0 to just below 1 |
+| `Math.round(x)` | Rounds to the nearest whole number |
+| `Math.sqrt(x)` | Square root |
+| `Math.trunc(x)` | Removes the decimal part |
+| `Math.PI` | The number π |
+
+## Exercise
+
+<Quiz
+  question={"What does Math.floor(7.9) return?"}
+  options={['8', '7.9', '7']}
+  answer={2}
+>
+  `Math.floor()` always rounds **down**, so 7.9 becomes 7.
+</Quiz>
+
+<Quiz
+  question={"Which expression gives a random whole number from 1 to 6?"}
+  options={['Math.floor(Math.random() * 6) + 1', 'Math.random() * 6', 'Math.round(6)', 'Math.random(1, 6)']}
+  answer={0}
+>
+  `Math.random() * 6` gives 0 to just under 6. `Math.floor` makes it 0 to 5, and `+ 1` makes it 1 to 6.
+</Quiz>

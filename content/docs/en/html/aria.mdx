@@ -1,0 +1,189 @@
+---
+title: HTML ARIA
+description: Use ARIA roles and attributes to give extra information to screen readers.
+icon: Shield
+---
+
+**ARIA** (Accessible Rich Internet Applications) is a set of HTML attributes that give extra information to assistive technology, like screen readers. ARIA changes what a screen reader **says**. It does not change how the page looks or behaves.
+
+## The first rule of ARIA
+
+> If a native HTML element already does what you need, use it instead of ARIA.
+
+A real `<button>` is focusable, works with Enter and Space, and is announced as a button. A `<div role="button">` is only announced as a button: you must add the keyboard support yourself.
+
+<TryIt lang="html">
+
+```html
+<!-- Avoid: needs tabindex and key handling to really work -->
+<div role="button" tabindex="0">Buy now</div>
+
+<!-- Better: everything works already -->
+<button>Buy now</button>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  No ARIA is better than bad ARIA. Wrong roles or labels can make a page **harder** to use. Learn [HTML Accessibility](/en/docs/html/accessibility) first.
+</Callout>
+
+## Roles
+
+The `role` attribute tells assistive technology what an element **is**. Use it when you build a custom widget that has no HTML element.
+
+```html
+<div role="alert">Your payment failed.</div>
+<div role="tablist">
+  <button role="tab" aria-selected="true">Phnom Penh</button>
+  <button role="tab" aria-selected="false">Siem Reap</button>
+</div>
+```
+
+## aria-label
+
+`aria-label` gives a name to an element that has no visible text, like an icon button.
+
+<TryIt lang="html">
+
+```html
+<button aria-label="Close">✕</button>
+<button aria-label="Search">🔍</button>
+```
+
+</TryIt>
+
+The screen reader says "Close, button" instead of reading a strange symbol.
+
+## aria-labelledby
+
+`aria-labelledby` uses the text of **another** element as the name. Give that element an `id`.
+
+<TryIt lang="html">
+
+```html
+<h2 id="billing">Billing address</h2>
+<section aria-labelledby="billing">
+  <p>Street 51, Phnom Penh</p>
+</section>
+```
+
+</TryIt>
+
+## aria-describedby
+
+`aria-describedby` adds an extra description, read after the name. It is great for hints and error messages.
+
+<TryIt lang="html">
+
+```html
+<label for="pw">Password</label>
+<input type="password" id="pw" aria-describedby="pw-hint">
+<p id="pw-hint">At least 8 characters, with one number.</p>
+```
+
+</TryIt>
+
+## aria-hidden
+
+`aria-hidden="true"` hides an element from screen readers, but it stays visible on screen. Use it for decorative icons.
+
+<TryIt lang="html">
+
+```html
+<button>
+  <span aria-hidden="true">★</span> Add to favorites
+</button>
+```
+
+</TryIt>
+
+<Callout type="error">
+  Never put `aria-hidden="true"` on something that can get focus, like a link or button. Keyboard users could reach it, but the screen reader would say nothing.
+</Callout>
+
+## aria-expanded
+
+`aria-expanded` tells the user if a menu or section is open (`true`) or closed (`false`). Update it with JavaScript.
+
+<TryIt lang="html">
+
+```html
+<button id="toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<ul id="menu" hidden>
+  <li><a href="#">Home</a></li>
+  <li><a href="#">Courses</a></li>
+</ul>
+
+<script>
+  const btn = document.getElementById("toggle");
+  const menu = document.getElementById("menu");
+  btn.addEventListener("click", function () {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    menu.hidden = open;
+  });
+</script>
+```
+
+</TryIt>
+
+## aria-live
+
+Content that changes without a page reload (a cart counter, a status message) is not read automatically. `aria-live` asks the screen reader to announce changes.
+
+<TryIt lang="html">
+
+```html
+<button onclick="addItem()">Add to cart</button>
+<p aria-live="polite" id="status">Cart is empty.</p>
+
+<script>
+  let count = 0;
+  function addItem() {
+    count++;
+    document.getElementById("status").textContent = "Cart: " + count + " items";
+  }
+</script>
+```
+
+</TryIt>
+
+| Value | Meaning |
+|---|---|
+| `polite` | Announce when the user is idle (use this most of the time) |
+| `assertive` | Announce right away, interrupting (only for urgent messages) |
+| `off` | Do not announce |
+
+## Landmark roles
+
+Landmarks let screen reader users jump between page regions. Most HTML5 elements already have a landmark role, so you rarely need to write it.
+
+| Role | Native HTML element | Description |
+|---|---|---|
+| `banner` | `<header>` (top level) | Site header with logo and title |
+| `navigation` | `<nav>` | A group of navigation links |
+| `main` | `<main>` | The main content (only one per page) |
+| `complementary` | `<aside>` | Related side content |
+| `contentinfo` | `<footer>` (top level) | Footer with copyright and contact |
+| `search` | `<search>` | A search area |
+| `form` | `<form>` (with a name) | A form region |
+| `region` | `<section>` (with a name) | An important named section |
+
+## Exercise
+
+<Quiz
+  question={"What is the first rule of ARIA?"}
+  options={['Add a role to every element', 'Use native HTML elements when they exist', 'Always use aria-live', 'Put aria-label on every image']}
+  answer={1}
+>
+  Native elements like `<button>` and `<nav>` already have the right roles and keyboard behavior.
+</Quiz>
+
+<Quiz
+  question={"Which attribute gives a name to an icon-only button?"}
+  options={['aria-hidden', 'aria-live', 'aria-expanded', 'aria-label']}
+  answer={3}
+>
+  `aria-label` gives the button a name that screen readers read aloud.
+</Quiz>

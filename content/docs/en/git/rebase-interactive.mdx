@@ -1,0 +1,163 @@
+---
+title: Interactive rebase
+description: Reorder, rename, combine, and delete commits with git rebase -i.
+icon: Shuffle
+---
+
+**Interactive rebase** lets you rewrite your recent commits before you share them. You can rename messages, combine small "fix typo" commits, change the order, or remove commits. It is the main tool for cleaning up a branch before a pull request.
+
+## Start an interactive rebase
+
+Choose how far back to go. To edit the last 3 commits:
+
+```bash
+git rebase -i HEAD~3
+```
+
+Or edit every commit since your branch left `main`:
+
+```bash
+git rebase -i main
+```
+
+Git opens your editor with a list of commits, **oldest first**:
+
+```text
+pick a1b2c3d Add menu page
+pick d4e5f6a Fix typo
+pick 9f8e7d6 Add prices in riel
+
+# Commands:
+# p, pick = use commit
+# r, reword = use commit, but edit the commit message
+# e, edit = use commit, but stop for amending
+# s, squash = use commit, but meld into previous commit
+# f, fixup = like "squash", but discard this commit's log message
+# d, drop = remove commit
+```
+
+Change the word at the start of each line, save, and close the editor. Git then replays the commits with your instructions.
+
+## Commands
+
+| Command | Short | What it does |
+|---|---|---|
+| `pick` | `p` | Keep the commit as it is |
+| `reword` | `r` | Keep the changes, edit the message |
+| `edit` | `e` | Stop at this commit so you can change it |
+| `squash` | `s` | Combine with the commit above, and edit the joined message |
+| `fixup` | `f` | Combine with the commit above, and throw away this message |
+| `drop` | `d` | Delete the commit |
+
+You can also **reorder** commits by moving lines up or down.
+
+## Example: clean up before a pull request
+
+Dara's branch has messy history:
+
+```text
+pick a1b2c3d Add menu page
+pick d4e5f6a Fix typo
+pick 9f8e7d6 Add prices in riel
+pick 2b3c4d5 wip
+```
+
+He wants two clean commits. He edits the list:
+
+```text
+pick a1b2c3d Add menu page
+fixup d4e5f6a Fix typo
+pick 9f8e7d6 Add prices in riel
+fixup 2b3c4d5 wip
+```
+
+Result:
+
+```bash
+git log --oneline
+```
+
+```text
+7c8d9e0 Add prices in riel
+3f4a5b6 Add menu page
+```
+
+## Edit a commit in the middle
+
+Mark a commit with `edit`. Git stops there:
+
+```bash
+# Change files, then:
+git add menu.html
+git commit --amend
+git rebase --continue
+```
+
+If a conflict happens during the rebase, fix it, `git add` the file, and run `git rebase --continue`. To cancel everything:
+
+```bash
+git rebase --abort
+```
+
+See [Resolve merge conflicts](/en/docs/git/resolve-conflicts).
+
+## Autosquash
+
+If you already know a new commit belongs to an older one, create it as a fixup commit:
+
+```bash
+git commit --fixup a1b2c3d
+```
+
+This makes a commit named `fixup! Add menu page`. Later, let Git arrange the list for you:
+
+```bash
+git rebase -i --autosquash main
+```
+
+The fixup commits are moved under their target and marked `fixup` automatically. Turn it on by default:
+
+```bash
+git config --global rebase.autoSquash true
+```
+
+## The golden rule
+
+<Callout type="error" title="Don't rewrite shared history">
+  Only rebase commits that **you alone** have. Rebasing creates new commits with new hashes. If teammates already pulled the old commits, their history no longer matches yours and they get confusing duplicates and conflicts.
+</Callout>
+
+Safe:
+
+- Cleaning up your own feature branch before opening a pull request.
+- Updating your own branch that only you push to.
+
+Not safe:
+
+- Rebasing `main` or any branch others build on.
+
+If you rewrote a branch you had already pushed (your own PR branch), push with the safer force option:
+
+```bash
+git push --force-with-lease
+```
+
+`--force-with-lease` refuses to overwrite if someone else pushed in the meantime. If something goes wrong, `git reflog` shows the old commits so you can recover. See [Safety](/en/docs/git/safety).
+
+## Exercise
+
+<Quiz
+  question={"Which interactive rebase command combines a commit into the one above it and discards its message?"}
+  options={['squash', 'reword', 'drop', 'fixup']}
+  answer={3}
+>
+  `fixup` melds the commit into the previous one and throws away its message. `squash` also combines but lets you edit the joined message.
+</Quiz>
+
+<Quiz
+  question={"When is it safe to use interactive rebase?"}
+  options={['On main after teammates have pulled it', 'On your own feature branch before others use it', 'On any branch at any time', 'Only on remote branches']}
+  answer={1}
+>
+  Rewrite only commits nobody else has. Rewriting shared history causes problems for everyone who pulled it.
+</Quiz>

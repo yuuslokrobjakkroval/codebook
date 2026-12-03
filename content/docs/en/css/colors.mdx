@@ -1,0 +1,194 @@
+---
+title: CSS Colors
+description: Set colors with names, RGB, HEX and HSL values, for text, backgrounds and borders.
+icon: Droplet
+---
+
+Colors make a page come alive. In CSS you can write a color as a **name**, or as an **RGB**, **HEX** or **HSL** value.
+
+## Color names
+
+CSS knows about 140 color names, like `tomato`, `orange`, `dodgerblue`, `mediumseagreen`, `gray`, `slateblue` and `violet`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div { padding: 10px; color: white; font-family: Arial, sans-serif; }
+</style>
+
+<div style="background-color: tomato;">tomato</div>
+<div style="background-color: orange;">orange</div>
+<div style="background-color: dodgerblue;">dodgerblue</div>
+<div style="background-color: mediumseagreen;">mediumseagreen</div>
+<div style="background-color: slateblue;">slateblue</div>
+<div style="background-color: violet;">violet</div>
+```
+
+</TryIt>
+
+## Background, text and border color
+
+The same color values work for many properties:
+
+| Property | Colors |
+|---|---|
+| `background-color` | The background of an element |
+| `color` | The text |
+| `border` / `border-color` | The border |
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    background-color: dodgerblue;
+    color: white;
+    padding: 10px;
+  }
+  p {
+    color: mediumseagreen;
+    border: 3px solid tomato;
+    padding: 10px;
+  }
+</style>
+
+<h1>Welcome to Kampot</h1>
+<p>Green text with a tomato border.</p>
+```
+
+</TryIt>
+
+## RGB colors
+
+`rgb(red, green, blue)` mixes red, green and blue light. Each value goes from `0` (none) to `255` (full).
+
+- `rgb(255, 0, 0)` is red: full red, no green, no blue.
+- `rgb(0, 0, 0)` is black, and `rgb(255, 255, 255)` is white.
+- Equal values, like `rgb(120, 120, 120)`, give shades of gray.
+
+<TryIt lang="html">
+
+```html
+<style>
+  div { padding: 10px; color: white; }
+</style>
+
+<div style="background-color: rgb(255, 0, 0);">rgb(255, 0, 0)</div>
+<div style="background-color: rgb(0, 128, 0);">rgb(0, 128, 0)</div>
+<div style="background-color: rgb(0, 0, 255);">rgb(0, 0, 255)</div>
+<div style="background-color: rgb(120, 120, 120);">rgb(120, 120, 120)</div>
+```
+
+</TryIt>
+
+## RGBA colors
+
+`rgba()` adds a fourth value, **alpha**, for transparency. It goes from `0.0` (fully transparent) to `1.0` (solid):
+
+<TryIt lang="html">
+
+```html
+<style>
+  div { padding: 10px; }
+</style>
+
+<div style="background-color: rgba(255, 99, 71, 0.2);">alpha 0.2</div>
+<div style="background-color: rgba(255, 99, 71, 0.5);">alpha 0.5</div>
+<div style="background-color: rgba(255, 99, 71, 0.8);">alpha 0.8</div>
+<div style="background-color: rgba(255, 99, 71, 1);">alpha 1</div>
+```
+
+</TryIt>
+
+## HEX colors
+
+A HEX color is written `#rrggbb`. Each pair is a hexadecimal number from `00` to `ff` (0 to 255).
+
+- `#ff0000` is red, `#00ff00` is green, `#0000ff` is blue.
+- `#000000` is black, and `#ffffff` is white.
+- A 3-digit shorthand works when each pair repeats: `#f00` is the same as `#ff0000`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  div { padding: 10px; color: white; }
+</style>
+
+<div style="background-color: #ff6347;">#ff6347</div>
+<div style="background-color: #3cb371;">#3cb371</div>
+<div style="background-color: #6a5acd;">#6a5acd</div>
+<div style="background-color: #333;">#333</div>
+```
+
+</TryIt>
+
+## HSL and HSLA colors
+
+`hsl(hue, saturation, lightness)` is often the easiest format for people to read:
+
+| Part | Range | Meaning |
+|---|---|---|
+| Hue | `0` to `360` | A degree on the color wheel. 0 is red, 120 is green, 240 is blue. |
+| Saturation | `0%` to `100%` | 0% is gray, 100% is the full color. |
+| Lightness | `0%` to `100%` | 0% is black, 50% is normal, 100% is white. |
+
+`hsla()` adds an alpha value, just like `rgba()`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div { padding: 10px; }
+</style>
+
+<div style="background-color: hsl(9, 100%, 64%);">hsl(9, 100%, 64%)</div>
+<div style="background-color: hsl(9, 100%, 85%);">lighter: 85%</div>
+<div style="background-color: hsl(9, 30%, 64%);">less saturated: 30%</div>
+<div style="background-color: hsla(9, 100%, 64%, 0.4);">hsla with alpha 0.4</div>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  With HSL you can build a color theme easily: keep the hue the same and change only the lightness.
+</Callout>
+
+## currentColor
+
+The keyword `currentColor` means "the current value of `color`". Change the text color, and everything that uses `currentColor` changes too:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    color: crimson;
+    border: 4px solid currentColor;
+    padding: 10px;
+  }
+</style>
+
+<div class="box">The border uses the same color as this text.</div>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which value is pure blue?"}
+  options={['rgb(255, 0, 0)', '#00ff00', 'rgb(0, 0, 255)', 'hsl(0, 100%, 50%)']}
+  answer={2}
+>
+  `rgb(0, 0, 255)` has no red, no green and full blue.
+</Quiz>
+
+<Quiz
+  question={"What does the last value in rgba(0, 0, 0, 0.5) control?"}
+  options={['Brightness', 'Transparency (alpha)', 'Saturation', 'Border width']}
+  answer={1}
+>
+  The fourth value is **alpha**: `0` is fully transparent and `1` is solid.
+</Quiz>

@@ -1,0 +1,208 @@
+---
+title: Best Practices
+description: Habits that make your JavaScript easier to read, safer and less buggy.
+icon: CircleCheck
+---
+
+Code that works is good. Code that works **and** is easy to read, change and debug is much better. These habits are used by professional JavaScript developers. Each one prevents a common kind of bug.
+
+## Avoid global variables
+
+Global variables can be changed by any code, including other scripts on the page. Keep variables inside functions, blocks or [modules](/en/docs/javascript/modules).
+
+<TryIt lang="js">
+
+```js
+// Bad: everything is global
+// var total = 0;
+// function addItem(price) { total += price; }
+
+// Better: keep the data inside a function (a closure)
+function createCart() {
+  let total = 0;
+  return {
+    add: (price) => { total += price; },
+    getTotal: () => total,
+  };
+}
+
+const cart = createCart();
+cart.add(2.5);
+cart.add(1.25);
+console.log(cart.getTotal());  // 3.75
+```
+
+</TryIt>
+
+See [Scope](/en/docs/javascript/scope) for how closures work.
+
+## Declare at the top, and use const by default
+
+Declare variables at the top of their scope, before you use them. This avoids [hoisting](/en/docs/javascript/hoisting) surprises. Use `const` unless the value needs to change, then use `let`. Avoid `var`.
+
+<TryIt lang="js">
+
+```js
+function checkout(items) {
+  const TAX = 0.1;   // never changes
+  let subtotal = 0;  // changes in the loop
+
+  for (const item of items) {
+    subtotal += item.price;
+  }
+  return (subtotal * (1 + TAX)).toFixed(2);
+}
+
+console.log(checkout([{ price: 3 }, { price: 7 }]));  // 11.00
+```
+
+</TryIt>
+
+## Use === instead of ==
+
+`==` converts types before comparing, which gives surprising results. `===` checks both value **and** type. See [Comparisons](/en/docs/javascript/comparisons).
+
+<TryIt lang="js">
+
+```js
+console.log(0 == "");      // true  (surprising)
+console.log(0 == "0");     // true
+console.log("" == "0");    // false (!)
+console.log(null == undefined); // true
+
+console.log(0 === "");     // false
+console.log(0 === "0");    // false
+```
+
+</TryIt>
+
+## Use default parameters
+
+Give parameters sensible defaults instead of checking for `undefined` by hand.
+
+<TryIt lang="js">
+
+```js
+function greet(name = "guest", lang = "en") {
+  return lang === "km" ? `Suostei, ${name}!` : `Hello, ${name}!`;
+}
+
+console.log(greet());             // Hello, guest!
+console.log(greet("Dara", "km")); // Suostei, Dara!
+```
+
+</TryIt>
+
+## Avoid new for primitives, and avoid eval
+
+Use literals for strings, numbers and booleans. `new String()`, `new Number()` and `new Boolean()` create objects, which compare and behave in confusing ways.
+
+<TryIt lang="js">
+
+```js
+const a = "Phnom Penh";
+const b = new String("Phnom Penh");
+
+console.log(typeof a);  // string
+console.log(typeof b);  // object
+console.log(a === b);   // false
+
+const flag = new Boolean(false);
+if (flag) console.log("Runs! An object is always truthy.");
+```
+
+</TryIt>
+
+| Instead of | Use |
+|---|---|
+| `new String("hi")` | `"hi"` |
+| `new Number(5)` | `5` |
+| `new Boolean(false)` | `false` |
+| `new Object()` | `{}` |
+| `new Array()` | `[]` |
+
+`eval()` runs a string as code. It is slow, hard to debug and a security risk if the string comes from a user. There is almost always a better way, such as `JSON.parse()` for data.
+
+## Naming conventions
+
+Good names make comments unnecessary.
+
+| What | Style | Example |
+|---|---|---|
+| Variables and functions | camelCase | `totalPrice`, `getUser()` |
+| Classes | PascalCase | `BankAccount` |
+| Constants that never change | UPPER_SNAKE_CASE | `EXCHANGE_RATE` |
+| Booleans | Start with is, has, can | `isLoggedIn`, `hasPaid` |
+| Functions | Start with a verb | `calculateTax()`, `sendEmail()` |
+
+Avoid single letters (except short loop counters like `i`) and vague names like `data2` or `temp`.
+
+## Write small functions
+
+A function should do **one thing**. Small functions are easier to test, reuse and name.
+
+<TryIt lang="js">
+
+```js
+const RATE = 4100;
+
+const toRiel = (dollars) => dollars * RATE;
+const formatRiel = (riel) => riel.toLocaleString("en-US") + " riel";
+const priceLabel = (dollars) => formatRiel(toRiel(dollars));
+
+console.log(priceLabel(12.5));  // 51,250 riel
+```
+
+</TryIt>
+
+## Comments
+
+Write comments that explain **why**, not **what**. The code already shows what it does.
+
+```js
+// Bad: repeats the code
+let count = 0; // set count to 0
+
+// Good: explains a reason
+// The bank API rounds down, so we do the same to match receipts.
+const fee = Math.floor(amount * 0.02);
+```
+
+<Callout title="More good habits">
+
+- Turn on [strict mode](/en/docs/javascript/strict-mode) (or use modules).
+- Handle [errors](/en/docs/javascript/errors) with `try...catch` around risky code.
+- End statements with semicolons and use consistent indentation (2 spaces is common).
+- Use a code formatter such as Prettier and a linter such as ESLint.
+
+</Callout>
+
+## Checklist
+
+<Steps>
+<Step>Variables are declared with `const` or `let`, at the top of their scope. No `var`.</Step>
+<Step>There are no unnecessary global variables.</Step>
+<Step>Comparisons use `===` and `!==`.</Step>
+<Step>Functions are small, do one thing, and use default parameters where helpful.</Step>
+<Step>No `eval()`, and no `new String`, `new Number` or `new Boolean`.</Step>
+<Step>Names are clear and follow camelCase, PascalCase and UPPER_SNAKE_CASE.</Step>
+<Step>Comments explain why, not what.</Step>
+</Steps>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword should you use by default to declare a variable?"}
+  options={['var', 'let', 'const', 'global']}
+  answer={2}
+>
+  Use `const` by default. Switch to `let` only when the value has to change.
+</Quiz>
+
+<Quiz
+  question={"What is the result of 0 === \"0\"?"}
+  options={['false', 'true', 'undefined', 'an error']}
+  answer={0}
+>
+  `===` compares both value and type. A number and a string are different types, so the result is `false`.
+</Quiz>

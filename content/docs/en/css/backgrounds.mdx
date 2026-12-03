@@ -1,0 +1,216 @@
+---
+title: CSS Backgrounds
+description: Add background colors and images, and control how images repeat, sit and scale.
+icon: Image
+---
+
+CSS background properties add color or images behind an element. You can control whether an image repeats, where it sits, how big it is, and whether it scrolls with the page.
+
+## background-color
+
+`background-color` sets the background color of an element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: lightblue;
+  }
+  h1 {
+    background-color: green;
+    color: white;
+  }
+  p {
+    background-color: yellow;
+  }
+</style>
+
+<h1>Phnom Penh</h1>
+<p>Each element can have its own background.</p>
+```
+
+</TryIt>
+
+## opacity vs RGBA
+
+The `opacity` property makes an **entire element** transparent, including its text. The value goes from `0.0` to `1.0`.
+
+To make **only the background** transparent, use an `rgba()` color instead:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    padding: 12px;
+    margin: 6px 0;
+    font-weight: bold;
+  }
+  .op {
+    background-color: green;
+    opacity: 0.3;
+  }
+  .rgba {
+    background-color: rgba(0, 128, 0, 0.3);
+  }
+</style>
+
+<div class="op">opacity 0.3: the text is faded too</div>
+<div class="rgba">rgba alpha 0.3: the text stays solid</div>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `rgba()` when you want readable text on a see-through background. You can learn more in [CSS Opacity](/en/docs/css/opacity).
+</Callout>
+
+## background-image
+
+`background-image` puts an image behind an element. By default, the image **repeats** to cover the whole element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><circle cx='20' cy='20' r='8' fill='orange'/></svg>");
+  }
+</style>
+
+<h1>Hello, Siem Reap!</h1>
+<p>The dots are a small image that repeats.</p>
+```
+
+</TryIt>
+
+In a real project you usually point to a file: `background-image: url("paper.gif");`.
+
+<Callout type="warn">
+  Choose a background image that doesn't make the text hard to read.
+</Callout>
+
+## background-repeat
+
+Control the repeating with `background-repeat`:
+
+| Value | Effect |
+|---|---|
+| `repeat` | Repeat in both directions (default) |
+| `repeat-x` | Repeat horizontally only |
+| `repeat-y` | Repeat vertically only |
+| `no-repeat` | Show the image once |
+
+## background-position
+
+`background-position` says where the image sits. Use keywords like `left top`, `center`, `right bottom`, or lengths like `20px 40px`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    height: 200px;
+    border: 2px solid #ccc;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle cx='30' cy='30' r='25' fill='tomato'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right top;
+  }
+</style>
+
+<div class="box">Try repeat-x, then center, then left bottom.</div>
+```
+
+</TryIt>
+
+## background-attachment
+
+`background-attachment` decides whether the image scrolls with the page:
+
+- `scroll`: the image scrolls with the content (default).
+- `fixed`: the image stays still while the content scrolls.
+
+```css
+body {
+  background-image: url("sunrise.jpg");
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+```
+
+## background-size
+
+`background-size` sets the size of the image:
+
+| Value | Effect |
+|---|---|
+| `auto` | The image's natural size (default) |
+| `100px 50px` | An exact width and height |
+| `cover` | Fill the whole element. Parts of the image may be cut off. |
+| `contain` | Show the whole image. Empty space may remain. |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .hero {
+    height: 150px;
+    border: 2px solid #ccc;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle cx='30' cy='30' r='25' fill='tomato'/></svg>");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+  }
+</style>
+
+<div class="hero"></div>
+<p>Change contain to cover, auto or 40px.</p>
+```
+
+</TryIt>
+
+## The background shorthand
+
+You can set all the background properties in one `background` declaration. The usual order is:
+
+1. `background-color`
+2. `background-image`
+3. `background-repeat`
+4. `background-attachment`
+5. `background-position`
+
+```css
+/* Long version */
+body {
+  background-color: #ffffff;
+  background-image: url("tree.png");
+  background-repeat: no-repeat;
+  background-position: right top;
+}
+
+/* Shorthand */
+body {
+  background: #ffffff url("tree.png") no-repeat right top;
+}
+```
+
+You can leave out any value you don't need. To include a size, write it after the position with a slash: `center / cover`.
+
+## Exercise
+
+<Quiz
+  question={"Which value shows a background image only once?"}
+  options={['repeat-x', 'no-repeat', 'repeat', 'once']}
+  answer={1}
+>
+  `background-repeat: no-repeat;` shows the image a single time.
+</Quiz>
+
+<Quiz
+  question={"You want a see-through background but solid text. What should you use?"}
+  options={['opacity: 0.5 on the element', 'background-attachment: fixed', 'A background-color with an rgba() value', 'background-size: cover']}
+  answer={2}
+>
+  `opacity` fades the whole element, text included. An `rgba()` background only fades the background.
+</Quiz>

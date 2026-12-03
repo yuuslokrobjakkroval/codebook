@@ -1,0 +1,85 @@
+---
+title: Stage and commit changes
+description: Choose changes and save them as snapshots in history.
+icon: GitCommitHorizontal
+---
+
+Staging chooses which changes go into the next commit.
+
+```bash
+git add file.txt       # Stage one file
+git add src/           # Stage a folder
+git add .              # Stage changes under current folder
+git add -A             # Stage all changes, including deletions
+```
+
+## Review what is staged
+
+```bash
+git status
+git diff --staged
+```
+
+## Create a commit
+
+```bash
+git commit -m "feat: add login page"
+```
+
+Commit tracked-file modifications and deletions without separately running `git add`:
+
+```bash
+git commit -am "fix: update validation"
+```
+
+<Callout type="warn">
+  `git commit -am` does **not** include new untracked files.
+</Callout>
+
+## Amend the last commit
+
+Change the most recent commit message:
+
+```bash
+git commit --amend -m "docs: update setup guide"
+```
+
+Add staged changes to the most recent commit:
+
+```bash
+git add .
+git commit --amend --no-edit
+```
+
+<Callout type="warn">
+  Be careful when amending a commit that has already been pushed, especially if other people use that branch.
+</Callout>
+
+## Good commit message examples
+
+```text
+feat: add user profile page
+fix: handle invalid login credentials
+docs: update installation instructions
+refactor: simplify API service
+test: add authentication tests
+chore: update dependencies
+```
+
+## Exercise
+
+<Quiz
+  question={"Which changes are NOT included by git commit -am?"}
+  options={['Modifications to tracked files', 'New untracked files', 'Deletions of tracked files', 'Changes that are already staged']}
+  answer={1}
+>
+  `git commit -am` stages tracked-file changes automatically, but new untracked files still need `git add` first.
+</Quiz>
+
+<Quiz
+  question={"How do you add staged changes to the most recent commit without changing its message?"}
+  options={['git commit --amend --no-edit', 'git commit -m "amend"', 'git add -A', 'git reset --soft HEAD~1']}
+  answer={0}
+>
+  `git commit --amend --no-edit` adds the staged changes to the last commit and keeps its message.
+</Quiz>

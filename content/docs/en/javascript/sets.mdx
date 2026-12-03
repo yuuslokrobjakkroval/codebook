@@ -1,0 +1,186 @@
+---
+title: JavaScript Sets
+description: Store a collection of unique values, remove duplicates, and combine sets.
+icon: Layers
+---
+
+A **Set** is a collection of **unique** values. Each value can appear only once. If you add the same value twice, the Set keeps just one. Sets are perfect for lists where duplicates make no sense, like the provinces you have visited.
+
+## Creating a Set
+
+Use `new Set()`. You can start empty or pass an [array](/en/docs/javascript/arrays).
+
+<TryIt lang="js">
+
+```js
+const empty = new Set();
+const visited = new Set(["Phnom Penh", "Kampot", "Phnom Penh"]);
+
+console.log(empty);    // Set(0) {}
+console.log(visited);  // Set(2) {"Phnom Penh", "Kampot"}
+```
+
+</TryIt>
+
+Notice that "Phnom Penh" appears only once.
+
+## Adding values: add()
+
+<TryIt lang="js">
+
+```js
+const visited = new Set();
+
+visited.add("Siem Reap");
+visited.add("Kep");
+visited.add("Siem Reap");   // already there, ignored
+
+console.log(visited);       // Set(2) {"Siem Reap", "Kep"}
+```
+
+</TryIt>
+
+`add()` returns the Set, so you can chain calls: `visited.add("Kep").add("Kratie")`.
+
+## Checking, deleting and size
+
+| Method or property | Description |
+| --- | --- |
+| `has(value)` | `true` if the value is in the Set |
+| `delete(value)` | Removes a value, returns `true` if it was there |
+| `clear()` | Removes all values |
+| `size` | Number of values (a property, not a method) |
+
+<TryIt lang="js">
+
+```js
+const visited = new Set(["Phnom Penh", "Kampot", "Kep"]);
+
+console.log(visited.has("Kampot"));     // true
+console.log(visited.has("Battambang")); // false
+
+visited.delete("Kep");
+console.log(visited.size);              // 2
+
+visited.clear();
+console.log(visited.size);              // 0
+```
+
+</TryIt>
+
+<Callout>
+  Sets use `size`, not `length`. And there is no index: you can't write `mySet[0]`. If you need positions, convert the Set to an array.
+</Callout>
+
+## Looping over a Set
+
+Use `for...of` or `forEach()`. Values come out in the order they were added.
+
+<TryIt lang="js">
+
+```js
+const foods = new Set(["amok", "lok lak", "kuy teav"]);
+
+for (const food of foods) {
+  console.log(food);
+}
+
+foods.forEach(food => console.log(food.toUpperCase()));
+```
+
+</TryIt>
+
+## Removing duplicates from an array
+
+This is the most popular use of Sets. Make a Set from the array, then spread it back into a new array.
+
+<TryIt lang="js">
+
+```js
+const answers = ["A", "B", "A", "C", "B", "A"];
+const unique = [...new Set(answers)];
+
+console.log(unique);         // ["A", "B", "C"]
+console.log(unique.length);  // 3
+```
+
+</TryIt>
+
+You can also use `Array.from(new Set(answers))`, which does the same thing.
+
+## Set operations
+
+Combine two Sets using spread (`...`) and `filter()`.
+
+<TryIt lang="js">
+
+```js
+const dara = new Set(["Phnom Penh", "Kampot", "Kep"]);
+const sokha = new Set(["Kep", "Siem Reap", "Phnom Penh"]);
+
+// Union: places either of them visited
+const union = new Set([...dara, ...sokha]);
+console.log([...union]);
+// ["Phnom Penh", "Kampot", "Kep", "Siem Reap"]
+
+// Intersection: places both visited
+const both = [...dara].filter(place => sokha.has(place));
+console.log(both);  // ["Phnom Penh", "Kep"]
+
+// Difference: places only Dara visited
+const onlyDara = [...dara].filter(place => !sokha.has(place));
+console.log(onlyDara);  // ["Kampot"]
+```
+
+</TryIt>
+
+<Callout title="New built-in methods">
+  Modern browsers also have `union()`, `intersection()` and `difference()` methods on Sets, for example `dara.union(sokha)`. The spread and filter way above works everywhere.
+</Callout>
+
+## Sets compare by identity
+
+For objects and arrays, a Set checks if it is the **same object**, not if it looks the same.
+
+<TryIt lang="js">
+
+```js
+const s = new Set();
+s.add([1, 2]);
+s.add([1, 2]);   // a different array, so it is added
+
+console.log(s.size);  // 2
+```
+
+</TryIt>
+
+## Set method reference
+
+| Method or property | Description |
+| --- | --- |
+| `new Set()` | Creates a new Set |
+| `add()` | Adds a value |
+| `clear()` | Removes all values |
+| `delete()` | Removes one value |
+| `forEach()` | Runs a function for each value |
+| `has()` | Checks if a value exists |
+| `size` | Number of values |
+| `values()` | Returns an iterator of all values |
+
+## Exercise
+
+<Quiz
+  question={"What is new Set([1, 1, 2, 2, 3]).size?"}
+  options={['5', '3', '2', '1']}
+  answer={1}
+>
+  A Set keeps only unique values: 1, 2 and 3. So its size is 3.
+</Quiz>
+
+<Quiz
+  question={"How do you remove duplicates from an array called arr?"}
+  options={['arr.unique()', 'new Set(arr).length', '[...new Set(arr)]']}
+  answer={2}
+>
+  `new Set(arr)` removes duplicates, and the spread `...` turns it back into an array.
+</Quiz>

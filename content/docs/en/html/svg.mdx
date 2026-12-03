@@ -1,0 +1,161 @@
+---
+title: HTML SVG
+description: Draw sharp vector graphics directly in HTML with the svg element.
+icon: Sparkles
+---
+
+**SVG** means Scalable Vector Graphics. An SVG picture is made of shapes described in code, not pixels. It stays sharp at any size, which makes it perfect for logos, icons, and charts.
+
+## Inline SVG
+
+You can write SVG directly inside your HTML with the `<svg>` element. Give it a `width` and a `height`.
+
+<TryIt lang="html">
+
+```html
+<svg width="200" height="120" style="border:1px solid #ccc;">
+  <circle cx="100" cy="60" r="40" fill="tomato" />
+</svg>
+```
+
+</TryIt>
+
+Each shape is an element inside `<svg>`. You can style it with attributes like `fill` and `stroke`, or with CSS.
+
+## Circle
+
+| Attribute | Description |
+|---|---|
+| `cx`, `cy` | The center of the circle |
+| `r` | The radius |
+| `fill` | The fill color |
+| `stroke` | The border color |
+| `stroke-width` | The border thickness |
+
+<TryIt lang="html">
+
+```html
+<svg width="120" height="120">
+  <circle cx="60" cy="60" r="50" stroke="green" stroke-width="4" fill="yellow" />
+</svg>
+```
+
+</TryIt>
+
+## Rectangle
+
+<TryIt lang="html">
+
+```html
+<svg width="300" height="120">
+  <rect x="10" y="10" width="280" height="100"
+        fill="steelblue" stroke="navy" stroke-width="3" />
+</svg>
+```
+
+</TryIt>
+
+### Rounded rectangle
+
+Add `rx` and `ry` to round the corners.
+
+<TryIt lang="html">
+
+```html
+<svg width="300" height="120">
+  <rect x="10" y="10" rx="20" ry="20" width="280" height="100"
+        fill="mediumseagreen" stroke="darkgreen" stroke-width="3" />
+</svg>
+```
+
+</TryIt>
+
+## Star (polygon)
+
+`<polygon>` draws a closed shape from a list of points. Each point is `x,y`.
+
+<TryIt lang="html">
+
+```html
+<svg width="220" height="210">
+  <polygon points="100,10 40,198 190,78 10,78 160,198"
+           fill="gold" stroke="orange" stroke-width="4" />
+</svg>
+```
+
+</TryIt>
+
+## Text
+
+<TryIt lang="html">
+
+```html
+<svg width="300" height="80">
+  <text x="10" y="50" font-family="Arial" font-size="32" fill="crimson">
+    Phnom Penh
+  </text>
+</svg>
+```
+
+</TryIt>
+
+## Gradient and a logo
+
+Gradients are defined once inside `<defs>`, given an `id`, and then used with `fill="url(#id)"`.
+
+<TryIt lang="html">
+
+```html
+<svg width="320" height="140">
+  <defs>
+    <linearGradient id="sunset" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff7e5f" />
+      <stop offset="100%" stop-color="#feb47b" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="160" cy="70" rx="150" ry="60" fill="url(#sunset)" />
+  <text x="160" y="85" font-family="Verdana" font-size="40"
+        fill="white" text-anchor="middle">Angkor</text>
+</svg>
+```
+
+</TryIt>
+
+`text-anchor="middle"` centers the text on its `x` position.
+
+## SVG vs canvas
+
+Both draw graphics, but they work in different ways.
+
+| SVG | Canvas |
+|---|---|
+| Vector shapes described in XML | Pixels drawn with JavaScript |
+| Stays sharp when zoomed | Can look blurry when zoomed |
+| Each shape is an element: you can style it with CSS and add events | Only one element: shapes are forgotten once drawn |
+| Good for logos, icons, maps, simple charts | Good for games, photo editing, many moving objects |
+| Slow with thousands of objects | Fast with many objects |
+| Text can be selected and read by search engines | Text is just pixels |
+
+See [HTML Canvas](/en/docs/html/canvas) to learn the other way of drawing.
+
+<Callout title="Tip">
+  You can also save SVG code in a `.svg` file and show it with `<img src="logo.svg" alt="Logo">`, just like a PNG or JPG.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which SVG attribute sets the radius of a <circle>?"}
+  options={['r', 'radius', 'cx', 'size']}
+  answer={0}
+>
+  `r` is the radius. `cx` and `cy` set the center.
+</Quiz>
+
+<Quiz
+  question={"Why are SVG images good for logos?"}
+  options={['They load only on phones', 'They are always animated', 'They stay sharp at any size', 'They cannot be styled']}
+  answer={2}
+>
+  SVG is made of vector shapes, so it can be scaled up or down without losing quality.
+</Quiz>

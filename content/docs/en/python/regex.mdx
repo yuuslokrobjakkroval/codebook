@@ -1,0 +1,229 @@
+---
+title: RegEx
+description: Search, match, split and replace text with regular expressions and the re module.
+icon: Search
+---
+
+A **regular expression** (RegEx) is a pattern that describes text. You can use it to check if a string contains a phone number, find all email addresses in a page, or clean up messy input. Python works with regular expressions through the built-in `re` module.
+
+<TryIt lang="python">
+
+```python
+import re
+
+text = "Call Dara on 012 345 678"
+print(re.search(r"\d{3} \d{3} \d{3}", text))
+```
+
+</TryIt>
+
+<Callout title="Use raw strings">
+  Write patterns as raw strings with an `r` in front, like `r"\d+"`. Otherwise Python treats backslashes as escape codes before `re` even sees them.
+</Callout>
+
+## RegEx functions
+
+| Function | Description |
+|---|---|
+| `re.search()` | Finds the **first** match and returns a Match object, or `None` |
+| `re.findall()` | Returns a **list** of all matches |
+| `re.split()` | Splits the string wherever the pattern matches |
+| `re.sub()` | Replaces matches with other text |
+| `re.fullmatch()` | Checks if the **whole** string matches the pattern |
+
+## search()
+
+`search()` looks through the string and stops at the first match. If nothing matches, it returns `None`.
+
+<TryIt lang="python">
+
+```python
+import re
+
+text = "I live in Siem Reap."
+m = re.search(r"Siem", text)
+
+if m:
+    print("Found at position", m.start())
+else:
+    print("Not found")
+
+print(re.search(r"Kep", text))   # None
+```
+
+</TryIt>
+
+## findall()
+
+`findall()` returns a list of every match.
+
+<TryIt lang="python">
+
+```python
+import re
+
+order = "3 coffees, 2 teas and 10 cakes"
+print(re.findall(r"\d+", order))   # ['3', '2', '10']
+
+print(re.findall(r"ai", "Bai sach chrouk and nom banh chok"))
+```
+
+</TryIt>
+
+## split()
+
+`split()` cuts a string at each match. It is more flexible than `str.split()`.
+
+<TryIt lang="python">
+
+```python
+import re
+
+names = "Dara, Sokha;Vanna  Chenda"
+print(re.split(r"[,;\s]+", names))   # ['Dara', 'Sokha', 'Vanna', 'Chenda']
+```
+
+</TryIt>
+
+## sub()
+
+`sub()` replaces every match with new text.
+
+<TryIt lang="python">
+
+```python
+import re
+
+text = "Price:    5000     riel"
+print(re.sub(r"\s+", " ", text))   # Price: 5000 riel
+
+card = "Card number 1234 5678 9012"
+print(re.sub(r"\d", "*", card))
+```
+
+</TryIt>
+
+## Match objects
+
+`search()` and `fullmatch()` return a **Match object**. It tells you what was found and where.
+
+<TryIt lang="python">
+
+```python
+import re
+
+m = re.search(r"(\w+)@(\w+)\.com", "Email: sokha@example.com today")
+
+print(m.group())    # sokha@example.com (the whole match)
+print(m.group(1))   # sokha  (first group in brackets)
+print(m.group(2))   # example
+print(m.span())     # start and end position
+```
+
+</TryIt>
+
+## Metacharacters
+
+Metacharacters are characters with a special meaning in a pattern.
+
+| Character | Meaning | Example |
+|---|---|---|
+| `[]` | A set of characters | `[a-m]` |
+| `.` | Any character except a newline | `ca.` |
+| `^` | Starts with | `^Hello` |
+| `$` | Ends with | `riel$` |
+| `*` | Zero or more times | `ab*` |
+| `+` | One or more times | `\d+` |
+| `?` | Zero or one time | `colou?r` |
+| `{}` | Exactly this many times | `\d{3}` |
+| `\|` | Either or | `cat\|dog` |
+| `()` | A group | `(\d+) riel` |
+| `\` | Escapes a special character | `\.` |
+
+## Special sequences
+
+| Sequence | Matches |
+|---|---|
+| `\d` | A digit (0-9) |
+| `\D` | Anything that is not a digit |
+| `\w` | A letter, digit or underscore |
+| `\W` | Anything that is not a word character |
+| `\s` | A space, tab or newline |
+| `\S` | Anything that is not whitespace |
+| `\b` | The start or end of a word |
+
+<TryIt lang="python">
+
+```python
+import re
+
+text = "Room 12B, floor 3"
+print(re.findall(r"\d", text))     # ['1', '2', '3']
+print(re.findall(r"\w+", text))    # ['Room', '12B', 'floor', '3']
+print(re.findall(r"^Room", text))  # ['Room']
+```
+
+</TryIt>
+
+## Example: Cambodian phone numbers
+
+Cambodian phone numbers start with `0` (or `+855`), then a 2-digit prefix, then 6 or 7 more digits. People write them with spaces, dashes or nothing.
+
+<TryIt lang="python">
+
+```python
+import re
+
+pattern = r"(?:\+855\s?|0)\d{2}[\s-]?\d{3}[\s-]?\d{3,4}"
+
+text = """Contacts:
+Dara: 012 345 678
+Sokha: 096-123-4567
+Vanna: +855 17 888 999
+Chenda: 0889990001"""
+
+for number in re.findall(pattern, text):
+    print(number)
+```
+
+</TryIt>
+
+Check that a whole string is a valid number with `fullmatch()`:
+
+<TryIt lang="python">
+
+```python
+import re
+
+pattern = r"(?:\+855\s?|0)\d{2}[\s-]?\d{3}[\s-]?\d{3,4}"
+
+for phone in ["012 345 678", "+855 12 345 678", "12345", "099-12-34"]:
+    if re.fullmatch(pattern, phone):
+        print(phone, "is valid")
+    else:
+        print(phone, "is NOT valid")
+```
+
+</TryIt>
+
+<Callout>
+  `(?: ... )` is a group that doesn't capture. It makes `findall()` return the whole number instead of just the group.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which function returns a list of all matches?"}
+  options={['re.search()', 're.findall()', 're.sub()', 're.split()']}
+  answer={1}
+>
+  `re.findall()` returns every match in a list. `re.search()` stops at the first one.
+</Quiz>
+
+<Quiz
+  question={"What does the special sequence \\d match?"}
+  options={['Any letter', 'A space', 'The end of a word', 'A digit from 0 to 9']}
+  answer={3}
+>
+  `\d` matches one digit. Use `\d+` for one or more digits.
+</Quiz>

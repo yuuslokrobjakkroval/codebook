@@ -1,0 +1,208 @@
+---
+title: HTML Canvas
+description: Draw lines, shapes, text, gradients, and images with the canvas element and JavaScript.
+icon: Paintbrush
+---
+
+The `<canvas>` element is an empty drawing area on the page. You draw on it with JavaScript: lines, shapes, text, pictures, even games and charts.
+
+## The canvas element
+
+A canvas has a `width` and a `height` in pixels. By default it is invisible (transparent, with no border), so we add a border to see it.
+
+<TryIt lang="html">
+
+```html
+<canvas id="myCanvas" width="300" height="150" style="border:1px solid #333;">
+  Your browser does not support the canvas element.
+</canvas>
+```
+
+</TryIt>
+
+The text inside `<canvas>` is only shown in very old browsers that do not support canvas.
+
+<Callout type="warn">
+  Set the size with the `width` and `height` attributes, not with CSS. CSS only stretches the picture, so your drawing looks blurry.
+</Callout>
+
+## Getting the context
+
+To draw, you first find the canvas and ask it for a **2D drawing context**. The context is the object with all the drawing methods.
+
+```js
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+```
+
+The top-left corner of the canvas is the point `(0, 0)`. The x value grows to the right and the y value grows **down**.
+
+## Drawing a line
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.beginPath();
+  ctx.moveTo(20, 20);    // start point
+  ctx.lineTo(280, 130);  // end point
+  ctx.strokeStyle = "blue";
+  ctx.lineWidth = 4;
+  ctx.stroke();          // draw it
+</script>
+```
+
+</TryIt>
+
+## Drawing rectangles
+
+`fillRect(x, y, width, height)` draws a filled rectangle. `strokeRect()` draws only the outline.
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.fillStyle = "#e63946";
+  ctx.fillRect(20, 20, 120, 80);
+
+  ctx.strokeStyle = "#1d3557";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(160, 40, 120, 80);
+</script>
+```
+
+</TryIt>
+
+## Drawing circles
+
+Use `arc(x, y, radius, startAngle, endAngle)`. Angles are in radians: a full circle is `2 * Math.PI`.
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.beginPath();
+  ctx.arc(150, 75, 50, 0, 2 * Math.PI);
+  ctx.fillStyle = "gold";
+  ctx.fill();
+  ctx.strokeStyle = "orange";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+</script>
+```
+
+</TryIt>
+
+## Drawing text
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.font = "30px Arial";
+  ctx.fillStyle = "green";
+  ctx.fillText("Hello Dara", 20, 60);
+
+  ctx.strokeStyle = "purple";
+  ctx.strokeText("Siem Reap", 20, 120);
+</script>
+```
+
+</TryIt>
+
+## Gradients
+
+A gradient is a smooth change between colors. Create it, add color stops, then use it as `fillStyle`.
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+
+  // Linear: from (0,0) to (300,0)
+  const grad = ctx.createLinearGradient(0, 0, 300, 0);
+  grad.addColorStop(0, "red");
+  grad.addColorStop(1, "yellow");
+  ctx.fillStyle = grad;
+  ctx.fillRect(10, 10, 280, 60);
+
+  // Radial: from a small circle to a bigger circle
+  const rad = ctx.createRadialGradient(150, 110, 5, 150, 110, 35);
+  rad.addColorStop(0, "white");
+  rad.addColorStop(1, "blue");
+  ctx.fillStyle = rad;
+  ctx.fillRect(110, 80, 80, 60);
+</script>
+```
+
+</TryIt>
+
+## Drawing images
+
+`drawImage(image, x, y, width, height)` draws a picture. Wait until the image has loaded first.
+
+<TryIt lang="html">
+
+```html
+<canvas id="c" width="300" height="150" style="border:1px solid #333;"></canvas>
+<script>
+  const ctx = document.getElementById("c").getContext("2d");
+  const img = new Image();
+  img.onload = function () {
+    ctx.drawImage(img, 10, 10, 280, 130);
+  };
+  img.src = "https://picsum.photos/300/150";
+</script>
+```
+
+</TryIt>
+
+## Common methods and properties
+
+| Method / Property | Description |
+|---|---|
+| `fillRect(x, y, w, h)` | Draws a filled rectangle |
+| `strokeRect(x, y, w, h)` | Draws a rectangle outline |
+| `clearRect(x, y, w, h)` | Erases a rectangle |
+| `beginPath()` | Starts a new path |
+| `moveTo(x, y)` | Moves the pen without drawing |
+| `lineTo(x, y)` | Adds a line to the path |
+| `arc(x, y, r, start, end)` | Adds a circle or part of a circle |
+| `stroke()` / `fill()` | Draws the path outline / fills it |
+| `fillText(text, x, y)` | Draws filled text |
+| `drawImage(img, x, y)` | Draws an image |
+| `fillStyle` / `strokeStyle` | Fill color / line color |
+| `lineWidth` | Line thickness |
+| `font` | Text size and font, like `"20px Arial"` |
+
+<Callout title="Tip">
+  Canvas only remembers pixels, not shapes. To move a shape, you clear the canvas and draw everything again. This is how canvas games and animations work.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method gives you the object you draw with?"}
+  options={['canvas.draw()', 'canvas.getContext("2d")', 'canvas.start()', 'document.getCanvas()']}
+  answer={1}
+>
+  `getContext("2d")` returns the 2D drawing context, which has methods like `fillRect()` and `arc()`.
+</Quiz>
+
+<Quiz
+  question={"In a canvas, where is the point (0, 0)?"}
+  options={['The center', 'The bottom-left corner', 'The bottom-right corner', 'The top-left corner']}
+  answer={3}
+>
+  `(0, 0)` is the top-left corner. x grows to the right and y grows down.
+</Quiz>

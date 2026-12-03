@@ -1,0 +1,162 @@
+---
+title: Resolve merge conflicts
+description: Understand why conflicts happen, read conflict markers, and fix them step by step.
+icon: GitMerge
+---
+
+A **merge conflict** happens when Git cannot combine two changes on its own. It stops, marks the problem in the file, and waits for you to decide. Conflicts are normal in team work and are not dangerous once you know how to read them.
+
+## Why conflicts happen
+
+Git merges most changes automatically. A conflict happens when:
+
+- Two branches change the **same lines** of the same file differently.
+- One branch edits a file and the other branch deletes it.
+
+Example: on `main`, Dara changes the price of iced coffee to 8,000 riel. On `feature/prices`, Sokha changes the same line to 9,000 riel. Git cannot know which one is right.
+
+```bash
+git switch main
+git merge feature/prices
+```
+
+```text
+Auto-merging menu.txt
+CONFLICT (content): Merge conflict in menu.txt
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Conflicts can also happen during `git rebase`, `git pull`, `git cherry-pick`, and `git stash pop`.
+
+## See which files have conflicts
+
+```bash
+git status
+```
+
+```text
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   menu.txt
+```
+
+## Read the conflict markers
+
+Open `menu.txt`. Git has written both versions into the file:
+
+```text
+Menu - Phnom Penh Cafe
+<<<<<<< HEAD
+Iced coffee: 8,000 riel
+=======
+Iced coffee: 9,000 riel
+>>>>>>> feature/prices
+Green tea: 5,000 riel
+```
+
+| Marker | Meaning |
+|---|---|
+| `<<<<<<< HEAD` | Start of **your** version (the branch you are on) |
+| `=======` | Divider between the two versions |
+| `>>>>>>> feature/prices` | End of **their** version (the branch being merged in) |
+
+## Resolve step by step
+
+<Steps>
+  <Step>
+    Edit the file. Keep one version, the other, or a mix, and **delete all three marker lines**:
+
+    ```text
+    Menu - Phnom Penh Cafe
+    Iced coffee: 9,000 riel
+    Green tea: 5,000 riel
+    ```
+  </Step>
+  <Step>
+    Mark the file as resolved by staging it:
+
+    ```bash
+    git add menu.txt
+    ```
+  </Step>
+  <Step>
+    When every conflicted file is staged, finish the merge:
+
+    ```bash
+    git commit
+    ```
+
+    During a rebase, run `git rebase --continue` instead.
+  </Step>
+</Steps>
+
+To take one whole side for a file without editing it by hand:
+
+```bash
+git checkout --ours menu.txt     # Keep your version
+git checkout --theirs menu.txt   # Keep the incoming version
+git add menu.txt
+```
+
+<Callout type="warn">
+  Search the file for `<<<<<<<` before you commit. Leftover markers break code. Run your tests after resolving.
+</Callout>
+
+## Use VS Code's merge editor
+
+VS Code highlights conflicts and adds buttons above each one:
+
+- **Accept Current Change**: keep your version (HEAD).
+- **Accept Incoming Change**: keep the other branch's version.
+- **Accept Both Changes**: keep both, one after the other.
+
+For harder conflicts, click **Resolve in Merge Editor**. It shows three panes: incoming on one side, current on the other, and the result below. Tick the changes you want, edit the result if needed, then click **Complete Merge**. This stages the file for you.
+
+You can also make VS Code your merge tool:
+
+```bash
+git config --global merge.tool vscode
+git config --global mergetool.vscode.cmd "code --wait --merge $REMOTE $LOCAL $BASE $MERGED"
+git mergetool
+```
+
+## Abort and start over
+
+Not sure? Cancel and go back to the state before you started:
+
+```bash
+git merge --abort
+git rebase --abort
+git cherry-pick --abort
+```
+
+## Prevent conflicts
+
+- Pull often (`git pull`) so your branch does not drift far from `main`.
+- Keep branches short-lived and pull requests small.
+- Talk to your team when you work on the same files.
+- Don't mix big reformatting with real changes in one commit.
+- Merge or rebase `main` into your feature branch regularly. See [Merge, rebase, and cherry-pick](/en/docs/git/merge-rebase-cherry-pick).
+
+## Exercise
+
+<Quiz
+  question={"In a conflict, which marker shows the start of your current branch's version?"}
+  options={['=======', '>>>>>>> branch-name', '<<<<<<< HEAD', '###### ours']}
+  answer={2}
+>
+  The section between `<<<<<<< HEAD` and `=======` is your version. The part after `=======` is the incoming version.
+</Quiz>
+
+<Quiz
+  question={"You edited a conflicted file and removed the markers. What tells Git the conflict is resolved?"}
+  options={['git add the file', 'git merge --abort', 'git status', 'Saving the file is enough']}
+  answer={0}
+>
+  Staging the file with `git add` marks it as resolved. Then run `git commit` (or `git rebase --continue`).
+</Quiz>

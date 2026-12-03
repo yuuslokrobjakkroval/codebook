@@ -1,0 +1,176 @@
+---
+title: CSS Float
+description: Float elements to the left or right, clear floats, and use the clearfix.
+icon: Image
+---
+
+The `float` property pushes an element to the **left** or **right** side of its container. Text and inline content then wrap around it, like a picture in a newspaper article.
+
+| Value | Description |
+|---|---|
+| `left` | The element floats to the left of its container |
+| `right` | The element floats to the right of its container |
+| `none` | Default. The element does not float |
+
+## Float an image beside text
+
+<TryIt lang="html">
+
+```html
+<style>
+  .photo {
+    float: right;
+    width: 120px;
+    height: 90px;
+    background-color: seagreen;
+    margin: 0 0 10px 10px;
+  }
+</style>
+
+<p>
+  <span class="photo"></span>
+  Angkor Wat is the largest religious monument in the world. It was built in the 12th century
+  in Siem Reap. Every morning, many visitors come to watch the sunrise behind its towers.
+  The temple is a symbol of Cambodia and appears on the national flag.
+</p>
+```
+
+</TryIt>
+
+The green box stands in for a picture. Try changing `float: right` to `float: left` or `float: none`.
+
+## clear
+
+`clear` stops an element from wrapping around a float. The element moves down **below** the floated element.
+
+| Value | Description |
+|---|---|
+| `none` | Default. The element can sit beside floats |
+| `left` | Move below left-floated elements |
+| `right` | Move below right-floated elements |
+| `both` | Move below floats on both sides |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    float: left;
+    width: 80px;
+    height: 60px;
+    background-color: gold;
+    margin-right: 10px;
+  }
+  .clear { clear: left; background-color: lightblue; }
+</style>
+
+<div class="box"></div>
+<p>This text wraps beside the box.</p>
+<p class="clear">This text is cleared, so it starts below the box.</p>
+```
+
+</TryIt>
+
+## The clearfix
+
+A container does not grow to fit its floated children. If the floated child is taller than the other content, it **sticks out** of the container:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .container { border: 3px solid steelblue; padding: 6px; }
+  .tall { float: right; width: 80px; height: 120px; background-color: tomato; }
+  .clearfix::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+</style>
+
+<div class="container">
+  <div class="tall"></div>
+  Without clearfix: the red box sticks out.
+</div>
+<br><br><br><br><br>
+<div class="container clearfix">
+  <div class="tall"></div>
+  With clearfix: the container wraps the red box.
+</div>
+```
+
+</TryIt>
+
+The clearfix adds an empty element after the content (with `::after`) and clears it. You can also use `display: flow-root` on the container, which does the same job in one line.
+
+## Example: equal boxes side by side
+
+Floats were used for years to place boxes in a row:
+
+<TryIt lang="html">
+
+```html
+<style>
+  * { box-sizing: border-box; }
+  .col {
+    float: left;
+    width: 33.33%;
+    padding: 16px;
+    color: white;
+  }
+  .row::after { content: ""; display: block; clear: both; }
+</style>
+
+<div class="row">
+  <div class="col" style="background-color: seagreen;">Phnom Penh</div>
+  <div class="col" style="background-color: steelblue;">Siem Reap</div>
+  <div class="col" style="background-color: tomato;">Kampot</div>
+</div>
+```
+
+</TryIt>
+
+`box-sizing: border-box` makes sure the padding does not push the third box to a new line. See [CSS Box Model](/en/docs/css/box-model).
+
+## Modern alternatives
+
+Today, floats are mainly used for wrapping text around images. For layouts like rows of boxes, use [Flexbox](/en/docs/css/flexbox) or [Grid](/en/docs/css/grid). They are easier, and you never need a clearfix:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .row { display: flex; gap: 8px; }
+  .row div { flex: 1; padding: 16px; background-color: seagreen; color: white; }
+</style>
+
+<div class="row">
+  <div>Phnom Penh</div>
+  <div>Siem Reap</div>
+  <div>Kampot</div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  Use `float` to wrap text around a picture. Use Flexbox or Grid to build page layouts.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property makes an element move below floated elements instead of wrapping beside them?"}
+  options={['float: none', 'clear', 'display: block', 'overflow']}
+  answer={1}
+>
+  `clear` (for example `clear: both`) moves the element below any floats.
+</Quiz>
+
+<Quiz
+  question={"What is the modern way to place three equal boxes in a row?"}
+  options={['float: left with a clearfix', 'position: absolute', 'display: flex on the parent', 'text-align: justify']}
+  answer={2}
+>
+  Flexbox (or Grid) is easier and needs no clearfix. Floats are best for wrapping text around images.
+</Quiz>

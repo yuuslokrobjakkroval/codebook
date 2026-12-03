@@ -1,0 +1,142 @@
+---
+title: HTML Comments
+description: Write notes in your HTML code that the browser does not display, and use them to hide content and find bugs.
+icon: MessageSquare
+---
+
+Comments are notes in your code. The browser does not show them on the page. They help you, and other people, understand your code later.
+
+## Comment syntax
+
+A comment starts with `<!--` and ends with `-->`:
+
+```html
+<!-- Write your comments here -->
+```
+
+Everything between the start and the end is ignored by the browser.
+
+<TryIt lang="html">
+
+```html
+<!-- This is a comment -->
+<p>This is a paragraph.</p>
+<!-- Remember to add more information here -->
+```
+
+</TryIt>
+
+Only the paragraph appears on the page.
+
+<Callout>
+  The start has an exclamation mark `!`, but the end does not. Write `-->`, not `!-->`.
+</Callout>
+
+## Why use comments?
+
+- To explain what a part of the page does.
+- To leave reminders, such as "add photos here".
+- To divide a long page into clear sections.
+- To hide content for a while without deleting it.
+
+<TryIt lang="html">
+
+```html
+<!-- ===== Header ===== -->
+<h1>Vanna's Travel Blog</h1>
+
+<!-- ===== Main content ===== -->
+<p>Today I visited the Royal Palace in Phnom Penh.</p>
+
+<!-- ===== Footer ===== -->
+<p><small>Written in 2026</small></p>
+```
+
+</TryIt>
+
+## Hide content
+
+Put a comment around HTML to hide it. The code stays in the file, so you can bring it back later.
+
+<TryIt lang="html">
+
+```html
+<p>This is a paragraph.</p>
+<!-- <p>This paragraph is hidden for now.</p> -->
+<p>This is a paragraph too.</p>
+```
+
+</TryIt>
+
+A comment can cover many lines:
+
+<TryIt lang="html">
+
+```html
+<h2>Menu</h2>
+<!--
+<p>Noodle soup: 6,000 riel</p>
+<p>Fried rice: 5,000 riel</p>
+<img src="food.jpg" alt="Noodle soup">
+-->
+<p>The menu is coming soon.</p>
+```
+
+</TryIt>
+
+## Hide inline content
+
+A comment can also hide part of a line:
+
+<TryIt lang="html">
+
+```html
+<p>This <!-- great --> text is in the middle of a paragraph.</p>
+```
+
+</TryIt>
+
+## Debugging with comments
+
+If your page shows something strange, comment out one part at a time. When the problem disappears, you have found the part that causes it.
+
+<TryIt lang="html">
+
+```html
+<h1>My Page</h1>
+<p>This part works.</p>
+
+<!-- Is the bug in here? Hide it and check.
+<p>Something <b>strange <i>happens</b> here</i>.</p>
+-->
+
+<p>This part works too.</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Comments are not secret">
+  Anyone can see your comments with **View Page Source**. Never put passwords or private notes in HTML comments.
+</Callout>
+
+<Callout title="Tip">
+  In VS Code, select some lines and press **Ctrl+/** to add or remove a comment around them.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which is a correct HTML comment?"}
+  options={['// This is a comment', '<!-- This is a comment -->', '/* This is a comment */', '<# This is a comment #>']}
+  answer={1}
+>
+  HTML comments start with `<!--` and end with `-->`.
+</Quiz>
+
+<Quiz
+  question={"Is the text inside an HTML comment shown on the page?"}
+  options={['Yes, in gray', 'Yes, but only on phones', 'No, but anyone can see it in the page source', 'No, and nobody can ever see it']}
+  answer={2}
+>
+  The browser does not display comments, but they are still in the HTML that anyone can view.
+</Quiz>

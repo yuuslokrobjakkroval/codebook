@@ -1,0 +1,172 @@
+---
+title: HTML Forms
+description: Collect information from users with the form element, inputs, labels, and buttons.
+icon: Pencil
+---
+
+An **HTML form** collects input from users: a sign-up, a search box, a comment, an order.
+The data is usually sent to a server, which saves or processes it.
+This page shows the basics. The next pages cover each part in detail.
+
+## The form element
+
+The `<form>` element is a container for all the input fields of a form.
+
+```html
+<form>
+  <!-- form elements go here -->
+</form>
+```
+
+Inside it you put elements such as text fields, checkboxes, radio buttons, and buttons.
+
+<Callout>
+  HTML only builds the form. Saving the data needs a server program (for example in PHP, Python, or Node.js). For now, focus on the structure.
+</Callout>
+
+## The input element
+
+`<input>` is the most used form element. Its `type` attribute decides how it looks and behaves.
+
+| Type | Description |
+|---|---|
+| `<input type="text">` | A one-line text field |
+| `<input type="radio">` | A radio button (choose one of many) |
+| `<input type="checkbox">` | A checkbox (choose zero or more) |
+| `<input type="submit">` | A submit button |
+| `<input type="button">` | A clickable button (needs JavaScript) |
+
+All types are listed on the [HTML Input Types](/en/docs/html/input-types) page.
+
+## Text fields and labels
+
+`<input type="text">` makes a one-line field for text. The `<label>` element gives it a name the user can see.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="fname">First name:</label><br>
+  <input type="text" id="fname" name="fname" value="Dara"><br>
+  <label for="lname">Last name:</label><br>
+  <input type="text" id="lname" name="lname" value="Sok">
+</form>
+```
+
+</TryIt>
+
+The `for` attribute of `<label>` must match the `id` of the input. Then:
+
+- clicking the label puts the cursor in the field, and
+- screen readers read the label aloud when the field is focused.
+
+<Callout type="warn">
+  Every input needs a label. A `placeholder` is **not** a replacement for a label: it disappears as soon as the user starts typing.
+</Callout>
+
+## Radio buttons
+
+Radio buttons let the user choose **one** option from a group. Buttons with the same `name` belong to the same group.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <p>Choose your city:</p>
+  <input type="radio" id="pp" name="city" value="Phnom Penh">
+  <label for="pp">Phnom Penh</label><br>
+  <input type="radio" id="sr" name="city" value="Siem Reap">
+  <label for="sr">Siem Reap</label><br>
+  <input type="radio" id="bb" name="city" value="Battambang">
+  <label for="bb">Battambang</label>
+</form>
+```
+
+</TryIt>
+
+## Checkboxes
+
+Checkboxes let the user choose **zero or more** options.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <p>What would you like to order?</p>
+  <input type="checkbox" id="item1" name="item1" value="coffee">
+  <label for="item1">Iced coffee</label><br>
+  <input type="checkbox" id="item2" name="item2" value="tea">
+  <label for="item2">Green tea</label><br>
+  <input type="checkbox" id="item3" name="item3" value="cake">
+  <label for="item3">Banana cake</label>
+</form>
+```
+
+</TryIt>
+
+## The submit button
+
+`<input type="submit">` makes a button that sends the form data to a **form handler**. The handler is named in the form's `action` attribute.
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php">
+  <label for="fname">First name:</label><br>
+  <input type="text" id="fname" name="fname" value="Sokha"><br>
+  <label for="lname">Last name:</label><br>
+  <input type="text" id="lname" name="lname" value="Chan"><br><br>
+  <input type="submit" value="Submit">
+</form>
+```
+
+</TryIt>
+
+You can also use `<button type="submit">Send</button>`, which lets you put text, icons, or images inside the button.
+
+## The name attribute
+
+Each input that sends data **must** have a `name` attribute. The name is the key, and what the user entered is the value.
+
+```html
+<input type="text" id="fname" name="fname" value="Sokha">
+```
+
+When this form is sent with `method="get"`, the URL ends with `?fname=Sokha`.
+
+<Callout type="error" title="Common mistake">
+  If an input has no `name`, its value is **not sent** at all. An `id` alone is not enough.
+</Callout>
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php">
+  <label for="city">City:</label>
+  <!-- No name: this value is never sent! -->
+  <input type="text" id="city" value="Kampot">
+  <input type="submit" value="Submit">
+</form>
+```
+
+</TryIt>
+
+Forms can do much more: menus, text areas, date pickers, and built-in checks. See [Form Elements](/en/docs/html/form-elements) and [Form Validation](/en/docs/html/form-validation).
+
+## Exercise
+
+<Quiz
+  question={"How do you connect a <label> to its <input>?"}
+  options={['The label\'s for matches the input\'s id', 'The label\'s name matches the input\'s name', 'Add a placeholder to the input', 'The label\'s id matches the input\'s for']}
+  answer={0}
+>
+  The `for` attribute of `<label>` must match the `id` of the input.
+</Quiz>
+
+<Quiz
+  question={"An input has an id but no name. What happens when the form is submitted?"}
+  options={['The id is used as the name', 'The form cannot be submitted', 'The browser shows an error', 'Its value is not sent']}
+  answer={3}
+>
+  Only inputs with a `name` attribute are sent. Without a name, the value is left out.
+</Quiz>

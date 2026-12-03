@@ -1,0 +1,155 @@
+---
+title: CSS Overflow
+description: Decide what happens when content is too big for its box.
+icon: Frame
+---
+
+Sometimes content is too big to fit inside its box, for example when a box has a fixed `height` and too much text. The `overflow` property controls what happens to the extra content.
+
+| Value | Description |
+|---|---|
+| `visible` | Default. The extra content spills outside the box |
+| `hidden` | The extra content is cut off and cannot be seen |
+| `scroll` | The content is cut off, and scroll bars are always shown |
+| `auto` | Scroll bars are shown only when they are needed |
+
+## overflow: visible
+
+By default, overflowing content is drawn **outside** the box. It may cover other content:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    width: 200px;
+    height: 60px;
+    background-color: lightblue;
+    overflow: visible;
+  }
+</style>
+
+<div>Phnom Penh is the capital of Cambodia. It sits where the Mekong and Tonle Sap rivers meet. It is a busy city with markets, temples and many cafes.</div>
+<p>This paragraph may be covered.</p>
+```
+
+</TryIt>
+
+## overflow: hidden
+
+With `hidden`, the extra content is clipped. The rest is simply not shown:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    width: 200px;
+    height: 60px;
+    background-color: lightblue;
+    overflow: hidden;
+  }
+</style>
+
+<div>Phnom Penh is the capital of Cambodia. It sits where the Mekong and Tonle Sap rivers meet. It is a busy city with markets, temples and many cafes.</div>
+```
+
+</TryIt>
+
+## overflow: scroll
+
+With `scroll`, the content is clipped and the box always shows scroll bars, even if the content fits:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    width: 200px;
+    height: 60px;
+    background-color: lightblue;
+    overflow: scroll;
+  }
+</style>
+
+<div>Phnom Penh is the capital of Cambodia. It sits where the Mekong and Tonle Sap rivers meet. It is a busy city with markets, temples and many cafes.</div>
+```
+
+</TryIt>
+
+## overflow: auto
+
+`auto` is like `scroll`, but it adds scroll bars **only when needed**. It is usually the best choice:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 200px;
+    height: 60px;
+    background-color: lightblue;
+    overflow: auto;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div class="box">Short text: no scroll bar.</div>
+<div class="box">Phnom Penh is the capital of Cambodia. It sits where the Mekong and Tonle Sap rivers meet. It is a busy city with markets, temples and many cafes.</div>
+```
+
+</TryIt>
+
+## overflow-x and overflow-y
+
+You can control each direction separately:
+
+- `overflow-x`: the left and right edges (horizontal).
+- `overflow-y`: the top and bottom edges (vertical).
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    width: 200px;
+    height: 60px;
+    background-color: lightyellow;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+</style>
+
+<div>Siem Reap - Battambang - Kampot - Kep - Sihanoukville - Mondulkiri - Ratanakiri</div>
+```
+
+</TryIt>
+
+`white-space: nowrap` keeps the text on one line, so it overflows sideways. This is the same idea used for [responsive tables](/en/docs/css/tables).
+
+<Callout>
+  `overflow` only has a visible effect when the box has a limited size, such as a `height`, `max-height` or `width`. Without a limit, the box simply grows to fit its content.
+</Callout>
+
+<Callout type="warn">
+  `overflow: hidden` can hide important content from users. Prefer `auto` if people may need to read the extra content.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which overflow value shows scroll bars only when the content does not fit?"}
+  options={['scroll', 'visible', 'hidden', 'auto']}
+  answer={3}
+>
+  `auto` adds scroll bars only when needed. `scroll` always shows them.
+</Quiz>
+
+<Quiz
+  question={"Which property controls overflow only on the left and right edges?"}
+  options={['overflow-y', 'overflow-x', 'overflow-side', 'overflow-wrap']}
+  answer={1}
+>
+  `overflow-x` is for the horizontal direction, and `overflow-y` is for the vertical direction.
+</Quiz>

@@ -1,0 +1,174 @@
+---
+title: HTML Classes
+description: Use the class attribute to give elements a shared name for styling with CSS and selecting with JavaScript.
+icon: Tag
+---
+
+The `class` attribute gives an element a name. Many elements can share the same class, so you can style all of them at once with CSS, or find them with JavaScript.
+
+## Using the class attribute
+
+Add `class="name"` to any element. In CSS, select the class with a dot (`.`) followed by the class name.
+
+<TryIt lang="html">
+
+```html
+<style>
+.city {
+  background-color: tomato;
+  color: white;
+  border: 2px solid black;
+  margin: 10px 0;
+  padding: 10px;
+}
+</style>
+
+<div class="city">
+  <h2>Phnom Penh</h2>
+  <p>The capital of Cambodia.</p>
+</div>
+
+<div class="city">
+  <h2>Siem Reap</h2>
+  <p>The gateway to Angkor Wat.</p>
+</div>
+
+<div class="city">
+  <h2>Battambang</h2>
+  <p>Known for its bamboo train.</p>
+</div>
+```
+
+</TryIt>
+
+All three divs get the same style because they share the class `city`.
+
+<Callout type="warn">
+  Class names are case sensitive: `city` and `City` are different classes. A class name cannot contain spaces, and it should not start with a number.
+</Callout>
+
+## Classes on inline elements
+
+Classes work on any element, including inline ones like `<span>`.
+
+<TryIt lang="html">
+
+```html
+<style>
+.note { color: red; font-weight: bold; }
+</style>
+
+<p>The shop opens at <span class="note">7:00</span> and closes at <span class="note">21:00</span>.</p>
+```
+
+</TryIt>
+
+## Multiple classes
+
+An element can have more than one class. Separate the names with a space. The element gets the styles of all its classes.
+
+<TryIt lang="html">
+
+```html
+<style>
+.city { background-color: tomato; color: white; padding: 10px; }
+.main { text-align: center; border: 3px solid gold; }
+</style>
+
+<h2 class="city main">Phnom Penh</h2>
+<h2 class="city">Siem Reap</h2>
+<h2 class="city">Kampot</h2>
+```
+
+</TryIt>
+
+The first heading has both `city` and `main`, so it is centered and has a gold border.
+
+## Different elements can share a class
+
+A class is not tied to one kind of element. A heading and a paragraph can use the same class.
+
+<TryIt lang="html">
+
+```html
+<style>
+.highlight { background-color: yellow; }
+</style>
+
+<h2 class="highlight">Today's special</h2>
+<p class="highlight">Fish amok with rice: $4.50</p>
+```
+
+</TryIt>
+
+You can also style only one kind of element with a class, by writing the tag name before the dot: `p.highlight` matches only paragraphs with that class.
+
+## Using classes in JavaScript
+
+JavaScript can find all elements with a class using `document.getElementsByClassName()` or `document.querySelectorAll()`.
+
+<TryIt lang="html">
+
+```html
+<p class="price">$10</p>
+<p class="price">$9</p>
+<p class="price">$12</p>
+
+<button onclick="hidePrices()">Hide prices</button>
+
+<script>
+function hidePrices() {
+  const prices = document.getElementsByClassName("price");
+  for (let i = 0; i < prices.length; i++) {
+    prices[i].style.display = "none";
+  }
+}
+</script>
+```
+
+</TryIt>
+
+You can also add and remove classes with `classList`:
+
+<TryIt lang="html">
+
+```html
+<style>
+.dark { background: #222; color: white; }
+</style>
+
+<div id="box" style="padding: 20px;">Click the button to switch the theme.</div>
+<button onclick="document.getElementById('box').classList.toggle('dark')">Toggle dark</button>
+```
+
+</TryIt>
+
+Learn more in [JavaScript DOM CSS](/en/docs/javascript/dom-css).
+
+## Summary
+
+| Task | How |
+|---|---|
+| Give an element a class | `class="city"` |
+| Give it two classes | `class="city main"` |
+| Select a class in CSS | `.city` |
+| Select only paragraphs with a class | `p.city` |
+| Find elements in JavaScript | `document.getElementsByClassName("city")` |
+
+## Exercise
+
+<Quiz
+  question={"Which CSS selector selects all elements with class=\"menu\"?"}
+  options={['#menu', '.menu', 'menu', '*menu']}
+  answer={1}
+>
+  A dot followed by the class name selects elements by class. A `#` selects by id.
+</Quiz>
+
+<Quiz
+  question={"How do you give an element the two classes \"card\" and \"active\"?"}
+  options={['class="card, active"', 'class="card" class="active"', 'class="card active"', 'class="card+active"']}
+  answer={2}
+>
+  Separate multiple class names with a space inside one `class` attribute.
+</Quiz>

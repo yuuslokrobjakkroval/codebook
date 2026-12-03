@@ -1,0 +1,184 @@
+---
+title: Inheritance
+description: Build new classes on top of existing ones with inheritance and super().
+icon: GitFork
+---
+
+**Inheritance** lets one class take all the properties and methods of another class. The class you inherit from is the **parent** (or base) class. The new class is the **child** (or derived) class. This saves you from writing the same code twice. If classes are new to you, read [Classes and Objects](/en/docs/python/classes) first.
+
+## Create a parent class
+
+Any class can be a parent class.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    def __init__(self, name, city):
+        self.name = name
+        self.city = city
+
+    def introduce(self):
+        print(f"I am {self.name} from {self.city}.")
+
+p = Person("Dara", "Phnom Penh")
+p.introduce()
+```
+
+</TryIt>
+
+## Create a child class
+
+Put the parent class name in brackets after the child class name.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    def __init__(self, name, city):
+        self.name = name
+        self.city = city
+
+    def introduce(self):
+        print(f"I am {self.name} from {self.city}.")
+
+class Student(Person):
+    pass
+
+s = Student("Sokha", "Siem Reap")
+s.introduce()   # inherited from Person
+```
+
+</TryIt>
+
+`Student` has no code of its own, but it can still use `__init__()` and `introduce()` from `Person`.
+
+## The super() function
+
+When the child class has its own `__init__()`, it replaces the parent's one. Call `super().__init__()` to run the parent's `__init__()` as well.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    def __init__(self, name, city):
+        self.name = name
+        self.city = city
+
+class Student(Person):
+    def __init__(self, name, city, grade):
+        super().__init__(name, city)   # let Person set name and city
+        self.grade = grade             # add a new property
+
+s = Student("Vanna", "Battambang", 11)
+print(s.name, s.city, s.grade)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If you write `__init__()` in the child class and forget to call `super().__init__()`, the parent's properties (like `name`) will not be set.
+</Callout>
+
+## Add properties and methods
+
+A child class can have extra properties and methods that the parent doesn't have.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+class Student(Person):
+    def __init__(self, name, score):
+        super().__init__(name)
+        self.score = score
+
+    def result(self):
+        status = "passed" if self.score >= 50 else "failed"
+        print(f"{self.name} {status} with {self.score} points.")
+
+Student("Dara", 81).result()
+Student("Sokha", 42).result()
+```
+
+</TryIt>
+
+## Override methods
+
+If the child defines a method with the **same name** as the parent, the child's version is used. This is called **overriding**. You can still call the parent's version with `super()`.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print(f"Hi, I am {self.name}.")
+
+class Teacher(Person):
+    def __init__(self, name, subject):
+        super().__init__(name)
+        self.subject = subject
+
+    def introduce(self):                 # override
+        super().introduce()              # run the parent's version first
+        print(f"I teach {self.subject}.")
+
+Teacher("Mr. Vanna", "Math").introduce()
+```
+
+</TryIt>
+
+## isinstance() and issubclass()
+
+- `isinstance(obj, Class)` checks if an object was made from a class (or one of its children).
+- `issubclass(Child, Parent)` checks if one class inherits from another.
+
+<TryIt lang="python">
+
+```python
+class Person:
+    pass
+
+class Student(Person):
+    pass
+
+s = Student()
+
+print(isinstance(s, Student))       # True
+print(isinstance(s, Person))        # True: a Student is also a Person
+print(isinstance(s, str))           # False
+
+print(issubclass(Student, Person))  # True
+print(issubclass(Person, Student))  # False
+```
+
+</TryIt>
+
+| Function | Checks | Example |
+|---|---|---|
+| `isinstance(obj, Class)` | Is this object of that class? | `isinstance(s, Person)` |
+| `issubclass(A, B)` | Does class A inherit from class B? | `issubclass(Student, Person)` |
+
+## Exercise
+
+<Quiz
+  question={"How do you make Student inherit from Person?"}
+  options={['class Student(Person):', 'class Student extends Person:', 'class Student inherits Person:', 'class Person(Student):']}
+  answer={0}
+>
+  Put the parent class in brackets after the child class name.
+</Quiz>
+
+<Quiz
+  question={"What does super().__init__(name) do inside a child class?"}
+  options={['Creates a new parent object', 'Deletes the parent method', 'Runs the parent class\'s __init__() method', 'Makes the class private']}
+  answer={2}
+>
+  `super()` gives access to the parent class, so `super().__init__()` runs the parent's setup code.
+</Quiz>

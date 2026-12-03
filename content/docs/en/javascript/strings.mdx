@@ -1,0 +1,181 @@
+---
+title: JavaScript Strings
+description: Store and work with text using quotes, escape characters, and template literals.
+icon: Type
+---
+
+A **string** is a piece of text: a name, a city, a message. In JavaScript you write a string inside quotes. Strings are one of the most common [data types](/en/docs/javascript/data-types) you will use.
+
+## Creating strings
+
+You can use double quotes, single quotes, or backticks. Double and single quotes work the same way.
+
+<TryIt lang="js">
+
+```js
+const name = "Dara";
+const city = 'Phnom Penh';
+const greeting = `Hello`;
+
+console.log(name);      // Dara
+console.log(city);      // Phnom Penh
+console.log(greeting);  // Hello
+```
+
+</TryIt>
+
+## Quotes inside quotes
+
+You can use one kind of quote inside a string, as long as it is different from the quotes around the string.
+
+<TryIt lang="js">
+
+```js
+const a = "It's a sunny day in Kampot";
+const b = 'Sokha said "Hello!"';
+
+console.log(a);
+console.log(b);
+```
+
+</TryIt>
+
+<Callout title="Pick one style">
+  Most projects choose one quote style (often double quotes) and use it everywhere. Being consistent makes code easier to read.
+</Callout>
+
+## Escape characters
+
+Sometimes you need a character that would normally end the string, or a special character like a new line. Put a backslash `\` in front of it. This is called **escaping**.
+
+| Code | Result |
+| --- | --- |
+| `\'` | Single quote |
+| `\"` | Double quote |
+| `\\` | Backslash |
+| `\n` | New line |
+| `\t` | Tab |
+
+<TryIt lang="js">
+
+```js
+console.log("Sokha said \"Hello!\"");
+console.log('It\'s raining in Siem Reap');
+console.log("Folder: C:\\Users\\Dara");
+console.log("Line one\nLine two");
+console.log("Name:\tVanna");
+```
+
+</TryIt>
+
+## String length
+
+The `length` property tells you how many characters a string has. Spaces count too.
+
+<TryIt lang="js">
+
+```js
+const city = "Battambang";
+console.log(city.length);   // 10
+
+const message = "Hi Dara";
+console.log(message.length); // 7
+```
+
+</TryIt>
+
+## Template literals
+
+Strings written with backticks are called **template literals**. They have two superpowers.
+
+### Interpolation
+
+Inside a template literal, you can put any value or expression inside `${...}`. JavaScript replaces it with the value.
+
+<TryIt lang="js">
+
+```js
+const name = "Vanna";
+const age = 21;
+
+console.log(`My name is ${name} and I am ${age} years old.`);
+
+const price = 2.5;
+const qty = 4;
+console.log(`Total: $${price * qty}`);  // Total: $10
+```
+
+</TryIt>
+
+Without template literals, you would need the `+` operator to join pieces together. Compare:
+
+<TryIt lang="js">
+
+```js
+const name = "Vanna";
+
+const oldWay = "Hello, " + name + "! Welcome to Siem Reap.";
+const newWay = `Hello, ${name}! Welcome to Siem Reap.`;
+
+console.log(oldWay);
+console.log(newWay);
+```
+
+</TryIt>
+
+### Multi-line strings
+
+A template literal can span several lines. The line breaks are kept.
+
+<TryIt lang="js">
+
+```js
+const poem = `Mekong river
+flowing slow
+through Phnom Penh`;
+
+console.log(poem);
+```
+
+</TryIt>
+
+## Strings as objects (avoid)
+
+You can create a string with `new String()`, but this makes an **object**, not a normal string. This causes surprising results, so don't do it.
+
+<TryIt lang="js">
+
+```js
+const a = "Dara";
+const b = new String("Dara");
+
+console.log(typeof a);  // string
+console.log(typeof b);  // object
+console.log(a === b);   // false (different types!)
+```
+
+</TryIt>
+
+<Callout type="warn" title="Use plain strings">
+  Always create strings with quotes or backticks. `new String()` is slower and makes comparisons with `===` fail.
+</Callout>
+
+Strings come with many built-in tools. You will learn them in [String Methods](/en/docs/javascript/string-methods).
+
+## Exercise
+
+<Quiz
+  question={"Which kind of string lets you insert a variable with ${name}?"}
+  options={['A string in double quotes', 'A string in single quotes', 'A template literal (backticks)']}
+  answer={2}
+>
+  Only template literals, written with backticks, replace `${...}` with a value.
+</Quiz>
+
+<Quiz
+  question={"What does \"Siem Reap\".length return?"}
+  options={['9', '8', '2', '10']}
+  answer={0}
+>
+  "Siem Reap" has 9 characters. The space counts as a character too.
+</Quiz>

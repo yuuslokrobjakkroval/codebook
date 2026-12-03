@@ -1,0 +1,184 @@
+---
+title: CSS Position
+description: Place elements with static, relative, fixed, absolute and sticky positioning.
+icon: Move
+---
+
+The `position` property sets **how an element is placed** on the page. After you choose a position type, you move the element with the `top`, `right`, `bottom` and `left` properties.
+
+| Value | Description |
+|---|---|
+| `static` | Default. Normal page flow. `top` and `left` have no effect |
+| `relative` | Moved from its normal place. Its original space is kept |
+| `fixed` | Placed relative to the browser window. Stays put when you scroll |
+| `absolute` | Placed relative to the nearest positioned ancestor |
+| `sticky` | Acts like `relative` until you scroll to a point, then sticks like `fixed` |
+
+## position: static
+
+Every element is `static` by default. It follows the normal flow of the page, and `top`, `right`, `bottom` and `left` do nothing:
+
+```css
+div.static {
+  position: static;
+  top: 50px;   /* ignored */
+}
+```
+
+## position: relative
+
+A `relative` element is moved **from where it would normally be**. The space it would have used stays empty:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box { background-color: lightblue; padding: 10px; margin: 4px 0; }
+  .moved {
+    position: relative;
+    left: 40px;
+    top: 10px;
+    background-color: gold;
+  }
+</style>
+
+<div class="box">Box 1</div>
+<div class="box moved">Box 2 (moved 40px right, 10px down)</div>
+<div class="box">Box 3</div>
+```
+
+</TryIt>
+
+## position: fixed
+
+A `fixed` element is placed relative to the **browser window**. It stays in the same place even when you scroll. It is often used for chat buttons or top bars:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { height: 1200px; }
+  .chat {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background-color: seagreen;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 24px;
+  }
+</style>
+
+<p>Scroll down. The button stays in the corner.</p>
+<div class="chat">Chat with us</div>
+```
+
+</TryIt>
+
+## position: absolute
+
+An `absolute` element is placed relative to its **nearest positioned ancestor** (a parent with any position except `static`). If there is none, it uses the page itself. Absolute elements are removed from the normal flow, so other elements act as if they are not there:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    position: relative;
+    width: 260px;
+    height: 120px;
+    border: 2px solid steelblue;
+    padding: 10px;
+  }
+  .badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: crimson;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+</style>
+
+<div class="card">
+  Fresh mango: $2
+  <span class="badge">SALE</span>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  The pattern "parent `relative`, child `absolute`" is very common. The parent does not move, but it becomes the reference box for the child.
+</Callout>
+
+## position: sticky
+
+A `sticky` element scrolls normally until it reaches the given offset, then it sticks there. You must set at least one of `top`, `right`, `bottom` or `left`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    background-color: gold;
+    padding: 10px;
+  }
+  p { height: 400px; margin: 0; }
+</style>
+
+<p>Scroll down a little...</p>
+<div class="header">I stick to the top!</div>
+<p>Lots of content here.</p>
+```
+
+</TryIt>
+
+## Overlapping elements
+
+Positioned elements can sit on top of other elements. By default, an element that comes **later** in the HTML is drawn on top:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .wrap { position: relative; height: 140px; }
+  .a, .b {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+  }
+  .a { background-color: tomato; top: 0; left: 0; }
+  .b { background-color: rgba(30, 144, 255, 0.8); top: 30px; left: 50px; }
+</style>
+
+<div class="wrap">
+  <div class="a">A</div>
+  <div class="b">B</div>
+</div>
+```
+
+</TryIt>
+
+To change which one is on top, use [z-index](/en/docs/css/z-index).
+
+## Exercise
+
+<Quiz
+  question={"Which position value keeps an element in the same place on the screen while you scroll?"}
+  options={['fixed', 'relative', 'static', 'absolute']}
+  answer={0}
+>
+  A `fixed` element is placed relative to the browser window, so it does not move when you scroll.
+</Quiz>
+
+<Quiz
+  question={"An element has position: absolute. What is it positioned relative to?"}
+  options={['Its next sibling', 'Always the browser window', 'The nearest ancestor that is positioned (not static)', 'Its own normal place']}
+  answer={2}
+>
+  `absolute` uses the nearest positioned ancestor. If there is none, it uses the page.
+</Quiz>

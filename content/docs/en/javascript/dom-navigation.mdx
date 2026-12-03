@@ -1,0 +1,190 @@
+---
+title: JavaScript DOM Navigation
+description: Move around the DOM tree with parent, child and sibling properties, and check nodeName and nodeType.
+icon: Move
+---
+
+The DOM is a tree (see [DOM Intro](/en/docs/javascript/dom-intro)). Once you have one element, you can **navigate** to its parent, its children and its siblings without searching the whole page again.
+
+## Family relationships
+
+```html
+<ul id="menu">
+  <li>Fish amok</li>
+  <li id="middle">Lok lak</li>
+  <li>Num pang</li>
+</ul>
+```
+
+- The `<ul>` is the **parent** of the three `<li>` elements.
+- The `<li>` elements are **children** of the `<ul>`, and **siblings** of each other.
+- The first `<li>` is the **first child**, the last one is the **last child**.
+
+## Navigation properties
+
+| Property | Returns |
+|---|---|
+| `parentElement` | The parent element |
+| `parentNode` | The parent node (almost always the same) |
+| `children` | An `HTMLCollection` of child **elements** |
+| `firstElementChild` | The first child element |
+| `lastElementChild` | The last child element |
+| `nextElementSibling` | The next element at the same level |
+| `previousElementSibling` | The previous element at the same level |
+| `childElementCount` | The number of child elements |
+
+<TryIt lang="html">
+
+```html
+<ul id="menu">
+  <li>Fish amok</li>
+  <li id="middle">Lok lak</li>
+  <li>Num pang</li>
+</ul>
+<pre id="out"></pre>
+
+<script>
+  const middle = document.getElementById("middle");
+  const menu = middle.parentElement;
+
+  document.getElementById("out").textContent = [
+    "parent:          " + menu.id,
+    "children:        " + menu.children.length,
+    "first child:     " + menu.firstElementChild.textContent,
+    "last child:      " + menu.lastElementChild.textContent,
+    "next sibling:    " + middle.nextElementSibling.textContent,
+    "previous sibling: " + middle.previousElementSibling.textContent,
+  ].join("\n");
+</script>
+```
+
+</TryIt>
+
+## Element properties vs node properties
+
+There are two sets of properties. The node versions include **text nodes**, even the spaces and line breaks between tags. That often surprises beginners.
+
+| Includes text nodes | Elements only |
+|---|---|
+| `childNodes` | `children` |
+| `firstChild` | `firstElementChild` |
+| `lastChild` | `lastElementChild` |
+| `nextSibling` | `nextElementSibling` |
+| `previousSibling` | `previousElementSibling` |
+
+<TryIt lang="html">
+
+```html
+<div id="box">
+  <p>One</p>
+  <p>Two</p>
+</div>
+<pre id="out"></pre>
+
+<script>
+  const box = document.getElementById("box");
+  document.getElementById("out").textContent =
+    "childNodes: " + box.childNodes.length + "\n" +   // 5 (text, p, text, p, text)
+    "children:   " + box.children.length + "\n" +     // 2
+    "firstChild is: " + box.firstChild.nodeName + "\n" +       // #text
+    "firstElementChild is: " + box.firstElementChild.nodeName; // P
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use the **Element** versions (`children`, `firstElementChild`, `nextElementSibling`) unless you really need text nodes.
+</Callout>
+
+## Looping over children
+
+<TryIt lang="html">
+
+```html
+<ol id="cities">
+  <li>Phnom Penh</li>
+  <li>Siem Reap</li>
+  <li>Battambang</li>
+  <li>Kampot</li>
+</ol>
+
+<script>
+  const list = document.getElementById("cities");
+  for (const li of list.children) {
+    li.textContent = li.textContent.toUpperCase();
+  }
+  list.firstElementChild.style.color = "green";
+  list.lastElementChild.style.color = "red";
+</script>
+```
+
+</TryIt>
+
+## nodeName and nodeType
+
+Every node has a `nodeName` and a `nodeType`.
+
+| Node | `nodeName` | `nodeType` |
+|---|---|---|
+| Element | The tag name in capitals, like `"P"` | `1` |
+| Text | `"#text"` | `3` |
+| Comment | `"#comment"` | `8` |
+| Document | `"#document"` | `9` |
+
+<TryIt lang="html">
+
+```html
+<div id="box">Hello <b>Vanna</b><!-- a note --></div>
+<pre id="out"></pre>
+
+<script>
+  const lines = [];
+  for (const node of document.getElementById("box").childNodes) {
+    lines.push(node.nodeName + " (type " + node.nodeType + ")");
+  }
+  lines.push(document.nodeName + " (type " + document.nodeType + ")");
+  document.getElementById("out").textContent = lines.join("\n");
+</script>
+```
+
+</TryIt>
+
+## closest: walking up to a matching parent
+
+`element.closest(selector)` walks **up** the tree and returns the first ancestor (or the element itself) that matches a CSS selector. It is very handy with [event delegation](/en/docs/javascript/dom-event-listener).
+
+<TryIt lang="html">
+
+```html
+<div class="card" style="border:1px solid #ccc; padding:10px">
+  <h3>Sokha</h3>
+  <button>Highlight my card</button>
+</div>
+
+<script>
+  document.querySelector("button").addEventListener("click", (e) => {
+    e.target.closest(".card").style.background = "#fff3b0";
+  });
+</script>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which property gives the next element at the same level, skipping text nodes?"}
+  options={['nextSibling', 'nextElementSibling', 'nextChild', 'parentElement']}
+  answer={1}
+>
+  `nextElementSibling` skips text nodes. `nextSibling` may return a whitespace text node.
+</Quiz>
+
+<Quiz
+  question={"What is the nodeType of an element node?"}
+  options={['3', '9', '0', '1']}
+  answer={3}
+>
+  Element nodes have `nodeType` `1`. Text nodes are `3`, and the document is `9`.
+</Quiz>

@@ -1,0 +1,227 @@
+---
+title: Python Operators
+description: Use arithmetic, assignment, comparison, logical, identity, membership and bitwise operators.
+icon: Calculator
+---
+
+Operators are symbols that do something with values. `+` adds two numbers, `==` compares two values, and `and` combines two conditions. Python groups its operators into a few families.
+
+<TryIt lang="python">
+
+```python
+print(10 + 5)
+```
+
+</TryIt>
+
+## Arithmetic operators
+
+| Operator | Name | Example | Result |
+|---|---|---|---|
+| `+` | Addition | `7 + 2` | `9` |
+| `-` | Subtraction | `7 - 2` | `5` |
+| `*` | Multiplication | `7 * 2` | `14` |
+| `/` | Division | `7 / 2` | `3.5` |
+| `%` | Modulus (remainder) | `7 % 2` | `1` |
+| `**` | Exponent (power) | `7 ** 2` | `49` |
+| `//` | Floor division | `7 // 2` | `3` |
+
+<TryIt lang="python">
+
+```python
+riel = 25000
+price = 4000
+
+print(riel // price)   # 6  items you can buy
+print(riel % price)    # 1000  riel left over
+print(2 ** 10)         # 1024
+print(10 / 4)          # 2.5  (always a float)
+```
+
+</TryIt>
+
+## Assignment operators
+
+Assignment operators store a value in a variable. The short forms update the variable using its current value.
+
+| Operator | Example | Same as |
+|---|---|---|
+| `=` | `x = 5` | `x = 5` |
+| `+=` | `x += 3` | `x = x + 3` |
+| `-=` | `x -= 3` | `x = x - 3` |
+| `*=` | `x *= 3` | `x = x * 3` |
+| `/=` | `x /= 3` | `x = x / 3` |
+| `%=` | `x %= 3` | `x = x % 3` |
+| `//=` | `x //= 3` | `x = x // 3` |
+| `**=` | `x **= 3` | `x = x ** 3` |
+
+<TryIt lang="python">
+
+```python
+score = 10
+score += 5
+score *= 2
+print(score)   # 30
+```
+
+</TryIt>
+
+## Comparison operators
+
+Comparison operators compare two values and give `True` or `False`.
+
+| Operator | Name | Example |
+|---|---|---|
+| `==` | Equal | `x == y` |
+| `!=` | Not equal | `x != y` |
+| `>` | Greater than | `x > y` |
+| `<` | Less than | `x < y` |
+| `>=` | Greater than or equal to | `x >= y` |
+| `<=` | Less than or equal to | `x <= y` |
+
+<TryIt lang="python">
+
+```python
+age = 17
+print(age >= 18)    # False
+print(age != 18)    # True
+print(1 < age < 20) # True: comparisons can be chained
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `=` stores a value, `==` compares two values. Writing `if x = 5:` is a syntax error.
+</Callout>
+
+## Logical operators
+
+Logical operators combine conditions.
+
+| Operator | Returns True if | Example |
+|---|---|---|
+| `and` | both conditions are true | `x > 0 and x < 10` |
+| `or` | at least one condition is true | `x < 0 or x > 10` |
+| `not` | the condition is false | `not x > 5` |
+
+<TryIt lang="python">
+
+```python
+age = 20
+has_ticket = True
+
+print(age >= 18 and has_ticket)  # True
+print(age < 12 or age > 65)      # False
+print(not has_ticket)            # False
+```
+
+</TryIt>
+
+## Identity operators
+
+`is` and `is not` check whether two variables point to the **same object** in memory, not just equal values.
+
+<TryIt lang="python">
+
+```python
+a = ["Dara", "Sokha"]
+b = ["Dara", "Sokha"]
+c = a
+
+print(a == b)      # True: same content
+print(a is b)      # False: two different lists
+print(a is c)      # True: c is the same list as a
+print(a is not b)  # True
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `is` mainly to compare with `None`: `if result is None:`. Use `==` to compare values.
+</Callout>
+
+## Membership operators
+
+`in` and `not in` check whether a value is inside a sequence such as a string, list, tuple, set or dictionary.
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Siem Reap", "Battambang"]
+
+print("Siem Reap" in cities)    # True
+print("Kampot" not in cities)   # True
+print("Penh" in "Phnom Penh")   # True: works on strings too
+```
+
+</TryIt>
+
+## Bitwise operators
+
+Bitwise operators work on the binary digits (bits) of whole numbers. Beginners rarely need them, but you should recognize them.
+
+| Operator | Name | Example | Result |
+|---|---|---|---|
+| `&` | AND | `6 & 3` | `2` |
+| `\|` | OR | `6 \| 3` | `7` |
+| `^` | XOR | `6 ^ 3` | `5` |
+| `~` | NOT | `~6` | `-7` |
+| `<<` | Shift left | `6 << 1` | `12` |
+| `>>` | Shift right | `6 >> 1` | `3` |
+
+<TryIt lang="python">
+
+```python
+print(6 & 3, 6 | 3, 6 ^ 3)
+print(bin(6), bin(3))   # see the bits
+```
+
+</TryIt>
+
+## Operator precedence
+
+Precedence decides which operator runs first. Higher rows run before lower rows. Use parentheses when in doubt.
+
+| Operator | Description |
+|---|---|
+| `()` | Parentheses |
+| `**` | Exponent |
+| `+x`, `-x`, `~x` | Unary plus, minus, bitwise NOT |
+| `*`, `/`, `//`, `%` | Multiplication, division, floor division, modulus |
+| `+`, `-` | Addition, subtraction |
+| `<<`, `>>` | Bitwise shifts |
+| `&` | Bitwise AND |
+| `^` | Bitwise XOR |
+| `\|` | Bitwise OR |
+| `==`, `!=`, `>`, `>=`, `<`, `<=`, `is`, `is not`, `in`, `not in` | Comparisons, identity, membership |
+| `not` | Logical NOT |
+| `and` | Logical AND |
+| `or` | Logical OR |
+
+<TryIt lang="python">
+
+```python
+print(2 + 3 * 4)     # 14: * runs before +
+print((2 + 3) * 4)   # 20: parentheses first
+print(2 ** 3 ** 2)   # 512: ** runs right to left
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What is the result of 17 % 5?"}
+  options={['3', '2', '3.4', '12']}
+  answer={1}
+>
+  `%` gives the remainder: 17 divided by 5 is 3 with 2 left over.
+</Quiz>
+
+<Quiz
+  question={"Which operator checks whether a value is inside a list?"}
+  options={['is', '==', 'and', 'in']}
+  answer={3}
+>
+  `in` is the membership operator, for example `"Dara" in names`.
+</Quiz>

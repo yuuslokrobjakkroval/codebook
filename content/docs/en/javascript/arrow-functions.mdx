@@ -1,0 +1,198 @@
+---
+title: Arrow Functions
+description: Write shorter functions with the arrow syntax, and learn how arrow functions handle this.
+icon: Zap
+---
+
+**Arrow functions** are a short way to write function expressions. They use an arrow `=>` instead of the `function` keyword. They are everywhere in modern JavaScript, especially as callbacks for array methods.
+
+## Syntax
+
+Here is the same function written three ways:
+
+<TryIt lang="js">
+
+```js
+// Function expression
+const add1 = function (a, b) {
+  return a + b;
+};
+
+// Arrow function with a body
+const add2 = (a, b) => {
+  return a + b;
+};
+
+// Arrow function with implicit return
+const add3 = (a, b) => a + b;
+
+console.log(add1(2, 3), add2(2, 3), add3(2, 3));  // 5 5 5
+```
+
+</TryIt>
+
+## Implicit return
+
+When the body is a **single expression** without curly braces, the arrow function returns it automatically. You don't write `return`.
+
+<TryIt lang="js">
+
+```js
+const toRiel = (dollars) => dollars * 4100;
+const isAdult = (age) => age >= 18;
+const greet = (name) => `Hello, ${name}!`;
+
+console.log(toRiel(3));       // 12300
+console.log(isAdult(16));     // false
+console.log(greet("Bopha"));  // Hello, Bopha!
+```
+
+</TryIt>
+
+<Callout type="warn">
+  With curly braces you **must** write `return`. `(x) => { x * 2 }` returns `undefined`.
+</Callout>
+
+## Parameters
+
+| Parameters | Syntax |
+|---|---|
+| None | `() => "hi"` |
+| One | `name => name.length` or `(name) => name.length` |
+| Several | `(a, b) => a + b` |
+| Default value | `(name = "friend") => name` |
+| Rest | `(...nums) => nums.length` |
+| Destructured | `({ name }) => name` |
+
+<TryIt lang="js">
+
+```js
+const sayHi = () => console.log("Hi!");
+const shout = word => word.toUpperCase() + "!";
+const welcome = (name = "friend") => `Welcome, ${name}`;
+const count = (...items) => items.length;
+
+sayHi();
+console.log(shout("hello"));     // HELLO!
+console.log(welcome());          // Welcome, friend
+console.log(count(1, 2, 3, 4));  // 4
+```
+
+</TryIt>
+
+## Arrow functions as callbacks
+
+Arrow functions shine when you pass a small function to another function, like [array methods](/en/docs/javascript/array-methods).
+
+<TryIt lang="js">
+
+```js
+const prices = [1.5, 2, 3.25, 0.75];
+
+const inRiel = prices.map((p) => p * 4100);
+const cheap = prices.filter((p) => p < 2);
+const total = prices.reduce((sum, p) => sum + p, 0);
+
+console.log(inRiel);  // [6150, 8200, 13325, 3075]
+console.log(cheap);   // [1.5, 0.75]
+console.log(total);   // 7.5
+```
+
+</TryIt>
+
+## Returning an object
+
+To return an object literal with implicit return, wrap it in **parentheses**. Otherwise JavaScript reads the curly braces as a function body.
+
+<TryIt lang="js">
+
+```js
+// Wrong: the braces are a function body, so nothing is returned
+const wrong = (name) => { name: name };
+
+// Right: parentheses around the object
+const makeUser = (name, city) => ({ name, city });
+
+console.log(wrong("Dara"));                 // undefined
+console.log(makeUser("Dara", "Kampong Cham"));  // { name: "Dara", city: "Kampong Cham" }
+```
+
+</TryIt>
+
+## Arrow functions and this
+
+Arrow functions **don't have their own `this`**. They use the `this` of the code around them. This is helpful inside methods, where a regular callback function would lose `this`. See [The this Keyword](/en/docs/javascript/this).
+
+<TryIt lang="js">
+
+```js
+const timer = {
+  seconds: 0,
+  start() {
+    // The arrow function keeps the this of start(), which is timer
+    const tick = () => {
+      this.seconds++;
+      console.log("Seconds:", this.seconds);
+    };
+    tick();
+    tick();
+  },
+};
+
+timer.start();
+```
+
+</TryIt>
+
+## When not to use arrow functions
+
+Arrow functions are not a full replacement for regular functions. Avoid them for:
+
+- **Object methods** that use `this`. The arrow function won't get the object.
+- **Constructors**. You can't use `new` with an arrow function.
+- **Event handlers that use `this`** to mean the clicked element.
+- Code that needs the `arguments` object. Use rest parameters `...args` instead.
+
+<TryIt lang="js">
+
+```js
+const person = {
+  name: "Sokha",
+  arrowHi: () => `Hi, I'm ${this.name}`,      // this is NOT person
+  regularHi() { return `Hi, I'm ${this.name}`; },
+};
+
+console.log(person.regularHi());  // Hi, I'm Sokha
+console.log(person.arrowHi());    // Hi, I'm  (name is missing)
+
+const Car = (brand) => { this.brand = brand; };
+try {
+  new Car("Toyota");
+} catch (err) {
+  console.log(err.name + ": " + err.message);  // TypeError: Car is not a constructor
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  A good rule: use regular functions (or method shorthand) for object methods, and arrow functions for short callbacks.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does const f = (x) => { x + 1 }; return for f(5)?"}
+  options={['6', '5', 'undefined', 'an error']}
+  answer={2}
+>
+  The body has curly braces, so there is no implicit return. Without a `return` statement the function returns `undefined`.
+</Quiz>
+
+<Quiz
+  question={"How do you return an object from an arrow function with implicit return?"}
+  options={['() => ({ a: 1 })', '() => { a: 1 }', '() => return { a: 1 }', '() => [a: 1]']}
+  answer={0}
+>
+  Wrap the object in parentheses so JavaScript doesn't treat the curly braces as a function body.
+</Quiz>

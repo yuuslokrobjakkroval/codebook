@@ -1,0 +1,204 @@
+---
+title: Python Write Files
+description: Write to files, append to existing files, create new files and write many lines at once.
+icon: Pencil
+---
+
+To save data from your program, you write it to a file. You choose a mode in `open()` to say whether you want to **replace** the content, **add** to it, or **create** a brand-new file.
+
+## Write mode: "w"
+
+Mode `"w"` creates the file if it does not exist. If it does exist, its old content is **erased** first.
+
+<TryIt lang="python">
+
+```python
+with open("shop.txt", "w") as f:
+    f.write("Dara's Coffee Shop\n")
+    f.write("Open 7am - 9pm\n")
+
+with open("shop.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+<Callout type="warn" title="Careful">
+  Opening an existing file with `"w"` deletes everything in it, even if you write nothing.
+</Callout>
+
+<TryIt lang="python">
+
+```python
+with open("note.txt", "w") as f:
+    f.write("First version")
+
+with open("note.txt", "w") as f:
+    f.write("Second version")
+
+with open("note.txt") as f:
+    print(f.read())   # Second version - the first is gone
+```
+
+</TryIt>
+
+## Append mode: "a"
+
+Mode `"a"` adds new text to the **end** of the file and keeps what is already there.
+
+<TryIt lang="python">
+
+```python
+with open("visitors.txt", "w") as f:
+    f.write("Dara\n")
+
+with open("visitors.txt", "a") as f:
+    f.write("Sokha\n")
+    f.write("Vanna\n")
+
+with open("visitors.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+## write() does not add new lines
+
+`write()` writes exactly the text you give it. Add `\n` yourself when you want a new line.
+
+<TryIt lang="python">
+
+```python
+with open("demo.txt", "w") as f:
+    f.write("one")
+    f.write("two")
+    f.write("\nthree\n")
+
+with open("demo.txt") as f:
+    print(f.read())
+# onetwo
+# three
+```
+
+</TryIt>
+
+`write()` only accepts strings. Convert numbers with `str()` or use an [f-string](/en/docs/python/string-formatting):
+
+<TryIt lang="python">
+
+```python
+price = 4500
+with open("price.txt", "w") as f:
+    f.write(f"Price: {price} riel\n")
+
+with open("price.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+## Create a new file: "x"
+
+Mode `"x"` creates a new, empty file. It raises `FileExistsError` if the file is already there, so you never overwrite anything by mistake.
+
+<TryIt lang="python">
+
+```python
+with open("new_file.txt", "x") as f:
+    f.write("Created with mode x")
+
+with open("new_file.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+## Write many lines
+
+`writelines()` writes every string in a list. Like `write()`, it does not add `\n` for you.
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"]
+
+with open("cities.txt", "w") as f:
+    for city in cities:
+        f.write(city + "\n")
+
+with open("cities.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+lines = ["apple\n", "mango\n", "durian\n"]
+
+with open("fruits.txt", "w") as f:
+    f.writelines(lines)
+
+with open("fruits.txt") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+## Write methods and modes
+
+| Item | Description |
+|---|---|
+| `"w"` | Write. Erases old content, creates the file if needed |
+| `"a"` | Append. Adds to the end, creates the file if needed |
+| `"x"` | Create. Error if the file exists |
+| `write(text)` | Writes one string and returns the number of characters written |
+| `writelines(list)` | Writes every string in a list |
+
+## Example: expense log
+
+Each time you spend money, append one line to a log file. Later, read the file to see the total.
+
+<TryIt lang="python">
+
+```python
+def add_expense(item, amount):
+    with open("expenses.txt", "a") as f:
+        f.write(f"{item},{amount}\n")
+
+add_expense("Noodle soup", 8000)
+add_expense("Tuk-tuk", 6000)
+add_expense("Iced coffee", 5000)
+
+total = 0
+with open("expenses.txt") as f:
+    for line in f:
+        item, amount = line.strip().split(",")
+        print(f"{item:<12} {int(amount):>6} riel")
+        total += int(amount)
+
+print(f"{'Total':<12} {total:>6} riel")
+```
+
+</TryIt>
+
+Because the log uses mode `"a"`, every new expense is kept together with the old ones.
+
+## Exercise
+
+<Quiz
+  question={"You want to add a line to the end of a file without losing its content. Which mode do you use?"}
+  options={['\"w\"', '\"a\"', '\"r\"', '\"x\"']}
+  answer={1}
+>
+  Mode `"a"` (append) adds text to the end and keeps the old content.
+</Quiz>
+
+<Quiz
+  question={"What happens with f.write(25)?"}
+  options={['It writes 25', 'It writes a new line', 'It raises a TypeError', 'It writes 25 empty lines']}
+  answer={2}
+>
+  `write()` only accepts strings. Use `f.write(str(25))` instead.
+</Quiz>

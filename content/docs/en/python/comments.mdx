@@ -1,0 +1,147 @@
+---
+title: Python Comments
+description: Write single-line and multi-line comments, and use comments to test and debug code.
+icon: MessageSquare
+---
+
+Comments are notes in your code for humans. Python ignores them when it runs the program.
+
+Use comments to:
+
+- explain what your code does,
+- make code easier to read for others (and for you, later),
+- stop a line from running while you test something.
+
+## Single-line comments
+
+A comment starts with `#`. Everything after `#` on that line is ignored.
+
+<TryIt lang="python">
+
+```python
+# Print a greeting
+print("Hello, Dara!")
+```
+
+</TryIt>
+
+A comment can also be placed at the end of a line of code:
+
+<TryIt lang="python">
+
+```python
+price = 5000  # price in riel
+print(price)  # shows 5000
+```
+
+</TryIt>
+
+<Callout type="info">
+  A `#` inside a string is not a comment. In `print("Room #5")` the `#` is just a character in the text.
+</Callout>
+
+## Multi-line comments
+
+Python has no special syntax for multi-line comments. The usual way is to start every line with `#`:
+
+<TryIt lang="python">
+
+```python
+# This program calculates the total price
+# of a shopping list in Phnom Penh.
+# Prices are in riel.
+total = 2000 + 3500 + 1500
+print(total)
+```
+
+</TryIt>
+
+### Using a multi-line string
+
+You can also write a string with triple quotes and not assign it to anything. Python reads the string, but because it is not used, nothing happens.
+
+<TryIt lang="python">
+
+```python
+"""
+This is a multi-line string.
+It is not stored in a variable,
+so Python simply ignores it.
+"""
+print("Hello, Sokha!")
+```
+
+</TryIt>
+
+## Docstrings
+
+A triple-quoted string placed as the **first line** of a function, class or file is called a **docstring**. It describes what that code does, and Python keeps it as documentation.
+
+<TryIt lang="python">
+
+```python
+def to_riel(usd):
+    """Convert US dollars to Cambodian riel."""
+    return usd * 4100
+
+print(to_riel(3))
+print(to_riel.__doc__)
+```
+
+</TryIt>
+
+`help(to_riel)` also shows the docstring. Learn more about functions on the [Python Functions](/en/docs/python/functions) page.
+
+<Callout title="Tip">
+  Use `#` comments to explain *why* a line exists. Use docstrings to explain *what* a function does and how to use it.
+</Callout>
+
+## Comments for debugging
+
+Comments are useful when testing code. Put `#` in front of a line to stop it from running, without deleting it.
+
+<TryIt lang="python">
+
+```python
+print("Step 1: load data")
+# print("Step 2: send email")
+print("Step 3: done")
+```
+
+</TryIt>
+
+Remove the `#` to run the line again. This is called **commenting out** code.
+
+<Callout title="Tip">
+  In VS Code, select some lines and press `Ctrl+/` (or `Cmd+/` on macOS) to comment or uncomment them all at once.
+</Callout>
+
+## Good comments
+
+Good comments are short and add information. Don't repeat what the code already says.
+
+```python
+# Bad: repeats the code
+x = x + 1  # add 1 to x
+
+# Good: explains the reason
+x = x + 1  # count the new student
+```
+
+## Exercise
+
+<Quiz
+  question={"Which character starts a comment in Python?"}
+  options={['//', '#', '--', '/*']}
+  answer={1}
+>
+  In Python, a comment starts with `#`.
+</Quiz>
+
+<Quiz
+  question={"What is a triple-quoted string on the first line of a function called?"}
+  options={['A docstring', 'A header', 'A label', 'A block comment']}
+  answer={0}
+>
+  It is called a docstring. It describes what the function does, and `help()` can show it.
+</Quiz>

@@ -1,0 +1,196 @@
+---
+title: JavaScript if...else
+description: Run different code depending on a condition with if, else, else if, and the ternary operator.
+icon: Workflow
+---
+
+Programs often need to make decisions: if it's raining, take an umbrella; otherwise, wear sunglasses. In JavaScript you make decisions with `if`, `else` and `else if`.
+
+## The if statement
+
+`if` runs a block of code only when a condition is `true`.
+
+<TryIt lang="js">
+
+```js
+const temperature = 36;
+
+if (temperature > 35) {
+  console.log("It's very hot in Phnom Penh today!");
+}
+```
+
+</TryIt>
+
+The condition goes in parentheses. The code to run goes inside curly braces. The condition can be any [comparison](/en/docs/javascript/comparisons) or any value: truthy values count as true (see [Booleans](/en/docs/javascript/booleans)).
+
+## The else statement
+
+`else` runs when the condition is `false`.
+
+<TryIt lang="js">
+
+```js
+const hour = 20;
+
+if (hour < 18) {
+  console.log("Good day, Dara!");
+} else {
+  console.log("Good evening, Dara!");
+}
+```
+
+</TryIt>
+
+## The else if statement
+
+Use `else if` to check another condition when the first one is false. JavaScript checks from top to bottom and runs **only the first** block that matches.
+
+<TryIt lang="js">
+
+```js
+const hour = 14;
+
+if (hour < 12) {
+  console.log("Good morning");
+} else if (hour < 18) {
+  console.log("Good afternoon");
+} else {
+  console.log("Good evening");
+}
+// Good afternoon
+```
+
+</TryIt>
+
+<Callout type="warn" title="Order matters">
+  Put the most specific conditions first. If you check `hour < 18` before `hour < 12`, a time like 9 o'clock matches the first check and "Good morning" is never printed.
+</Callout>
+
+## Combining conditions
+
+Use `&&` (and) and `||` (or) to check more than one thing.
+
+<TryIt lang="js">
+
+```js
+const age = 25;
+const hasLicense = true;
+
+if (age >= 18 && hasLicense) {
+  console.log("You can rent a motorbike.");
+} else {
+  console.log("Sorry, you cannot rent a motorbike.");
+}
+```
+
+</TryIt>
+
+## Nested if
+
+You can put an `if` inside another `if`.
+
+<TryIt lang="js">
+
+```js
+const isMember = true;
+const total = 120;
+
+if (isMember) {
+  if (total >= 100) {
+    console.log("Member discount: 20%");
+  } else {
+    console.log("Member discount: 10%");
+  }
+} else {
+  console.log("No discount. Join our club!");
+}
+```
+
+</TryIt>
+
+<Callout>
+  Deep nesting gets hard to read. If you have more than two levels, try `else if` or `&&` instead.
+</Callout>
+
+## The ternary operator
+
+The **ternary operator** is a short `if...else` written on one line:
+
+```js
+condition ? valueIfTrue : valueIfFalse
+```
+
+<TryIt lang="js">
+
+```js
+const age = 16;
+const status = age >= 18 ? "adult" : "minor";
+console.log(status);  // minor
+
+const stock = 0;
+console.log(stock > 0 ? "In stock" : "Sold out");  // Sold out
+```
+
+</TryIt>
+
+Use the ternary for choosing between two simple values. For anything longer, a normal `if...else` is easier to read.
+
+## Example: grade calculator
+
+Let's turn a score from 0 to 100 into a letter grade.
+
+<TryIt lang="js">
+
+```js
+function getGrade(score) {
+  if (score < 0 || score > 100) {
+    return "Invalid score";
+  } else if (score >= 90) {
+    return "A";
+  } else if (score >= 80) {
+    return "B";
+  } else if (score >= 70) {
+    return "C";
+  } else if (score >= 60) {
+    return "D";
+  } else {
+    return "F";
+  }
+}
+
+const students = [
+  ["Dara", 95],
+  ["Sokha", 82],
+  ["Vanna", 67],
+  ["Bopha", 45],
+];
+
+for (const [name, score] of students) {
+  const grade = getGrade(score);
+  const result = grade === "F" ? "failed" : "passed";
+  console.log(`${name}: ${score} -> ${grade} (${result})`);
+}
+```
+
+</TryIt>
+
+When you compare one value against many fixed options, a [switch](/en/docs/javascript/switch) statement can be cleaner.
+
+## Exercise
+
+<Quiz
+  question={"What is printed? const x = 10; if (x > 20) { console.log('A') } else if (x > 5) { console.log('B') } else { console.log('C') }"}
+  options={['A', 'B', 'C', 'B and C']}
+  answer={1}
+>
+  10 is not greater than 20, but it is greater than 5, so "B" is printed. Only the first matching block runs.
+</Quiz>
+
+<Quiz
+  question={"What does this return? 7 > 3 ? \"yes\" : \"no\""}
+  options={['\"no\"', 'true', '\"yes\"']}
+  answer={2}
+>
+  The condition `7 > 3` is true, so the ternary returns the first value, "yes".
+</Quiz>

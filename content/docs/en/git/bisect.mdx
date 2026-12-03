@@ -1,0 +1,149 @@
+---
+title: Git bisect
+description: Find the exact commit that introduced a bug with a fast binary search.
+icon: Search
+---
+
+Something worked last month, and now it is broken. Somewhere in the last 200 commits, a bug crept in. **git bisect** finds that commit for you with a binary search: it checks the commit in the middle, asks you "good or bad?", and halves the range each time. Even 1,000 commits take only about 10 steps.
+
+## How it works
+
+You give Git two points:
+
+- A **bad** commit: one where the bug exists (often the current `HEAD`).
+- A **good** commit: one where it did not exist yet (an old tag or hash).
+
+Git checks out a commit halfway between them. You test it and answer `good` or `bad`. Git repeats until only one commit is left.
+
+## Step by step
+
+<Steps>
+  <Step>
+    Start bisecting:
+
+    ```bash
+    git bisect start
+    ```
+  </Step>
+  <Step>
+    Mark the current commit as bad:
+
+    ```bash
+    git bisect bad
+    ```
+  </Step>
+  <Step>
+    Mark a commit you know was good, for example a release tag or a hash from `git log`:
+
+    ```bash
+    git bisect good v1.0
+    ```
+
+    ```text
+    Bisecting: 50 revisions left to test after this (roughly 6 steps)
+    [3f4a5b6c] Add delivery fee for Battambang
+    ```
+  </Step>
+  <Step>
+    Git has checked out a commit in the middle. Test it: run the app or the tests. Then tell Git the result:
+
+    ```bash
+    git bisect good   # The bug is NOT here
+    git bisect bad    # The bug IS here
+    ```
+
+    Repeat this step. Each answer halves the remaining commits.
+  </Step>
+  <Step>
+    At the end, Git names the culprit:
+
+    ```text
+    9f8e7d6a is the first bad commit
+    commit 9f8e7d6a
+    Author: Vanna <vanna@example.com>
+
+        Round prices to the nearest 1,000 riel
+    ```
+  </Step>
+  <Step>
+    Go back to where you started:
+
+    ```bash
+    git bisect reset
+    ```
+  </Step>
+</Steps>
+
+<Callout>
+  If a commit cannot be tested (for example it does not build), run `git bisect skip` and Git picks a nearby commit instead.
+</Callout>
+
+## Useful bisect commands
+
+| Command | Description |
+|---|---|
+| `git bisect start` | Begin a bisect session |
+| `git bisect bad [commit]` | Mark a commit (default: current) as bad |
+| `git bisect good [commit]` | Mark a commit (default: current) as good |
+| `git bisect skip` | Skip a commit that cannot be tested |
+| `git bisect log` | Show the answers given so far |
+| `git bisect run CMD` | Test automatically with a command |
+| `git bisect reset` | End the session and return to the original branch |
+
+You can give both points at once:
+
+```bash
+git bisect start HEAD v1.0   # bad first, then good
+```
+
+## Automate with git bisect run
+
+If a command can detect the bug, Git can do all the testing for you. The command must exit with code **0** for good and **1 to 127** (except 125) for bad. Exit code **125** means skip.
+
+Use your test suite:
+
+```bash
+git bisect start HEAD v1.0
+git bisect run npm test
+```
+
+Or a small script, `test-price.sh`:
+
+```bash
+#!/bin/sh
+# Exit 0 if the price is correct, 1 if not
+python -c "from shop import total; exit(0 if total(11, 8000) == 88000 else 1)"
+```
+
+```bash
+chmod +x test-price.sh
+git bisect start HEAD v1.0
+git bisect run ./test-price.sh
+git bisect reset
+```
+
+Git runs the script on each step and prints the first bad commit at the end, without any questions.
+
+<Callout type="warn">
+  Keep the test script **outside** the tracked files (or untracked), so it does not change while Git checks out older commits.
+</Callout>
+
+Once you know the bad commit, read it with `git show HASH`, then fix it or undo it with `git revert`. See [History](/en/docs/git/history) and [Restore, reset, and undo](/en/docs/git/restore-reset-undo).
+
+## Exercise
+
+<Quiz
+  question={"After git bisect start, what two things must you tell Git before it can begin searching?"}
+  options={['A branch and a remote', 'A bad commit and a good commit', 'A file and a line number', 'An author and a date']}
+  answer={1}
+>
+  Git needs one commit with the bug (bad) and one without it (good). It then searches between them.
+</Quiz>
+
+<Quiz
+  question={"Which command ends a bisect session and returns you to your original branch?"}
+  options={['git bisect stop', 'git bisect skip', 'git bisect abort', 'git bisect reset']}
+  answer={3}
+>
+  `git bisect reset` finishes bisecting and checks out the branch you were on before you started.
+</Quiz>

@@ -1,0 +1,235 @@
+---
+title: JavaScript String Methods
+description: Cut, change, search, and split text with built-in string methods.
+icon: CaseSensitive
+---
+
+JavaScript strings come with many built-in **methods**: small tools that do common jobs like changing case, cutting text, or searching. If you are new to strings, read [JavaScript Strings](/en/docs/javascript/strings) first.
+
+<Callout title="Strings never change">
+  String methods never change the original string. They always **return a new string**. Save the result in a variable if you want to keep it.
+</Callout>
+
+## Extracting part of a string
+
+`slice(start, end)` returns the characters from `start` up to (but not including) `end`. Positions start at 0. Negative numbers count from the end.
+
+`substring(start, end)` is similar, but treats negative numbers as 0.
+
+<TryIt lang="js">
+
+```js
+const city = "Phnom Penh";
+
+console.log(city.slice(0, 5));      // Phnom
+console.log(city.slice(6));         // Penh
+console.log(city.slice(-4));        // Penh
+console.log(city.substring(0, 5));  // Phnom
+```
+
+</TryIt>
+
+## Changing case
+
+<TryIt lang="js">
+
+```js
+const name = "Sokha";
+
+console.log(name.toUpperCase());  // SOKHA
+console.log(name.toLowerCase());  // sokha
+```
+
+</TryIt>
+
+## Joining strings
+
+`concat()` joins strings. Most people use `+` or template literals instead, but it is good to know.
+
+<TryIt lang="js">
+
+```js
+const first = "Dara";
+const last = "Chan";
+
+console.log(first.concat(" ", last));  // Dara Chan
+console.log(first + " " + last);       // Dara Chan
+```
+
+</TryIt>
+
+## Removing spaces
+
+`trim()` removes spaces from both ends. `trimStart()` and `trimEnd()` remove them from one side only. This is very useful for cleaning user input.
+
+<TryIt lang="js">
+
+```js
+const input = "   Vanna   ";
+
+console.log(`[${input.trim()}]`);       // [Vanna]
+console.log(`[${input.trimStart()}]`);  // [Vanna   ]
+console.log(`[${input.trimEnd()}]`);    // [   Vanna]
+```
+
+</TryIt>
+
+## Padding
+
+`padStart(length, char)` and `padEnd(length, char)` add characters until the string reaches a length.
+
+<TryIt lang="js">
+
+```js
+const id = "7";
+console.log(id.padStart(3, "0"));  // 007
+
+const price = "5000";
+console.log(price.padEnd(8, ".") + " riel");  // 5000.... riel
+```
+
+</TryIt>
+
+## Getting one character
+
+`at(index)` and `charAt(index)` return the character at a position. `at()` also accepts negative numbers to count from the end.
+
+<TryIt lang="js">
+
+```js
+const word = "Kampot";
+
+console.log(word.charAt(0));  // K
+console.log(word.at(0));      // K
+console.log(word.at(-1));     // t (last character)
+console.log(word[1]);         // a (bracket notation also works)
+```
+
+</TryIt>
+
+## Splitting into an array
+
+`split(separator)` cuts a string into an [array](/en/docs/javascript/arrays) of pieces.
+
+<TryIt lang="js">
+
+```js
+const list = "Phnom Penh,Siem Reap,Kampot";
+console.log(list.split(","));  // ["Phnom Penh", "Siem Reap", "Kampot"]
+
+const sentence = "I love Cambodia";
+console.log(sentence.split(" "));  // ["I", "love", "Cambodia"]
+
+console.log("Dara".split(""));  // ["D", "a", "r", "a"]
+```
+
+</TryIt>
+
+## Replacing text
+
+`replace()` changes the **first** match. `replaceAll()` changes **every** match.
+
+<TryIt lang="js">
+
+```js
+const text = "I like tea. Tea is good. I drink tea every day.";
+
+console.log(text.replace("tea", "coffee"));
+// I like coffee. Tea is good. I drink tea every day.
+
+console.log(text.replaceAll("tea", "coffee"));
+// I like coffee. Tea is good. I drink coffee every day.
+```
+
+</TryIt>
+
+Notice that "Tea" with a capital T was not replaced. String methods are **case-sensitive**.
+
+## Searching
+
+| Method | Returns |
+| --- | --- |
+| `indexOf(text)` | Position of the first match, or -1 |
+| `lastIndexOf(text)` | Position of the last match, or -1 |
+| `includes(text)` | `true` or `false` |
+| `startsWith(text)` | `true` if the string begins with the text |
+| `endsWith(text)` | `true` if the string ends with the text |
+| `search(text)` | Position of the first match (also works with a [regular expression](/en/docs/javascript/regexp)) |
+
+<TryIt lang="js">
+
+```js
+const s = "Siem Reap is near Angkor. Visit Siem Reap!";
+
+console.log(s.indexOf("Siem"));       // 0
+console.log(s.lastIndexOf("Siem"));   // 32
+console.log(s.indexOf("Kampot"));     // -1 (not found)
+console.log(s.includes("Angkor"));    // true
+console.log(s.startsWith("Siem"));    // true
+console.log(s.endsWith("!"));         // true
+console.log(s.search("near"));        // 13
+```
+
+</TryIt>
+
+## Putting it together
+
+<TryIt lang="js">
+
+```js
+const raw = "   dara chan   ";
+
+const clean = raw.trim();
+const parts = clean.split(" ");
+const nice = parts
+  .map(p => p.charAt(0).toUpperCase() + p.slice(1))
+  .join(" ");
+
+console.log(nice);  // Dara Chan
+```
+
+</TryIt>
+
+## String method reference
+
+| Method | Description |
+| --- | --- |
+| `at()` | Returns the character at a position (negative allowed) |
+| `charAt()` | Returns the character at a position |
+| `concat()` | Joins two or more strings |
+| `endsWith()` | Checks if a string ends with some text |
+| `includes()` | Checks if a string contains some text |
+| `indexOf()` | Position of the first match, or -1 |
+| `lastIndexOf()` | Position of the last match, or -1 |
+| `padEnd()` | Pads the end to a given length |
+| `padStart()` | Pads the start to a given length |
+| `replace()` | Replaces the first match |
+| `replaceAll()` | Replaces every match |
+| `search()` | Position of a match (text or regular expression) |
+| `slice()` | Extracts part of a string (negative allowed) |
+| `split()` | Splits a string into an array |
+| `startsWith()` | Checks if a string starts with some text |
+| `substring()` | Extracts part of a string (no negatives) |
+| `toLowerCase()` | Converts to lowercase |
+| `toUpperCase()` | Converts to uppercase |
+| `trim()` | Removes spaces from both ends |
+| `trimEnd()` | Removes spaces from the end |
+| `trimStart()` | Removes spaces from the start |
+
+## Exercise
+
+<Quiz
+  question={"What does \"Battambang\".slice(0, 3) return?"}
+  options={['Bat', 'Batt', 'att', 'ang']}
+  answer={0}
+>
+  `slice(0, 3)` returns characters at positions 0, 1 and 2. Position 3 is not included.
+</Quiz>
+
+<Quiz
+  question={"Which method replaces every match, not just the first one?"}
+  options={['replace()', 'split()', 'replaceAll()', 'includes()']}
+  answer={2}
+>
+  `replace()` only changes the first match. `replaceAll()` changes all of them.
+</Quiz>

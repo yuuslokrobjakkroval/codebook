@@ -1,0 +1,196 @@
+---
+title: CSS 3D Transforms
+description: Rotate elements in three dimensions with rotateX, rotateY, rotateZ and perspective.
+icon: RotateCw
+---
+
+3D transforms let you turn elements **towards or away from the viewer**, like a card or a door. They use the same `transform` property as [2D transforms](/en/docs/css/transforms-2d), with a third axis: Z, which points out of the screen at you.
+
+## 3D transform functions
+
+| Function | Description |
+|---|---|
+| `rotateX(angle)` | Rotates around the horizontal axis (tips forward or backward) |
+| `rotateY(angle)` | Rotates around the vertical axis (turns left or right, like a door) |
+| `rotateZ(angle)` | Rotates around the Z axis (same as `rotate()` in 2D) |
+| `translateZ(z)` | Moves the element closer to or further from the viewer |
+| `translate3d(x, y, z)` | Moves along all three axes |
+| `scale3d(x, y, z)` | Scales along all three axes |
+| `perspective(n)` | Sets the perspective for this one element |
+
+## rotateX()
+
+`rotateX()` tips the element forward or backward around its horizontal center line:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .scene { perspective: 400px; }
+  .box {
+    width: 160px;
+    padding: 30px;
+    margin: 20px;
+    background-color: lightblue;
+    border: 2px solid steelblue;
+    transform: rotateX(50deg);
+  }
+</style>
+
+<div class="scene">
+  <div class="box">rotateX(50deg)</div>
+</div>
+```
+
+</TryIt>
+
+## rotateY()
+
+`rotateY()` turns the element around its vertical center line, like a door on a hinge:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .scene { perspective: 400px; }
+  .box {
+    width: 160px;
+    padding: 30px;
+    margin: 20px;
+    background-color: salmon;
+    transform: rotateY(50deg);
+  }
+</style>
+
+<div class="scene">
+  <div class="box">rotateY(50deg)</div>
+</div>
+```
+
+</TryIt>
+
+## rotateZ()
+
+`rotateZ()` spins the element flat on the screen. It looks exactly like `rotate()`:
+
+```css
+.box {
+  transform: rotateZ(45deg); /* same as rotate(45deg) */
+}
+```
+
+## perspective
+
+Without perspective, 3D rotation looks flat: the element just gets narrower. The `perspective` property gives depth. It goes on the **parent** and sets how far away the viewer is:
+
+- A **small** value (like `200px`) gives a strong, dramatic 3D effect.
+- A **large** value (like `1000px`) gives a soft, subtle effect.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .scene {
+    display: inline-block;
+    margin: 20px;
+  }
+  .near { perspective: 150px; }
+  .far { perspective: 1000px; }
+  .box {
+    width: 120px;
+    padding: 30px;
+    background-color: gold;
+    transform: rotateY(45deg);
+  }
+</style>
+
+<div class="scene near"><div class="box">150px</div></div>
+<div class="scene far"><div class="box">1000px</div></div>
+```
+
+</TryIt>
+
+<Callout>
+  `perspective: 500px` on the parent affects all children together. The function `transform: perspective(500px) rotateY(45deg)` affects only one element.
+</Callout>
+
+## Related properties
+
+| Property | Description |
+|---|---|
+| `perspective` | Distance between the viewer and the 3D scene |
+| `perspective-origin` | Where the viewer looks from (default `center`) |
+| `transform-style` | `preserve-3d` keeps children in 3D space; `flat` (default) flattens them |
+| `backface-visibility` | `hidden` hides the back of an element when it is turned around |
+
+## Example: flip card
+
+A flip card has a front and a back. On hover, the inner box turns 180 degrees around the Y axis. The back is already turned 180 degrees, so it faces you after the flip:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .flip-card {
+    width: 200px;
+    height: 130px;
+    perspective: 800px;
+  }
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+  .flip-card:hover .flip-inner {
+    transform: rotateY(180deg);
+  }
+  .front, .back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    backface-visibility: hidden;
+    font-family: sans-serif;
+  }
+  .front { background-color: steelblue; color: white; }
+  .back {
+    background-color: gold;
+    transform: rotateY(180deg);
+  }
+</style>
+
+<div class="flip-card">
+  <div class="flip-inner">
+    <div class="front">Siem Reap</div>
+    <div class="back">Home of Angkor Wat</div>
+  </div>
+</div>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  If you forget `transform-style: preserve-3d` or `backface-visibility: hidden`, you will see the front text mirrored instead of the back side.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which function turns an element left or right like a door?"}
+  options={['rotateX()', 'rotateY()', 'rotateZ()', 'skewY()']}
+  answer={1}
+>
+  `rotateY()` rotates around the vertical axis, just like a door on its hinges.
+</Quiz>
+
+<Quiz
+  question={"A smaller perspective value (for example 150px) gives..."}
+  options={['No 3D effect at all', 'A weaker 3D effect', 'A stronger, more dramatic 3D effect', 'A blurry element']}
+  answer={2}
+>
+  A small `perspective` puts the viewer close to the element, so the 3D effect looks stronger.
+</Quiz>

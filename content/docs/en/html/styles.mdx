@@ -1,0 +1,154 @@
+---
+title: HTML Styles
+description: Use the style attribute to change the color, font, size and alignment of HTML elements.
+icon: Paintbrush
+---
+
+The `style` attribute lets you change how an element looks: its color, font, size and more. It is the quickest way to add a little design to your page.
+
+<TryIt lang="html">
+
+```html
+<p>I am normal.</p>
+<p style="color:red;">I am red.</p>
+<p style="color:blue;">I am blue.</p>
+<p style="font-size:50px;">I am big.</p>
+```
+
+</TryIt>
+
+## The style attribute
+
+The syntax looks like this:
+
+```html
+<tagname style="property:value;">
+```
+
+- The **property** is a CSS property, like `color`.
+- The **value** is a CSS value, like `red`.
+- Separate several properties with a semicolon `;`.
+
+<TryIt lang="html">
+
+```html
+<p style="color:white; background-color:green; font-size:20px;">
+  Three styles on one paragraph.
+</p>
+```
+
+</TryIt>
+
+You will learn much more about CSS in [HTML CSS](/en/docs/html/css).
+
+## Background color
+
+The `background-color` property sets the background color of an element.
+
+<TryIt lang="html">
+
+```html
+<body style="background-color:powderblue;">
+
+  <h1 style="background-color:tomato;">Welcome to Kampot</h1>
+  <p style="background-color:yellow;">Famous for its pepper.</p>
+
+</body>
+```
+
+</TryIt>
+
+## Text color
+
+The `color` property sets the text color:
+
+<TryIt lang="html">
+
+```html
+<h1 style="color:blue;">Angkor Wat</h1>
+<p style="color:red;">Open from 5:00 to 17:30.</p>
+```
+
+</TryIt>
+
+See [HTML Colors](/en/docs/html/colors) for all the ways to write colors.
+
+## Fonts
+
+The `font-family` property sets the font of the text:
+
+<TryIt lang="html">
+
+```html
+<h1 style="font-family:verdana;">This heading uses Verdana</h1>
+<p style="font-family:courier;">This paragraph uses Courier.</p>
+<p style="font-family:georgia, serif;">This paragraph uses Georgia.</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can list more than one font, separated by commas. If the first font is not installed, the browser tries the next one.
+</Callout>
+
+## Text size
+
+The `font-size` property sets the size of the text:
+
+<TryIt lang="html">
+
+```html
+<h1 style="font-size:300%;">Big heading</h1>
+<p style="font-size:160%;">Bigger paragraph.</p>
+<p style="font-size:12px;">Small paragraph.</p>
+```
+
+</TryIt>
+
+Sizes can be in pixels (`px`), percent (`%`), or `em`/`rem` (relative to the normal text size).
+
+## Text alignment
+
+The `text-align` property sets the horizontal alignment of text:
+
+<TryIt lang="html">
+
+```html
+<h1 style="text-align:center;">Centered Heading</h1>
+<p style="text-align:right;">Right-aligned paragraph.</p>
+<p style="text-align:left;">Left-aligned paragraph.</p>
+```
+
+</TryIt>
+
+## Summary
+
+| Property | Description | Example |
+| --- | --- | --- |
+| `background-color` | Background color | `background-color:yellow;` |
+| `color` | Text color | `color:blue;` |
+| `font-family` | Font of the text | `font-family:verdana;` |
+| `font-size` | Size of the text | `font-size:20px;` |
+| `text-align` | Horizontal alignment | `text-align:center;` |
+
+<Callout type="warn" title="Common mistake">
+  Write a colon `:` between property and value, not an equals sign. `style="color:red;"` is correct. `style="color=red"` does nothing.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property changes the text color?"}
+  options={['font-color', 'text-color', 'color', 'background-color']}
+  answer={2}
+>
+  The `color` property sets the text color. `background-color` sets the background.
+</Quiz>
+
+<Quiz
+  question={"Which is the correct way to center a heading?"}
+  options={['<h1 style=\"text-align:center;\">', '<h1 align=\"middle\">', '<h1 style=\"center\">', '<h1 style=\"text-align=center\">']}
+  answer={0}
+>
+  Use the `text-align` property with the value `center`, written as `property:value`.
+</Quiz>

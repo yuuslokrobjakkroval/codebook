@@ -1,0 +1,73 @@
+---
+title: Merge, Rebase និង Cherry-pick
+description: បញ្ចូលការងារពី branch ផ្សេងៗចូលគ្នា។
+icon: GitMerge
+---
+
+## Merge branch ផ្សេងចូលទៅក្នុង branch បច្ចុប្បន្ន
+
+```bash
+git switch main
+git merge feature/login
+```
+
+បោះបង់ merge ដែលកំពុងដំណើរការ៖
+
+```bash
+git merge --abort
+```
+
+## Rebase feature branch ទៅលើ main
+
+```bash
+git switch feature/login
+git fetch origin
+git rebase origin/main
+```
+
+បោះបង់ rebase៖
+
+```bash
+git rebase --abort
+```
+
+បន្តបន្ទាប់ពីដោះស្រាយ conflict រួច៖
+
+```bash
+git add .
+git rebase --continue
+```
+
+## ចម្លង commit មួយមកកាន់ branch បច្ចុប្បន្ន
+
+```bash
+git cherry-pick COMMIT_HASH
+```
+
+បោះបង់ cherry-pick៖
+
+```bash
+git cherry-pick --abort
+```
+
+<Callout type="warn">
+  កុំ rebase commit ដែលអ្នកផ្សេងកំពុងពឹងផ្អែកលើ លុះត្រាតែក្រុមរបស់អ្នកបានយល់ព្រមសរសេរប្រវត្តិនោះឡើងវិញ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាចម្លង commit ជាក់លាក់មួយមកលើ branch បច្ចុប្បន្ន?"}
+  options={['git merge COMMIT_HASH', 'git rebase COMMIT_HASH', 'git revert COMMIT_HASH', 'git cherry-pick COMMIT_HASH']}
+  answer={3}
+>
+  `git cherry-pick` អនុវត្តការផ្លាស់ប្តូររបស់ commit តែមួយមកលើ branch ដែលអ្នកកំពុងនៅ។
+</Quiz>
+
+<Quiz
+  question={"ក្នុងពេល rebase អ្នកបានដោះស្រាយ conflict រួចហើយ។ តើអ្នកគួរដំណើរការអ្វីបន្ទាប់?"}
+  options={['git add . ហើយបន្ទាប់មក git rebase --continue', 'git rebase --abort', 'git merge --abort', 'git commit --amend']}
+  answer={0}
+>
+  Stage ឯកសារដែលបានដោះស្រាយដោយ `git add` បន្ទាប់មកដំណើរការ `git rebase --continue`។ ប្រើ `git rebase --abort` តែនៅពេលអ្នកចង់បោះបង់ប៉ុណ្ណោះ។
+</Quiz>

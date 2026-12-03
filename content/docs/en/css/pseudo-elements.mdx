@@ -1,0 +1,207 @@
+---
+title: CSS Pseudo-elements
+description: Style parts of an element, or add content before and after it.
+icon: Sparkles
+---
+
+A **pseudo-element** styles a specific **part** of an element, such as its first letter or first line. It can also insert extra content before or after an element, without changing the HTML.
+
+Pseudo-elements use **two colons**:
+
+```css
+selector::pseudo-element {
+  property: value;
+}
+```
+
+<Callout>
+  Pseudo-classes use one colon (`:hover`) and select a **state**. Pseudo-elements use two colons (`::before`) and select a **part**. Old CSS used one colon for both, so `:before` still works.
+</Callout>
+
+## ::first-line
+
+`::first-line` styles the first line of a block of text. The first line changes when the window gets wider or narrower:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p::first-line {
+    color: seagreen;
+    font-variant: small-caps;
+  }
+</style>
+
+<p>Cambodia is a country in Southeast Asia. Its capital is Phnom Penh, and its most famous temple is Angkor Wat in Siem Reap. Many visitors also enjoy the beaches of Kep and the pepper farms of Kampot.</p>
+```
+
+</TryIt>
+
+## ::first-letter
+
+`::first-letter` styles the first letter of a block of text. It is often used for a large "drop cap":
+
+<TryIt lang="html">
+
+```html
+<style>
+  p::first-letter {
+    font-size: 48px;
+    color: crimson;
+    float: left;
+    line-height: 1;
+    margin-right: 6px;
+  }
+</style>
+
+<p>Once upon a time, in a small village near Battambang, there lived a farmer named Dara who grew the sweetest oranges in the province.</p>
+```
+
+</TryIt>
+
+## ::before and ::after
+
+`::before` inserts content **before** the element's content, and `::after` inserts it **after**. You must use the `content` property, even if it is an empty string:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .price::before {
+    content: "$";
+    color: gray;
+  }
+  .new::after {
+    content: " NEW";
+    color: white;
+    background-color: crimson;
+    font-size: 12px;
+    padding: 2px 4px;
+    margin-left: 6px;
+  }
+</style>
+
+<p class="price">4.50</p>
+<p class="new">Mango sticky rice</p>
+```
+
+</TryIt>
+
+## The content property
+
+`content` decides what `::before` and `::after` insert:
+
+| Value | Inserts |
+|---|---|
+| `"text"` | The text inside the quotes |
+| `""` | Nothing, but still creates a box you can style |
+| `attr(name)` | The value of an HTML attribute |
+| `url(image.png)` | An image |
+| `counter(name)` | A counter value. See [CSS Counters](/en/docs/css/counters) |
+
+An empty `content: ""` is useful for decorations:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h2::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    background-color: seagreen;
+    margin-top: 6px;
+  }
+  a::after {
+    content: " (" attr(href) ")";
+    color: gray;
+    font-size: 14px;
+  }
+</style>
+
+<h2>Our Tours</h2>
+<a href="/siem-reap">Siem Reap tour</a>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Text added with `content` is not part of the real page text. Some screen readers skip it, and users cannot select it. Don't put important information there.
+</Callout>
+
+## ::marker
+
+`::marker` styles the bullet or number of a list item:
+
+<TryIt lang="html">
+
+```html
+<style>
+  li::marker {
+    color: crimson;
+    font-weight: bold;
+  }
+</style>
+
+<ol>
+  <li>Phnom Penh</li>
+  <li>Siem Reap</li>
+  <li>Battambang</li>
+</ol>
+```
+
+</TryIt>
+
+See also [CSS Lists](/en/docs/css/lists).
+
+## ::selection
+
+`::selection` styles the part of the page that the user selects (highlights) with the mouse:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ::selection {
+    color: white;
+    background-color: seagreen;
+  }
+</style>
+
+<p>Select some of this text with your mouse to see the new colors.</p>
+```
+
+</TryIt>
+
+Only a few properties work with `::selection`, such as `color` and `background-color`.
+
+## Reference table
+
+| Pseudo-element | Selects |
+|---|---|
+| `::before` | Inserts content before the element's content |
+| `::after` | Inserts content after the element's content |
+| `::first-line` | The first line of a block of text |
+| `::first-letter` | The first letter of a block of text |
+| `::marker` | The marker (bullet or number) of a list item |
+| `::selection` | The part of the page selected by the user |
+| `::placeholder` | The placeholder text of an input |
+
+## Exercise
+
+<Quiz
+  question={"Which property is required for ::before and ::after to show anything?"}
+  options={['display', 'text', 'content', 'insert']}
+  answer={2}
+>
+  Without `content`, `::before` and `::after` are not created. Use `content: ""` for an empty box.
+</Quiz>
+
+<Quiz
+  question={"Which pseudo-element styles the bullet of a list item?"}
+  options={['::marker', '::bullet', '::first-letter', '::list']}
+  answer={0}
+>
+  `::marker` styles the bullet or number of a list item.
+</Quiz>

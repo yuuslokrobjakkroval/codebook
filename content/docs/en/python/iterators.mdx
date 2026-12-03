@@ -1,0 +1,183 @@
+---
+title: Iterators
+description: Understand iterables and iterators, iter() and next(), custom iterator classes and generators.
+icon: Repeat
+---
+
+An **iterator** is an object that gives you values one at a time. Every time you write a `for` loop, Python uses an iterator behind the scenes. Knowing how they work helps you build your own sequences and handle big data without using lots of memory.
+
+## Iterable vs iterator
+
+- An **iterable** is something you can loop over: a list, tuple, string, set or dictionary.
+- An **iterator** is the object that actually walks through the iterable and remembers where it is.
+
+You get an iterator from an iterable with `iter()`, and the next value with `next()`.
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Siem Reap", "Battambang"]
+
+it = iter(cities)    # make an iterator
+
+print(next(it))   # Phnom Penh
+print(next(it))   # Siem Reap
+print(next(it))   # Battambang
+```
+
+</TryIt>
+
+Strings are iterable too:
+
+<TryIt lang="python">
+
+```python
+it = iter("Kep")
+print(next(it))   # K
+print(next(it))   # e
+print(next(it))   # p
+```
+
+</TryIt>
+
+## StopIteration
+
+When there are no more values, `next()` raises a `StopIteration` error.
+
+<TryIt lang="python">
+
+```python
+it = iter([1, 2])
+print(next(it))
+print(next(it))
+print(next(it))   # StopIteration
+```
+
+</TryIt>
+
+A `for` loop calls `next()` for you and stops quietly when it sees `StopIteration`:
+
+<TryIt lang="python">
+
+```python
+for city in ["Phnom Penh", "Siem Reap", "Battambang"]:
+    print(city)
+```
+
+</TryIt>
+
+## Create an iterator class
+
+To make your own iterator, write a class with two methods:
+
+| Method | What it does |
+|---|---|
+| `__iter__()` | Returns the iterator object (usually `self`). |
+| `__next__()` | Returns the next value, or raises `StopIteration` when done. |
+
+<TryIt lang="python">
+
+```python
+class CountUp:
+    def __init__(self, limit):
+        self.limit = limit
+
+    def __iter__(self):
+        self.n = 1
+        return self
+
+    def __next__(self):
+        if self.n > self.limit:
+            raise StopIteration
+        value = self.n
+        self.n += 1
+        return value
+
+for number in CountUp(5):
+    print(number)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Always raise `StopIteration` at some point. Without it, a `for` loop over your iterator will run forever.
+</Callout>
+
+## Generators with yield
+
+A **generator** is an easier way to create an iterator. It is a normal function that uses `yield` instead of `return`. Each `yield` gives one value and pauses the function until the next value is needed.
+
+<TryIt lang="python">
+
+```python
+def count_up(limit):
+    n = 1
+    while n <= limit:
+        yield n
+        n += 1
+
+for number in count_up(5):
+    print(number)
+```
+
+</TryIt>
+
+This does the same job as the `CountUp` class above, in far fewer lines. You can also use `next()` on a generator:
+
+<TryIt lang="python">
+
+```python
+def queue_numbers():
+    yield "A001"
+    yield "A002"
+    yield "A003"
+
+ticket = queue_numbers()
+print(next(ticket))   # A001
+print(next(ticket))   # A002
+```
+
+</TryIt>
+
+## Why generators save memory
+
+A list keeps every value in memory at once. A generator makes each value only when it is needed.
+
+<TryIt lang="python">
+
+```python
+def prices_in_riel(prices_usd):
+    for usd in prices_usd:
+        yield usd * 4100
+
+for riel in prices_in_riel([1, 2.5, 10]):
+    print(riel)
+
+# a generator expression looks like a list comprehension with ()
+squares = (x * x for x in range(1, 6))
+print(sum(squares))   # 55
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use a generator when you only need to go through the values once, or when there are too many values to keep in a list.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which function gets the next value from an iterator?"}
+  options={['iter()', 'yield()', 'next()', 'get()']}
+  answer={2}
+>
+  `next()` returns the next value. `iter()` creates the iterator.
+</Quiz>
+
+<Quiz
+  question={"What keyword turns a normal function into a generator?"}
+  options={['yield', 'return', 'generate', 'async']}
+  answer={0}
+>
+  A function that contains `yield` is a generator. Each `yield` gives one value and pauses the function.
+</Quiz>

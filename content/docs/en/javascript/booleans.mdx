@@ -1,0 +1,179 @@
+---
+title: JavaScript Booleans
+description: Use true and false values, convert values with Boolean(), and learn which values are truthy or falsy.
+icon: ToggleLeft
+---
+
+A **boolean** has only two possible values: `true` or `false`. Booleans answer yes/no questions: Is the shop open? Is the user logged in? Did the student pass?
+
+## true and false
+
+<TryIt lang="js">
+
+```js
+const isOpen = true;
+const isRaining = false;
+
+console.log(isOpen);         // true
+console.log(typeof isOpen);  // boolean
+```
+
+</TryIt>
+
+<Callout title="Naming tip">
+  Boolean variable names often start with `is`, `has` or `can`: `isOpen`, `hasTicket`, `canVote`. This makes the code read like a question.
+</Callout>
+
+<Callout type="warn">
+  `true` and `"true"` are different. The first is a boolean, the second is a string. Don't put quotes around booleans.
+</Callout>
+
+## Comparisons produce booleans
+
+Every comparison gives a boolean result. Learn all the operators in [Comparisons](/en/docs/javascript/comparisons).
+
+<TryIt lang="js">
+
+```js
+const age = 20;
+
+console.log(age > 18);     // true
+console.log(age === 15);   // false
+console.log(10 < 5);       // false
+
+const canVote = age >= 18;
+console.log(canVote);      // true
+```
+
+</TryIt>
+
+Booleans are what make decisions possible in code, for example with [if...else](/en/docs/javascript/if-else):
+
+<TryIt lang="js">
+
+```js
+const hasTicket = true;
+
+if (hasTicket) {
+  console.log("Welcome to Angkor Wat!");
+} else {
+  console.log("Please buy a ticket first.");
+}
+```
+
+</TryIt>
+
+## The Boolean() function
+
+`Boolean(value)` converts any value to `true` or `false`.
+
+<TryIt lang="js">
+
+```js
+console.log(Boolean(10));        // true
+console.log(Boolean(0));         // false
+console.log(Boolean("Dara"));    // true
+console.log(Boolean(""));        // false
+console.log(Boolean(null));      // false
+```
+
+</TryIt>
+
+You will also see `!!value`, which does the same thing. The first `!` flips the value to a boolean, the second flips it back.
+
+<TryIt lang="js">
+
+```js
+console.log(!!"hello");  // true
+console.log(!!0);        // false
+```
+
+</TryIt>
+
+## Truthy and falsy values
+
+When JavaScript needs a boolean (for example in an `if`), it converts the value automatically. Values that become `false` are called **falsy**. Everything else is **truthy**.
+
+There are only a few falsy values:
+
+| Falsy value | Description |
+| --- | --- |
+| `false` | The boolean false |
+| `0` and `-0` | Zero |
+| `0n` | BigInt zero |
+| `""` | Empty string |
+| `null` | No value |
+| `undefined` | Value not set |
+| `NaN` | Not a Number |
+
+Everything else is truthy, including some values that surprise beginners:
+
+| Truthy value | Why it surprises people |
+| --- | --- |
+| `"0"` | A string with a zero is not empty |
+| `"false"` | A non-empty string |
+| `" "` | A space is still a character |
+| `[]` | An empty array |
+| `{}` | An empty object |
+| `-1` | Any non-zero number |
+
+<TryIt lang="js">
+
+```js
+const tests = [
+  ["0", 0], ['""', ""], ['"0"', "0"], ['"false"', "false"],
+  ["[]", []], ["{}", {}], ["null", null], ["undefined", undefined],
+  ["NaN", NaN], ["-1", -1],
+];
+
+for (const [label, value] of tests) {
+  console.log(label, "is", value ? "truthy" : "falsy");
+}
+```
+
+</TryIt>
+
+## Using truthy and falsy
+
+This makes short checks possible. For example, check if a name was entered:
+
+<TryIt lang="js">
+
+```js
+let name = "";
+
+if (name) {
+  console.log(`Hello, ${name}`);
+} else {
+  console.log("Please enter your name.");
+}
+
+name = "Sokha";
+if (name) {
+  console.log(`Hello, ${name}`);
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Watch out for 0">
+  If 0 is a valid value (like a score of 0 or a price of 0 riel), `if (score)` treats it as false. Check explicitly instead: `if (score !== undefined)`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which of these values is falsy?"}
+  options={['\"0\"', '[]', '\"\"', '\"false\"']}
+  answer={2}
+>
+  The empty string `""` is falsy. `"0"`, `"false"` and `[]` are all truthy.
+</Quiz>
+
+<Quiz
+  question={"What does Boolean(\"Dara\") return?"}
+  options={['true', 'false', '\"Dara\"', 'undefined']}
+  answer={0}
+>
+  Any non-empty string is truthy, so `Boolean("Dara")` returns `true`.
+</Quiz>

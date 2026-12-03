@@ -1,0 +1,198 @@
+---
+title: Python Numbers
+description: Work with int, float and complex numbers, convert between them, divide, round and make random numbers.
+icon: Hash
+---
+
+Python has three numeric types:
+
+- `int`: whole numbers, like `5`, `-12` or `4100`
+- `float`: numbers with a decimal point, like `2.5` or `-0.75`
+- `complex`: numbers with an imaginary part, like `3 + 2j`
+
+<TryIt lang="python">
+
+```python
+x = 1      # int
+y = 2.8    # float
+z = 1j     # complex
+
+print(type(x))
+print(type(y))
+print(type(z))
+```
+
+</TryIt>
+
+## Int
+
+An `int` is a whole number, positive or negative, with no decimal part. It can be as large as you like.
+
+<TryIt lang="python">
+
+```python
+students = 35
+temperature = -3
+population = 17000000
+big = 123456789012345678901234567890
+
+print(students, temperature, population)
+print(big * 2)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can use underscores to make big numbers easier to read: `17_000_000` is the same as `17000000`.
+</Callout>
+
+## Float
+
+A `float` is a number with a decimal point. It can also use `e` for powers of 10.
+
+<TryIt lang="python">
+
+```python
+price = 2.50
+rate = -0.75
+distance = 35e3     # 35 x 10 to the power 3 = 35000.0
+
+print(price, rate, distance)
+print(type(distance))
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Floats are not always exact. `0.1 + 0.2` gives `0.30000000000000004`. This is normal in all programming languages. Use `round()` when you show the result.
+</Callout>
+
+## Complex
+
+Complex numbers are written with `j` for the imaginary part. You will rarely need them unless you do math or engineering.
+
+<TryIt lang="python">
+
+```python
+z = 3 + 5j
+print(z)
+print(z.real)
+print(z.imag)
+```
+
+</TryIt>
+
+## Type conversion
+
+You can convert between number types with `int()`, `float()` and `complex()`:
+
+<TryIt lang="python">
+
+```python
+x = 1
+y = 2.8
+
+a = float(x)   # 1.0
+b = int(y)     # 2  (the decimal part is cut off)
+c = complex(x) # (1+0j)
+
+print(a, b, c)
+```
+
+</TryIt>
+
+<Callout type="info">
+  `int()` does not round, it just removes the decimal part. `int(2.8)` is `2`. You can't convert a complex number into another number type.
+</Callout>
+
+Learn more on the [Python Casting](/en/docs/python/casting) page.
+
+## Division, integer division and modulo
+
+Python has three operators for dividing:
+
+| Operator | Name | Example | Result |
+|---|---|---|---|
+| `/` | Division | `7 / 2` | `3.5` |
+| `//` | Integer (floor) division | `7 // 2` | `3` |
+| `%` | Modulo (remainder) | `7 % 2` | `1` |
+
+<TryIt lang="python">
+
+```python
+mangoes = 17
+people = 5
+
+print(mangoes / people)    # 3.4
+print(mangoes // people)   # 3 each
+print(mangoes % people)    # 2 left over
+```
+
+</TryIt>
+
+Modulo is useful to check if a number is even:
+
+<TryIt lang="python">
+
+```python
+for n in [4, 7, 10]:
+    print(n, "is even:", n % 2 == 0)
+```
+
+</TryIt>
+
+<Callout type="info">
+  The `/` operator always returns a float, even when the result is whole: `10 / 2` is `5.0`.
+</Callout>
+
+## Rounding
+
+Use `round()` to round a number. The second argument is how many decimal places to keep.
+
+<TryIt lang="python">
+
+```python
+price = 3.14159
+print(round(price))      # 3
+print(round(price, 2))   # 3.14
+print(round(2.675, 1))   # 2.7
+print(abs(-5))           # 5 (absolute value)
+```
+
+</TryIt>
+
+For rounding up or down, see the [Python Math](/en/docs/python/math) page (`math.ceil()` and `math.floor()`).
+
+## Random numbers
+
+Python has no `random()` function built in, but it has a module called `random`:
+
+<TryIt lang="python">
+
+```python
+import random
+
+print(random.randint(1, 6))   # like rolling a dice
+```
+
+</TryIt>
+
+Learn more on the [Random Module](/en/docs/python/random-module) page.
+
+## Exercise
+
+<Quiz
+  question={"What is the result of 17 // 5?"}
+  options={['3.4', '2', '3', '4']}
+  answer={2}
+>
+  `//` is integer division. It returns the whole part of the result: `3`.
+</Quiz>
+
+<Quiz
+  question={"What does int(9.9) return?"}
+  options={['9', '10', '9.9', 'An error']}
+  answer={0}
+>
+  `int()` cuts off the decimal part. It does not round, so the result is `9`.
+</Quiz>

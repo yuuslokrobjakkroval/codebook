@@ -1,0 +1,66 @@
+---
+title: Install and configure Git
+description: Set up Git on your computer.
+icon: Settings
+---
+
+## Check the installation
+
+Check whether Git is installed:
+
+```bash
+git --version
+```
+
+If the command is not found, download Git from [git-scm.com](https://git-scm.com/downloads).
+
+## Set your identity
+
+Set your author name and email (usually once per computer):
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+## View configuration
+
+```bash
+git config --list
+git config user.name
+git config user.email
+```
+
+## Default branch name
+
+Set the default initial branch name:
+
+```bash
+git config --global init.defaultBranch main
+```
+
+## Default editor
+
+Set a default editor (example: VS Code):
+
+```bash
+git config --global core.editor "code --wait"
+```
+
+## Exercise
+
+<Quiz
+  question={"Which command sets your author name for every repository on this computer?"}
+  options={['git config --global user.name "Your Name"', 'git config user.name', 'git config --list', 'git init --name "Your Name"']}
+  answer={0}
+>
+  The `--global` option saves the setting for your user account, so it applies to every repository on this computer.
+</Quiz>
+
+<Quiz
+  question={"Which command makes new repositories start with a branch named main?"}
+  options={['git branch -m main', 'git config --global core.editor main', 'git switch -c main', 'git config --global init.defaultBranch main']}
+  answer={3}
+>
+  `git config --global init.defaultBranch main` sets the name of the first branch that `git init` creates.
+</Quiz>

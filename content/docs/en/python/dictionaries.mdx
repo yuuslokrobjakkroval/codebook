@@ -1,0 +1,222 @@
+---
+title: Python Dictionaries
+description: Store data as key-value pairs in dictionaries, and access, change, loop and copy them.
+icon: Braces
+---
+
+A dictionary stores data as **key: value** pairs. Instead of finding an item by its position, you find it by its key, like looking up a word in a dictionary. Dictionaries are written with curly brackets. They are ordered (since Python 3.7), changeable, and keys must be unique.
+
+<TryIt lang="python">
+
+```python
+student = {
+    "name": "Dara",
+    "age": 20,
+    "city": "Phnom Penh"
+}
+print(student)
+print(len(student))   # 3 pairs
+print(type(student))
+```
+
+</TryIt>
+
+You can also create a dictionary with the `dict()` function:
+
+<TryIt lang="python">
+
+```python
+student = dict(name="Sokha", age=19)
+print(student)
+```
+
+</TryIt>
+
+## Access items
+
+Use the key in square brackets, or the `get()` method.
+
+<TryIt lang="python">
+
+```python
+student = {"name": "Dara", "age": 20}
+
+print(student["name"])            # Dara
+print(student.get("age"))         # 20
+print(student.get("email"))       # None
+print(student.get("email", "-"))  # - (a default value)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `student["email"]` raises a `KeyError` if the key does not exist. `get()` returns `None` (or your default) instead.
+</Callout>
+
+Check if a key exists with `in`:
+
+<TryIt lang="python">
+
+```python
+student = {"name": "Dara", "age": 20}
+if "name" in student:
+    print("Name found:", student["name"])
+```
+
+</TryIt>
+
+## Change and add items
+
+Assigning to a key changes its value if the key exists, or adds a new pair if it does not. `update()` does the same for several pairs.
+
+<TryIt lang="python">
+
+```python
+menu = {"coffee": 5000, "tea": 3000}
+
+menu["coffee"] = 5500      # change
+menu["juice"] = 6000       # add
+menu.update({"tea": 3500, "water": 1000})
+print(menu)
+```
+
+</TryIt>
+
+## Remove items
+
+<TryIt lang="python">
+
+```python
+menu = {"coffee": 5000, "tea": 3000, "juice": 6000, "water": 1000}
+
+menu.pop("tea")       # remove by key, returns the value
+menu.popitem()        # remove the last inserted pair
+del menu["coffee"]    # delete by key
+print(menu)
+
+menu.clear()
+print(menu)           # an empty dictionary
+```
+
+</TryIt>
+
+## Loop through a dictionary
+
+Looping over a dictionary gives you the keys. Use `values()` for the values and `items()` for both.
+
+<TryIt lang="python">
+
+```python
+prices = {"coffee": 5000, "tea": 3000, "juice": 6000}
+
+for key in prices:
+    print(key)
+
+for value in prices.values():
+    print(value)
+
+for item, price in prices.items():
+    print(f"{item}: {price} riel")
+```
+
+</TryIt>
+
+## Copy a dictionary
+
+Like lists, `dict2 = dict1` does not make a copy: both names point to the same dictionary. Use `copy()` or `dict()`.
+
+<TryIt lang="python">
+
+```python
+a = {"name": "Vanna"}
+b = a.copy()
+b["name"] = "Bopha"
+print(a)   # still Vanna
+print(b)
+```
+
+</TryIt>
+
+## Nested dictionaries
+
+A dictionary can hold other dictionaries.
+
+<TryIt lang="python">
+
+```python
+students = {
+    "s1": {"name": "Dara", "score": 85},
+    "s2": {"name": "Sokha", "score": 92},
+}
+
+print(students["s2"]["name"])   # Sokha
+
+for sid, info in students.items():
+    print(sid, info["name"], info["score"])
+```
+
+</TryIt>
+
+## Dictionary comprehension
+
+Build a dictionary in one line with `key: value for item in iterable`, inside curly brackets.
+
+<TryIt lang="python">
+
+```python
+usd_prices = {"coffee": 1.25, "tea": 0.75}
+riel_prices = {k: v * 4000 for k, v in usd_prices.items()}
+print(riel_prices)
+
+squares = {n: n * n for n in range(1, 6)}
+print(squares)
+```
+
+</TryIt>
+
+## Dictionary methods
+
+| Method | Description |
+|---|---|
+| `clear()` | Removes all items |
+| `copy()` | Returns a copy of the dictionary |
+| `fromkeys(keys, value)` | Returns a new dictionary with the given keys, all set to `value` |
+| `get(key, default)` | Returns the value of `key`, or `default` if missing |
+| `items()` | Returns all key-value pairs |
+| `keys()` | Returns all keys |
+| `pop(key)` | Removes `key` and returns its value |
+| `popitem()` | Removes and returns the last inserted pair |
+| `setdefault(key, value)` | Returns the value of `key`; if missing, adds it with `value` |
+| `update(other)` | Adds or changes pairs from another dictionary |
+| `values()` | Returns all values |
+
+<TryIt lang="python">
+
+```python
+stock = dict.fromkeys(["mango", "banana"], 0)
+print(stock)
+
+stock.setdefault("durian", 5)
+print(stock)
+print(list(stock.keys()))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Given d = {\"a\": 1}, what does d.get(\"b\") return?"}
+  options={['0', 'None', 'An error', '"b"']}
+  answer={1}
+>
+  `get()` returns `None` when the key does not exist, instead of raising an error.
+</Quiz>
+
+<Quiz
+  question={"Which method gives you both the keys and the values in a loop?"}
+  options={['keys()', 'values()', 'pairs()', 'items()']}
+  answer={3}
+>
+  `items()` returns key-value pairs: `for k, v in d.items():`.
+</Quiz>

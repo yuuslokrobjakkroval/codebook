@@ -1,0 +1,176 @@
+---
+title: HTML Div Element
+description: Use the div element as a container to group content, center it, and place boxes side by side.
+icon: Box
+---
+
+The `<div>` element is a container for other HTML elements. It has no meaning and no default style of its own, apart from being a block element. You use it to group content so you can style or position it together.
+
+## The div element
+
+A `<div>` starts on a new line and takes the full width available. Anything can go inside it: text, headings, images, lists, even other divs.
+
+<TryIt lang="html">
+
+```html
+<p>Text before the div.</p>
+
+<div style="background-color: #FFF4A3; padding: 10px;">
+  <h2>Kampot</h2>
+  <p>Kampot is famous for its pepper and its river views.</p>
+</div>
+
+<p>Text after the div.</p>
+```
+
+</TryIt>
+
+## Div as a container
+
+Divs are most often used to build sections of a page, like a card or a box. Give them a class so CSS can style them.
+
+<TryIt lang="html">
+
+```html
+<style>
+.card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+</style>
+
+<div class="card">
+  <h3>Dara</h3>
+  <p>Web developer in Phnom Penh.</p>
+</div>
+
+<div class="card">
+  <h3>Sokha</h3>
+  <p>Designer in Siem Reap.</p>
+</div>
+```
+
+</TryIt>
+
+## Center a div
+
+A div fills the full width by default. To center it, give it a `width` (or `max-width`) and set the left and right margins to `auto`.
+
+<TryIt lang="html">
+
+```html
+<style>
+.center {
+  width: 300px;
+  margin: auto;
+  border: 3px solid #73AD21;
+  padding: 10px;
+  text-align: center;
+}
+</style>
+
+<div class="center">
+  <p>This box is centered on the page.</p>
+</div>
+```
+
+</TryIt>
+
+## Divs side by side
+
+Because divs are block elements, they stack on top of each other. There are several ways to place them next to each other.
+
+### Flexbox
+
+Put the divs inside a container and give the container `display: flex`. This is the most common modern way.
+
+<TryIt lang="html">
+
+```html
+<style>
+.row { display: flex; gap: 10px; }
+.row > div { background: #e0f0ff; padding: 20px; flex: 1; }
+</style>
+
+<div class="row">
+  <div>Phnom Penh</div>
+  <div>Siem Reap</div>
+  <div>Battambang</div>
+</div>
+```
+
+</TryIt>
+
+### Grid
+
+CSS grid lets you set exact columns with `grid-template-columns`.
+
+<TryIt lang="html">
+
+```html
+<style>
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 10px;
+}
+.grid > div { background: #ffe9d6; padding: 20px; }
+</style>
+
+<div class="grid">
+  <div>Small</div>
+  <div>Twice as wide</div>
+  <div>Small</div>
+</div>
+```
+
+</TryIt>
+
+### Float
+
+`float: left` was the classic way, and you will still see it in older code. You often need to clear the float afterwards.
+
+<TryIt lang="html">
+
+```html
+<style>
+.box { float: left; width: 30%; padding: 10px; margin-right: 10px; background: #e6ffe6; }
+.clear { clear: both; }
+</style>
+
+<div class="box">Box 1</div>
+<div class="box">Box 2</div>
+<div class="box">Box 3</div>
+<div class="clear"></div>
+<p>This paragraph starts below the boxes.</p>
+```
+
+</TryIt>
+
+<Callout title="Which one should I use?">
+  Use **flexbox** for a row (or column) of items, and **grid** for two-dimensional layouts with rows and columns. Use float only when you must support very old code. See [CSS Flexbox](/en/docs/css/flexbox) and [CSS Grid](/en/docs/css/grid).
+</Callout>
+
+<Callout type="warn">
+  Don't use `<div>` for everything. If a section has a clear meaning, use a semantic element like `<header>`, `<nav>`, `<article>` or `<footer>`. See [HTML Semantics](/en/docs/html/semantics).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How can you center a div that has a fixed width?"}
+  options={['text-align: center on the div', 'margin: auto', 'float: center', 'align="middle"']}
+  answer={1}
+>
+  With a set width, `margin: auto` splits the free space equally on the left and right.
+</Quiz>
+
+<Quiz
+  question={"Which CSS rule on a container puts its child divs side by side?"}
+  options={['display: block', 'display: none', 'position: static', 'display: flex']}
+  answer={3}
+>
+  `display: flex` turns the container into a flex container and lays its children out in a row.
+</Quiz>

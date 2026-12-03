@@ -1,0 +1,175 @@
+---
+title: CSS Counters
+description: Number headings, sections and list items automatically with CSS counters.
+icon: ListOrdered
+---
+
+**CSS counters** are like variables that CSS increases for you. Use them to number headings, sections or steps automatically, without typing the numbers in the HTML.
+
+## How counters work
+
+You use three things:
+
+| Property / function | Description |
+|---|---|
+| `counter-reset` | Creates (or resets) a counter |
+| `counter-increment` | Adds 1 (or another number) to a counter |
+| `counter()` | Shows the counter's current value, inside `content` |
+| `counters()` | Shows all levels of a nested counter, joined by a string |
+
+The value is shown with the `content` property on a `::before` or `::after` [pseudo-element](/en/docs/css/pseudo-elements).
+
+## A simple counter
+
+Number every `<h2>` on a page:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    counter-reset: section;
+  }
+  h2::before {
+    counter-increment: section;
+    content: "Section " counter(section) ": ";
+    color: #04aa6d;
+  }
+</style>
+
+<h2>Phnom Penh</h2>
+<h2>Siem Reap</h2>
+<h2>Battambang</h2>
+```
+
+</TryIt>
+
+1. `counter-reset: section` on `body` creates a counter called `section`, starting at 0.
+2. Each `h2::before` adds 1 to it.
+3. `counter(section)` prints the current number.
+
+## Counter styles
+
+`counter()` takes an optional second value: the list style.
+
+<TryIt lang="html">
+
+```html
+<style>
+  ol.custom {
+    list-style: none;
+    counter-reset: step;
+  }
+  ol.custom li::before {
+    counter-increment: step;
+    content: counter(step, upper-roman) ". ";
+    font-weight: bold;
+  }
+</style>
+
+<ol class="custom">
+  <li>Buy rice</li>
+  <li>Wash the rice</li>
+  <li>Cook for 20 minutes</li>
+</ol>
+```
+
+</TryIt>
+
+You can use `decimal`, `decimal-leading-zero`, `lower-alpha`, `upper-alpha`, `lower-roman`, `upper-roman` and more.
+
+## Two counters: chapters and sections
+
+Reset a second counter inside the first one, to get numbers like 1.1, 1.2, 2.1:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { counter-reset: chapter; }
+  h1 { counter-reset: section; font-size: 20px; }
+  h1::before {
+    counter-increment: chapter;
+    content: "Chapter " counter(chapter) ". ";
+  }
+  h2 { font-size: 16px; }
+  h2::before {
+    counter-increment: section;
+    content: counter(chapter) "." counter(section) " ";
+  }
+</style>
+
+<h1>HTML</h1>
+<h2>Elements</h2>
+<h2>Attributes</h2>
+<h1>CSS</h1>
+<h2>Selectors</h2>
+<h2>Colors</h2>
+```
+
+</TryIt>
+
+Every `h1` resets `section` to 0, so the section numbers start again in each chapter.
+
+## Nested counters with counters()
+
+For lists inside lists, use **one** counter and `counters()`. Every nested `<ol>` creates a new instance of the counter, and `counters()` joins all levels with the string you choose:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ol {
+    counter-reset: item;
+    list-style-type: none;
+  }
+  li::before {
+    counter-increment: item;
+    content: counters(item, ".") " ";
+    color: #04aa6d;
+  }
+</style>
+
+<ol>
+  <li>Getting started
+    <ol>
+      <li>Install an editor</li>
+      <li>Create a file
+        <ol>
+          <li>Name it index.html</li>
+          <li>Save it</li>
+        </ol>
+      </li>
+    </ol>
+  </li>
+  <li>Writing HTML</li>
+</ol>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A counter only increases on elements that are shown. Elements with `display: none` do not increment counters.
+</Callout>
+
+<Callout>
+  `counter-increment` can take a step size: `counter-increment: item 5;` adds 5 each time. `counter-reset: item 10;` starts the counter at 10.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property creates a counter and sets it to 0?"}
+  options={['counter-increment', 'counter-reset', 'counter-start', 'content']}
+  answer={1}
+>
+  `counter-reset` creates or resets a counter. `counter-increment` adds to it.
+</Quiz>
+
+<Quiz
+  question={"Which function prints all levels of a nested counter, like 1.2.1?"}
+  options={['counter()', 'calc()', 'counters()', 'attr()']}
+  answer={2}
+>
+  `counters(item, ".")` joins the values of all nested instances of the counter with the given string.
+</Quiz>

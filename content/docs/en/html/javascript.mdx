@@ -1,0 +1,158 @@
+---
+title: HTML JavaScript
+description: Add JavaScript to a page with the script element to make it interactive.
+icon: Braces
+---
+
+JavaScript makes HTML pages interactive. It can change text, styles and attributes, react to clicks, and check form input. You add JavaScript to a page with the `<script>` element.
+
+## The script element
+
+Code between `<script>` and `</script>` runs when the browser reaches it. A common first task is to find an element and change its content.
+
+<TryIt lang="html">
+
+```html
+<h2 id="demo">Hello!</h2>
+
+<script>
+document.getElementById("demo").innerHTML = "Hello from JavaScript!";
+</script>
+```
+
+</TryIt>
+
+<Callout>
+  The script above comes after the `<h2>`. If the script ran before the element existed, it could not find it. That is why scripts are often placed at the end of the `<body>`.
+</Callout>
+
+## Changing content
+
+JavaScript can change the content of an element when something happens, like a click.
+
+<TryIt lang="html">
+
+```html
+<p id="date">Click the button to show the date and time.</p>
+<button type="button" onclick="showDate()">Show date</button>
+
+<script>
+function showDate() {
+  document.getElementById("date").innerHTML = Date();
+}
+</script>
+```
+
+</TryIt>
+
+## Changing styles
+
+You can change any CSS property through the `style` object.
+
+<TryIt lang="html">
+
+```html
+<p id="text">Phnom Penh is the capital of Cambodia.</p>
+<button type="button" onclick="makeBig()">Make it big and red</button>
+
+<script>
+function makeBig() {
+  const p = document.getElementById("text");
+  p.style.fontSize = "25px";
+  p.style.color = "red";
+  p.style.backgroundColor = "yellow";
+}
+</script>
+```
+
+</TryIt>
+
+## Changing attributes
+
+JavaScript can also change attributes, like the `src` of an image or the `href` of a link.
+
+<TryIt lang="html">
+
+```html
+<p><a id="link" href="https://www.w3.org/" target="_blank">W3C</a></p>
+<button type="button" onclick="changeLink()">Change the link</button>
+
+<script>
+function changeLink() {
+  const a = document.getElementById("link");
+  a.href = "https://example.com/";
+  a.innerHTML = "Example.com";
+  a.title = "The href attribute was changed by JavaScript";
+}
+</script>
+```
+
+</TryIt>
+
+## Hiding and showing elements
+
+Set `style.display` to `"none"` to hide an element, and to `"block"` to show it again.
+
+<TryIt lang="html">
+
+```html
+<p id="secret" style="display:none;">The answer is: Angkor Wat was built in the 12th century.</p>
+<button type="button" onclick="document.getElementById('secret').style.display = 'block'">Show answer</button>
+<button type="button" onclick="document.getElementById('secret').style.display = 'none'">Hide answer</button>
+```
+
+</TryIt>
+
+## External scripts
+
+For bigger projects, put your JavaScript in a separate `.js` file and link it with the `src` attribute. The same file can then be used on many pages.
+
+```html
+<script src="scripts/main.js"></script>
+```
+
+<Callout title="Tip">
+  Add the `defer` attribute to load an external script without blocking the page: `<script src="main.js" defer></script>`. The script runs after the HTML has been read.
+</Callout>
+
+## The noscript element
+
+`<noscript>` shows content only when JavaScript is turned off or not supported in the browser.
+
+<TryIt lang="html">
+
+```html
+<script>
+document.write("JavaScript is working!");
+</script>
+<noscript>Sorry, your browser does not support JavaScript, or it is turned off.</noscript>
+```
+
+</TryIt>
+
+## Summary
+
+| Tag | Description |
+|---|---|
+| `<script>` | Holds JavaScript code, or links to an external `.js` file with `src` |
+| `<noscript>` | Content shown when JavaScript is not available |
+
+Ready to learn the language itself? Start the [JavaScript tutorial](/en/docs/javascript).
+
+## Exercise
+
+<Quiz
+  question={"Which HTML element holds JavaScript code?"}
+  options={['<js>', '<javascript>', '<code>', '<script>']}
+  answer={3}
+>
+  JavaScript goes inside `<script>`, or in an external file linked with `<script src="...">`.
+</Quiz>
+
+<Quiz
+  question={"Which JavaScript changes the text of the element with id=\"demo\"?"}
+  options={['document.getElementById("demo").innerHTML = "Hi"', 'document.getElement("#demo").text = "Hi"', 'demo.change("Hi")', 'getId("demo").html("Hi")']}
+  answer={0}
+>
+  `document.getElementById()` finds the element, and `innerHTML` sets its content.
+</Quiz>

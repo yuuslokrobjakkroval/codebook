@@ -1,0 +1,174 @@
+---
+title: រូបភាព និងមេឌៀ
+description: បន្ថែមរូបភាព សំឡេង និងវីដេអូទៅក្នុងទំព័ររបស់អ្នក ជាមួយការពិពណ៌នាដែលអ្នកគ្រប់គ្នាអាចប្រើបាន។
+icon: Image
+---
+
+## រូបភាព
+
+element `<img>` បង្ហាញរូបភាពមួយ។ វាជា void element ដូច្នេះវាគ្មាន tag បិទទេ។
+
+<TryIt lang="html">
+
+```html
+<img src="images/angkor.jpg" alt="Angkor Wat temple at sunrise">
+```
+
+</TryIt>
+
+- `src` គឺជាផ្លូវទៅកាន់ឯកសាររូបភាព (relative ឬ absolute ដូចគ្នានឹង link)។
+- `alt` គឺជាការពិពណ៌នាជាអក្សរអំពីរូបភាព។
+
+### ហេតុអ្វី `alt` សំខាន់
+
+- កម្មវិធីអានអេក្រង់ (screen reader) អានអត្ថបទ `alt` ឮៗ ឱ្យអ្នកដែលមើលរូបភាពមិនឃើញស្តាប់។
+- វាបង្ហាញនៅពេលរូបភាពផ្ទុកមិនបាន។
+- ម៉ាស៊ីនស្វែងរកប្រើវាដើម្បីយល់ពីរូបភាព។
+
+<TryIt lang="html">
+
+```html
+<!-- ល្អ៖ ពិពណ៌នាអំពីរូបភាព -->
+<img src="team.jpg" alt="Five team members smiling in the office">
+
+<!-- រូបភាពសម្រាប់លម្អ៖ ប្រើ alt ទទេ ដើម្បីឱ្យ screen reader រំលងវា -->
+<img src="divider.png" alt="">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  ត្រូវដាក់ attribute `alt` ជានិច្ច។ កុំចាប់ផ្តើមវាដោយ "រូបភាពនៃ" ព្រោះ screen reader បានប្រាប់រួចហើយថាវាជារូបភាព។
+</Callout>
+
+### ទទឹង និងកម្ពស់
+
+<TryIt lang="html">
+
+```html
+<img src="logo.png" alt="Company logo" width="200" height="100">
+```
+
+</TryIt>
+
+តម្លៃគិតជា pixel (មិនសរសេរឯកតា `px` ទេ)។ ការកំណត់ទាំងពីរ អនុញ្ញាតឱ្យ browser បម្រុងទុកកន្លែងមុនពេលរូបភាពផ្ទុករួច ដូច្នេះទំព័រមិនលោតទេ។
+
+<Callout type="info">
+  ដើម្បីឱ្យរូបភាពរួមតូចនៅលើអេក្រង់តូច សូមប្រើ CSS នៅពេលក្រោយ៖ `max-width: 100%; height: auto;`។
+</Callout>
+
+### រូបភាពជា link
+
+<TryIt lang="html">
+
+```html
+<a href="index.html">
+  <img src="logo.png" alt="Home">
+</a>
+```
+
+</TryIt>
+
+## Figure និង caption
+
+ប្រើ `<figure>` និង `<figcaption>` ដើម្បីភ្ជាប់ចំណងជើងរង (caption) ទៅនឹងរូបភាព (ឬគំនូសតាង គំរូកូដ ជាដើម)។
+
+<TryIt lang="html">
+
+```html
+<figure>
+  <img src="mekong.jpg" alt="Boats on the Mekong River at sunset">
+  <figcaption>The Mekong River in Phnom Penh.</figcaption>
+</figure>
+```
+
+</TryIt>
+
+## សំឡេង (audio)
+
+<TryIt lang="html">
+
+```html
+<audio src="music/song.mp3" controls></audio>
+```
+
+</TryIt>
+
+attribute `controls` បង្ហាញប៊ូតុងចាក់ ផ្អាក និងកម្រិតសំឡេង។ បើគ្មានវាទេ កម្មវិធីចាក់នឹងមើលមិនឃើញ។
+
+## វីដេអូ (video)
+
+<TryIt lang="html">
+
+```html
+<video src="videos/intro.mp4" controls width="640" poster="videos/intro-poster.jpg">
+  Your browser does not support the video tag.
+</video>
+```
+
+</TryIt>
+
+| Attribute  | តួនាទី                                          |
+| ---------- | ----------------------------------------------- |
+| `controls` | បង្ហាញប៊ូតុងរបស់កម្មវិធីចាក់។                       |
+| `poster`   | រូបភាពដែលបង្ហាញមុនពេលវីដេអូចាក់។                    |
+| `autoplay` | ចាប់ផ្តើមចាក់ដោយស្វ័យប្រវត្តិ (ត្រូវការ `muted`)។        |
+| `muted`    | ចាប់ផ្តើមដោយគ្មានសំឡេង។                             |
+| `loop`     | ចាក់ឡើងវិញនៅពេលចប់។                               |
+
+អត្ថបទនៅក្នុង `<video>` បង្ហាញតែនៅក្នុង browser ចាស់ៗខ្លាំង ដែលមិនអាចចាក់វីដេអូបានប៉ុណ្ណោះ។
+
+### ទ្រង់ទ្រាយច្រើន
+
+ផ្តល់ទ្រង់ទ្រាយឯកសារច្រើនជាងមួយ។ Browser នឹងចាក់ទ្រង់ទ្រាយដំបូងដែលវាគាំទ្រ។
+
+<TryIt lang="html">
+
+```html
+<video controls width="640">
+  <source src="intro.webm" type="video/webm">
+  <source src="intro.mp4" type="video/mp4">
+</video>
+```
+
+</TryIt>
+
+## បង្កប់វីដេអូ YouTube
+
+នៅលើ YouTube ចុច **Share → Embed** ហើយចម្លងកូដ។ វាប្រើ `<iframe>`៖
+
+<TryIt lang="html">
+
+```html
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="YouTube video player"
+  allowfullscreen>
+</iframe>
+```
+
+</TryIt>
+
+<Callout title="គន្លឹះ">
+  រក្សាឯកសារមេឌៀឱ្យមានទំហំតូច។ បង្ហាប់រូបភាព (ឧទាហរណ៍ ដោយប្រើឧបករណ៍អនឡាញ) ហើយគួរប្រើទ្រង់ទ្រាយទំនើបដូចជា `.webp` សម្រាប់រូបភាព និង `.mp4` សម្រាប់វីដេអូ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើរូបភាពសម្រាប់តែតុបតែង គួរមាន alt បែបណា?"}
+  options={['ឈ្មោះឯកសាររូបភាព', 'អត្ថបទចាប់ផ្តើមដោយ "image of"', 'តម្លៃទទេ៖ alt=""', 'គ្មាន attribute alt ទាល់តែសោះ']}
+  answer={2}
+>
+  `alt=""` ទទេប្រាប់កម្មវិធីអានអេក្រង់ឱ្យរំលងរូបភាពនោះ។ ត្រូវដាក់ attribute `alt` ជានិច្ច ទោះបីវាទទេក៏ដោយ។
+</Quiz>
+
+<Quiz
+  question={"តើ attribute មួយណាបង្ហាញប៊ូតុង play, pause និងសំឡេង នៅលើ <audio> និង <video>?"}
+  options={['controls', 'autoplay', 'poster', 'loop']}
+  answer={0}
+>
+  បើគ្មាន `controls` ទេ កម្មវិធីចាក់នឹងមើលមិនឃើញ។ `poster` គឺជារូបភាពដែលបង្ហាញមុនពេលវីដេអូចាក់។
+</Quiz>

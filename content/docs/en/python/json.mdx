@@ -1,0 +1,181 @@
+---
+title: JSON
+description: Convert between Python and JSON with json.loads and json.dumps, and read and write JSON files.
+icon: Braces
+---
+
+**JSON** (JavaScript Object Notation) is a text format for storing and sending data. Websites, APIs and config files use it everywhere. Python's built-in `json` module converts JSON text to Python data and back.
+
+JSON looks a lot like a Python dictionary:
+
+```json
+{
+  "name": "Dara",
+  "age": 17,
+  "city": "Phnom Penh",
+  "subjects": ["Math", "Khmer", "English"],
+  "graduated": false
+}
+```
+
+## Parse JSON: json.loads()
+
+`json.loads()` (load **s**tring) turns a JSON string into a Python object, usually a dictionary.
+
+<TryIt lang="python">
+
+```python
+import json
+
+text = '{"name": "Dara", "age": 17, "city": "Phnom Penh"}'
+
+student = json.loads(text)
+print(student["name"])   # Dara
+print(student["age"])    # 17
+print(type(student))     # <class 'dict'>
+```
+
+</TryIt>
+
+## Convert to JSON: json.dumps()
+
+`json.dumps()` (dump **s**tring) turns a Python object into a JSON string.
+
+<TryIt lang="python">
+
+```python
+import json
+
+product = {"name": "Iced coffee", "price": 5000, "in_stock": True, "size": None}
+
+text = json.dumps(product)
+print(text)
+print(type(text))   # <class 'str'>
+```
+
+</TryIt>
+
+Notice how `True` became `true` and `None` became `null`.
+
+## Format the output
+
+Use `indent` to make the JSON easier to read, and `sort_keys=True` to sort the keys alphabetically.
+
+<TryIt lang="python">
+
+```python
+import json
+
+student = {
+    "name": "Sokha",
+    "city": "Siem Reap",
+    "scores": [88, 92, 79],
+    "active": True,
+}
+
+print(json.dumps(student, indent=2))
+print(json.dumps(student, indent=4, sort_keys=True))
+```
+
+</TryIt>
+
+<Callout title="Khmer text">
+  By default, `json.dumps()` writes non-English letters as codes like `ភ`. Add `ensure_ascii=False` to keep Khmer text readable.
+</Callout>
+
+<TryIt lang="python">
+
+```python
+import json
+
+city = {"en": "Phnom Penh", "km": "ភ្នំពេញ"}
+print(json.dumps(city))
+print(json.dumps(city, ensure_ascii=False))
+```
+
+</TryIt>
+
+## Python and JSON types
+
+| Python | JSON |
+|---|---|
+| `dict` | object |
+| `list`, `tuple` | array |
+| `str` | string |
+| `int`, `float` | number |
+| `True` | `true` |
+| `False` | `false` |
+| `None` | `null` |
+
+<TryIt lang="python">
+
+```python
+import json
+
+print(json.dumps(["Kep", "Kampot"]))   # ["Kep", "Kampot"]
+print(json.dumps(("a", "b")))          # tuple becomes an array
+print(json.dumps(4100))                # 4100
+print(json.dumps(False))               # false
+print(json.dumps(None))                # null
+```
+
+</TryIt>
+
+<Callout type="warn">
+  JSON strings must use **double quotes**. `'{"name": "Dara"}'` is valid JSON, but `"{'name': 'Dara'}"` is not, and `json.loads()` will raise an error.
+</Callout>
+
+## Read and write JSON files
+
+Use `json.dump()` and `json.load()` (no **s**) to work with files directly.
+
+<TryIt lang="python">
+
+```python
+import json
+
+menu = [
+    {"item": "Kuy teav", "price": 8000},
+    {"item": "Bai sach chrouk", "price": 7000},
+]
+
+# write to a file
+with open("menu.json", "w", encoding="utf-8") as f:
+    json.dump(menu, f, indent=2)
+
+# read it back
+with open("menu.json", encoding="utf-8") as f:
+    data = json.load(f)
+
+for dish in data:
+    print(dish["item"], dish["price"])
+```
+
+</TryIt>
+
+| Function | Converts | Works with |
+|---|---|---|
+| `json.loads()` | JSON to Python | A string |
+| `json.dumps()` | Python to JSON | A string |
+| `json.load()` | JSON to Python | A file |
+| `json.dump()` | Python to JSON | A file |
+
+Learn more about `open()` and `with` in [File Handling](/en/docs/python/file-handling).
+
+## Exercise
+
+<Quiz
+  question={"Which function turns a JSON string into a Python dictionary?"}
+  options={['json.dumps()', 'json.loads()', 'json.dump()', 'json.parse()']}
+  answer={1}
+>
+  `json.loads()` loads from a **s**tring. `json.dumps()` goes the other way.
+</Quiz>
+
+<Quiz
+  question={"What does Python's None become in JSON?"}
+  options={['None', 'undefined', '0', 'null']}
+  answer={3}
+>
+  `None` becomes `null`, `True` becomes `true` and `False` becomes `false`.
+</Quiz>

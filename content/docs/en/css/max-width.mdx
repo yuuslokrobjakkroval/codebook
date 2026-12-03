@@ -1,0 +1,151 @@
+---
+title: CSS Max-width
+description: Use max-width so boxes shrink on small screens, and center them with margin auto.
+icon: Ruler
+---
+
+A block element normally fills the full width of its parent. Often you want a box that is **not too wide** on a big screen, but still **shrinks** on a phone. The `max-width` property does exactly that.
+
+## The problem with width
+
+If you set a fixed `width`, the box keeps that width even when the screen is smaller. The browser then adds a horizontal scroll bar:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .fixed {
+    width: 600px;
+    background-color: lightcoral;
+    padding: 10px;
+  }
+</style>
+
+<div class="fixed">I am always 600px wide. Make the window narrow and I will not fit.</div>
+```
+
+</TryIt>
+
+## Using max-width
+
+`max-width` sets the **largest** width the box can have. On a wide screen it stops growing at that size. On a narrow screen it simply becomes smaller:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .flexible {
+    max-width: 600px;
+    background-color: lightgreen;
+    padding: 10px;
+  }
+</style>
+
+<div class="flexible">I am at most 600px wide, but I shrink on small screens.</div>
+```
+
+</TryIt>
+
+<Callout>
+  Resize the result window to see the difference. `max-width` is a simple first step toward [responsive design](/en/docs/css/responsive).
+</Callout>
+
+## width vs max-width
+
+| Property | Wide screen | Narrow screen |
+|---|---|---|
+| `width: 600px` | 600px | Still 600px: overflows and needs scrolling |
+| `max-width: 600px` | 600px | Shrinks to fit the screen |
+
+If you set both, `max-width` wins when it is smaller than `width`.
+
+## Centering with margin auto
+
+To center a block element horizontally:
+
+1. Give it a `width` or `max-width`.
+2. Set the left and right margins to `auto`.
+
+The browser then splits the leftover space equally between both sides:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 16px;
+    border: 3px solid seagreen;
+  }
+</style>
+
+<div class="center">
+  <h3>Welcome to Siem Reap</h3>
+  <p>This box is centered and never wider than 400px.</p>
+</div>
+```
+
+</TryIt>
+
+`margin: 0 auto` means: 0 on the top and bottom, `auto` on the left and right.
+
+<Callout type="warn">
+  `margin: auto` does not center anything if the element has no width limit. A block with full width has no leftover space to split.
+</Callout>
+
+## Example: a readable page container
+
+Long lines of text are hard to read. Many websites wrap the content in a container with `max-width` and `margin: auto`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { background-color: #eee; margin: 0; }
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 20px;
+  }
+</style>
+
+<div class="container">
+  <h2>Battambang Travel Guide</h2>
+  <p>Battambang is a calm city on the Sangker River. It is famous for its colonial buildings, the bamboo train and the countryside around it. Visitors enjoy riding bicycles through the villages and trying local food.</p>
+</div>
+```
+
+</TryIt>
+
+## max-width for images
+
+`max-width: 100%` stops an image from becoming wider than its container:
+
+```css
+img {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+There are also `min-width`, `max-height` and `min-height`. See [CSS Height and Width](/en/docs/css/height-width).
+
+## Exercise
+
+<Quiz
+  question={"What happens to a box with max-width: 500px on a screen that is 300px wide?"}
+  options={['It stays 500px wide', 'It shrinks to fit the screen', 'It disappears', 'It becomes 0px wide']}
+  answer={1}
+>
+  `max-width` is only an upper limit, so the box can get smaller than 500px when the screen is small.
+</Quiz>
+
+<Quiz
+  question={"Which CSS centers a block element that has max-width: 400px?"}
+  options={['text-align: center', 'align: center', 'margin: 0 auto', 'float: center']}
+  answer={2}
+>
+  `margin: 0 auto` splits the leftover space equally on the left and right, so the box is centered.
+</Quiz>

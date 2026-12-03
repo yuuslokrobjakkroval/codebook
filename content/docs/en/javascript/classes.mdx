@@ -1,0 +1,232 @@
+---
+title: Classes
+description: Create objects from a template with class, constructor, methods, getters, setters, static and private members, and inheritance.
+icon: Box
+---
+
+A **class** is a template for creating objects. If you need many objects with the same shape and behavior (many students, many products, many bank accounts), you write a class once and create as many objects from it as you need.
+
+## Class syntax and constructor
+
+Use the `class` keyword. The special `constructor` method runs when you create an object with `new`. Inside it, `this` is the new object.
+
+<TryIt lang="js">
+
+```js
+class Student {
+  constructor(name, grade) {
+    this.name = name;
+    this.grade = grade;
+  }
+}
+
+const s1 = new Student("Dara", 10);
+const s2 = new Student("Sokha", 11);
+
+console.log(s1.name, s1.grade);  // Dara 10
+console.log(s2.name, s2.grade);  // Sokha 11
+console.log(typeof Student);     // function
+```
+
+</TryIt>
+
+<Callout type="warn">
+  You must use `new` to create an object from a class. Calling `Student("Dara")` without `new` throws a `TypeError`.
+</Callout>
+
+## Methods
+
+Methods are functions written inside the class body. Every object created from the class can use them.
+
+<TryIt lang="js">
+
+```js
+class Product {
+  constructor(name, price) {
+    this.name = name;
+    this.price = price;
+  }
+
+  priceInRiel() {
+    return this.price * 4100;
+  }
+
+  describe() {
+    return `${this.name}: $${this.price} (${this.priceInRiel()} riel)`;
+  }
+}
+
+const noodles = new Product("Kuy teav", 2);
+console.log(noodles.describe());  // Kuy teav: $2 (8200 riel)
+```
+
+</TryIt>
+
+## Getters and setters
+
+A **getter** (`get`) runs when you read a property. A **setter** (`set`) runs when you assign to it. They look like normal properties from outside, but can compute values or check input.
+
+<TryIt lang="js">
+
+```js
+class Person {
+  constructor(first, last) {
+    this.first = first;
+    this.last = last;
+  }
+
+  get fullName() {
+    return `${this.first} ${this.last}`;
+  }
+
+  set fullName(value) {
+    const [first, last] = value.split(" ");
+    this.first = first;
+    this.last = last;
+  }
+}
+
+const p = new Person("Vanna", "Sok");
+console.log(p.fullName);    // Vanna Sok (no parentheses)
+
+p.fullName = "Bopha Chea";
+console.log(p.first);       // Bopha
+console.log(p.last);        // Chea
+```
+
+</TryIt>
+
+## Static members
+
+A `static` method or property belongs to the **class itself**, not to the objects. You call it on the class name. Static members are good for helpers and shared constants.
+
+<TryIt lang="js">
+
+```js
+class Currency {
+  static RATE = 4100;
+
+  static toRiel(dollars) {
+    return dollars * Currency.RATE;
+  }
+}
+
+console.log(Currency.RATE);       // 4100
+console.log(Currency.toRiel(5));  // 20500
+```
+
+</TryIt>
+
+## Private fields
+
+Fields that start with `#` are **private**. They can be used only inside the class. Code outside can't read or change them, which protects your data.
+
+<TryIt lang="js">
+
+```js
+class BankAccount {
+  #balance = 0;
+
+  constructor(owner) {
+    this.owner = owner;
+  }
+
+  deposit(amount) {
+    if (amount <= 0) throw new Error("Amount must be positive");
+    this.#balance += amount;
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+}
+
+const acc = new BankAccount("Srey");
+acc.deposit(100);
+acc.deposit(50);
+console.log(acc.owner, acc.balance);  // Srey 150
+
+acc.balance = 1000000;   // no setter: ignored
+console.log(acc.balance); // 150
+// acc.#balance = 5;     // SyntaxError: private field
+```
+
+</TryIt>
+
+Methods can be private too: `#calculateFee() { ... }`.
+
+## Inheritance with extends and super
+
+A class can **extend** another class. The child class gets all the methods of the parent and can add or change methods. Use `super(...)` in the child constructor to call the parent constructor, and `super.method()` to call a parent method.
+
+<TryIt lang="js">
+
+```js
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+
+  speak() {
+    return `${this.name} makes a sound.`;
+  }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name);  // must come before using this
+    this.breed = breed;
+  }
+
+  speak() {
+    return `${super.speak()} Woof!`;
+  }
+}
+
+const dog = new Dog("Lucky", "Khmer dog");
+console.log(dog.speak());              // Lucky makes a sound. Woof!
+console.log(dog.breed);                // Khmer dog
+console.log(dog instanceof Dog);       // true
+console.log(dog instanceof Animal);    // true
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In a child constructor, call `super()` **before** you use `this`. Otherwise you get a `ReferenceError`.
+</Callout>
+
+## Class features at a glance
+
+| Feature | Syntax | Purpose |
+|---|---|---|
+| Constructor | `constructor(a, b)` | Sets up a new object |
+| Method | `name()` | Behavior shared by all objects |
+| Getter | `get name()` | Computed property for reading |
+| Setter | `set name(value)` | Runs when a property is assigned |
+| Static | `static name` | Belongs to the class, not objects |
+| Private | `#name` | Only usable inside the class |
+| Inheritance | `class B extends A` | B gets everything from A |
+| Parent call | `super()`, `super.method()` | Uses the parent's constructor or method |
+
+<Callout title="Tip">
+  Class bodies always run in [strict mode](/en/docs/javascript/strict-mode). You can also extend built-in classes, for example to make [custom errors](/en/docs/javascript/errors).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method runs automatically when you create an object with new?"}
+  options={['init', 'constructor', 'create', 'super']}
+  answer={1}
+>
+  The `constructor` method runs each time `new ClassName()` creates an object.
+</Quiz>
+
+<Quiz
+  question={"How do you make a field private in a JavaScript class?"}
+  options={['Start its name with _', 'Use the private keyword', 'Start its name with #', 'Declare it with static']}
+  answer={2}
+>
+  Fields whose names start with `#` are private and can only be used inside the class.
+</Quiz>

@@ -1,0 +1,183 @@
+---
+title: JavaScript DOM HTML
+description: Change element content, attributes like src and href, and form values with JavaScript.
+icon: FileCode
+---
+
+Once you have found an element, you can change **what it shows** (its content), **how it behaves** (its attributes), and **what the user typed** (form values). This page shows all three.
+
+## Changing content
+
+Set `textContent` for plain text or `innerHTML` for HTML. See [DOM Methods](/en/docs/javascript/dom-methods) for the difference.
+
+<TryIt lang="html">
+
+```html
+<h2 id="title">Today's special</h2>
+<div id="dish"></div>
+
+<script>
+  document.getElementById("title").textContent = "Today's special: Nom banh chok";
+  document.getElementById("dish").innerHTML = "<p>Price: <b>$2.50</b></p>";
+</script>
+```
+
+</TryIt>
+
+## Changing attributes
+
+Many attributes are also **properties** of the element. You can set them directly.
+
+<TryIt lang="html">
+
+```html
+<img id="photo" src="https://picsum.photos/id/1018/200/120" alt="Mountains" width="200">
+<br>
+<a id="link" href="https://example.com">A link</a>
+<br>
+<button onclick="update()">Change image and link</button>
+
+<script>
+  function update() {
+    const img = document.getElementById("photo");
+    img.src = "https://picsum.photos/id/1015/200/120";
+    img.alt = "A river";
+
+    const link = document.getElementById("link");
+    link.href = "https://developer.mozilla.org";
+    link.textContent = "Go to MDN";
+  }
+</script>
+```
+
+</TryIt>
+
+## setAttribute and getAttribute
+
+For any attribute, including custom ones like `data-*`, use these methods:
+
+| Method | Description |
+|---|---|
+| `element.getAttribute(name)` | Returns the attribute value, or `null` |
+| `element.setAttribute(name, value)` | Sets (or adds) an attribute |
+| `element.hasAttribute(name)` | `true` if the attribute exists |
+| `element.removeAttribute(name)` | Removes the attribute |
+
+<TryIt lang="html">
+
+```html
+<a id="shop" href="/products" data-category="fruit">Our products</a>
+<p id="out"></p>
+
+<script>
+  const shop = document.getElementById("shop");
+
+  shop.setAttribute("target", "_blank");
+  shop.setAttribute("data-category", "vegetables");
+
+  document.getElementById("out").textContent =
+    "href = " + shop.getAttribute("href") +
+    ", category = " + shop.getAttribute("data-category") +
+    ", has target? " + shop.hasAttribute("target");
+</script>
+```
+
+</TryIt>
+
+<Callout>
+  `link.getAttribute("href")` returns exactly what you wrote (`/products`). The property `link.href` returns the full URL (like `https://site.com/products`).
+</Callout>
+
+## Changing form values
+
+Read or set the `value` of inputs, text areas and select boxes. For checkboxes, use `checked`.
+
+<TryIt lang="html">
+
+```html
+<input id="name" value="Dara">
+<select id="city">
+  <option>Phnom Penh</option>
+  <option>Siem Reap</option>
+  <option>Kampot</option>
+</select>
+<label><input type="checkbox" id="agree"> I agree</label>
+<br><br>
+<button onclick="fill()">Fill form</button>
+<button onclick="show()">Show values</button>
+<p id="out"></p>
+
+<script>
+  function fill() {
+    document.getElementById("name").value = "Sokha";
+    document.getElementById("city").value = "Kampot";
+    document.getElementById("agree").checked = true;
+  }
+  function show() {
+    const name = document.getElementById("name").value;
+    const city = document.getElementById("city").value;
+    const agree = document.getElementById("agree").checked;
+    document.getElementById("out").textContent =
+      `${name} from ${city}, agreed: ${agree}`;
+  }
+</script>
+```
+
+</TryIt>
+
+| Property | Used on | Description |
+|---|---|---|
+| `value` | `input`, `textarea`, `select` | The current text or selected value |
+| `checked` | Checkbox, radio | `true` or `false` |
+| `disabled` | Any form control | Turns the control off |
+| `placeholder` | `input`, `textarea` | The hint text |
+
+<Callout type="warn" title="Common mistake">
+  The `value` of an input is always a **string**. Convert it with `Number(input.value)` before doing math, or `"5" + "5"` gives `"55"`.
+</Callout>
+
+## Dynamic content example
+
+A tiny price calculator that updates as you type:
+
+<TryIt lang="html">
+
+```html
+<p>
+  Kilos of mangoes:
+  <input id="kg" type="number" value="1" min="0">
+  <span>at 5,000 riel per kg</span>
+</p>
+<h3 id="total">Total: 5,000 riel</h3>
+
+<script>
+  const kg = document.getElementById("kg");
+  const total = document.getElementById("total");
+
+  kg.addEventListener("input", () => {
+    const price = Number(kg.value) * 5000;
+    total.textContent = "Total: " + price.toLocaleString() + " riel";
+    total.style.color = price > 20000 ? "crimson" : "black";
+  });
+</script>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"How do you check a checkbox with JavaScript?"}
+  options={['box.value = "on"', 'box.checked = true', 'box.setAttribute("checked")', 'box.select()']}
+  answer={1}
+>
+  Set the `checked` property to `true`. Set it to `false` to uncheck the box.
+</Quiz>
+
+<Quiz
+  question={"What type is the value of an input element?"}
+  options={['Always a number', 'Depends on the type attribute', 'A boolean', 'Always a string']}
+  answer={3}
+>
+  `input.value` is always a string, even for `type="number"`. Convert it with `Number()` before doing math.
+</Quiz>

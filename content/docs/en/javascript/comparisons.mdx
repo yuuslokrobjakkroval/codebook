@@ -1,0 +1,192 @@
+---
+title: JavaScript Comparisons
+description: Compare values with ==, ===, and friends, combine conditions with logical operators, and handle missing values safely.
+icon: ArrowRightLeft
+---
+
+**Comparison operators** compare two values and give a [boolean](/en/docs/javascript/booleans): `true` or `false`. **Logical operators** combine several conditions. Together they let your code make decisions.
+
+## Comparison operators
+
+Given `let x = 5`:
+
+| Operator | Meaning | Example | Result |
+| --- | --- | --- | --- |
+| `==` | Equal value | `x == "5"` | `true` |
+| `===` | Equal value **and** type | `x === "5"` | `false` |
+| `!=` | Not equal value | `x != 8` | `true` |
+| `!==` | Not equal value or type | `x !== "5"` | `true` |
+| `>` | Greater than | `x > 3` | `true` |
+| `<` | Less than | `x < 3` | `false` |
+| `>=` | Greater than or equal | `x >= 5` | `true` |
+| `<=` | Less than or equal | `x <= 4` | `false` |
+
+<TryIt lang="js">
+
+```js
+const age = 17;
+
+console.log(age > 18);   // false
+console.log(age >= 17);  // true
+console.log(age < 20);   // true
+console.log(age !== 18); // true
+```
+
+</TryIt>
+
+## == vs ===
+
+`==` (loose equality) converts the values to the same type before comparing. `===` (strict equality) does not convert: the type must match too.
+
+<TryIt lang="js">
+
+```js
+console.log(5 == "5");    // true  (string "5" is converted to 5)
+console.log(5 === "5");   // false (number vs string)
+
+console.log(0 == false);  // true
+console.log(0 === false); // false
+
+console.log(null == undefined);  // true
+console.log(null === undefined); // false
+```
+
+</TryIt>
+
+The same idea applies to `!=` (loose) and `!==` (strict).
+
+<Callout title="Always use === and !==">
+  Strict comparison has no hidden conversions, so it never surprises you. Use `===` and `!==` unless you have a special reason not to.
+</Callout>
+
+## Comparing different types
+
+When you compare a string with a number using `<` or `>`, JavaScript converts the string to a number. When you compare two strings, it compares them letter by letter (alphabetically).
+
+<TryIt lang="js">
+
+```js
+console.log("10" > 5);      // true  ("10" becomes 10)
+console.log("apple" < 5);   // false ("apple" becomes NaN)
+
+console.log("Dara" < "Sokha"); // true  (D comes before S)
+console.log("2" > "12");       // true! (text: "2" comes after "1")
+console.log(2 > 12);           // false
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Numbers stored as text compare alphabetically. Convert them with `Number()` first. See [Type Conversion](/en/docs/javascript/type-conversion).
+</Callout>
+
+## Logical operators
+
+- `&&` (AND): `true` only if **both** sides are true.
+- `||` (OR): `true` if **at least one** side is true.
+- `!` (NOT): flips `true` to `false` and `false` to `true`.
+
+<TryIt lang="js">
+
+```js
+const age = 20;
+const hasTicket = true;
+
+console.log(age >= 18 && hasTicket);  // true (both true)
+console.log(age < 12 || hasTicket);   // true (one is true)
+console.log(!hasTicket);              // false
+```
+
+</TryIt>
+
+A practical example: a discount for students or seniors.
+
+<TryIt lang="js">
+
+```js
+const age = 67;
+const isStudent = false;
+
+if (isStudent || age >= 60) {
+  console.log("You get 50% off!");
+} else {
+  console.log("Full price.");
+}
+```
+
+</TryIt>
+
+### Default values with ||
+
+`||` returns the first truthy value. People use it to give a default value.
+
+<TryIt lang="js">
+
+```js
+const input = "";
+const name = input || "Guest";
+console.log(name);  // Guest
+```
+
+</TryIt>
+
+## Nullish coalescing ??
+
+`??` returns the right side only if the left side is `null` or `undefined`. Unlike `||`, it keeps values like `0` and `""`.
+
+<TryIt lang="js">
+
+```js
+const score = 0;
+
+console.log(score || 100);  // 100 (0 is falsy, so it's replaced)
+console.log(score ?? 100);  // 0   (0 is not null/undefined, so it's kept)
+
+let city;
+console.log(city ?? "Phnom Penh");  // Phnom Penh
+```
+
+</TryIt>
+
+## Optional chaining ?.
+
+Reading a property of `undefined` or `null` causes an error. `?.` stops and returns `undefined` instead.
+
+<TryIt lang="js">
+
+```js
+const student = {
+  name: "Vanna",
+  address: { city: "Siem Reap" },
+};
+
+const guest = { name: "Bopha" };
+
+console.log(student.address?.city);  // Siem Reap
+console.log(guest.address?.city);    // undefined (no error)
+
+// Combine with ?? for a default
+console.log(guest.address?.city ?? "Unknown");  // Unknown
+```
+
+</TryIt>
+
+Without `?.`, the line `guest.address.city` would crash with "Cannot read properties of undefined".
+
+## Exercise
+
+<Quiz
+  question={"What does 5 === \"5\" return?"}
+  options={['true', 'false', 'undefined', 'An error']}
+  answer={1}
+>
+  `===` checks the type too. 5 is a number and "5" is a string, so the result is `false`.
+</Quiz>
+
+<Quiz
+  question={"What does 0 ?? 10 return?"}
+  options={['10', 'null', 'false', '0']}
+  answer={3}
+>
+  `??` only uses the right side when the left side is `null` or `undefined`. 0 is neither, so it is kept.
+</Quiz>

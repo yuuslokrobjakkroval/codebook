@@ -1,0 +1,140 @@
+---
+title: HTML Quotation and Citation Elements
+description: Use blockquote, q, abbr, address, cite and bdo for quotes, abbreviations, contact details and titles.
+icon: Quote
+---
+
+HTML has elements for quotes, abbreviations, contact information and the titles of works. They tell the browser, search engines and screen readers what kind of text it is.
+
+<TryIt lang="html">
+
+```html
+<p>A Khmer proverb says:
+<q>Don't let the ox pass to buy a cart.</q></p>
+```
+
+</TryIt>
+
+## blockquote: long quotations
+
+The `<blockquote>` element marks a section quoted from another source. Browsers usually indent it. The `cite` attribute can hold the address of the source.
+
+<TryIt lang="html">
+
+```html
+<p>From the UNESCO World Heritage website:</p>
+<blockquote cite="https://whc.unesco.org/en/list/668/">
+  Angkor is one of the most important archaeological sites
+  in South-East Asia. It contains the magnificent remains
+  of the different capitals of the Khmer Empire.
+</blockquote>
+```
+
+</TryIt>
+
+## q: short quotations
+
+The `<q>` element marks a short quote inside a sentence. Browsers add quotation marks around it.
+
+<TryIt lang="html">
+
+```html
+<p>Dara's teacher always says <q>Practice every day.</q></p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `<blockquote>` for a long quote on its own lines. Use `<q>` for a few words inside a sentence.
+</Callout>
+
+## abbr: abbreviations
+
+The `<abbr>` element marks an abbreviation or acronym. Add a `title` attribute with the full meaning; it shows when you hover.
+
+<TryIt lang="html">
+
+```html
+<p>The <abbr title="Association of Southeast Asian Nations">ASEAN</abbr> was founded in 1967.</p>
+<p>Learn <abbr title="HyperText Markup Language">HTML</abbr> first.</p>
+```
+
+</TryIt>
+
+Marking abbreviations helps browsers, translation tools and search engines.
+
+## address: contact information
+
+The `<address>` element holds contact information for the author or owner of a page or article. Browsers usually show it in italic and add a line break before and after.
+
+<TryIt lang="html">
+
+```html
+<address>
+  Written by Vanna Kim.<br>
+  Visit us at:<br>
+  House 25, Street 310<br>
+  Phnom Penh, Cambodia
+</address>
+```
+
+</TryIt>
+
+## cite: titles of works
+
+The `<cite>` element marks the title of a creative work: a book, a song, a film, a painting. Browsers usually show it in italic.
+
+<TryIt lang="html">
+
+```html
+<p><cite>First They Killed My Father</cite> is a book by Loung Ung.</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  `<cite>` is for the **title** of a work, not the name of the person who made it.
+</Callout>
+
+## bdo: text direction
+
+`bdo` stands for **Bi-Directional Override**. It changes the direction of the text. Use `dir="rtl"` for right-to-left:
+
+<TryIt lang="html">
+
+```html
+<bdo dir="rtl">This text will be written from right to left</bdo>
+```
+
+</TryIt>
+
+This is mostly used with languages like Arabic and Hebrew, which are written right to left.
+
+## Quotation tags
+
+| Tag | Description |
+| --- | --- |
+| `<blockquote>` | A section quoted from another source |
+| `<q>` | A short inline quotation |
+| `<abbr>` | An abbreviation or acronym |
+| `<address>` | Contact information for the author or owner |
+| `<cite>` | The title of a creative work |
+| `<bdo>` | Overrides the text direction |
+
+## Exercise
+
+<Quiz
+  question={"Which element adds quotation marks around a short quote?"}
+  options={['<blockquote>', '<quote>', '<q>', '<cite>']}
+  answer={2}
+>
+  `<q>` is for short inline quotes, and browsers add the quotation marks for you.
+</Quiz>
+
+<Quiz
+  question={"Which attribute shows the full meaning of an <abbr> when you hover?"}
+  options={['title', 'alt', 'cite', 'name']}
+  answer={0}
+>
+  The `title` attribute holds the full text and appears as a tooltip.
+</Quiz>

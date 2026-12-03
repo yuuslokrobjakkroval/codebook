@@ -1,0 +1,178 @@
+---
+title: HTML Attributes
+description: Attributes give extra information about HTML elements, such as a link address or an image description.
+icon: Tag
+---
+
+Attributes give extra information about an element. A link needs to know where to go. An image needs to know which file to show. Attributes carry that information.
+
+- All HTML elements can have attributes.
+- Attributes are always written in the **start tag**.
+- Attributes usually come in name/value pairs, like `name="value"`.
+
+## The href attribute
+
+The `<a>` tag defines a link. The `href` attribute holds the address the link goes to:
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.wikipedia.org">Visit Wikipedia</a>
+```
+
+</TryIt>
+
+You will learn much more in [HTML Links](/en/docs/html/links).
+
+## The src attribute
+
+The `<img>` tag shows an image. The `src` attribute holds the path to the image file:
+
+<TryIt lang="html">
+
+```html
+<img src="https://picsum.photos/id/1015/300/200" alt="A river between mountains">
+```
+
+</TryIt>
+
+There are two ways to write `src`:
+
+- **Absolute URL:** a full web address, like `https://example.com/photo.jpg`.
+- **Relative URL:** a path to a file on your own site, like `img/angkor.jpg`. This is usually the better choice. See [HTML File Paths](/en/docs/html/file-paths).
+
+## The width and height attributes
+
+`width` and `height` set the size of an image in pixels:
+
+<TryIt lang="html">
+
+```html
+<img src="https://picsum.photos/id/1015/300/200" alt="A river between mountains" width="150" height="100">
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Setting `width` and `height` lets the browser save space for the image before it loads, so the page does not jump around.
+</Callout>
+
+## The alt attribute
+
+The `alt` attribute gives alternative text for an image. It is shown if the image cannot load, and screen readers read it aloud:
+
+<TryIt lang="html">
+
+```html
+<img src="wrong-name.jpg" alt="Sokha standing in front of Angkor Wat">
+```
+
+</TryIt>
+
+The image file above does not exist, so the browser shows the `alt` text instead.
+
+## The style attribute
+
+The `style` attribute adds styles to an element, such as color and font size:
+
+<TryIt lang="html">
+
+```html
+<p style="color:red;">This is a red paragraph.</p>
+```
+
+</TryIt>
+
+Learn more in [HTML Styles](/en/docs/html/styles).
+
+## The lang attribute
+
+Put the `lang` attribute in the `<html>` tag to declare the page language. It helps search engines and screen readers:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<body>
+  ...
+</body>
+</html>
+```
+
+Use `lang="km"` for a page in Khmer. You can also add a country code, like `lang="en-US"`.
+
+## The title attribute
+
+The `title` attribute adds extra information. The browser shows it as a tooltip when you hover over the element:
+
+<TryIt lang="html">
+
+```html
+<p title="The capital of Cambodia">Phnom Penh</p>
+```
+
+</TryIt>
+
+Move your mouse over the text to see the tooltip.
+
+## Quoting attribute values
+
+The HTML standard does not require quotes around values, but you should **always** use them:
+
+```html
+<!-- Good -->
+<a href="https://www.wikipedia.org">Wikipedia</a>
+
+<!-- Works, but not recommended -->
+<a href=https://www.wikipedia.org>Wikipedia</a>
+```
+
+Quotes are needed when a value contains spaces:
+
+<TryIt lang="html">
+
+```html
+<p title=About Dara>Without quotes, the title is only "About".</p>
+<p title="About Dara">With quotes, the title is "About Dara".</p>
+```
+
+</TryIt>
+
+Double quotes are most common. If the value itself contains double quotes, use single quotes around it:
+
+```html
+<p title='Dara "the coder" Sok'>Hover over me</p>
+```
+
+<Callout type="warn" title="Use lowercase">
+  Attribute names are not case sensitive, so `TITLE` works like `title`. Still, write them in lowercase, just like tag names.
+</Callout>
+
+## Attribute summary
+
+| Attribute | Used on | Description |
+| --- | --- | --- |
+| `href` | `<a>` | The address of a link |
+| `src` | `<img>` | The path to an image |
+| `width`, `height` | `<img>` | The size of an image |
+| `alt` | `<img>` | Alternative text for an image |
+| `style` | any element | Inline CSS styles |
+| `lang` | `<html>` | The language of the page |
+| `title` | any element | Extra information shown as a tooltip |
+
+## Exercise
+
+<Quiz
+  question={"Where are attributes written?"}
+  options={['In the end tag', 'In the start tag', 'Between the tags', 'In the <head> only']}
+  answer={1}
+>
+  Attributes always go inside the **start tag**, like `<a href="...">`.
+</Quiz>
+
+<Quiz
+  question={"Which attribute gives a text description of an image?"}
+  options={['title', 'src', 'href', 'alt']}
+  answer={3}
+>
+  `alt` gives alternative text. It is shown when the image cannot load and is read by screen readers.
+</Quiz>

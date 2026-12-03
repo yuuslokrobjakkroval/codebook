@@ -1,0 +1,120 @@
+---
+title: HTML Media
+description: Learn what multimedia is and which video and audio formats work in browsers.
+icon: Film
+---
+
+Multimedia means anything you can hear or watch: music, sound effects, videos, animations, and recordings. HTML can play video and audio directly, with no plugins.
+
+## What is multimedia?
+
+Multimedia comes in many forms. On the web, the most common are:
+
+- **Images**: photos and drawings (see [HTML Images](/en/docs/html/images))
+- **Audio**: music, podcasts, sound effects
+- **Video**: movies, lessons, short clips
+- **Animations**: moving graphics made with SVG, canvas, or CSS
+
+Media files are stored in different **formats**. You can usually tell the format from the file extension, like `.mp4` or `.mp3`.
+
+## Browser support in the past
+
+Long ago, browsers needed plugins such as Flash to play video. Today, every modern browser supports the `<video>` and `<audio>` elements. Plugins are no longer needed, and Flash is gone.
+
+<Callout type="warn">
+  Not every browser plays every format. To be safe, use the formats in the tables below, and when in doubt, use **MP4** for video and **MP3** for audio.
+</Callout>
+
+## Common video formats
+
+| Format | File extension | Notes |
+|---|---|---|
+| MP4 | `.mp4` | The most popular format. Supported by all browsers. Recommended. |
+| WebM | `.webm` | Open format by Google. Small files. Supported by modern browsers. |
+| Ogg | `.ogg`, `.ogv` | Open format. Older support, mostly replaced by WebM. |
+| MPEG | `.mpg`, `.mpeg` | Old format. Not supported by the `<video>` element. |
+| AVI | `.avi` | Old Windows format. Not supported in browsers. |
+| QuickTime | `.mov` | Apple format. Not reliably supported in browsers. |
+
+### Video support in browsers
+
+| Browser | MP4 | WebM | Ogg |
+|---|---|---|---|
+| Chrome | Yes | Yes | Yes |
+| Edge | Yes | Yes | Yes |
+| Firefox | Yes | Yes | Yes |
+| Safari | Yes | Yes | No |
+| Opera | Yes | Yes | Yes |
+
+## Common audio formats
+
+| Format | File extension | Notes |
+|---|---|---|
+| MP3 | `.mp3` | The most popular music format. Supported by all browsers. Recommended. |
+| AAC | `.aac`, `.m4a` | Good quality, used by Apple and YouTube. |
+| Ogg Vorbis | `.ogg` | Open format. |
+| WAV | `.wav` | Uncompressed: high quality but very large files. |
+| Opus | `.opus` | Modern open format, great for voice. |
+| WMA | `.wma` | Old Windows format. Not supported in browsers. |
+
+### Audio support in browsers
+
+| Browser | MP3 | WAV | Ogg |
+|---|---|---|---|
+| Chrome | Yes | Yes | Yes |
+| Edge | Yes | Yes | Yes |
+| Firefox | Yes | Yes | Yes |
+| Safari | Yes | Yes | Yes (newer versions) |
+| Opera | Yes | Yes | Yes |
+
+## Media types (MIME types)
+
+When you list a media file in HTML, you can tell the browser its type with the `type` attribute. This helps the browser skip files it cannot play.
+
+| Format | MIME type |
+|---|---|
+| MP4 | `video/mp4` |
+| WebM | `video/webm` |
+| Ogg video | `video/ogg` |
+| MP3 | `audio/mpeg` |
+| WAV | `audio/wav` |
+| Ogg audio | `audio/ogg` |
+
+For example:
+
+```html
+<video controls>
+  <source src="lesson.mp4" type="video/mp4">
+  <source src="lesson.webm" type="video/webm">
+</video>
+```
+
+## Media topics in this course
+
+<Cards>
+  <Card title="HTML Video" href="/en/docs/html/video" description="Play videos with the video element." />
+  <Card title="HTML Audio" href="/en/docs/html/audio" description="Play sounds with the audio element." />
+  <Card title="HTML YouTube" href="/en/docs/html/youtube" description="Embed YouTube videos in your page." />
+</Cards>
+
+<Callout title="Tip">
+  Big video files make pages slow. For long videos, many sites upload them to YouTube and embed them instead of hosting the file themselves.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which video format is supported by all major browsers and is the safest choice?"}
+  options={['AVI', 'MOV', 'MP4', 'WMA']}
+  answer={2}
+>
+  MP4 works in every modern browser, so it is the recommended video format.
+</Quiz>
+
+<Quiz
+  question={"What is the MIME type of an MP3 file?"}
+  options={['audio/mpeg', 'audio/mp3file', 'video/mp3', 'music/mp3']}
+  answer={0}
+>
+  MP3 files use the MIME type `audio/mpeg`.
+</Quiz>

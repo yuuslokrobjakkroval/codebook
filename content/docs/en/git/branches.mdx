@@ -1,0 +1,92 @@
+---
+title: 'Branches: create, list, switch, rename, delete'
+description: Work on features or fixes without changing the main line of development.
+icon: GitBranch
+---
+
+Branches let you work on features or fixes without directly changing the main line of development.
+
+## List branches
+
+```bash
+git branch                 # Local branches
+git branch -r              # Remote branches
+git branch -a              # Local and remote-tracking branches
+git branch --show-current  # Current branch
+```
+
+## Create branches
+
+<Tabs items={['git switch (modern)', 'git checkout (older)']}>
+  <Tab value="git switch (modern)">
+    ```bash
+    git branch feature/login       # Create, stay on current branch
+    git switch -c feature/login    # Create and switch
+    ```
+  </Tab>
+  <Tab value="git checkout (older)">
+    ```bash
+    git checkout -b feature/login
+    ```
+  </Tab>
+</Tabs>
+
+## Switch branches
+
+<Tabs items={['git switch (modern)', 'git checkout (older)']}>
+  <Tab value="git switch (modern)">
+    ```bash
+    git switch main
+    git switch develop
+    git switch feature/login
+    ```
+  </Tab>
+  <Tab value="git checkout (older)">
+    ```bash
+    git checkout main
+    ```
+  </Tab>
+</Tabs>
+
+Return to the previous branch:
+
+```bash
+git switch -
+```
+
+## Rename branches
+
+```bash
+git branch -m new-name                 # Rename current branch
+git branch -m old-name new-name        # Rename another local branch
+```
+
+## Delete branches
+
+```bash
+git branch -d feature/login            # Delete merged local branch
+git branch -D feature/login            # Force-delete local branch
+git push origin --delete feature/login # Delete remote branch
+```
+
+<Callout>
+  Git normally will not delete the branch you are currently on. Switch to another branch first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command creates a new branch but stays on the current branch?"}
+  options={['git switch -c feature/login', 'git checkout -b feature/login', 'git branch feature/login', 'git switch feature/login']}
+  answer={2}
+>
+  `git branch NAME` only creates the branch. `git switch -c` and `git checkout -b` create it and switch to it.
+</Quiz>
+
+<Quiz
+  question={"Which command force-deletes a local branch, even if it has not been merged?"}
+  options={['git branch -d feature/login', 'git push origin --delete feature/login', 'git branch -m feature/login', 'git branch -D feature/login']}
+  answer={3}
+>
+  `git branch -d` only deletes merged branches; `git branch -D` force-deletes the local branch.
+</Quiz>

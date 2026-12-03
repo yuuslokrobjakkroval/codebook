@@ -1,0 +1,312 @@
+---
+title: JavaScript Examples
+description: Short, runnable JavaScript examples grouped by topic, each linked to its lesson.
+icon: Lightbulb
+---
+
+Learning by example is often the fastest way to learn. Every example below is runnable: change the code and click **Run** to see what happens. Each section links to the lesson that explains it.
+
+## Basics
+
+**Output with console.log** ([JS Output](/en/docs/javascript/output))
+
+<TryIt lang="js">
+
+```js
+console.log("Hello, Cambodia!");
+console.log(5 + 10);
+```
+
+</TryIt>
+
+**Variables** ([JS Variables](/en/docs/javascript/variables))
+
+<TryIt lang="js">
+
+```js
+const name = "Dara";
+let age = 20;
+age = age + 1;
+console.log(`${name} is ${age} years old.`);
+```
+
+</TryIt>
+
+**Operators** ([JS Operators](/en/docs/javascript/operators))
+
+<TryIt lang="js">
+
+```js
+const price = 3.5;
+const qty = 4;
+console.log("Total:", price * qty);  // 14
+console.log("Remainder:", 17 % 5);   // 2
+```
+
+</TryIt>
+
+## Functions
+
+**A function with a return value** ([JS Functions](/en/docs/javascript/functions))
+
+<TryIt lang="js">
+
+```js
+function toRiel(dollars) {
+  return dollars * 4100;
+}
+console.log(toRiel(10)); // 41000
+```
+
+</TryIt>
+
+**Arrow functions** ([JS Arrow Functions](/en/docs/javascript/arrow-functions))
+
+<TryIt lang="js">
+
+```js
+const greet = (name) => `Hello, ${name}!`;
+console.log(greet("Sokha"));
+```
+
+</TryIt>
+
+## Strings and numbers
+
+**String methods** ([JS String Methods](/en/docs/javascript/string-methods))
+
+<TryIt lang="js">
+
+```js
+const city = "  siem reap  ";
+console.log(city.trim().toUpperCase());          // SIEM REAP
+console.log("Phnom Penh".includes("Penh"));      // true
+console.log("a,b,c".split(","));                 // ["a", "b", "c"]
+```
+
+</TryIt>
+
+**Numbers and Math** ([JS Math](/en/docs/javascript/math))
+
+<TryIt lang="js">
+
+```js
+console.log((12.3456).toFixed(2));              // "12.35"
+console.log(Math.round(4.6));                   // 5
+console.log(Math.max(3, 9, 2));                 // 9
+console.log(Math.floor(Math.random() * 6) + 1); // a dice roll
+```
+
+</TryIt>
+
+## Arrays and objects
+
+**Array methods** ([JS Array Methods](/en/docs/javascript/array-methods))
+
+<TryIt lang="js">
+
+```js
+const scores = [72, 95, 58, 88];
+console.log(scores.filter((s) => s >= 60));          // [72, 95, 88]
+console.log(scores.map((s) => s + 5));               // [77, 100, 63, 93]
+console.log(scores.reduce((a, b) => a + b, 0) / 4);  // 78.25
+```
+
+</TryIt>
+
+**Objects** ([JS Objects](/en/docs/javascript/objects))
+
+<TryIt lang="js">
+
+```js
+const student = { name: "Vanna", city: "Battambang", grade: 11 };
+student.grade++;
+console.log(student.name, "is in grade", student.grade);
+console.log(Object.keys(student)); // ["name", "city", "grade"]
+```
+
+</TryIt>
+
+**Destructuring** ([JS Destructuring](/en/docs/javascript/destructuring))
+
+<TryIt lang="js">
+
+```js
+const { name, city } = { name: "Dara", city: "Kampot" };
+const [first, second] = ["mango", "durian", "rambutan"];
+console.log(name, city, first, second);
+```
+
+</TryIt>
+
+## Conditions and loops
+
+**if...else** ([JS If Else](/en/docs/javascript/if-else))
+
+<TryIt lang="js">
+
+```js
+const hour = new Date().getHours();
+if (hour < 12) console.log("Good morning!");
+else if (hour < 18) console.log("Good afternoon!");
+else console.log("Good evening!");
+```
+
+</TryIt>
+
+**for...of loop** ([JS Loops](/en/docs/javascript/loops))
+
+<TryIt lang="js">
+
+```js
+const provinces = ["Kampot", "Kep", "Takeo"];
+for (const p of provinces) {
+  console.log("Visit " + p);
+}
+```
+
+</TryIt>
+
+## Async
+
+**Promise with a delay** ([JS Promises](/en/docs/javascript/promises))
+
+<TryIt lang="js">
+
+```js
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+wait(1000).then(() => console.log("One second later!"));
+```
+
+</TryIt>
+
+**Fetch with async/await** ([JS Fetch API](/en/docs/javascript/fetch))
+
+<TryIt lang="js">
+
+```js
+async function getTodo() {
+  const res = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+  const todo = await res.json();
+  console.log(todo.title);
+}
+getTodo().catch((err) => console.log(err.message));
+```
+
+</TryIt>
+
+## HTML DOM
+
+**Change text on click** ([DOM HTML](/en/docs/javascript/dom-html))
+
+<TryIt lang="html">
+
+```html
+<p id="demo">Click the button.</p>
+<button onclick="document.getElementById('demo').textContent = 'Soursdey!'">Click</button>
+```
+
+</TryIt>
+
+**Toggle a class** ([DOM CSS](/en/docs/javascript/dom-css))
+
+<TryIt lang="html">
+
+```html
+<style>.on { background: gold; padding: 8px; }</style>
+<p id="lamp">Lamp</p>
+<button onclick="document.getElementById('lamp').classList.toggle('on')">Switch</button>
+```
+
+</TryIt>
+
+**Add list items** ([DOM Elements](/en/docs/javascript/dom-elements))
+
+<TryIt lang="html">
+
+```html
+<input id="item" placeholder="Fruit name">
+<button id="add">Add</button>
+<ul id="list"></ul>
+
+<script>
+  document.getElementById("add").addEventListener("click", () => {
+    const li = document.createElement("li");
+    li.textContent = document.getElementById("item").value || "(empty)";
+    document.getElementById("list").appendChild(li);
+  });
+</script>
+```
+
+</TryIt>
+
+**Live input** ([DOM Events](/en/docs/javascript/dom-events))
+
+<TryIt lang="html">
+
+```html
+<input id="txt" placeholder="Type something">
+<p>You typed: <span id="echo"></span></p>
+
+<script>
+  document.getElementById("txt").addEventListener("input", (e) => {
+    document.getElementById("echo").textContent = e.target.value;
+  });
+</script>
+```
+
+</TryIt>
+
+## Browser
+
+**Window size** ([JS Window](/en/docs/javascript/window))
+
+<TryIt lang="html">
+
+```html
+<p id="size"></p>
+<script>
+  document.getElementById("size").textContent =
+    window.innerWidth + " x " + window.innerHeight;
+</script>
+```
+
+</TryIt>
+
+**A ticking clock** ([JS Timing](/en/docs/javascript/timing))
+
+<TryIt lang="html">
+
+```html
+<h2 id="clock"></h2>
+<script>
+  const tick = () =>
+    (document.getElementById("clock").textContent = new Date().toLocaleTimeString());
+  tick();
+  setInterval(tick, 1000);
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Don't just read the examples. Change a value, break something on purpose, and fix it. That is how the ideas stick.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does [72, 95, 58].filter((s) => s >= 60) return?"}
+  options={['[72, 95, 58]', '[58]', 'true', '[72, 95]']}
+  answer={3}
+>
+  `filter` keeps only the items where the callback returns `true`, so `58` is removed.
+</Quiz>
+
+<Quiz
+  question={"Which method adds a class if it is missing and removes it if it is present?"}
+  options={['classList.toggle()', 'classList.add()', 'classList.switch()', 'classList.replace()']}
+  answer={0}
+>
+  `classList.toggle` switches a class on and off.
+</Quiz>

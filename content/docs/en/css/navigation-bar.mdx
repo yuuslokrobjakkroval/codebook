@@ -1,0 +1,205 @@
+---
+title: CSS Navigation Bar
+description: Build vertical and horizontal navigation bars from HTML lists.
+icon: PanelTop
+---
+
+Every website needs navigation. A **navigation bar** (navbar) is a list of links. With CSS you can turn a plain list into a good-looking menu.
+
+## Start with a list
+
+A navbar is just a `<ul>` of links. First remove the bullets, margins and padding:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>
+
+<ul>
+  <li><a href="#home">Home</a></li>
+  <li><a href="#news">News</a></li>
+  <li><a href="#contact">Contact</a></li>
+  <li><a href="#about">About</a></li>
+</ul>
+```
+
+</TryIt>
+
+- `list-style-type: none` removes the bullets.
+- `margin: 0` and `padding: 0` remove the default spacing.
+
+## Vertical navigation bar
+
+Make each link a block so the whole area is clickable, then add colors and a hover effect:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    width: 200px;
+    background-color: #f1f1f1;
+  }
+  li a {
+    display: block;
+    color: #000;
+    padding: 8px 16px;
+    text-decoration: none;
+  }
+  li a:hover {
+    background-color: #555;
+    color: white;
+  }
+  li a.active {
+    background-color: #04aa6d;
+    color: white;
+  }
+</style>
+
+<ul>
+  <li><a class="active" href="#home">Home</a></li>
+  <li><a href="#news">News</a></li>
+  <li><a href="#contact">Contact</a></li>
+  <li><a href="#about">About</a></li>
+</ul>
+```
+
+</TryIt>
+
+## Active link
+
+Add a class such as `active` to the link for the current page, and give it a different color. This shows visitors where they are. In the example above, **Home** is the active link.
+
+## Horizontal navigation bar
+
+The easiest way to put links in a row is flexbox on the `<ul>`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-color: #333;
+  }
+  li a {
+    display: block;
+    color: white;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+  li a:hover:not(.active) {
+    background-color: #111;
+  }
+  li a.active {
+    background-color: #04aa6d;
+  }
+  .right {
+    margin-left: auto;
+  }
+</style>
+
+<ul>
+  <li><a class="active" href="#home">Home</a></li>
+  <li><a href="#news">News</a></li>
+  <li><a href="#contact">Contact</a></li>
+  <li class="right"><a href="#login">Login</a></li>
+</ul>
+```
+
+</TryIt>
+
+`margin-left: auto` on the last item pushes it to the right side. See [Flexbox](/en/docs/css/flexbox) for more layout tricks.
+
+<Callout>
+  You can also build a horizontal navbar with `display: inline-block` on the `<li>` elements or with `float: left`. Flexbox is simpler and is the modern choice.
+</Callout>
+
+## Fixed and sticky navigation bars
+
+A **fixed** navbar stays at the top (or bottom) of the window, even when you scroll:
+
+```css
+ul.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+}
+```
+
+A **sticky** navbar scrolls with the page until it reaches the top, and then it sticks there:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { margin: 0; }
+  .header { padding: 30px; background: #ddd; }
+  ul {
+    position: sticky;
+    top: 0;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-color: #333;
+  }
+  li a {
+    display: block;
+    color: white;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+  .content { padding: 16px; height: 1200px; }
+</style>
+
+<div class="header"><h2>Phnom Penh News</h2></div>
+<ul>
+  <li><a href="#home">Home</a></li>
+  <li><a href="#news">News</a></li>
+  <li><a href="#contact">Contact</a></li>
+</ul>
+<div class="content">Scroll down: the navbar sticks to the top.</div>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A fixed navbar covers the top of your page content. Add `padding-top` to the body (about the navbar's height) so nothing hides behind it.
+</Callout>
+
+Learn more about `fixed` and `sticky` on the [CSS Position](/en/docs/css/position) page.
+
+## Dropdown in a navbar
+
+You can put a dropdown menu inside a navbar item. The idea: a hidden box of links appears when you hover over the item. The full technique is explained on the [CSS Dropdowns](/en/docs/css/dropdowns) page.
+
+## Exercise
+
+<Quiz
+  question={"Which CSS removes the bullets from a list used as a navbar?"}
+  options={['text-decoration: none', 'list-style-type: none', 'display: none', 'bullets: off']}
+  answer={1}
+>
+  `list-style-type: none` removes the bullet markers. `text-decoration: none` removes underlines from links.
+</Quiz>
+
+<Quiz
+  question={"Which position value keeps a navbar in the page flow until you scroll to it, then keeps it at the top?"}
+  options={['fixed', 'absolute', 'relative', 'sticky']}
+  answer={3}
+>
+  `position: sticky` with `top: 0` scrolls normally until the element reaches the top, then sticks there.
+</Quiz>

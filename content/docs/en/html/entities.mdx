@@ -1,0 +1,139 @@
+---
+title: HTML Entities
+description: Show reserved characters and special symbols in HTML with entity names and numbers.
+icon: Hash
+---
+
+Some characters have a special meaning in HTML. If you write `<` in your text, the browser thinks a tag is starting.
+To show these characters as text, you use **character entities**: short codes that start with `&` and end with `;`.
+
+## Reserved characters
+
+Imagine you want to show the text `5 < 8` on a page. The `<` could confuse the browser, so you write it as `&lt;` instead.
+
+<TryIt lang="html">
+
+```html
+<p>5 &lt; 8 and 9 &gt; 3</p>
+<p>The paragraph tag is written &lt;p&gt;.</p>
+```
+
+</TryIt>
+
+## Entity names and entity numbers
+
+Every entity can be written in two ways:
+
+- An **entity name**, like `&lt;`. Easy to remember.
+- An **entity number**, like `&#60;`. Works for every character, even ones without a name.
+
+<TryIt lang="html">
+
+```html
+<p>Name: &lt;  Number: &#60;</p>
+<p>Name: &copy; Number: &#169;</p>
+```
+
+</TryIt>
+
+You can also use a hexadecimal number with `&#x`, for example `&#x3C;` for `<`.
+
+<Callout type="warn">
+  Entity names are case-sensitive: `&copy;` works, but `&COPY;` may not. And don't forget the semicolon at the end.
+</Callout>
+
+## Common HTML entities
+
+| Result | Description | Entity name | Entity number |
+|---|---|---|---|
+| (space) | Non-breaking space | `&nbsp;` | `&#160;` |
+| `<` | Less than | `&lt;` | `&#60;` |
+| `>` | Greater than | `&gt;` | `&#62;` |
+| `&` | Ampersand | `&amp;` | `&#38;` |
+| `"` | Double quotation mark | `&quot;` | `&#34;` |
+| `'` | Single quotation mark (apostrophe) | `&apos;` | `&#39;` |
+| `¢` | Cent | `&cent;` | `&#162;` |
+| `£` | Pound | `&pound;` | `&#163;` |
+| `¥` | Yen | `&yen;` | `&#165;` |
+| `€` | Euro | `&euro;` | `&#8364;` |
+| `©` | Copyright | `&copy;` | `&#169;` |
+| `®` | Registered trademark | `&reg;` | `&#174;` |
+| `™` | Trademark | `&trade;` | `&#8482;` |
+
+<TryIt lang="html">
+
+```html
+<p>&copy; 2026 Sokha Bakery&trade;</p>
+<p>Tom &amp; Jerry</p>
+<p>She said &quot;Hello!&quot;</p>
+```
+
+</TryIt>
+
+## The non-breaking space
+
+Browsers collapse many spaces into one, and they can break a line at any space.
+A **non-breaking space**, `&nbsp;`, is a space that never becomes a line break.
+
+Use it to keep words together, for example a number and its unit:
+
+<TryIt lang="html">
+
+```html
+<p style="width: 120px; border: 1px solid gray;">
+  The price is 10&nbsp;000&nbsp;riel today.
+</p>
+```
+
+</TryIt>
+
+Other good places: `10&nbsp;km/h`, `8&nbsp;PM`, `Dr.&nbsp;Vanna`.
+
+You can also use several `&nbsp;` in a row to add extra spaces, but CSS (like `margin` or `padding`) is usually a better choice for layout.
+
+## Diacritical marks
+
+A **diacritical mark** is a small sign added to a letter, like the accent in `é`.
+Some marks can be added to any letter with an entity number placed right after the letter:
+
+| Mark | Character | Code | Result |
+|---|---|---|---|
+| Grave accent | a | `a&#768;` | à |
+| Acute accent | a | `a&#769;` | á |
+| Circumflex | a | `a&#770;` | â |
+| Tilde | a | `a&#771;` | ã |
+| Grave accent | O | `O&#768;` | Ò |
+| Acute accent | O | `O&#769;` | Ó |
+
+<TryIt lang="html">
+
+```html
+<p>Cafe&#769; in Kampot</p>
+<p>Some letters also have names: &eacute; &agrave; &ntilde;</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  With `<meta charset="UTF-8">`, you can type most symbols (é, €, ©, even Khmer text) directly. Entities are still required for `<`, `>`, and `&` in text. See [HTML Charset](/en/docs/html/charset).
+</Callout>
+
+More symbols are on the [HTML Symbols](/en/docs/html/symbols) page.
+
+## Exercise
+
+<Quiz
+  question={"How do you show the < character as text in HTML?"}
+  options={['&lt;', '&gt;', '&less;', '<<']}
+  answer={0}
+>
+  `&lt;` means "less than" and shows the `<` character.
+</Quiz>
+
+<Quiz
+  question={"What does &nbsp; do?"}
+  options={['Adds a new line', 'Makes text bold', 'Shows the & sign', 'Adds a space that never breaks to a new line']}
+  answer={3}
+>
+  `&nbsp;` is a non-breaking space. It keeps words like "10 km" together on one line.
+</Quiz>

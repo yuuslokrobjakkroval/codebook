@@ -1,0 +1,151 @@
+---
+title: Git submodules
+description: Include another Git repository inside your repository at a fixed commit.
+icon: Package
+---
+
+A **submodule** is a Git repository inside another Git repository. The main project stores a link to one exact commit of the other repository. Use it to share code, such as a theme or a library, between several projects while keeping its own history.
+
+## How submodules work
+
+The main repository does not store the submodule's files. It stores:
+
+- The submodule's URL and folder, in a file called `.gitmodules`.
+- The exact **commit** of the submodule to use.
+
+So everyone who clones the project gets the same version of the submodule, until someone deliberately updates it.
+
+## Add a submodule
+
+```bash
+git submodule add https://github.com/khmer-tools/fonts.git vendor/fonts
+git commit -m "Add fonts submodule"
+```
+
+This clones the repository into `vendor/fonts` and creates `.gitmodules`:
+
+```text
+[submodule "vendor/fonts"]
+	path = vendor/fonts
+	url = https://github.com/khmer-tools/fonts.git
+```
+
+## Clone a project with submodules
+
+A normal `git clone` leaves submodule folders **empty**. Clone with:
+
+```bash
+git clone --recurse-submodules https://github.com/dara-sok/shop.git
+```
+
+Already cloned without it? Fetch the submodules now:
+
+```bash
+git submodule update --init --recursive
+```
+
+<Callout>
+  Make pulls update submodules automatically:
+
+  ```bash
+  git config --global submodule.recurse true
+  ```
+</Callout>
+
+## Update a submodule
+
+**Get the version your project expects** (after a teammate changed it and you pulled):
+
+```bash
+git pull
+git submodule update --init --recursive
+```
+
+**Move the submodule to the newest version** of its remote branch:
+
+```bash
+git submodule update --remote vendor/fonts
+git add vendor/fonts
+git commit -m "Update fonts submodule"
+git push
+```
+
+You can also go into the folder and use normal Git commands:
+
+```bash
+cd vendor/fonts
+git fetch
+git switch main
+git pull
+cd ../..
+git add vendor/fonts
+git commit -m "Update fonts submodule"
+```
+
+<Callout type="warn" title="Detached HEAD">
+  Inside a submodule you are usually on a **detached HEAD** (a specific commit, not a branch). If you want to make changes in the submodule, run `git switch main` first, or your commits may get lost.
+</Callout>
+
+## Check submodule status
+
+```bash
+git submodule status
+```
+
+```text
+ 3f4a5b6c7d8e vendor/fonts (v2.1.0)
+```
+
+| Prefix | Meaning |
+|---|---|
+| (space) | Checked out at the expected commit |
+| `-` | Not initialized yet |
+| `+` | Checked out at a different commit than the project expects |
+| `U` | Has merge conflicts |
+
+## Remove a submodule
+
+```bash
+git submodule deinit -f vendor/fonts
+git rm -f vendor/fonts
+rm -rf .git/modules/vendor/fonts
+git commit -m "Remove fonts submodule"
+```
+
+`git rm` removes the folder and its entry in `.gitmodules`. The last `rm -rf` deletes Git's stored copy of the submodule.
+
+## When to avoid submodules
+
+Submodules are powerful but easy to get wrong. Common problems:
+
+- Teammates forget `--recurse-submodules` and get empty folders.
+- People forget to commit the new submodule commit after updating.
+- Changes made on a detached HEAD get lost.
+
+Consider these alternatives first:
+
+| Alternative | Good for |
+|---|---|
+| A package manager (npm, pip, Composer) | Shared libraries with version numbers |
+| A monorepo | Projects that always change together |
+| `git subtree` | Copying another repository's files into yours, with no extra steps for people who clone |
+
+Use submodules when you need an **exact, pinned version** of another repository and the people using it are comfortable with Git.
+
+## Exercise
+
+<Quiz
+  question={"You cloned a project and its submodule folders are empty. Which command fills them?"}
+  options={['git submodule update --init --recursive', 'git pull --all', 'git submodule add', 'git clone --force']}
+  answer={0}
+>
+  `git submodule update --init --recursive` initializes and checks out every submodule. Next time, clone with `--recurse-submodules`.
+</Quiz>
+
+<Quiz
+  question={"What does the main repository store about a submodule?"}
+  options={['A full copy of all its files', 'Only its README', 'Its URL and the exact commit to use', 'Nothing; it is ignored']}
+  answer={2}
+>
+  The main repository records the submodule's URL and path in `.gitmodules`, and the exact commit it points to.
+</Quiz>

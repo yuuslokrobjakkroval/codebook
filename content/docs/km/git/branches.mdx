@@ -1,0 +1,92 @@
+---
+title: 'Branch៖ បង្កើត បង្ហាញ ប្តូរ ប្តូរឈ្មោះ លុប'
+description: ធ្វើការលើមុខងារ ឬការជួសជុល ដោយមិនប៉ះពាល់ដល់ខ្សែអភិវឌ្ឍចម្បង។
+icon: GitBranch
+---
+
+Branch អនុញ្ញាតឱ្យអ្នកធ្វើការលើមុខងារ ឬការជួសជុល ដោយមិនផ្លាស់ប្តូរដោយផ្ទាល់ទៅលើខ្សែអភិវឌ្ឍចម្បង។
+
+## បង្ហាញ branch
+
+```bash
+git branch                 # Branch នៅលើកុំព្យូទ័រ (local)
+git branch -r              # Branch នៅលើ remote
+git branch -a              # Branch local និង remote-tracking
+git branch --show-current  # Branch បច្ចុប្បន្ន
+```
+
+## បង្កើត branch
+
+<Tabs items={['git switch (ថ្មី)', 'git checkout (ចាស់)']}>
+  <Tab value="git switch (ថ្មី)">
+    ```bash
+    git branch feature/login       # បង្កើត ប៉ុន្តែនៅលើ branch បច្ចុប្បន្ន
+    git switch -c feature/login    # បង្កើត ហើយប្តូរទៅវា
+    ```
+  </Tab>
+  <Tab value="git checkout (ចាស់)">
+    ```bash
+    git checkout -b feature/login
+    ```
+  </Tab>
+</Tabs>
+
+## ប្តូរ branch
+
+<Tabs items={['git switch (ថ្មី)', 'git checkout (ចាស់)']}>
+  <Tab value="git switch (ថ្មី)">
+    ```bash
+    git switch main
+    git switch develop
+    git switch feature/login
+    ```
+  </Tab>
+  <Tab value="git checkout (ចាស់)">
+    ```bash
+    git checkout main
+    ```
+  </Tab>
+</Tabs>
+
+ត្រឡប់ទៅ branch មុន៖
+
+```bash
+git switch -
+```
+
+## ប្តូរឈ្មោះ branch
+
+```bash
+git branch -m new-name                 # ប្តូរឈ្មោះ branch បច្ចុប្បន្ន
+git branch -m old-name new-name        # ប្តូរឈ្មោះ branch local ផ្សេងទៀត
+```
+
+## លុប branch
+
+```bash
+git branch -d feature/login            # លុប branch local ដែលបាន merge រួច
+git branch -D feature/login            # បង្ខំលុប branch local
+git push origin --delete feature/login # លុប branch នៅលើ remote
+```
+
+<Callout>
+  ជាធម្មតា Git នឹងមិនលុប branch ដែលអ្នកកំពុងនៅលើនោះទេ។ សូមប្តូរទៅ branch ផ្សេងជាមុនសិន។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាបង្កើត branch ថ្មី ប៉ុន្តែនៅតែស្ថិតលើ branch បច្ចុប្បន្ន?"}
+  options={['git switch -c feature/login', 'git checkout -b feature/login', 'git branch feature/login', 'git switch feature/login']}
+  answer={2}
+>
+  `git branch NAME` គ្រាន់តែបង្កើត branch ប៉ុណ្ណោះ។ `git switch -c` និង `git checkout -b` បង្កើតវា ហើយប្តូរទៅវាតែម្តង។
+</Quiz>
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាបង្ខំលុប branch ក្នុងម៉ាស៊ីន ទោះបីវាមិនទាន់ត្រូវបាន merge ក៏ដោយ?"}
+  options={['git branch -d feature/login', 'git push origin --delete feature/login', 'git branch -m feature/login', 'git branch -D feature/login']}
+  answer={3}
+>
+  `git branch -d` លុបតែ branch ដែលបាន merge រួចប៉ុណ្ណោះ ចំណែក `git branch -D` បង្ខំលុប branch ក្នុងម៉ាស៊ីន។
+</Quiz>

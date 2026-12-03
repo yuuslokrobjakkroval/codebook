@@ -1,0 +1,205 @@
+---
+title: JavaScript Promises
+description: Use promises to handle results that arrive later, with then, catch, finally and Promise.all.
+icon: Hourglass
+---
+
+A **Promise** is an object that stands for a value you will get **later**: data from a server, a file, or a timer. Instead of nesting [callbacks](/en/docs/javascript/callbacks), you attach handlers to the promise and chain them in a flat, readable way.
+
+## Promise states
+
+A promise is always in one of three states:
+
+| State | Meaning |
+|---|---|
+| `pending` | Still waiting. No result yet. |
+| `fulfilled` | Finished successfully. It has a value. |
+| `rejected` | Failed. It has a reason (usually an `Error`). |
+
+Once a promise is fulfilled or rejected, it is **settled** and never changes again.
+
+## Creating a promise
+
+Use `new Promise` and give it a function with two parameters: `resolve` (call it on success) and `reject` (call it on failure).
+
+<TryIt lang="js">
+
+```js
+const coinFlip = new Promise((resolve, reject) => {
+  const heads = Math.random() > 0.5;
+  if (heads) {
+    resolve("Heads! You win.");
+  } else {
+    reject(new Error("Tails! You lose."));
+  }
+});
+
+coinFlip
+  .then((message) => console.log(message))
+  .catch((error) => console.log(error.message));
+```
+
+</TryIt>
+
+Run it a few times: sometimes `then` runs, sometimes `catch` runs.
+
+## then, catch and finally
+
+| Method | Runs when |
+|---|---|
+| `.then(fn)` | The promise is fulfilled. `fn` gets the value. |
+| `.catch(fn)` | The promise is rejected. `fn` gets the error. |
+| `.finally(fn)` | Always, after success or failure. Good for cleanup. |
+
+## A simulated delay
+
+Real promises usually wait for something. We can fake a slow task with `setTimeout`:
+
+<TryIt lang="js">
+
+```js
+function orderCoffee(type) {
+  return new Promise((resolve, reject) => {
+    console.log(`Ordering ${type}...`);
+    setTimeout(() => {
+      if (type === "iced coffee") {
+        resolve(`Your ${type} is ready!`);
+      } else {
+        reject(new Error(`Sorry, no ${type} today.`));
+      }
+    }, 1000);
+  });
+}
+
+orderCoffee("iced coffee")
+  .then((msg) => console.log(msg))
+  .catch((err) => console.log(err.message))
+  .finally(() => console.log("Thank you for visiting!"));
+```
+
+</TryIt>
+
+Change `"iced coffee"` to `"tea"` and run it again to see `catch` in action.
+
+## Chaining
+
+Each `.then()` returns a **new promise**. Whatever you return from it becomes the input of the next `.then()`. This turns nested callbacks into a flat chain.
+
+<TryIt lang="js">
+
+```js
+const wait = (ms, value) =>
+  new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+wait(300, 5)
+  .then((n) => {
+    console.log("Got", n);
+    return n * 2;
+  })
+  .then((n) => {
+    console.log("Doubled", n);
+    return wait(300, n + 1); // returning a promise waits for it
+  })
+  .then((n) => console.log("Plus one", n))
+  .catch((err) => console.log("Something failed:", err.message));
+```
+
+</TryIt>
+
+One `.catch()` at the end handles an error from **any** step above it.
+
+<Callout type="warn" title="Common mistake">
+  Forgetting `return` inside `.then()`. Without it, the next `.then()` gets `undefined` and does not wait for your inner promise.
+</Callout>
+
+## Promise.all
+
+`Promise.all` runs several promises at the same time and waits for **all** of them. It gives you an array of results in the same order. If any one fails, the whole thing rejects.
+
+<TryIt lang="js">
+
+```js
+const wait = (ms, value) =>
+  new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+Promise.all([
+  wait(500, "Phnom Penh"),
+  wait(200, "Siem Reap"),
+  wait(800, "Battambang"),
+]).then((cities) => {
+  console.log(cities); // ["Phnom Penh", "Siem Reap", "Battambang"]
+});
+```
+
+</TryIt>
+
+## Promise.race
+
+`Promise.race` settles as soon as the **first** promise settles, success or failure. It is often used for timeouts.
+
+<TryIt lang="js">
+
+```js
+const slowServer = new Promise((resolve) =>
+  setTimeout(() => resolve("Data loaded"), 2000)
+);
+const timeout = new Promise((_, reject) =>
+  setTimeout(() => reject(new Error("Too slow!")), 1000)
+);
+
+Promise.race([slowServer, timeout])
+  .then((result) => console.log(result))
+  .catch((err) => console.log(err.message)); // Too slow!
+```
+
+</TryIt>
+
+## Promise.allSettled
+
+`Promise.allSettled` waits for all promises and **never rejects**. It tells you which ones succeeded and which failed.
+
+<TryIt lang="js">
+
+```js
+Promise.allSettled([
+  Promise.resolve("Dara paid"),
+  Promise.reject(new Error("Sokha's card declined")),
+  Promise.resolve("Vanna paid"),
+]).then((results) => {
+  results.forEach((r) => {
+    if (r.status === "fulfilled") console.log("OK:", r.value);
+    else console.log("FAILED:", r.reason.message);
+  });
+});
+```
+
+</TryIt>
+
+| Method | Resolves when | Rejects when |
+|---|---|---|
+| `Promise.all` | All succeed | Any one fails |
+| `Promise.race` | The first one succeeds | The first one fails |
+| `Promise.allSettled` | All are finished | Never |
+| `Promise.any` | The first one succeeds | All fail |
+
+<Callout title="Tip">
+  Promises are the foundation of [async/await](/en/docs/javascript/async-await) and [fetch](/en/docs/javascript/fetch). Learn them well and the next pages will be easy.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method runs whether the promise succeeds or fails?"}
+  options={['then()', 'catch()', 'finally()', 'resolve()']}
+  answer={2}
+>
+  `.finally()` always runs after the promise settles. It is good for cleanup, like hiding a loading spinner.
+</Quiz>
+
+<Quiz
+  question={"What happens to Promise.all if one of the promises rejects?"}
+  options={['The whole Promise.all rejects', 'It ignores the failed one', 'It waits forever', 'It returns undefined for that item']}
+  answer={0}
+>
+  `Promise.all` rejects as soon as any promise fails. Use `Promise.allSettled` if you want every result, good or bad.
+</Quiz>

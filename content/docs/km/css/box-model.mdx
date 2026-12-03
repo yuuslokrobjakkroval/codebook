@@ -1,0 +1,130 @@
+---
+title: Box model
+description: ស្វែងយល់ពី content, padding, border និង margin ជុំវិញគ្រប់ element។
+icon: Box
+---
+
+គ្រប់ element នៅលើទំព័រគឺជា **ប្រអប់** (box) រាងចតុកោណ។ ប្រអប់មានបួនស្រទាប់ ពីខាងក្នុងទៅខាងក្រៅ៖
+
+```text
++-------------------------------+
+|            margin             |
+|  +-------------------------+  |
+|  |         border          |  |
+|  |  +-------------------+  |  |
+|  |  |      padding      |  |  |
+|  |  |  +-------------+  |  |  |
+|  |  |  |   content   |  |  |  |
+|  |  |  +-------------+  |  |  |
+|  |  +-------------------+  |  |
+|  +-------------------------+  |
++-------------------------------+
+```
+
+- **Content**៖ អត្ថបទ ឬរូបភាព។
+- **Padding**៖ គម្លាតនៅខាងក្នុង border។
+- **Border**៖ បន្ទាត់ព័ទ្ធជុំវិញ padding។
+- **Margin**៖ គម្លាតនៅខាងក្រៅ border រវាងប្រអប់នេះ និងប្រអប់ផ្សេងទៀត។
+
+```css
+.card {
+  padding: 16px;
+  border: 2px solid #333;
+  margin: 24px;
+}
+```
+
+## តម្លៃសង្ខេប (shorthand)
+
+`padding` និង `margin` ទទួលយកតម្លៃពី ១ ដល់ ៤ ដោយរាប់តាមទិសទ្រនិចនាឡិកាចាប់ពីខាងលើ៖
+
+```css
+.box {
+  margin: 10px;                 /* គ្រប់ជ្រុង */
+  margin: 10px 20px;            /* លើ/ក្រោម, ឆ្វេង/ស្ដាំ */
+  margin: 10px 20px 30px 40px;  /* លើ, ស្ដាំ, ក្រោម, ឆ្វេង */
+  margin-top: 8px;              /* តែម្ខាងប៉ុណ្ណោះ */
+  margin: 0 auto;               /* ដាក់ block ដែលមាន width នៅកណ្ដាល */
+}
+```
+
+## Width, height និង box-sizing
+
+តាមលំនាំដើម `width` កំណត់តែទទឹងនៃ **content** ប៉ុណ្ណោះ។ padding និង border ត្រូវបានបូកបន្ថែមពីលើ៖
+
+```css
+.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid black;
+  /* ទទឹងពិត = 200 + 20 + 20 + 5 + 5 = 250px */
+}
+```
+
+`box-sizing: border-box` ធ្វើឱ្យ `width` រួមបញ្ចូលទាំង padding និង border ដែលងាយយល់ជាងច្រើន។ គម្រោងភាគច្រើនកំណត់វាសម្រាប់គ្រប់ element៖
+
+```css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+```
+
+<Callout type="info">
+  បន្ថែម rule `border-box` នៅខាងលើនៃគ្រប់ stylesheet ដែលអ្នកសរសេរ។ ពេលនេះប្រអប់ដែលមាន `width: 200px` នឹងមានទទឹង 200px ពិតប្រាកដ។
+</Callout>
+
+ប្រើ `max-width` ដើម្បីឱ្យប្រអប់អាចរួមតូចបាននៅលើអេក្រង់តូច៖
+
+```css
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+```
+
+## Display៖ block, inline, inline-block
+
+| តម្លៃ | ចាប់ផ្ដើមបន្ទាត់ថ្មី? | width/height ដំណើរការ? | ឧទាហរណ៍ |
+| --- | --- | --- | --- |
+| `block` | បាទ/ចាស ពេញទទឹងទាំងមូល | បាទ/ចាស | `div`, `p`, `h1` |
+| `inline` | ទេ ហូរតាមអត្ថបទ | ទេ | `span`, `a`, `strong` |
+| `inline-block` | ទេ | បាទ/ចាស | ប៊ូតុង, badge |
+
+```css
+a.button {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: royalblue;
+  color: white;
+}
+
+.hidden {
+  display: none;   /* ដក element ចេញពីទំព័រ */
+}
+```
+
+<Callout type="warn">
+  margin បញ្ឈររបស់ block element អាច **រួមបញ្ចូលគ្នា** (collapse)៖ margin 20px ពីរដែលប៉ះគ្នា បង្កើតគម្លាត 20px មិនមែន 40px ទេ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"ជាមួយ box-sizing លំនាំដើម ប្រអប់មួយមាន width: 200px, padding: 20px និង border: 5px។ តើវាទទឹងប៉ុន្មានពិតប្រាកដ?"}
+  options={['200px', '250px', '225px', '210px']}
+  answer={1}
+>
+  តាមលំនាំដើម `width` កំណត់តែ content ប៉ុណ្ណោះ៖ 200 + 20 + 20 + 5 + 5 = 250px។ ជាមួយ `box-sizing: border-box` ប្រអប់នឹងមានទទឹង 200px ពិតប្រាកដ។
+</Quiz>
+
+<Quiz
+  question={"តើតម្លៃ display មួយណាដែលនៅលើបន្ទាត់តែមួយជាមួយអត្ថបទ ប៉ុន្តែនៅតែអនុញ្ញាតឱ្យ width និង height ដំណើរការ?"}
+  options={['block', 'inline', 'inline-block', 'none']}
+  answer={2}
+>
+  `inline-block` ហូរជាមួយអត្ថបទដូច `inline` ប៉ុន្តែទទួលយក `width` និង `height` ដូច `block`។ នោះហើយជាមូលហេតុដែលវាត្រូវបានប្រើសម្រាប់ប៊ូតុង និង badge។
+</Quiz>
+
+បន្ទាប់៖ [Flexbox](/km/docs/css/flexbox)។

@@ -1,0 +1,215 @@
+---
+title: Errors
+description: Handle errors with try, catch, finally and throw, and create your own error types.
+icon: Bug
+---
+
+Errors happen: a user types letters instead of a number, a value is `undefined`, or a server sends bad data. When an error is not handled, JavaScript stops running your code. With `try...catch` you can **catch** the error, deal with it, and keep the program running.
+
+## try and catch
+
+Put risky code in a `try` block. If an error happens, JavaScript jumps to the `catch` block.
+
+<TryIt lang="js">
+
+```js
+try {
+  console.log("Start");
+  const total = price * 2;  // price is not defined
+  console.log("This line never runs");
+} catch (err) {
+  console.log("Something went wrong:", err.message);
+}
+
+console.log("The program keeps running");
+```
+
+</TryIt>
+
+## finally
+
+The `finally` block always runs, whether there was an error or not. Use it for clean-up work.
+
+<TryIt lang="js">
+
+```js
+function loadData(ok) {
+  try {
+    console.log("Loading...");
+    if (!ok) {
+      throw new Error("Network failed");
+    }
+    console.log("Loaded!");
+  } catch (err) {
+    console.log("Error:", err.message);
+  } finally {
+    console.log("Hide the spinner");
+  }
+}
+
+loadData(true);
+loadData(false);
+```
+
+</TryIt>
+
+## throw
+
+`throw` creates your own error. Execution stops and jumps to the nearest `catch`.
+
+<TryIt lang="js">
+
+```js
+function withdraw(balance, amount) {
+  if (amount > balance) {
+    throw new Error("Not enough money");
+  }
+  return balance - amount;
+}
+
+try {
+  console.log(withdraw(100, 30));   // 70
+  console.log(withdraw(100, 500));  // throws
+} catch (err) {
+  console.log(err.message);         // Not enough money
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can throw any value (`throw "oops"`), but always throw an `Error` object. It carries a message and a stack trace that helps debugging.
+</Callout>
+
+## The Error object
+
+Every error object has two main properties:
+
+| Property | Description |
+|---|---|
+| `name` | The type of error, for example `"TypeError"` |
+| `message` | A human-readable description |
+| `stack` | Where the error happened (useful for debugging) |
+
+<TryIt lang="js">
+
+```js
+try {
+  null.length;
+} catch (err) {
+  console.log(err.name);     // TypeError
+  console.log(err.message);  // Cannot read properties of null ...
+}
+```
+
+</TryIt>
+
+## Error types
+
+JavaScript has several built-in error types:
+
+| Error | When it happens |
+|---|---|
+| `ReferenceError` | You use a variable that doesn't exist |
+| `TypeError` | A value is the wrong type, for example calling something that isn't a function |
+| `SyntaxError` | The code is not valid JavaScript |
+| `RangeError` | A number is outside the allowed range |
+
+<TryIt lang="js">
+
+```js
+const tests = [
+  () => undefinedVariable,          // ReferenceError
+  () => (42)(),                     // TypeError
+  () => JSON.parse("{bad json}"),   // SyntaxError
+  () => new Array(-1),              // RangeError
+  () => (3.14159).toFixed(500),     // RangeError
+];
+
+for (const test of tests) {
+  try {
+    test();
+  } catch (err) {
+    console.log(err.name + ": " + err.message);
+  }
+}
+```
+
+</TryIt>
+
+You can check the type with `instanceof`, for example `if (err instanceof TypeError)`.
+
+<Callout type="warn">
+  A `SyntaxError` in your own code can't be caught by `try...catch` in the same script, because the script never starts running. Only code like `JSON.parse` or `eval` throws a catchable `SyntaxError`.
+</Callout>
+
+## Custom errors
+
+Create your own error type by extending `Error` with a [class](/en/docs/javascript/classes).
+
+<TryIt lang="js">
+
+```js
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
+try {
+  throw new ValidationError("Age must be a number");
+} catch (err) {
+  console.log(err.name);                        // ValidationError
+  console.log(err.message);                     // Age must be a number
+  console.log(err instanceof ValidationError);  // true
+  console.log(err instanceof Error);            // true
+}
+```
+
+</TryIt>
+
+## Example: validating input
+
+A common use of `throw` is checking user input before using it.
+
+<TryIt lang="js">
+
+```js
+function checkAge(input) {
+  const age = Number(input);
+  if (input === "") throw new Error("Age is empty");
+  if (Number.isNaN(age)) throw new Error("Age is not a number");
+  if (age < 0) throw new RangeError("Age is too low");
+  if (age > 120) throw new RangeError("Age is too high");
+  return age;
+}
+
+for (const value of ["25", "", "abc", "-5", "200"]) {
+  try {
+    console.log("OK:", checkAge(value));
+  } catch (err) {
+    console.log(`"${value}" -> ${err.name}: ${err.message}`);
+  }
+}
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which block always runs, whether an error happened or not?"}
+  options={['try', 'catch', 'finally', 'throw']}
+  answer={2}
+>
+  `finally` runs after `try` and `catch` in every case, so it is used for clean-up work.
+</Quiz>
+
+<Quiz
+  question={"What type of error do you get when you use a variable that was never declared?"}
+  options={['ReferenceError', 'TypeError', 'RangeError', 'SyntaxError']}
+  answer={0}
+>
+  Using an undeclared variable throws a `ReferenceError`.
+</Quiz>

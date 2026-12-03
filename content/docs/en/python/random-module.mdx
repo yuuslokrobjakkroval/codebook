@@ -1,0 +1,213 @@
+---
+title: Python Random Module
+description: Make random numbers and random choices with the random module.
+icon: Shuffle
+---
+
+The `random` module makes random numbers and random choices. It is useful for games, quizzes, lucky draws and testing. It is part of Python, so you only need to import it.
+
+```python
+import random
+```
+
+Your results will be different each time you run the examples below. That is the point!
+
+## random(): a decimal between 0 and 1
+
+`random.random()` returns a float from `0.0` up to (but not including) `1.0`.
+
+<TryIt lang="python">
+
+```python
+import random
+
+print(random.random())
+print(random.random())
+```
+
+</TryIt>
+
+## randint(): a whole number in a range
+
+`random.randint(a, b)` returns a whole number from `a` to `b`. **Both ends are included.**
+
+<TryIt lang="python">
+
+```python
+import random
+
+dice = random.randint(1, 6)
+print("You rolled", dice)
+```
+
+</TryIt>
+
+`random.randrange(start, stop, step)` works like [range()](/en/docs/python/for-loops): the stop value is **not** included.
+
+<TryIt lang="python">
+
+```python
+import random
+
+print(random.randrange(0, 100, 10))   # 0, 10, 20 ... 90
+```
+
+</TryIt>
+
+## uniform(): a decimal in a range
+
+<TryIt lang="python">
+
+```python
+import random
+
+temp = random.uniform(25, 35)
+print(f"Temperature in Phnom Penh: {temp:.1f} C")
+```
+
+</TryIt>
+
+## choice(): pick one item
+
+`random.choice()` returns one random item from a list, tuple or string.
+
+<TryIt lang="python">
+
+```python
+import random
+
+foods = ["Amok", "Lok lak", "Num banh chok", "Kuy teav"]
+print("Today's lunch:", random.choice(foods))
+```
+
+</TryIt>
+
+## choices(): pick several, with repeats
+
+`random.choices()` returns a list of `k` items. The same item can be picked more than once. You can also give `weights` to make some items more likely.
+
+<TryIt lang="python">
+
+```python
+import random
+
+coin = ["Heads", "Tails"]
+print(random.choices(coin, k=5))
+
+prizes = ["Pen", "Notebook", "Bicycle"]
+print(random.choices(prizes, weights=[70, 29, 1], k=10))
+```
+
+</TryIt>
+
+## sample(): pick several, no repeats
+
+`random.sample()` returns `k` **different** items. The original list is not changed.
+
+<TryIt lang="python">
+
+```python
+import random
+
+numbers = list(range(1, 50))
+ticket = random.sample(numbers, 6)
+print(sorted(ticket))
+```
+
+</TryIt>
+
+## shuffle(): mix a list
+
+`random.shuffle()` mixes the items of a list **in place**. It returns `None`, so do not assign its result.
+
+<TryIt lang="python">
+
+```python
+import random
+
+cards = ["A", "K", "Q", "J", "10"]
+random.shuffle(cards)
+print(cards)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `cards = random.shuffle(cards)` is a common mistake. It sets `cards` to `None`. Just call `random.shuffle(cards)`.
+</Callout>
+
+## seed(): repeat the same "random" results
+
+Computers make random numbers from a starting value called a **seed**. If you set the same seed, you get the same results every time. This is useful for testing.
+
+<TryIt lang="python">
+
+```python
+import random
+
+random.seed(42)
+print(random.randint(1, 100), random.randint(1, 100))
+
+random.seed(42)
+print(random.randint(1, 100), random.randint(1, 100))   # same numbers again
+```
+
+</TryIt>
+
+## Random methods
+
+| Method | Description |
+|---|---|
+| `random()` | Float from 0.0 up to 1.0 (1.0 not included) |
+| `randint(a, b)` | Whole number from a to b (both included) |
+| `randrange(start, stop, step)` | Whole number from a range (stop not included) |
+| `uniform(a, b)` | Float between a and b |
+| `choice(seq)` | One random item |
+| `choices(seq, k=n)` | List of n items, repeats allowed |
+| `sample(seq, n)` | List of n different items |
+| `shuffle(list)` | Mixes a list in place |
+| `seed(n)` | Sets the starting value so results can be repeated |
+
+<Callout type="error" title="Not for passwords">
+  The `random` module is not secure. For passwords or security tokens, use the `secrets` module instead.
+</Callout>
+
+## Example: lucky draw
+
+A shop gives three prizes to customers. Each customer can only win once, so we use `sample()`.
+
+<TryIt lang="python">
+
+```python
+import random
+
+customers = ["Dara", "Sokha", "Vanna", "Bopha", "Rithy", "Srey Leak", "Visal"]
+prizes = ["1st prize: Motorbike", "2nd prize: Phone", "3rd prize: $50 voucher"]
+
+winners = random.sample(customers, len(prizes))
+
+print("Lucky draw results")
+print("------------------")
+for prize, name in zip(prizes, winners):
+    print(f"{prize} -> {name}")
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which numbers can random.randint(1, 6) return?"}
+  options={['1 to 5', '0 to 6', '1 to 6', '0 to 5']}
+  answer={2}
+>
+  `randint()` includes both ends, so it returns 1, 2, 3, 4, 5 or 6.
+</Quiz>
+
+<Quiz
+  question={"You need 3 different winners from a list. Which function should you use?"}
+  options={['random.sample()', 'random.choices()', 'random.choice()', 'random.shuffle()']}
+  answer={0}
+>
+  `sample()` picks items without repeats. `choices()` can pick the same item more than once.
+</Quiz>

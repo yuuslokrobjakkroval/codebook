@@ -1,0 +1,169 @@
+---
+title: Python Get Started
+description: Install Python, check the version, and run your first .py file.
+icon: Play
+---
+
+You can try every example in this course in the browser. But to write your own programs, you should install Python on your computer. This page shows how.
+
+## Install Python
+
+<Tabs items={['Windows', 'macOS', 'Linux']}>
+<Tab value="Windows">
+
+1. Go to [python.org/downloads](https://www.python.org/downloads/) and download the latest Python 3.
+2. Run the installer.
+3. On the first screen, tick **Add python.exe to PATH**.
+4. Click **Install Now**.
+
+</Tab>
+<Tab value="macOS">
+
+1. Go to [python.org/downloads](https://www.python.org/downloads/) and download the macOS installer.
+2. Open the `.pkg` file and follow the steps.
+
+If you use Homebrew, you can also run:
+
+```bash
+brew install python
+```
+
+</Tab>
+<Tab value="Linux">
+
+Most Linux systems already include Python 3. If not, install it with your package manager. On Ubuntu or Debian:
+
+```bash
+sudo apt update
+sudo apt install python3
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="warn" title="Windows: Add to PATH">
+  If you forget to tick **Add python.exe to PATH**, the `python` command will not work in the terminal. Run the installer again and choose **Modify** to fix it.
+</Callout>
+
+## Check the version
+
+Open a terminal (Command Prompt or PowerShell on Windows, Terminal on macOS and Linux) and type:
+
+<Tabs items={['Windows', 'macOS / Linux']}>
+<Tab value="Windows">
+
+```bash
+python --version
+```
+
+</Tab>
+<Tab value="macOS / Linux">
+
+```bash
+python3 --version
+```
+
+</Tab>
+</Tabs>
+
+You should see something like this:
+
+```text
+Python 3.13.1
+```
+
+<Callout type="info">
+  On macOS and Linux the command is usually `python3`. On Windows it is `python` or `py`. In this course, use the one that works on your computer.
+</Callout>
+
+## Run a .py file
+
+Python code is saved in files that end with `.py`.
+
+<Steps>
+<Step>
+### Create a file
+
+Create a new file called `hello.py` and type this code:
+
+```python
+print("Hello, Cambodia!")
+print("I am learning Python.")
+```
+</Step>
+<Step>
+### Open a terminal in that folder
+
+Use `cd` to move to the folder where you saved the file.
+</Step>
+<Step>
+### Run it
+
+```bash
+python hello.py
+```
+
+Output:
+
+```text
+Hello, Cambodia!
+I am learning Python.
+```
+</Step>
+</Steps>
+
+You can also try the same code here:
+
+<TryIt lang="python">
+
+```python
+print("Hello, Cambodia!")
+print("I am learning Python.")
+```
+
+</TryIt>
+
+## The interactive shell
+
+Type `python` (or `python3`) with no file name to open the **interactive shell**. You type one line, press Enter, and Python answers immediately.
+
+```text
+>>> 2 + 3
+5
+>>> print("Hello, Sokha")
+Hello, Sokha
+>>> exit()
+```
+
+The shell is great for quick tests and small calculations. Type `exit()` to leave.
+
+## Using VS Code
+
+A code editor makes writing Python much easier. [VS Code](https://code.visualstudio.com/) is free and popular.
+
+1. Install VS Code.
+2. Open the **Extensions** view and install the **Python** extension from Microsoft.
+3. Open a folder, create a `.py` file and write some code.
+4. Click the **Run** button (a triangle) at the top right, or right-click and choose **Run Python File in Terminal**.
+
+<Callout title="Tip">
+  VS Code shows errors as you type, colors your code, and suggests names while you type. This helps you find mistakes early.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which file extension do Python files use?"}
+  options={['.pt', '.python', '.pyt', '.py']}
+  answer={3}
+>
+  Python files end with `.py`, for example `hello.py`.
+</Quiz>
+
+<Quiz
+  question={"Which command shows the installed Python version on Windows?"}
+  options={['python --version', 'python -run', 'version python', 'pip version']}
+  answer={0}
+>
+  `python --version` prints the installed version. On macOS and Linux, use `python3 --version`.
+</Quiz>

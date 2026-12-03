@@ -1,0 +1,83 @@
+---
+title: លំហូរការងារទូទៅ
+description: រូបមន្តម្តងមួយជំហាន សម្រាប់ការងារ Git ប្រចាំថ្ងៃ។
+icon: Workflow
+---
+
+## ក. ចាប់ផ្តើមមុខងារថ្មី
+
+```bash
+git switch main
+git pull origin main
+git switch -c feature/user-profile
+
+# ធ្វើការកែប្រែរបស់អ្នក
+git status
+git add .
+git commit -m "feat: add user profile"
+git push -u origin feature/user-profile
+```
+
+## ខ. ធ្វើបច្ចុប្បន្នភាព branch ដែលមានស្រាប់
+
+```bash
+git switch develop
+git pull origin develop
+
+# ធ្វើការកែប្រែរបស់អ្នក
+git add .
+git commit -m "fix: resolve profile issue"
+git push origin develop
+```
+
+## គ. បង្កើត branch ហើយបោះផ្សាយវា
+
+```bash
+git switch -c feature/new-dashboard
+git add .
+git commit -m "feat: add dashboard"
+git push -u origin feature/new-dashboard
+```
+
+## ឃ. ត្រឡប់ commit ចុងក្រោយនៅលើកុំព្យូទ័រ ប៉ុន្តែរក្សាការងារ
+
+```bash
+git reset --soft HEAD~1
+```
+
+## ង. ត្រឡប់ commit ដែលបានចែករំលែករួច
+
+```bash
+git revert COMMIT_HASH
+git push
+```
+
+## ច. ធ្វើឱ្យ main នៅលើកុំព្យូទ័រដូចគ្នានឹង main នៅលើ remote
+
+```bash
+git fetch origin
+git switch main
+git reset --hard origin/main
+```
+
+<Callout type="error">
+  ពាក្យបញ្ជានេះបោះបង់ការផ្លាស់ប្តូរដែលកំពុងតាមដាន និង commit នៅលើកុំព្យូទ័រ ដែលមិនមាននៅលើ `origin/main`។ សូមបម្រុងទុកអ្វីដែលសំខាន់ជាមុនសិន។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"នៅពេលអ្នកចាប់ផ្តើមមុខងារថ្មី តើជាធម្មតាអ្នកគួរធ្វើអ្វីមុនពេលបង្កើត feature branch?"}
+  options={['ដំណើរការ git reset --hard', 'ប្តូរទៅ main ហើយ pull ការផ្លាស់ប្តូរចុងក្រោយបំផុត', 'លុប branch main', 'Force push main']}
+  answer={1}
+>
+  ដំណើរការ `git switch main` និង `git pull origin main` ជាមុនសិន ដើម្បីឱ្យ branch ថ្មីរបស់អ្នកចាប់ផ្តើមពីកូដចុងក្រោយបំផុត។
+</Quiz>
+
+<Quiz
+  question={"តើ git reset --hard origin/main ធ្វើអ្វីចំពោះ commit ក្នុងម៉ាស៊ីនដែលមិនមាននៅលើ origin/main?"}
+  options={['Push ពួកវាទៅកាន់ remote', 'ផ្លាស់ទីពួកវាទៅ branch ថ្មីមួយ', 'រក្សាទុកពួកវាក្នុង stash ដោយស្វ័យប្រវត្តិ', 'បោះបង់ពួកវាចេញពី branch']}
+  answer={3}
+>
+  `git reset --hard origin/main` ធ្វើឱ្យ branch របស់អ្នកដូចនឹង remote ហើយបោះបង់ commit ក្នុងម៉ាស៊ីន និងការផ្លាស់ប្តូរលើឯកសារដែលបានតាមដាន។ សូមបម្រុងទុកការងារសំខាន់ៗជាមុនសិន។
+</Quiz>

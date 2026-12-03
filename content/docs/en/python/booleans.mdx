@@ -1,0 +1,180 @@
+---
+title: Python Booleans
+description: Learn about True and False, comparisons, bool(), and truthy and falsy values.
+icon: ToggleLeft
+---
+
+A boolean is a value that is either `True` or `False`. Booleans are how a program asks yes/no questions: Is the shop open? Is the price over $10? Is the list empty? Every `if` statement and every `while` loop depends on a boolean.
+
+## True and False
+
+Python has two boolean values: `True` and `False`. They must start with a capital letter.
+
+<TryIt lang="python">
+
+```python
+is_open = True
+is_raining = False
+
+print(is_open)
+print(is_raining)
+print(type(is_open))
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `true` and `false` (lowercase) are not booleans in Python. Writing them gives a `NameError`.
+</Callout>
+
+## Comparisons give booleans
+
+When you compare two values, Python answers with `True` or `False`.
+
+<TryIt lang="python">
+
+```python
+print(10 > 9)     # True
+print(10 == 9)    # False
+print(10 < 9)     # False
+
+price = 5000
+print(price >= 4000)   # True
+```
+
+</TryIt>
+
+You can use the result directly in an `if` statement:
+
+<TryIt lang="python">
+
+```python
+a = 200
+b = 33
+
+if b > a:
+    print("b is greater than a")
+else:
+    print("b is not greater than a")
+```
+
+</TryIt>
+
+## The bool() function
+
+The `bool()` function tells you whether any value counts as `True` or `False`.
+
+<TryIt lang="python">
+
+```python
+print(bool("Hello"))   # True
+print(bool(15))        # True
+print(bool(""))        # False
+print(bool(0))         # False
+```
+
+</TryIt>
+
+## Truthy and falsy values
+
+Most values are **truthy**: they count as `True`. Any non-empty string, any number except zero, and any non-empty list, tuple, set or dictionary is truthy.
+
+Only a few values are **falsy**:
+
+| Value | Type |
+|---|---|
+| `False` | boolean |
+| `None` | no value |
+| `0`, `0.0` | numbers equal to zero |
+| `""` | empty string |
+| `[]` | empty list |
+| `()` | empty tuple |
+| `{}` | empty dictionary |
+| `set()` | empty set |
+
+<TryIt lang="python">
+
+```python
+print(bool(["Dara", "Sokha"]))  # True
+print(bool([]))                 # False
+print(bool(None))               # False
+print(bool(0.0))                # False
+print(bool("False"))            # True: it is a non-empty string!
+```
+
+</TryIt>
+
+This makes short checks possible:
+
+<TryIt lang="python">
+
+```python
+cart = []
+
+if cart:
+    print("You have items in your cart.")
+else:
+    print("Your cart is empty.")
+```
+
+</TryIt>
+
+## Functions can return a boolean
+
+A function can return `True` or `False`. This is a clean way to name a yes/no question.
+
+<TryIt lang="python">
+
+```python
+def is_adult(age):
+    return age >= 18
+
+print(is_adult(20))   # True
+print(is_adult(15))   # False
+
+if is_adult(25):
+    print("Welcome!")
+```
+
+</TryIt>
+
+## isinstance()
+
+Python has many built-in functions that return booleans. The `isinstance()` function checks whether a value is of a certain type.
+
+<TryIt lang="python">
+
+```python
+x = 200
+print(isinstance(x, int))     # True
+print(isinstance(x, str))     # False
+
+name = "Vanna"
+print(isinstance(name, str))  # True
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `True` and `False` behave like the numbers `1` and `0`. For example, `True + True` is `2`, and `sum([True, False, True])` counts the `True` values: `2`.
+</Callout>
+
+Learn more about comparisons in [Python Operators](/en/docs/python/operators) and about decisions in [Python If...Else](/en/docs/python/if-else).
+
+## Exercise
+
+<Quiz
+  question={"What does bool(\"\") return?"}
+  options={['True', 'False', 'None', 'An error']}
+  answer={1}
+>
+  An empty string is falsy, so `bool("")` is `False`.
+</Quiz>
+
+<Quiz
+  question={"Which of these values is truthy?"}
+  options={['0', '[]', 'None', '"0"']}
+  answer={3}
+>
+  `"0"` is a non-empty string, so it is truthy. The others are all falsy.
+</Quiz>

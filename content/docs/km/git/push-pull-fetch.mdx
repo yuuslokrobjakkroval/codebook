@@ -1,0 +1,79 @@
+---
+title: Push, Pull និង Fetch
+description: បញ្ជូន commit របស់អ្នកទៅ remote ហើយយកការផ្លាស់ប្តូរពី remote មកវិញ។
+icon: ArrowDownUp
+---
+
+## Push branch ទៅ remote
+
+```bash
+git push origin main
+git push origin develop
+```
+
+កំណត់ upstream នៅពេល push លើកដំបូង៖
+
+```bash
+git push -u origin feature/login
+```
+
+បន្ទាប់ពីកំណត់ upstream រួច ជាញឹកញាប់អ្នកអាចប្រើត្រឹមតែ៖
+
+```bash
+git push
+```
+
+## Fetch ការផ្លាស់ប្តូរពី remote
+
+```bash
+git fetch
+git fetch origin
+git fetch --all
+git fetch --all --prune
+```
+
+Fetch ទាញយកការធ្វើបច្ចុប្បន្នភាពពី remote ប៉ុន្តែមិន merge វាចូលទៅក្នុង branch បច្ចុប្បន្នរបស់អ្នកទេ។
+
+## Pull ការផ្លាស់ប្តូរពី remote
+
+```bash
+git pull
+git pull origin main
+```
+
+Pull ធ្វើ fetch ហើយបន្ទាប់មកបញ្ចូលការផ្លាស់ប្តូរទៅក្នុង branch បច្ចុប្បន្ន។
+
+| ពាក្យបញ្ជា | ទាញយកការផ្លាស់ប្តូរ | ផ្លាស់ប្តូរ branch បច្ចុប្បន្នរបស់អ្នក |
+|---|---|---|
+| `git fetch` | បាទ/ចាស | ទេ |
+| `git pull` | បាទ/ចាស | បាទ/ចាស (merge ឬ rebase) |
+
+## Force push
+
+សូមប្រើទម្រង់ដែលមានសុវត្ថិភាពជាង៖
+
+```bash
+git push --force-with-lease
+```
+
+<Callout type="error">
+  ចៀសវាង `git push --force` លុះត្រាតែអ្នកយល់ពីផលប៉ះពាល់របស់វា។ Force push អាចសរសេរជាន់ commit នៅលើ branch remote ដែលប្រើរួមគ្នា។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើភាពខុសគ្នាសំខាន់រវាង git fetch និង git pull គឺជាអ្វី?"}
+  options={['git fetch upload commit របស់អ្នក ចំណែក git pull ទាញយកពួកវា', 'git fetch ទាញយកការផ្លាស់ប្តូរដោយមិនប្តូរ branch បច្ចុប្បន្នរបស់អ្នក ចំណែក git pull បញ្ចូលពួកវាផងដែរ', 'ពួកវាធ្វើការដូចគ្នាបេះបិទ', 'git pull ទាញយកតែ tag ប៉ុណ្ណោះ']}
+  answer={1}
+>
+  `git fetch` គ្រាន់តែទាញយកបច្ចុប្បន្នភាពពី remote ប៉ុណ្ណោះ។ `git pull` fetch ហើយបន្ទាប់មក merge ឬ rebase ពួកវាចូលទៅក្នុង branch បច្ចុប្បន្នរបស់អ្នក។
+</Quiz>
+
+<Quiz
+  question={"ប្រសិនបើអ្នកត្រូវតែ force push តើទម្រង់មួយណាមានសុវត្ថិភាពជាង?"}
+  options={['git push --force', 'git push -u origin main', 'git push --force-with-lease', 'git pull --force']}
+  answer={2}
+>
+  `--force-with-lease` បដិសេធមិនសរសេរជាន់លើ commit នៅលើ remote ដែលអ្នកមិនទាន់បានឃើញ ដូច្នេះវាមានសុវត្ថិភាពជាង `--force`។
+</Quiz>

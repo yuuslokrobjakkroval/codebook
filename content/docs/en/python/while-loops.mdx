@@ -1,0 +1,170 @@
+---
+title: Python While Loops
+description: Repeat code as long as a condition is true with while, break, continue and else.
+icon: Repeat
+---
+
+A `while` loop repeats a block of code **as long as** a condition is `True`. Use it when you do not know in advance how many times the loop should run.
+
+## The while loop
+
+<TryIt lang="python">
+
+```python
+i = 1
+while i <= 5:
+    print(i)
+    i += 1
+```
+
+</TryIt>
+
+The loop checks the condition before each round. When `i` becomes `6`, the condition `i <= 5` is `False` and the loop stops.
+
+<Callout type="warn">
+  Remember to change the variable inside the loop. If you forget `i += 1`, the condition stays `True` forever and you get an **infinite loop**.
+</Callout>
+
+## Example: saving money
+
+<TryIt lang="python">
+
+```python
+savings = 0
+week = 0
+
+while savings < 100000:   # goal: 100,000 riel
+    savings += 15000
+    week += 1
+
+print(f"After {week} weeks you have {savings} riel.")
+```
+
+</TryIt>
+
+## break
+
+`break` stops the loop immediately, even if the condition is still `True`.
+
+<TryIt lang="python">
+
+```python
+i = 1
+while i < 10:
+    print(i)
+    if i == 3:
+        break
+    i += 1
+
+print("Loop stopped.")
+```
+
+</TryIt>
+
+## continue
+
+`continue` skips the rest of the current round and jumps back to the condition.
+
+<TryIt lang="python">
+
+```python
+i = 0
+while i < 6:
+    i += 1
+    if i == 3:
+        continue   # skip 3
+    print(i)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  With `continue`, update the counter **before** the `continue` line. Otherwise the loop can get stuck on the same value forever.
+</Callout>
+
+## else on a loop
+
+The `else` block runs once when the condition becomes `False`. It does **not** run if the loop was stopped with `break`.
+
+<TryIt lang="python">
+
+```python
+i = 1
+while i <= 3:
+    print(i)
+    i += 1
+else:
+    print("i is no longer 3 or less.")
+```
+
+</TryIt>
+
+## while True
+
+A common pattern is `while True` with a `break` inside. The loop runs until something tells it to stop.
+
+<TryIt lang="python">
+
+```python
+tickets = 3
+
+while True:
+    print("Selling a ticket...")
+    tickets -= 1
+    if tickets == 0:
+        print("Sold out!")
+        break
+```
+
+</TryIt>
+
+## Example: number guessing game
+
+In a real game, the player would type guesses with `input()`. Here we use a fixed list of guesses so the example runs on its own.
+
+<TryIt lang="python">
+
+```python
+secret = 7
+guesses = [3, 9, 5, 7, 2]   # the player's guesses
+attempt = 0
+
+while attempt < len(guesses):
+    guess = guesses[attempt]
+    attempt += 1
+    print(f"Guess {attempt}: {guess}")
+
+    if guess < secret:
+        print("  Too low!")
+    elif guess > secret:
+        print("  Too high!")
+    else:
+        print(f"  Correct! You found it in {attempt} tries.")
+        break
+else:
+    print("Out of guesses. The number was", secret)
+```
+
+</TryIt>
+
+Try changing `guesses` so it does not contain `7`, and see the `else` block run.
+
+To read real input from the user, see [Python User Input](/en/docs/python/user-input). To loop over a list or a range of numbers, a [for loop](/en/docs/python/for-loops) is usually simpler.
+
+## Exercise
+
+<Quiz
+  question={"Which statement stops a while loop immediately?"}
+  options={['stop', 'exit', 'continue', 'break']}
+  answer={3}
+>
+  `break` ends the loop right away.
+</Quiz>
+
+<Quiz
+  question={"When does the else block of a while loop NOT run?"}
+  options={['When the loop ends with break', 'When the condition becomes False', 'When the loop runs zero times', 'It always runs']}
+  answer={0}
+>
+  The `else` block is skipped when the loop is stopped by `break`.
+</Quiz>

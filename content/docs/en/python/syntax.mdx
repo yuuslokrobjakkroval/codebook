@@ -1,0 +1,169 @@
+---
+title: Python Syntax
+description: Learn the basic rules of Python code, including indentation, variables, comments and case sensitivity.
+icon: Code
+---
+
+Syntax is the set of rules for how code must be written. Python's syntax is simple, but a few rules are strict. The most important one is **indentation**.
+
+## Running Python code
+
+A Python program is a list of statements. Python runs them from top to bottom, one line at a time.
+
+<TryIt lang="python">
+
+```python
+print("Line 1")
+print("Line 2")
+print("Line 3")
+```
+
+</TryIt>
+
+## Indentation
+
+Indentation means the spaces at the beginning of a line. In many languages it is only for readability. In Python it is required: it tells Python which lines belong to a block of code.
+
+<TryIt lang="python">
+
+```python
+age = 20
+if age >= 18:
+    print("Dara is an adult.")
+    print("Dara can vote.")
+print("This line always runs.")
+```
+
+</TryIt>
+
+The two indented lines belong to the `if` block. The last line is not indented, so it is outside the block.
+
+<Callout title="Tip">
+  The standard is **4 spaces** per level. You can use another number, but it must be the same for every line in the same block.
+</Callout>
+
+## IndentationError
+
+If you forget the indentation, Python stops with an error:
+
+<TryIt lang="python">
+
+```python
+if 5 > 2:
+print("Five is greater than two!")
+```
+
+</TryIt>
+
+```text
+IndentationError: expected an indented block after 'if' statement on line 1
+```
+
+You also get an error if lines in the same block use a different number of spaces:
+
+<TryIt lang="python">
+
+```python
+if 5 > 2:
+    print("Five is greater than two!")
+        print("This line has too many spaces")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't mix tabs and spaces. Most editors (like VS Code) insert 4 spaces when you press Tab in a `.py` file, which avoids this problem.
+</Callout>
+
+## Variables
+
+In Python, a variable is created the moment you give it a value. There is no command to declare it first.
+
+<TryIt lang="python">
+
+```python
+name = "Sokha"
+price = 5000
+print(name)
+print(price)
+```
+
+</TryIt>
+
+Learn more on the [Python Variables](/en/docs/python/variables) page.
+
+## Comments
+
+A comment starts with `#`. Python ignores everything after `#` on that line.
+
+<TryIt lang="python">
+
+```python
+# This is a comment
+print("Hello")  # This is also a comment
+```
+
+</TryIt>
+
+Learn more on the [Python Comments](/en/docs/python/comments) page.
+
+## Statements on one line
+
+Normally you write one statement per line, and the new line ends the statement. No semicolon is needed.
+
+You *can* put several statements on one line by separating them with `;`, but this makes code harder to read:
+
+<TryIt lang="python">
+
+```python
+x = 5; y = 10; print(x + y)
+```
+
+</TryIt>
+
+If a line is too long, you can split it inside parentheses:
+
+<TryIt lang="python">
+
+```python
+total = (1000 + 2000 +
+         3000 + 4000)
+print(total)
+```
+
+</TryIt>
+
+## Case sensitivity
+
+Python is case-sensitive. `name`, `Name` and `NAME` are three different variables.
+
+<TryIt lang="python">
+
+```python
+city = "Siem Reap"
+City = "Battambang"
+print(city)
+print(City)
+```
+
+</TryIt>
+
+The same rule applies to keywords and functions: `print` works, but `Print` gives a `NameError`.
+
+## Exercise
+
+<Quiz
+  question={"What happens if you forget to indent the line after an if statement?"}
+  options={['Python ignores the if', 'Python raises an IndentationError', 'The line runs twice', 'Nothing, it works fine']}
+  answer={1}
+>
+  Python needs indentation to know which lines belong to a block, so it raises an `IndentationError`.
+</Quiz>
+
+<Quiz
+  question={"Are age and Age the same variable in Python?"}
+  options={['Yes, always', 'Only inside functions', 'No, Python is case-sensitive', 'Only if they hold numbers']}
+  answer={2}
+>
+  Python is case-sensitive, so `age` and `Age` are two different variables.
+</Quiz>

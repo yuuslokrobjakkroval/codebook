@@ -1,0 +1,149 @@
+---
+title: CSS Comments
+description: Explain your CSS code with comments that the browser ignores.
+icon: MessageSquare
+---
+
+Comments explain your code. They help you, and other people, understand a style sheet when you read it later. The browser **ignores** comments, so they never change how the page looks.
+
+## CSS comment syntax
+
+A CSS comment starts with `/*` and ends with `*/`:
+
+```css
+/* This is a single-line comment */
+p {
+  color: red;
+}
+```
+
+## Comments anywhere
+
+You can place a comment on its own line, or at the end of a line of code:
+
+<TryIt lang="html">
+
+```html
+<style>
+  /* Main text color for the site */
+  p {
+    color: red; /* Set text color to red */
+  }
+</style>
+
+<p>Hello, Vanna!</p>
+<p>The CSS comments are not shown on the page.</p>
+```
+
+</TryIt>
+
+## Multi-line comments
+
+A comment can span many lines. Everything between `/*` and `*/` is ignored:
+
+```css
+/* This is
+   a multi-line
+   comment */
+p {
+  color: red;
+}
+```
+
+Many developers use comments as section headings in long style sheets:
+
+```css
+/* =====================
+   Header
+   ===================== */
+header {
+  background-color: navy;
+}
+
+/* =====================
+   Footer
+   ===================== */
+footer {
+  background-color: #222;
+}
+```
+
+## Commenting out code
+
+Comments are a handy way to **switch off** a declaration while you test. Wrap the line in a comment, and the browser skips it:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    color: darkgreen;
+    /* background-color: yellow; */
+    /* font-size: 60px; */
+  }
+</style>
+
+<h1>Kep crab market</h1>
+<p>Remove the comment markers to switch the styles back on.</p>
+```
+
+</TryIt>
+
+<Callout type="error" title="No // comments in CSS">
+  CSS has no single-line `//` comments like JavaScript. Writing `// color: red;` breaks the rule that follows. Always use `/* */`.
+</Callout>
+
+## HTML and CSS comments
+
+HTML and CSS use **different** comment syntax:
+
+| Language | Syntax | Example |
+|---|---|---|
+| HTML | `<!-- ... -->` | `<!-- Main heading -->` |
+| CSS | `/* ... */` | `/* Main heading color */` |
+
+Inside a page you often use both: HTML comments in the HTML, and CSS comments inside the `<style>` element.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    p {
+      color: red; /* CSS comment: red text */
+    }
+  </style>
+</head>
+<body>
+  <!-- HTML comment: the paragraph below is red -->
+  <p>Hello, Sokha!</p>
+  <!-- Comments are not shown in the output -->
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  An HTML comment inside a `<style>` element is not a CSS comment. Inside CSS, use only `/* */`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which is a valid CSS comment?"}
+  options={['// this is a comment', '<!-- this is a comment -->', '/* this is a comment */', '# this is a comment']}
+  answer={2}
+>
+  CSS comments start with `/*` and end with `*/`.
+</Quiz>
+
+<Quiz
+  question={"What does the browser do with CSS comments?"}
+  options={['It ignores them', 'It shows them on the page', 'It shows them in a tooltip', 'It treats them as errors']}
+  answer={0}
+>
+  Comments are only for people reading the code. The browser **ignores** them.
+</Quiz>

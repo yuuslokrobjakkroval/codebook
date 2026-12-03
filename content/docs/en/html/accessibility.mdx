@@ -1,0 +1,193 @@
+---
+title: HTML Accessibility
+description: Build web pages that everyone can use, including people with disabilities.
+icon: Eye
+---
+
+**Accessibility** (often written **a11y**) means making websites that everyone can use: people who are blind and use a screen reader, people who cannot use a mouse, people with low vision or color blindness, and older users. Good HTML gives you most of this for free.
+
+## Why accessibility matters
+
+- Around 1 in 6 people in the world live with a disability.
+- Many users browse with only a keyboard, a screen reader, or zoomed text.
+- Accessible pages are also easier for everyone: on a small phone, in bright sun, or with a slow connection.
+- Search engines read pages like a screen reader does, so accessibility also helps [SEO](/en/docs/html/seo).
+
+## Use semantic HTML
+
+Use the element that matches the meaning. A screen reader knows that a `<button>` is a button and a `<nav>` is navigation. It does not know what a `<div>` is for.
+
+<TryIt lang="html">
+
+```html
+<!-- Bad: looks like a button, but keyboard and screen readers ignore it -->
+<div onclick="alert('Saved')">Save</div>
+
+<!-- Good: focusable, works with Enter and Space, announced as "button" -->
+<button onclick="alert('Saved')">Save</button>
+```
+
+</TryIt>
+
+Use `<header>`, `<nav>`, `<main>`, `<footer>`, and other [semantic elements](/en/docs/html/semantics) for the page layout.
+
+## Alt text for images
+
+Every `<img>` needs an `alt` attribute that describes the picture. Screen readers read it aloud, and it shows if the image fails to load.
+
+<TryIt lang="html">
+
+```html
+<img src="https://picsum.photos/200/120" alt="Angkor Wat at sunrise, reflected in a pond">
+
+<!-- A purely decorative image: empty alt, so screen readers skip it -->
+<img src="https://picsum.photos/50/10" alt="">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't write "image of" or "picture of" in the alt text. The screen reader already says it is an image.
+</Callout>
+
+## Labels for inputs
+
+Every form field needs a `<label>`. Connect them with `for` and `id`.
+
+<TryIt lang="html">
+
+```html
+<label for="phone">Phone number</label>
+<input type="tel" id="phone" name="phone">
+```
+
+</TryIt>
+
+See [HTML Forms](/en/docs/html/forms) for more.
+
+## The lang attribute
+
+Tell the browser the language of the page. Screen readers then use the right voice and pronunciation.
+
+```html
+<html lang="en">
+```
+
+For a Khmer page, use `lang="km"`. You can also mark one part in a different language: `<span lang="km">សួស្តី</span>`.
+
+## Headings structure
+
+Screen reader users often jump from heading to heading, like a table of contents. Use one `<h1>` and don't skip levels.
+
+```html
+<h1>Visit Cambodia</h1>
+  <h2>Phnom Penh</h2>
+    <h3>Royal Palace</h3>
+  <h2>Siem Reap</h2>
+    <h3>Angkor Wat</h3>
+```
+
+Choose a heading by its level in the outline, not by its size. Change the size with CSS.
+
+## Link text
+
+Link text should make sense on its own. Screen readers can list all links on a page, and "click here" repeated ten times tells the user nothing.
+
+<TryIt lang="html">
+
+```html
+<!-- Bad -->
+<p>To read our prices, <a href="#">click here</a>.</p>
+
+<!-- Good -->
+<p>Read our <a href="#">course prices</a>.</p>
+```
+
+</TryIt>
+
+## Color contrast
+
+Text must have enough contrast with its background. Light gray text on white is hard to read for many people.
+
+<TryIt lang="html">
+
+```html
+<p style="color:#bbb; background:#fff;">Low contrast: hard to read</p>
+<p style="color:#333; background:#fff;">Good contrast: easy to read</p>
+```
+
+</TryIt>
+
+Also, never use color **alone** to show meaning. For a form error, add text or an icon, not only a red border.
+
+## Keyboard navigation
+
+Many users move through a page with the **Tab** key and press **Enter** or **Space** to act. Links, buttons, and form fields work with the keyboard automatically. Try it: click in the example, then press Tab.
+
+<TryIt lang="html">
+
+```html
+<style>
+  a:focus, button:focus, input:focus { outline: 3px solid orange; }
+</style>
+<a href="#">A link</a>
+<button>A button</button>
+<input placeholder="A text field">
+```
+
+</TryIt>
+
+<Callout type="error">
+  Never remove the focus outline (`outline: none`) without adding another clear focus style. Keyboard users then cannot see where they are.
+</Callout>
+
+## The tabindex attribute
+
+| Value | Meaning |
+|---|---|
+| `tabindex="0"` | Makes an element focusable, in the normal page order |
+| `tabindex="-1"` | Focusable only with JavaScript, skipped by Tab |
+| `tabindex="1"` or more | Jumps ahead in the Tab order. Avoid it: it confuses users |
+
+Prefer real buttons and links. Use `tabindex="0"` only for custom widgets.
+
+## Skip links
+
+A skip link lets keyboard users jump past the menu straight to the main content. It is hidden until it gets focus.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 10px; top: 10px; background: yellow; padding: 8px; }
+</style>
+
+<a class="skip" href="#main">Skip to main content</a>
+<nav><a href="#">Home</a> <a href="#">Courses</a> <a href="#">Contact</a></nav>
+<main id="main" tabindex="-1">
+  <h1>Welcome</h1>
+</main>
+```
+
+</TryIt>
+
+Click in the example and press Tab once to see the skip link appear.
+
+## Exercise
+
+<Quiz
+  question={"What is the best alt text for a decorative line image?"}
+  options={['alt="image"', 'alt="decorative line image"', 'alt=""', 'No alt attribute at all']}
+  answer={2}
+>
+  An empty `alt=""` tells screen readers to skip the image. Leaving `alt` out makes some screen readers read the file name.
+</Quiz>
+
+<Quiz
+  question={"Which link text is the most accessible?"}
+  options={['Click here', 'Read the HTML forms lesson', 'More', 'Link']}
+  answer={1}
+>
+  Good link text describes where the link goes, even when read on its own.
+</Quiz>

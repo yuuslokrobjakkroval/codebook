@@ -1,0 +1,212 @@
+---
+title: CSS Dropdowns
+description: Create hoverable dropdown menus and content boxes with CSS only.
+icon: List
+---
+
+A **dropdown** shows extra content when the user moves the mouse over (or focuses) an element. You can build one with only CSS, using `position` and the `:hover` pseudo-class.
+
+## Basic dropdown
+
+The idea:
+
+1. A container with `position: relative`.
+2. A hidden box inside it with `display: none` and `position: absolute`.
+3. When you hover the container, show the box with `display: block`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    padding: 12px 16px;
+    z-index: 1;
+  }
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+</style>
+
+<div class="dropdown">
+  <span>Mouse over me</span>
+  <div class="dropdown-content">
+    <p>Hello from Battambang!</p>
+  </div>
+</div>
+```
+
+</TryIt>
+
+`z-index: 1` keeps the dropdown above other content. See [CSS z-index](/en/docs/css/z-index).
+
+## Dropdown menu
+
+Put links inside the dropdown box to make a menu:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .dropbtn {
+    background-color: #04aa6d;
+    color: white;
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+  }
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f1f1f1;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+  }
+  .dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+  }
+  .dropdown-content a:hover { background-color: #ddd; }
+  .dropdown:hover .dropdown-content,
+  .dropdown:focus-within .dropdown-content {
+    display: block;
+  }
+  .dropdown:hover .dropbtn { background-color: #3e8e41; }
+</style>
+
+<div class="dropdown">
+  <button class="dropbtn">Provinces</button>
+  <div class="dropdown-content">
+    <a href="#">Phnom Penh</a>
+    <a href="#">Siem Reap</a>
+    <a href="#">Battambang</a>
+  </div>
+</div>
+```
+
+</TryIt>
+
+## Right-aligned dropdown
+
+If the dropdown is near the right edge of the page, open it to the left. Use `right: 0` instead of the default left alignment:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .wrap { display: flex; justify-content: flex-end; }
+  .dropdown { position: relative; display: inline-block; }
+  .dropbtn { padding: 12px; background: #333; color: white; border: none; }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  }
+  .dropdown-content a {
+    display: block;
+    padding: 12px 16px;
+    color: black;
+    text-decoration: none;
+  }
+  .dropdown:hover .dropdown-content { display: block; }
+</style>
+
+<div class="wrap">
+  <div class="dropdown">
+    <button class="dropbtn">Account</button>
+    <div class="dropdown-content">
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+      <a href="#">Log out</a>
+    </div>
+  </div>
+</div>
+```
+
+</TryIt>
+
+## Dropdown with an image
+
+A dropdown can hold any content, for example a larger picture and a caption:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+  }
+  .dropdown:hover .dropdown-content { display: block; }
+  .desc { padding: 12px; text-align: center; }
+</style>
+
+<div class="dropdown">
+  <img src="https://picsum.photos/id/1039/200/120" alt="Waterfall" width="100">
+  <div class="dropdown-content">
+    <img src="https://picsum.photos/id/1039/600/360" alt="Waterfall" width="300">
+    <div class="desc">A waterfall in Mondulkiri</div>
+  </div>
+</div>
+```
+
+</TryIt>
+
+## Accessibility: keyboard users
+
+`:hover` only works with a mouse. People who use a keyboard (Tab key) or a touch screen cannot hover. Add `:focus-within`, which matches the container when **any element inside it** has focus:
+
+```css
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content {
+  display: block;
+}
+```
+
+Now, when the user tabs to the button, the menu opens, and it stays open while they tab through the links. The dropdown menu example above already uses this.
+
+<Callout type="warn">
+  The trigger must be focusable for `:focus-within` to work. Use a `<button>` or `<a>`, not a plain `<span>` or `<div>`.
+</Callout>
+
+To put a dropdown inside a navbar, see [CSS Navigation Bar](/en/docs/css/navigation-bar).
+
+## Exercise
+
+<Quiz
+  question={"Which position value should the dropdown container have so the content box is placed relative to it?"}
+  options={['static', 'relative', 'fixed', 'sticky']}
+  answer={1}
+>
+  The container uses `position: relative`, and the hidden content uses `position: absolute`, so it is positioned relative to the container.
+</Quiz>
+
+<Quiz
+  question={"Which pseudo-class lets keyboard users open a CSS dropdown?"}
+  options={[':hover', ':visited', ':focus-within', ':checked']}
+  answer={2}
+>
+  `:focus-within` matches the container when any element inside it has focus, for example a button reached with the Tab key.
+</Quiz>

@@ -1,0 +1,92 @@
+---
+title: Stage និង Commit ការផ្លាស់ប្តូរ
+description: ជ្រើសរើសការផ្លាស់ប្តូរ ហើយរក្សាទុកវាជារូបភាពថតក្នុងប្រវត្តិ។
+icon: GitCommitHorizontal
+---
+
+ការ stage គឺជាការជ្រើសរើសថា ការផ្លាស់ប្តូរណាខ្លះនឹងចូលទៅក្នុង commit បន្ទាប់។
+
+```bash
+git add file.txt       # Stage ឯកសារមួយ
+git add src/           # Stage ថតមួយ
+git add .              # Stage ការផ្លាស់ប្តូរក្នុងថតបច្ចុប្បន្ន
+git add -A             # Stage ការផ្លាស់ប្តូរទាំងអស់ រួមទាំងការលុប
+```
+
+## ពិនិត្យអ្វីដែលបាន stage
+
+```bash
+git status
+git diff --staged
+```
+
+## បង្កើត commit
+
+```bash
+git commit -m "feat: add login page"
+```
+
+Commit ការកែប្រែ និងការលុបឯកសារដែលកំពុងតាមដាន ដោយមិនចាំបាច់ដំណើរការ `git add` ដាច់ដោយឡែក៖
+
+```bash
+git commit -am "fix: update validation"
+```
+
+<Callout type="warn">
+  `git commit -am` **មិន**រួមបញ្ចូលឯកសារថ្មីដែលមិនទាន់ត្រូវបានតាមដានទេ។
+</Callout>
+
+## កែ commit ចុងក្រោយ (amend)
+
+ប្តូរសារនៃ commit ចុងក្រោយបំផុត៖
+
+```bash
+git commit --amend -m "docs: update setup guide"
+```
+
+បន្ថែមការផ្លាស់ប្តូរដែលបាន stage ទៅក្នុង commit ចុងក្រោយបំផុត៖
+
+```bash
+git add .
+git commit --amend --no-edit
+```
+
+<Callout type="warn">
+  សូមប្រុងប្រយ័ត្ននៅពេល amend commit ដែលបាន push រួចហើយ ជាពិសេសប្រសិនបើមានអ្នកផ្សេងកំពុងប្រើ branch នោះ។
+</Callout>
+
+## ឧទាហរណ៍សារ commit ល្អៗ
+
+```text
+feat: add user profile page
+fix: handle invalid login credentials
+docs: update installation instructions
+refactor: simplify API service
+test: add authentication tests
+chore: update dependencies
+```
+
+- `feat` — មុខងារថ្មី
+- `fix` — ជួសជុលកំហុស
+- `docs` — ឯកសារ
+- `refactor` — រៀបចំកូដឡើងវិញ ដោយមិនប្តូរមុខងារ
+- `test` — តេស្ត
+- `chore` — ការងារថែទាំ
+
+## លំហាត់
+
+<Quiz
+  question={"តើការផ្លាស់ប្តូរមួយណាដែល git commit -am មិនរួមបញ្ចូល?"}
+  options={['ការកែប្រែលើឯកសារដែលបានតាមដាន', 'ឯកសារថ្មីដែលមិនទាន់តាមដាន', 'ការលុបឯកសារដែលបានតាមដាន', 'ការផ្លាស់ប្តូរដែលបាន stage រួចហើយ']}
+  answer={1}
+>
+  `git commit -am` stage ការផ្លាស់ប្តូរលើឯកសារដែលបានតាមដានដោយស្វ័យប្រវត្តិ ប៉ុន្តែឯកសារថ្មីដែលមិនទាន់តាមដាននៅតែត្រូវការ `git add` ជាមុនសិន។
+</Quiz>
+
+<Quiz
+  question={"តើអ្នកបន្ថែមការផ្លាស់ប្តូរដែលបាន stage ទៅក្នុង commit ចុងក្រោយបំផុតដោយមិនប្តូរសាររបស់វាយ៉ាងដូចម្តេច?"}
+  options={['git commit --amend --no-edit', 'git commit -m "amend"', 'git add -A', 'git reset --soft HEAD~1']}
+  answer={0}
+>
+  `git commit --amend --no-edit` បន្ថែមការផ្លាស់ប្តូរដែលបាន stage ទៅក្នុង commit ចុងក្រោយ ហើយរក្សាសាររបស់វាដដែល។
+</Quiz>

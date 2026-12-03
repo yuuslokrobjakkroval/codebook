@@ -1,0 +1,209 @@
+---
+title: Scope
+description: Learn where variables can be used, the difference between global, function and block scope, and how closures work.
+icon: Eye
+---
+
+**Scope** decides where a variable is visible. A variable can be used only inside the scope where it was declared (and the scopes nested inside it). JavaScript has three kinds of scope:
+
+- **Global scope**: visible everywhere.
+- **Function scope**: visible only inside a function.
+- **Block scope**: visible only inside a pair of curly braces, such as an `if` or a loop.
+
+## Global scope
+
+A variable declared outside any function or block is **global**. Every part of the program can read and change it.
+
+<TryIt lang="js">
+
+```js
+const country = "Cambodia";  // global
+
+function showCountry() {
+  console.log("Inside:", country);  // can read it
+}
+
+showCountry();
+console.log("Outside:", country);
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Too many global variables cause bugs, because any code can change them. Keep globals to a minimum. See [Best Practices](/en/docs/javascript/best-practices).
+</Callout>
+
+## Function scope
+
+Variables declared inside a function are **local** to that function. They are created when the function runs and disappear when it ends.
+
+<TryIt lang="js">
+
+```js
+function makeTea() {
+  const sugar = 2;
+  console.log("Spoons of sugar:", sugar);
+}
+
+makeTea();
+
+try {
+  console.log(sugar);
+} catch (err) {
+  console.log(err.name, "-", err.message);  // ReferenceError
+}
+```
+
+</TryIt>
+
+Two functions can use the same variable name without any conflict, because each has its own scope.
+
+## Block scope
+
+`let` and `const` are **block scoped**: they exist only inside the nearest curly braces.
+
+<TryIt lang="js">
+
+```js
+const score = 85;
+
+if (score >= 50) {
+  const result = "pass";
+  let bonus = 5;
+  console.log(result, bonus);  // pass 5
+}
+
+// console.log(result);  // ReferenceError: result is not defined
+
+for (let i = 0; i < 3; i++) {
+  console.log("i =", i);
+}
+// console.log(i);  // ReferenceError
+```
+
+</TryIt>
+
+## let and const vs var
+
+`var` is the old way to declare variables. It is **function scoped**, not block scoped, so it "leaks" out of `if` blocks and loops.
+
+<TryIt lang="js">
+
+```js
+if (true) {
+  var oldStyle = "I leak out";
+  let newStyle = "I stay inside";
+}
+
+console.log(oldStyle);           // I leak out
+console.log(typeof newStyle);    // undefined (not visible here)
+
+for (var n = 0; n < 3; n++) {}
+console.log("n after loop:", n); // 3
+```
+
+</TryIt>
+
+| Keyword | Scope | Can reassign | Can redeclare |
+|---|---|---|---|
+| `var` | Function | Yes | Yes |
+| `let` | Block | Yes | No |
+| `const` | Block | No | No |
+
+<Callout title="Tip">
+  Use `const` by default, `let` when the value must change, and avoid `var` in new code.
+</Callout>
+
+## Nested scopes
+
+Inner scopes can see variables from outer scopes, but not the other way around. If an inner variable has the same name, it **shadows** (hides) the outer one.
+
+<TryIt lang="js">
+
+```js
+const name = "Dara";
+
+function outer() {
+  const city = "Siem Reap";
+
+  function inner() {
+    const name = "Sokha";  // shadows the global name
+    console.log(name, "lives in", city);
+  }
+
+  inner();  // Sokha lives in Siem Reap
+}
+
+outer();
+console.log(name);  // Dara
+```
+
+</TryIt>
+
+## Closures
+
+A **closure** is a function that remembers the variables from the scope where it was created, even after that outer function has finished. This lets you keep private data.
+
+<TryIt lang="js">
+
+```js
+function createCounter() {
+  let count = 0;  // private: only the inner function can reach it
+
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const counter = createCounter();
+console.log(counter());  // 1
+console.log(counter());  // 2
+console.log(counter());  // 3
+
+const another = createCounter();  // a separate count
+console.log(another());  // 1
+```
+
+</TryIt>
+
+Each call to `createCounter()` makes a new `count` variable. Nobody outside can change `count` directly, they can only call the function.
+
+A closure can also return several functions that share the same private data:
+
+<TryIt lang="js">
+
+```js
+function createWallet(start) {
+  let balance = start;
+  return {
+    deposit: (amount) => { balance += amount; },
+    getBalance: () => balance,
+  };
+}
+
+const wallet = createWallet(10000);
+wallet.deposit(5000);
+console.log(wallet.getBalance(), "riel");  // 15000 riel
+console.log(wallet.balance);               // undefined (private)
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword creates a variable that is NOT block scoped?"}
+  options={['let', 'const', 'var', 'All of them are block scoped']}
+  answer={2}
+>
+  `var` is function scoped. It is visible outside the `if` block or loop where it was declared.
+</Quiz>
+
+<Quiz
+  question={"What is a closure?"}
+  options={['A function that remembers variables from the scope where it was created', 'A way to close the browser window', 'A function with no parameters', 'A block that always runs at the end']}
+  answer={0}
+>
+  A closure keeps access to the variables of its outer scope, even after the outer function has returned.
+</Quiz>

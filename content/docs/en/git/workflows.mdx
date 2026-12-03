@@ -1,0 +1,83 @@
+---
+title: Common workflows
+description: Step-by-step recipes for everyday Git work.
+icon: Workflow
+---
+
+## A. Start a new feature
+
+```bash
+git switch main
+git pull origin main
+git switch -c feature/user-profile
+
+# Make your changes
+git status
+git add .
+git commit -m "feat: add user profile"
+git push -u origin feature/user-profile
+```
+
+## B. Update your existing branch
+
+```bash
+git switch develop
+git pull origin develop
+
+# Make your changes
+git add .
+git commit -m "fix: resolve profile issue"
+git push origin develop
+```
+
+## C. Create a branch and publish it
+
+```bash
+git switch -c feature/new-dashboard
+git add .
+git commit -m "feat: add dashboard"
+git push -u origin feature/new-dashboard
+```
+
+## D. Undo the latest local commit but keep your work
+
+```bash
+git reset --soft HEAD~1
+```
+
+## E. Undo a commit that has already been shared
+
+```bash
+git revert COMMIT_HASH
+git push
+```
+
+## F. Make your local main match remote main
+
+```bash
+git fetch origin
+git switch main
+git reset --hard origin/main
+```
+
+<Callout type="error">
+  This discards local tracked changes and local commits that are not on `origin/main`. Back up anything important first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"When you start a new feature, what should you usually do before creating the feature branch?"}
+  options={['Run git reset --hard', 'Switch to main and pull the latest changes', 'Delete the main branch', 'Force push main']}
+  answer={1}
+>
+  Run `git switch main` and `git pull origin main` first, so your new branch starts from the latest code.
+</Quiz>
+
+<Quiz
+  question={"What does git reset --hard origin/main do to local commits that are not on origin/main?"}
+  options={['Pushes them to the remote', 'Moves them to a new branch', 'Saves them in the stash automatically', 'Discards them from the branch']}
+  answer={3}
+>
+  `git reset --hard origin/main` makes your branch match the remote and discards local commits and tracked changes. Back up important work first.
+</Quiz>

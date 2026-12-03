@@ -1,0 +1,170 @@
+---
+title: Modules
+description: Split code into modules, import them, use aliases and explore built-in modules.
+icon: Package
+---
+
+A **module** is a file of Python code that you can use in other programs. Modules let you split a big program into smaller files and reuse code. Python also comes with hundreds of ready-made modules, called the **standard library**.
+
+## Create a module
+
+Any file that ends in `.py` is a module. Save this code in a file named `shop.py`:
+
+```python
+# shop.py
+rate = 4100
+
+def to_riel(usd):
+    return usd * rate
+
+def greet(name):
+    print(f"Welcome to our shop, {name}!")
+```
+
+## Use a module
+
+Use `import` with the file name (without `.py`). Then use `module.name` to reach its functions and variables. Put this in another file, `main.py`, in the same folder:
+
+```python
+# main.py
+import shop
+
+shop.greet("Dara")
+print(shop.to_riel(5))   # 20500
+print(shop.rate)         # 4100
+```
+
+<Callout>
+  Both files must be in the same folder, or Python won't find `shop.py`. Run the program with `python main.py`.
+</Callout>
+
+## Import from a built-in module
+
+Standard modules work the same way. Here is the `math` module:
+
+<TryIt lang="python">
+
+```python
+import math
+
+print(math.sqrt(81))   # 9.0
+print(math.pi)
+```
+
+</TryIt>
+
+## from ... import
+
+Use `from` to import only certain parts of a module. Then you use the names directly, without the module name in front.
+
+<TryIt lang="python">
+
+```python
+from math import sqrt, pi
+
+print(sqrt(16))   # 4.0
+print(pi)
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+from random import choice
+
+lunch = choice(["bai sach chrouk", "kuy teav", "nom banh chok"])
+print("Today's lunch:", lunch)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Avoid `from module import *`. It imports every name at once, and you can't tell where a name came from. It can also replace your own variables by accident.
+</Callout>
+
+## Aliases with as
+
+Give a module a shorter name with `as`.
+
+<TryIt lang="python">
+
+```python
+import datetime as dt
+
+today = dt.date.today()
+print(today)
+```
+
+</TryIt>
+
+You will see this a lot with libraries, for example `import numpy as np` and `import pandas as pd`. See [NumPy](/en/docs/python/numpy-intro) and [Pandas](/en/docs/python/pandas-intro).
+
+## Useful built-in modules
+
+| Module | Used for | Lesson |
+|---|---|---|
+| `math` | Square roots, rounding, pi | [Math](/en/docs/python/math) |
+| `random` | Random numbers and choices | [Random Module](/en/docs/python/random-module) |
+| `datetime` | Dates and times | [Dates](/en/docs/python/dates) |
+| `json` | Reading and writing JSON | [JSON](/en/docs/python/json) |
+| `re` | Regular expressions | [RegEx](/en/docs/python/regex) |
+| `os` | Files, folders and the system | [OS Module](/en/docs/python/os-module) |
+| `statistics` | Mean, median and more | [Math](/en/docs/python/math) |
+
+<TryIt lang="python">
+
+```python
+import platform
+
+print(platform.python_version())
+```
+
+</TryIt>
+
+## The dir() function
+
+`dir()` lists all the names (functions and variables) inside a module.
+
+<TryIt lang="python">
+
+```python
+import math
+
+print(dir(math))
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+import random
+
+names = [n for n in dir(random) if not n.startswith("_")]
+print(names)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Packages that are not in the standard library, like `requests`, are installed with [PIP](/en/docs/python/pip).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you import only the sqrt function from the math module?"}
+  options={['import sqrt from math', 'from math import sqrt', 'import math.sqrt only', 'using math.sqrt']}
+  answer={1}
+>
+  `from math import sqrt` lets you call `sqrt()` directly.
+</Quiz>
+
+<Quiz
+  question={"Which function lists all the names inside a module?"}
+  options={['list()', 'help()', 'names()', 'dir()']}
+  answer={3}
+>
+  `dir(module)` returns a list of all the names defined in the module.
+</Quiz>

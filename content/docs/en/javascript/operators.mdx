@@ -1,0 +1,241 @@
+---
+title: JS Operators
+description: Arithmetic, assignment, string, comparison, logical, typeof and ternary operators, plus operator precedence.
+icon: Calculator
+---
+
+**Operators** perform actions on values. You have already used two: `=` assigns a value, and `+` adds values.
+
+<TryIt lang="js">
+
+```js
+let a = 3;       // assignment
+let b = 4;
+let sum = a + b; // addition
+console.log(sum); // 7
+```
+
+</TryIt>
+
+## Arithmetic operators
+
+| Operator | Description | Example | Result |
+|---|---|---|---|
+| `+` | Addition | `5 + 2` | `7` |
+| `-` | Subtraction | `5 - 2` | `3` |
+| `*` | Multiplication | `5 * 2` | `10` |
+| `/` | Division | `5 / 2` | `2.5` |
+| `%` | Remainder (modulus) | `5 % 2` | `1` |
+| `**` | Exponent (power) | `5 ** 2` | `25` |
+| `++` | Increment by 1 | `x++` | |
+| `--` | Decrement by 1 | `x--` | |
+
+<TryIt lang="js">
+
+```js
+let x = 10;
+console.log(x + 3);   // 13
+console.log(x % 3);   // 1  (10 divided by 3 leaves 1)
+console.log(2 ** 3);  // 8
+
+x++;
+console.log(x);       // 11
+x--;
+console.log(x);       // 10
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `%` is great for checking even numbers: `n % 2 === 0` is true when `n` is even.
+</Callout>
+
+## Assignment operators
+
+Assignment operators put a value into a variable. The short forms update a variable using its current value.
+
+| Operator | Example | Same as |
+|---|---|---|
+| `=` | `x = 5` | `x = 5` |
+| `+=` | `x += 5` | `x = x + 5` |
+| `-=` | `x -= 5` | `x = x - 5` |
+| `*=` | `x *= 5` | `x = x * 5` |
+| `/=` | `x /= 5` | `x = x / 5` |
+| `%=` | `x %= 5` | `x = x % 5` |
+| `**=` | `x **= 5` | `x = x ** 5` |
+
+<TryIt lang="js">
+
+```js
+let wallet = 10000;   // riel
+wallet -= 2500;       // buy a coffee
+wallet += 5000;       // get paid back by a friend
+wallet *= 2;
+console.log(wallet);  // 25000
+```
+
+</TryIt>
+
+## String operators
+
+The `+` operator also joins (concatenates) strings. `+=` adds text to the end of a string.
+
+<TryIt lang="js">
+
+```js
+let first = "Sok";
+let last = "Dara";
+let full = first + " " + last;
+console.log(full);       // Sok Dara
+
+let msg = "Hello";
+msg += ", Siem Reap!";
+console.log(msg);        // Hello, Siem Reap!
+```
+
+</TryIt>
+
+When you add a number and a string, the number becomes a string:
+
+<TryIt lang="js">
+
+```js
+console.log(5 + 5);       // 10
+console.log("5" + 5);     // 55
+console.log("Room " + 12); // Room 12
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `"5" + 5` gives `"55"`, not `10`. When a value comes from a text box it is a string, so convert it first with `Number()`. See [Type Conversion](/en/docs/javascript/type-conversion).
+</Callout>
+
+## Comparison operators
+
+Comparison operators compare two values and return `true` or `false`.
+
+| Operator | Description |
+|---|---|
+| `===` | Equal value and equal type |
+| `!==` | Not equal value or not equal type |
+| `==` | Equal value (converts types first) |
+| `!=` | Not equal value |
+| `>` and `<` | Greater than, less than |
+| `>=` and `<=` | Greater than or equal, less than or equal |
+
+<TryIt lang="js">
+
+```js
+console.log(5 === 5);    // true
+console.log(5 === "5");  // false (different types)
+console.log(5 == "5");   // true  (types are converted)
+console.log(10 > 7);     // true
+```
+
+</TryIt>
+
+Learn more in [JS Comparisons](/en/docs/javascript/comparisons).
+
+## Logical operators
+
+| Operator | Name | Result |
+|---|---|---|
+| `&&` | AND | `true` if both sides are true |
+| `\|\|` | OR | `true` if at least one side is true |
+| `!` | NOT | Flips `true` to `false` and back |
+
+<TryIt lang="js">
+
+```js
+let age = 20;
+let hasTicket = true;
+
+console.log(age >= 18 && hasTicket);  // true
+console.log(age < 12 || hasTicket);   // true
+console.log(!hasTicket);              // false
+```
+
+</TryIt>
+
+## The typeof operator
+
+`typeof` returns the type of a value as a string.
+
+<TryIt lang="js">
+
+```js
+console.log(typeof "Kampot");  // string
+console.log(typeof 42);        // number
+console.log(typeof true);      // boolean
+```
+
+</TryIt>
+
+See [JS typeof](/en/docs/javascript/typeof) for all the details.
+
+## The ternary operator
+
+The **conditional (ternary) operator** picks one of two values based on a condition: `condition ? valueIfTrue : valueIfFalse`.
+
+<TryIt lang="js">
+
+```js
+let age = 16;
+let status = age >= 18 ? "adult" : "minor";
+console.log(status);  // minor
+```
+
+</TryIt>
+
+## Operator precedence
+
+**Precedence** decides which operator runs first. Like in school math, `*` comes before `+`. Parentheses always go first.
+
+<TryIt lang="js">
+
+```js
+console.log(100 + 50 * 3);    // 250
+console.log((100 + 50) * 3);  // 450
+```
+
+</TryIt>
+
+From highest to lowest (simplified):
+
+| Precedence | Operators | Description |
+|---|---|---|
+| 1 | `( )` | Grouping |
+| 2 | `x++`, `x--` | Postfix increment and decrement |
+| 3 | `!`, `typeof`, `++x`, `--x` | Unary operators |
+| 4 | `**` | Exponent |
+| 5 | `*`, `/`, `%` | Multiplication, division, remainder |
+| 6 | `+`, `-` | Addition, subtraction |
+| 7 | `<`, `<=`, `>`, `>=` | Comparison |
+| 8 | `==`, `!=`, `===`, `!==` | Equality |
+| 9 | `&&` | Logical AND |
+| 10 | `\|\|`, `??` | Logical OR, nullish coalescing |
+| 11 | `? :` | Ternary |
+| 12 | `=`, `+=`, `-=` and others | Assignment |
+
+<Callout title="Tip">
+  When you are not sure about the order, add parentheses. They make the code easier to read anyway.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the result of 10 % 4?"}
+  options={['2.5', '2', '6', '40']}
+  answer={1}
+>
+  `%` gives the remainder. 10 divided by 4 is 2 with 2 left over, so the result is `2`.
+</Quiz>
+
+<Quiz
+  question={"What does console.log(\"3\" + 4) print?"}
+  options={['7', 'NaN', '34', 'an error']}
+  answer={2}
+>
+  When one side of `+` is a string, JavaScript joins the values as text, so the result is `"34"`.
+</Quiz>

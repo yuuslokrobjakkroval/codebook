@@ -1,0 +1,182 @@
+---
+title: CSS Links
+description: Style links differently for each state, and turn links into buttons.
+icon: Link
+---
+
+Links (`<a>` elements) can be styled with any CSS property, like `color`, `font-size` or `background-color`. Links are special because they also have **states**: a link looks different before you visit it, after you visit it, when the mouse is over it, and while you click it.
+
+## Styling a link
+
+You can style all links with the `a` selector:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a {
+    color: seagreen;
+    font-weight: bold;
+  }
+</style>
+
+<p>Read about <a href="#">Siem Reap</a> and <a href="#">Battambang</a>.</p>
+```
+
+</TryIt>
+
+## Link states
+
+The four link states are selected with **pseudo-classes**:
+
+| Selector | When it applies |
+|---|---|
+| `a:link` | A normal link that has not been visited |
+| `a:visited` | A link the user has already visited |
+| `a:hover` | The mouse pointer is over the link |
+| `a:active` | The moment the link is being clicked |
+
+<TryIt lang="html">
+
+```html
+<style>
+  a:link    { color: blue; }
+  a:visited { color: purple; }
+  a:hover   { color: hotpink; }
+  a:active  { color: orange; }
+</style>
+
+<p><a href="#">Move the mouse over this link, then click it.</a></p>
+```
+
+</TryIt>
+
+## The order matters
+
+When you set several states, write them in this order:
+
+1. `a:link`
+2. `a:visited`
+3. `a:hover` (must come after `a:link` and `a:visited`)
+4. `a:active` (must come after `a:hover`)
+
+A common way to remember it is **"LoVe HAte"**: L, V, H, A.
+
+<Callout type="warn">
+  If `a:hover` comes before `a:visited`, the hover color will not show on visited links, because the later rule wins.
+</Callout>
+
+## Text decoration
+
+Links are underlined by default. Use `text-decoration` to remove the underline, then show it again on hover:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a:link, a:visited {
+    text-decoration: none;
+    color: #1a73e8;
+  }
+  a:hover, a:active {
+    text-decoration: underline;
+  }
+</style>
+
+<p>Visit <a href="#">Phnom Penh</a> this year.</p>
+```
+
+</TryIt>
+
+## Background color
+
+You can give each state a different background color:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a:link    { background-color: lightyellow; }
+  a:visited { background-color: lightcyan; }
+  a:hover   { background-color: gold; }
+  a:active  { background-color: orange; }
+</style>
+
+<p><a href="#">Book a tour to Kampot</a></p>
+```
+
+</TryIt>
+
+## Link buttons
+
+With `padding`, a background and no underline, a link can look like a button:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a.button:link, a.button:visited {
+    display: inline-block;
+    background-color: seagreen;
+    color: white;
+    padding: 12px 24px;
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  a.button:hover, a.button:active {
+    background-color: darkgreen;
+  }
+</style>
+
+<a class="button" href="#">Order now</a>
+```
+
+</TryIt>
+
+`display: inline-block` lets the padding push other content away correctly. See [CSS Inline-block](/en/docs/css/inline-block).
+
+## More link styles
+
+Other properties work on links too, such as `font-size`, `font-family` and `border-bottom`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a {
+    color: crimson;
+    text-decoration: none;
+    border-bottom: 2px dotted crimson;
+    font-size: 20px;
+  }
+  a:hover {
+    border-bottom-style: solid;
+  }
+</style>
+
+<p><a href="#">See the menu</a></p>
+```
+
+</TryIt>
+
+<Callout>
+  Change the mouse cursor with `cursor`, for example `cursor: pointer`. Links already use the pointer (hand) cursor by default.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which selector styles a link while the mouse is over it?"}
+  options={['a:active', 'a:visited', 'a:hover', 'a:link']}
+  answer={2}
+>
+  `a:hover` applies when the mouse pointer is over the link.
+</Quiz>
+
+<Quiz
+  question={"What is the correct order for the link state rules?"}
+  options={[':link, :visited, :hover, :active', ':hover, :link, :active, :visited', ':active, :hover, :visited, :link', 'The order does not matter']}
+  answer={0}
+>
+  Remember "LoVe HAte": `:link`, `:visited`, `:hover`, `:active`. Otherwise later rules can hide the earlier ones.
+</Quiz>

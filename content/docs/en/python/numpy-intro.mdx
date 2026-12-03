@@ -1,0 +1,281 @@
+---
+title: NumPy Introduction
+description: Get started with NumPy arrays, shapes, indexing, fast vectorized math and aggregate functions.
+icon: Binary
+---
+
+**NumPy** (Numerical Python) is a library for working with numbers in bulk. Its main tool is the **array**: a grid of values that is much faster than a Python list for math. NumPy is the base of most data science libraries, including [Pandas](/en/docs/python/pandas-intro) and [Matplotlib](/en/docs/python/matplotlib-intro).
+
+## Install and import
+
+On your computer, install NumPy with [pip](/en/docs/python/pip):
+
+```bash
+pip install numpy
+```
+
+By convention, NumPy is imported as `np`. NumPy already works in the Try-it editor.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+print(np.__version__)
+```
+
+</TryIt>
+
+## Create an array
+
+Pass a list to `np.array()`.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+prices = np.array([5000, 8000, 3500, 12000])
+print(prices)
+print(type(prices))
+```
+
+</TryIt>
+
+All items in an array have the **same type**. You can check it with `dtype`.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+a = np.array([1, 2, 3])
+b = np.array([1.5, 2.0, 3.25])
+print(a.dtype)   # int64 (or int32 on some systems)
+print(b.dtype)   # float64
+```
+
+</TryIt>
+
+## Other ways to create arrays
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+print(np.zeros(4))            # [0. 0. 0. 0.]
+print(np.ones(3))             # [1. 1. 1.]
+print(np.arange(0, 10, 2))    # [0 2 4 6 8]
+print(np.linspace(0, 1, 5))   # 5 evenly spaced numbers from 0 to 1
+```
+
+</TryIt>
+
+## Shape and dimensions
+
+An array can have more than one dimension. A 2-D array is like a table with rows and columns.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+table = np.array([
+    [1, 2, 3],
+    [4, 5, 6],
+])
+
+print(table.ndim)    # 2 dimensions
+print(table.shape)   # (2, 3) -> 2 rows, 3 columns
+print(table.size)    # 6 items
+
+flat = np.arange(6)
+print(flat.reshape(3, 2))
+```
+
+</TryIt>
+
+## Indexing and slicing
+
+Indexing works like [lists](/en/docs/python/lists): the first item is index `0`, and negative indexes count from the end.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+a = np.array([10, 20, 30, 40, 50])
+
+print(a[0])      # 10
+print(a[-1])     # 50
+print(a[1:4])    # [20 30 40]
+print(a[::2])    # [10 30 50]
+```
+
+</TryIt>
+
+For a 2-D array, give the row and the column separated by a comma.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+t = np.array([
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+])
+
+print(t[0, 2])    # row 0, column 2 -> 3
+print(t[1])       # whole row 1 -> [4 5 6]
+print(t[:, 0])    # whole column 0 -> [1 4 7]
+print(t[0:2, 1:]) # rows 0-1, columns 1-2
+```
+
+</TryIt>
+
+## Vectorized math
+
+With NumPy you do math on the **whole array at once**, without a loop. This is called vectorized math, and it is very fast.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+usd = np.array([2, 5, 10, 25])
+
+riel = usd * 4100
+print(riel)          # [  8200  20500  41000 102500]
+
+print(usd + 1)       # [ 3  6 11 26]
+print(usd ** 2)      # [  4  25 100 625]
+```
+
+</TryIt>
+
+Two arrays of the same shape are combined item by item:
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+price = np.array([5000, 8000, 3500])
+qty = np.array([2, 1, 4])
+
+print(price * qty)          # [10000  8000 14000]
+print((price * qty).sum())  # 32000
+```
+
+</TryIt>
+
+<Callout title="List vs array">
+  With a list, `[1, 2] * 2` gives `[1, 2, 1, 2]`. With a NumPy array, `np.array([1, 2]) * 2` gives `[2 4]`.
+</Callout>
+
+## Filtering with conditions
+
+A condition on an array gives an array of `True`/`False`. Use it inside `[]` to keep only matching items.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+temps = np.array([31, 34, 29, 36, 33, 28])
+
+print(temps > 32)          # [False  True False  True  True False]
+print(temps[temps > 32])   # [34 36 33]
+```
+
+</TryIt>
+
+## Aggregate functions
+
+| Function | Description |
+|---|---|
+| `a.sum()` | Total of all items |
+| `a.mean()` | Average |
+| `a.min()` / `a.max()` | Smallest / largest value |
+| `a.argmin()` / `a.argmax()` | Index of the smallest / largest value |
+| `a.std()` | Standard deviation (how spread out the values are) |
+| `np.median(a)` | Middle value |
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+sales = np.array([120, 340, 90, 410, 260])
+
+print(sales.sum())      # 1220
+print(sales.mean())     # 244.0
+print(sales.max())      # 410
+print(sales.argmax())   # 3
+print(np.median(sales)) # 260.0
+```
+
+</TryIt>
+
+On a 2-D array, `axis=0` works down the columns and `axis=1` works across the rows.
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+t = np.array([[1, 2, 3], [4, 5, 6]])
+print(t.sum(axis=0))   # [5 7 9]  column totals
+print(t.sum(axis=1))   # [ 6 15]  row totals
+```
+
+</TryIt>
+
+## Example: class grades
+
+Each row is a student, each column is a subject (Math, Khmer, English).
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+names = np.array(["Dara", "Sokha", "Vanna", "Bopha"])
+scores = np.array([
+    [85, 78, 92],
+    [67, 88, 74],
+    [92, 95, 89],
+    [55, 61, 70],
+])
+
+averages = scores.mean(axis=1)
+for name, avg in zip(names, averages):
+    print(f"{name:<6} {avg:.1f}")
+
+print("Subject averages:", scores.mean(axis=0).round(1))
+print("Top student:", names[averages.argmax()])
+print("Passed (avg >= 65):", names[averages >= 65])
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does np.array([1, 2, 3]) * 2 return?"}
+  options={['[1 2 3 1 2 3]', '[2 4 6]', '12', 'An error']}
+  answer={1}
+>
+  NumPy math is vectorized: each item is multiplied by 2.
+</Quiz>
+
+<Quiz
+  question={"An array has shape (2, 3). What does that mean?"}
+  options={['2 rows and 3 columns', '2 columns and 3 rows', '23 items', '2 items of size 3 bytes']}
+  answer={0}
+>
+  The shape lists rows first, then columns: 2 rows and 3 columns.
+</Quiz>

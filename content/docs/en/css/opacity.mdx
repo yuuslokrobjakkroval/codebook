@@ -1,0 +1,179 @@
+---
+title: CSS Opacity
+description: Make elements and images transparent with the opacity property and RGBA colors.
+icon: Droplet
+---
+
+The `opacity` property sets how transparent an element is. You can use it to fade images, make see-through boxes, and add simple hover effects.
+
+## The opacity property
+
+`opacity` takes a number from `0.0` to `1.0`:
+
+- `1` is fully visible (the default).
+- `0.5` is half transparent.
+- `0` is fully invisible (but the element still takes up space).
+
+<TryIt lang="html">
+
+```html
+<style>
+  img {
+    width: 150px;
+    margin: 4px;
+  }
+  .half { opacity: 0.5; }
+  .faint { opacity: 0.2; }
+</style>
+
+<img src="https://picsum.photos/id/1015/300/200" alt="River">
+<img class="half" src="https://picsum.photos/id/1015/300/200" alt="River">
+<img class="faint" src="https://picsum.photos/id/1015/300/200" alt="River">
+```
+
+</TryIt>
+
+## Hover effects
+
+Combine `opacity` with the `:hover` pseudo-class to change transparency when the mouse moves over an element. Add a `transition` to make the change smooth:
+
+<TryIt lang="html">
+
+```html
+<style>
+  img {
+    width: 200px;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+  img:hover {
+    opacity: 1;
+  }
+</style>
+
+<p>Move your mouse over the picture:</p>
+<img src="https://picsum.photos/id/1016/400/250" alt="Mountains">
+```
+
+</TryIt>
+
+You can also do the opposite: start at full opacity and fade on hover.
+
+## Transparent boxes
+
+`opacity` works on any element, not only images. Here is a box with a background color:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    background-color: #04aa6d;
+    padding: 12px;
+    margin-bottom: 6px;
+    color: black;
+  }
+</style>
+
+<div style="opacity: 1">opacity 1</div>
+<div style="opacity: 0.6">opacity 0.6</div>
+<div style="opacity: 0.3">opacity 0.3</div>
+<div style="opacity: 0.1">opacity 0.1</div>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Opacity affects the children too">
+  When you set `opacity` on an element, **all of its content** (text, images, child elements) becomes transparent too. This can make text hard to read.
+</Callout>
+
+## Opacity vs RGBA
+
+If you only want the **background** to be transparent, use an RGBA color instead of `opacity`. The fourth value (alpha) sets the transparency of that color only:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    padding: 12px;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .with-opacity {
+    background-color: rgb(4, 170, 109);
+    opacity: 0.3;
+  }
+  .with-rgba {
+    background-color: rgba(4, 170, 109, 0.3);
+  }
+</style>
+
+<div class="with-opacity">opacity: 0.3 (text fades too)</div>
+<div class="with-rgba">rgba(..., 0.3) (text stays clear)</div>
+```
+
+</TryIt>
+
+| Method | What becomes transparent |
+|---|---|
+| `opacity: 0.3` | The whole element and everything inside it |
+| `rgba(4, 170, 109, 0.3)` | Only that one color (for example the background) |
+
+Learn more about color values on the [CSS Colors](/en/docs/css/colors) page.
+
+## Text in a transparent box
+
+A common design is a picture with a semi-transparent box on top that holds readable text. Use an RGBA background on the box:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .background {
+    background-image: url("https://picsum.photos/id/1018/600/300");
+    background-size: cover;
+    padding: 40px;
+  }
+  .transbox {
+    background-color: rgba(255, 255, 255, 0.6);
+    border: 1px solid black;
+    padding: 16px;
+  }
+  .transbox p {
+    margin: 0;
+    font-weight: bold;
+    color: black;
+  }
+</style>
+
+<div class="background">
+  <div class="transbox">
+    <p>Welcome to Siem Reap! This text sits in a transparent box, but the text itself is fully visible.</p>
+  </div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  `opacity: 0` hides an element but keeps its space and it can still be clicked. Use `display: none` or `visibility: hidden` if you want to hide it properly.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which value of opacity makes an element fully invisible?"}
+  options={['1', '0', '0.5', '100']}
+  answer={1}
+>
+  `opacity: 0` is fully transparent. `1` is fully visible.
+</Quiz>
+
+<Quiz
+  question={"You want a box with a transparent background but fully readable text. What should you use?"}
+  options={['opacity: 0.5 on the box', 'opacity: 0.5 on the text', 'An RGBA background color, such as rgba(0, 0, 0, 0.5)', 'display: none']}
+  answer={2}
+>
+  `opacity` fades the element **and** its children. An RGBA background only makes the background color transparent.
+</Quiz>

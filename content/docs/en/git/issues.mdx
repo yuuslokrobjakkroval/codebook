@@ -1,0 +1,136 @@
+---
+title: Issues
+description: Track bugs, ideas, and tasks on GitHub with labels, assignees, milestones, and templates.
+icon: Bug
+---
+
+**Issues** are GitHub's to-do list for a repository. Use them to report bugs, suggest features, ask questions, and plan work. Every issue gets a number, like `#12`, that you can mention in commits and pull requests.
+
+## Create an issue
+
+1. Open the repository and click the **Issues** tab.
+2. Click **New issue**.
+3. Write a clear title and a description.
+4. Click **Submit new issue**.
+
+A good bug report says what happened, what you expected, and how to reproduce it:
+
+```text
+Title: Total price is wrong when ordering more than 10 coffees
+
+Steps to reproduce:
+1. Open the order page
+2. Add 11 iced coffees (8,000 riel each)
+3. Look at the total
+
+Expected: 88,000 riel
+Actual: 80,000 riel
+
+Browser: Chrome 120 on Android
+```
+
+<Callout>
+  Search existing issues before you open a new one. Someone may have reported the same problem already.
+</Callout>
+
+## Labels
+
+Labels group issues by type or priority. GitHub creates some by default:
+
+| Label | Use for |
+|---|---|
+| `bug` | Something is broken |
+| `enhancement` | A new feature or improvement |
+| `documentation` | Docs need to change |
+| `good first issue` | Easy tasks for new contributors |
+| `help wanted` | Maintainers would like help |
+| `question` | More information is needed |
+
+Add labels from the right sidebar of an issue. Create your own under **Issues > Labels**, for example `priority: high`.
+
+## Assignees
+
+Assign an issue to the person who will work on it. Click **Assignees** in the sidebar and pick a name, for example Sokha. Use the filter `assignee:@me` in the search box to see your own issues.
+
+## Milestones
+
+A milestone groups issues and pull requests for a goal or release, such as "Version 1.0" or "Khmer New Year launch". It can have a due date and shows a progress bar.
+
+Create one under **Issues > Milestones > New milestone**, then pick it from the issue sidebar.
+
+## Issue templates
+
+Templates give people a form to fill in, so reports are complete. Put them in `.github/ISSUE_TEMPLATE/` in your repository:
+
+```text
+.github/
+  ISSUE_TEMPLATE/
+    bug_report.md
+    feature_request.md
+```
+
+Example `bug_report.md`:
+
+```text
+---
+name: Bug report
+about: Report something that is not working
+labels: bug
+---
+
+**What happened?**
+
+**What did you expect?**
+
+**Steps to reproduce**
+1.
+2.
+```
+
+You can also create templates in the browser: **Settings > General > Features > Issues > Set up templates**.
+
+## Link commits and pull requests to issues
+
+Mention the issue number in a commit message or pull request, and GitHub shows a link on the issue page:
+
+```bash
+git commit -m "Fix total for large orders (#12)"
+```
+
+Use a closing keyword to close the issue automatically when the commit or PR reaches the default branch:
+
+```bash
+git commit -m "Fix total for large orders" -m "Fixes #12"
+```
+
+| Keyword | Example |
+|---|---|
+| close, closes, closed | `Closes #12` |
+| fix, fixes, fixed | `Fixes #12` |
+| resolve, resolves, resolved | `Resolves #12` |
+
+To reference an issue in another repository, write `owner/repo#12`.
+
+<Callout type="warn">
+  Closing keywords only work when the commit or pull request is merged into the **default branch** (usually `main`). A commit on a feature branch only creates a link.
+</Callout>
+
+See [Pull requests](/en/docs/git/pull-requests) for the full PR workflow.
+
+## Exercise
+
+<Quiz
+  question={"Which commit message closes issue 12 when it is merged into main?"}
+  options={['Update code #12', 'Fixes #12', 'Issue 12 done', 'See issue twelve']}
+  answer={1}
+>
+  Keywords like `Fixes`, `Closes`, and `Resolves` followed by `#12` close the issue. Just `#12` only creates a link.
+</Quiz>
+
+<Quiz
+  question={"What groups several issues and pull requests toward a goal with a due date?"}
+  options={['A label', 'An assignee', 'A milestone', 'A template']}
+  answer={2}
+>
+  A milestone collects issues and PRs for one goal, shows progress, and can have a due date.
+</Quiz>

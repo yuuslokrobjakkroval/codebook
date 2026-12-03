@@ -1,0 +1,128 @@
+---
+title: HTML Favicon
+description: Add a small icon to your website that shows in the browser tab, bookmarks and history.
+icon: Star
+---
+
+A favicon is the small image shown next to the page title in the browser tab. It also appears in bookmarks, history and on phone home screens. A favicon helps visitors find your site quickly among many open tabs.
+
+## How to add a favicon
+
+Follow these steps:
+
+<Steps>
+<Step>
+
+Create or choose a small, simple image, for example a square logo. Free online favicon generators can make one for you.
+
+</Step>
+<Step>
+
+Save the file in your website, for example in the root folder as `favicon.ico` or in an `images` folder.
+
+</Step>
+<Step>
+
+Add a `<link>` element with `rel="icon"` inside the `<head>` of your page, right after the `<title>`.
+
+</Step>
+</Steps>
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sokha's Coffee Shop</title>
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+  <h1>Sokha's Coffee Shop</h1>
+  <p>Look at the browser tab to see the favicon.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout>
+  The preview above runs inside a frame, so you may not see the icon in the tab. Save the code as a file with a real icon to test it.
+</Callout>
+
+## The link attributes
+
+| Attribute | Description |
+|---|---|
+| `rel="icon"` | Tells the browser this link is the page icon |
+| `href` | The path to the icon file |
+| `type` | The file type, for example `image/x-icon`, `image/png` or `image/svg+xml` |
+| `sizes` | The size of the icon, for example `32x32` |
+
+## Favicon file formats
+
+Browsers support several formats for favicons:
+
+| Format | type value | Notes |
+|---|---|---|
+| ICO | `image/x-icon` | The classic format. Works in every browser |
+| PNG | `image/png` | Simple and well supported |
+| SVG | `image/svg+xml` | Stays sharp at any size. Supported by modern browsers |
+| GIF | `image/gif` | Works, but rarely used |
+| JPEG | `image/jpeg` | Works, but no transparency |
+
+<Callout title="Tip">
+  If you put a file named `favicon.ico` in the root folder of your website, most browsers find it automatically, even without a `<link>` element.
+</Callout>
+
+## Favicon sizes
+
+Different devices use different sizes. A common set is:
+
+| Size | Used for |
+|---|---|
+| 16x16 | Browser tabs |
+| 32x32 | Browser tabs on high-resolution screens, taskbar |
+| 180x180 | Apple touch icon (iPhone and iPad home screen) |
+| 192x192 | Android home screen |
+| 512x512 | Large app icons and splash screens |
+
+You can link several sizes. The browser picks the best one:
+
+<TryIt lang="html">
+
+```html
+<head>
+  <title>Angkor Tours</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Keep the design simple. At 16 by 16 pixels, small text and fine details become unreadable. One letter or a simple shape works best.
+</Callout>
+
+Learn more about the head section in [HTML Head](/en/docs/html/head).
+
+## Exercise
+
+<Quiz
+  question={"Where do you put the <link> element for a favicon?"}
+  options={['At the end of the <body>', 'Inside the <head>', 'Inside the <title>', 'Inside an <img> element']}
+  answer={1}
+>
+  The favicon `<link rel="icon">` goes in the `<head>`, usually right after the `<title>`.
+</Quiz>
+
+<Quiz
+  question={"Which favicon format stays sharp at any size?"}
+  options={['JPEG', 'GIF', 'ICO', 'SVG']}
+  answer={3}
+>
+  SVG is a vector format, so it scales without getting blurry.
+</Quiz>

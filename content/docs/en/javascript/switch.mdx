@@ -1,0 +1,217 @@
+---
+title: JavaScript switch
+description: Choose one of many code blocks to run based on a single value.
+icon: Shuffle
+---
+
+The `switch` statement compares one value against a list of possible matches, called **cases**. It is a cleaner choice than a long chain of `else if` when you check the same value many times.
+
+## switch syntax
+
+```js
+switch (expression) {
+  case value1:
+    // code to run if expression === value1
+    break;
+  case value2:
+    // code to run if expression === value2
+    break;
+  default:
+    // code to run if nothing matches
+}
+```
+
+How it works:
+
+1. The expression is calculated once.
+2. Its value is compared with each `case`, from top to bottom.
+3. When a case matches, its code runs.
+4. `break` jumps out of the switch.
+5. If nothing matches, the `default` code runs.
+
+<TryIt lang="js">
+
+```js
+const day = new Date().getDay();
+let dayName;
+
+switch (day) {
+  case 0:
+    dayName = "Sunday";
+    break;
+  case 1:
+    dayName = "Monday";
+    break;
+  case 2:
+    dayName = "Tuesday";
+    break;
+  case 3:
+    dayName = "Wednesday";
+    break;
+  case 4:
+    dayName = "Thursday";
+    break;
+  case 5:
+    dayName = "Friday";
+    break;
+  case 6:
+    dayName = "Saturday";
+    break;
+}
+
+console.log(`Today is ${dayName}`);
+```
+
+</TryIt>
+
+## The break keyword
+
+`break` stops the switch. If you forget it, JavaScript keeps running the **next** cases too, even if they don't match. This is called **fall-through**.
+
+<TryIt lang="js">
+
+```js
+const size = "M";
+
+switch (size) {
+  case "S":
+    console.log("Small");
+  case "M":
+    console.log("Medium");
+  case "L":
+    console.log("Large");
+}
+// Medium
+// Large   <- oops! no break after "M"
+```
+
+</TryIt>
+
+<Callout type="error" title="Don't forget break">
+  Missing `break` is the most common switch bug. Add `break` at the end of every case, unless you use `return` inside a function.
+</Callout>
+
+## The default keyword
+
+`default` runs when no case matches. It is like the final `else`.
+
+<TryIt lang="js">
+
+```js
+const fruit = "durian";
+
+switch (fruit) {
+  case "mango":
+    console.log("Mango: 3000 riel/kg");
+    break;
+  case "banana":
+    console.log("Banana: 2000 riel/kg");
+    break;
+  default:
+    console.log(`Sorry, we don't sell ${fruit}.`);
+}
+```
+
+</TryIt>
+
+## Shared cases
+
+Sometimes several values should run the same code. Put the cases right after each other with no code between them.
+
+<TryIt lang="js">
+
+```js
+const province = "Kep";
+
+switch (province) {
+  case "Kampot":
+  case "Kep":
+  case "Sihanoukville":
+    console.log(`${province} is on the coast.`);
+    break;
+  case "Siem Reap":
+  case "Battambang":
+    console.log(`${province} is in the northwest.`);
+    break;
+  default:
+    console.log(`I don't know where ${province} is.`);
+}
+```
+
+</TryIt>
+
+## Using switch in a function
+
+Inside a function, `return` ends the function, so you don't need `break`.
+
+<TryIt lang="js">
+
+```js
+function getMonthName(month) {
+  switch (month) {
+    case 1: return "January";
+    case 4: return "April (Khmer New Year!)";
+    case 12: return "December";
+    default: return "Another month";
+  }
+}
+
+console.log(getMonthName(4));
+console.log(getMonthName(7));
+```
+
+</TryIt>
+
+## Strict comparison
+
+`switch` uses **strict comparison** (`===`). The value and the type must match. A string `"1"` does not match the number `1`.
+
+<TryIt lang="js">
+
+```js
+const choice = "1";   // e.g. text typed by a user
+
+switch (choice) {
+  case 1:
+    console.log("You chose number one");
+    break;
+  default:
+    console.log("No match: \"1\" is a string, 1 is a number");
+}
+
+switch (Number(choice)) {
+  case 1:
+    console.log("Now it matches!");
+    break;
+}
+```
+
+</TryIt>
+
+## switch or if...else?
+
+| Use `switch` when | Use `if...else` when |
+| --- | --- |
+| You compare **one** value against fixed options | You check ranges, like `score >= 90` |
+| There are many options | There are only one or two conditions |
+| Several options share the same code | Conditions involve different variables |
+
+See [if...else](/en/docs/javascript/if-else) for ranges and complex conditions.
+
+## Exercise
+
+<Quiz
+  question={"What happens if you forget break at the end of a matching case?"}
+  options={['JavaScript shows an error', 'The code in the next cases also runs', 'The switch starts again from the top', 'Nothing, break is optional']}
+  answer={1}
+>
+  Without `break`, execution "falls through" to the following cases until it reaches a `break` or the end of the switch.
+</Quiz>
+
+<Quiz
+  question={"Which comparison does switch use to match cases?"}
+  options={['== (loose)', '> (greater than)', '=== (strict)']}
+  answer={2}
+>
+  `switch` uses strict comparison, so the type must match: `"1"` does not match `1`.
+</Quiz>

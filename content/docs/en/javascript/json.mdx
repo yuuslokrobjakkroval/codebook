@@ -1,0 +1,211 @@
+---
+title: JSON
+description: Read and write JSON, the text format for exchanging data, with JSON.parse and JSON.stringify.
+icon: FileCode
+---
+
+**JSON** (JavaScript Object Notation) is a text format for storing and sending data. Servers, APIs and config files use it everywhere. It looks like a JavaScript object, but it is just a **string** of text, so any programming language can read it.
+
+## JSON syntax
+
+```json
+{
+  "name": "Sokha",
+  "age": 21,
+  "student": true,
+  "city": "Battambang",
+  "skills": ["HTML", "CSS", "JavaScript"],
+  "address": { "province": "Battambang", "zip": null }
+}
+```
+
+The rules:
+
+- Data is in **name/value pairs**: `"name": "Sokha"`.
+- Names (keys) **must** use double quotes.
+- Strings **must** use double quotes. Single quotes are not allowed.
+- Items are separated by commas, with **no trailing comma** after the last item.
+- No comments, no functions, no `undefined`.
+
+## JSON data types
+
+| Type | Example |
+|---|---|
+| String | `"Phnom Penh"` |
+| Number | `42`, `3.14` |
+| Boolean | `true`, `false` |
+| Null | `null` |
+| Array | `[1, 2, 3]` |
+| Object | `{ "id": 1 }` |
+
+## JSON vs a JavaScript object literal
+
+| | JSON | Object literal |
+|---|---|---|
+| What it is | A string (text) | A real object in memory |
+| Keys | Must be in double quotes | Quotes optional |
+| Strings | Double quotes only | Single, double or backticks |
+| Trailing commas | Not allowed | Allowed |
+| Functions, `undefined` | Not allowed | Allowed |
+| Comments | Not allowed | Allowed |
+
+```js
+// JavaScript object literal
+const user = { name: 'Dara', age: 30, greet() { return "hi"; } };
+
+// JSON text (a string)
+const text = '{"name":"Dara","age":30}';
+```
+
+## JSON.parse(): text to object
+
+`JSON.parse()` converts a JSON string into a JavaScript value you can use.
+
+<TryIt lang="js">
+
+```js
+const text = '{"name":"Vanna","age":25,"hobbies":["football","music"]}';
+
+const person = JSON.parse(text);
+
+console.log(person.name);        // Vanna
+console.log(person.hobbies[0]);  // football
+console.log(typeof text);        // string
+console.log(typeof person);      // object
+```
+
+</TryIt>
+
+## JSON.stringify(): object to text
+
+`JSON.stringify()` converts a JavaScript value into a JSON string, for example before sending it to a server or saving it in [localStorage](/en/docs/javascript/local-storage).
+
+<TryIt lang="js">
+
+```js
+const order = {
+  id: 101,
+  items: ["iced coffee", "num pang"],
+  total: 3.5,
+  paid: false,
+};
+
+const json = JSON.stringify(order);
+console.log(json);
+// {"id":101,"items":["iced coffee","num pang"],"total":3.5,"paid":false}
+```
+
+</TryIt>
+
+### Pretty printing with indentation
+
+The third argument adds line breaks and indentation, which makes JSON easy to read.
+
+<TryIt lang="js">
+
+```js
+const product = { name: "Palm sugar", price: 2.5, tags: ["sweet", "local"] };
+
+console.log(JSON.stringify(product, null, 2));
+```
+
+</TryIt>
+
+### What stringify skips
+
+<TryIt lang="js">
+
+```js
+const data = {
+  name: "Bopha",
+  sayHi() { return "hi"; },     // functions are skipped
+  nickname: undefined,           // undefined is skipped
+  joined: new Date(2025, 0, 15), // dates become strings
+};
+
+console.log(JSON.stringify(data));
+```
+
+</TryIt>
+
+## Common errors
+
+`JSON.parse()` throws a `SyntaxError` when the text is not valid JSON. Use `try...catch` when the data comes from outside (see [Errors](/en/docs/javascript/errors)).
+
+<TryIt lang="js">
+
+```js
+const badInputs = [
+  "{'name': 'Dara'}",        // single quotes
+  '{name: "Dara"}',          // key without quotes
+  '{"name": "Dara",}',       // trailing comma
+  '',                        // empty string
+];
+
+for (const input of badInputs) {
+  try {
+    JSON.parse(input);
+  } catch (err) {
+    console.log(err.name + ":", input || "(empty)");
+  }
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't call `JSON.parse()` on something that is already an object. Parse only strings.
+</Callout>
+
+## Example: handling a server response
+
+When you [fetch](/en/docs/javascript/fetch) data from an API, the server sends JSON text. This example uses a string instead of a real network request, so it works anywhere.
+
+<TryIt lang="js">
+
+```js
+// Pretend this text came from a server
+const responseText = `{
+  "city": "Siem Reap",
+  "temperature": 33,
+  "forecast": [
+    { "day": "Mon", "rain": false },
+    { "day": "Tue", "rain": true }
+  ]
+}`;
+
+try {
+  const weather = JSON.parse(responseText);
+  console.log(`Weather in ${weather.city}: ${weather.temperature}°C`);
+
+  for (const f of weather.forecast) {
+    console.log(f.day, f.rain ? "rain" : "sunny");
+  }
+
+  // Send data back as JSON
+  const body = JSON.stringify({ city: weather.city, saved: true });
+  console.log("Sending:", body);
+} catch (err) {
+  console.log("Invalid data from the server");
+}
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which method converts a JSON string into a JavaScript object?"}
+  options={['JSON.stringify()', 'JSON.parse()', 'JSON.toObject()', 'Object.fromJSON()']}
+  answer={1}
+>
+  `JSON.parse()` reads JSON text and returns a JavaScript value. `JSON.stringify()` does the opposite.
+</Quiz>
+
+<Quiz
+  question={"Which of these is valid JSON?"}
+  options={['{\'name\': \'Dara\'}', '{name: \"Dara\"}', '{\"name\": \"Dara\",}', '{\"name\": \"Dara\"}']}
+  answer={3}
+>
+  JSON keys and strings must use double quotes, and trailing commas are not allowed.
+</Quiz>

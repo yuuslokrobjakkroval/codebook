@@ -1,0 +1,157 @@
+---
+title: CSS Units
+description: Learn absolute and relative CSS length units such as px, em, rem, %, vw and vh.
+icon: Ruler
+---
+
+Many CSS properties take a **length**: `width`, `margin`, `padding`, `font-size`, `border-width` and more. A length is a number followed by a **unit**, like `16px` or `2rem`.
+
+```css
+h1 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+```
+
+<Callout type="warn">
+  Do not put a space between the number and the unit: `16px` is correct, `16 px` is not. For `0`, the unit can be left out: `margin: 0;`.
+</Callout>
+
+There are two kinds of units: **absolute** and **relative**.
+
+## Absolute units
+
+Absolute units have a fixed size. They do not change with the screen or the parent element.
+
+| Unit | Description |
+|---|---|
+| `px` | Pixels (1px = 1/96 of an inch) |
+| `cm` | Centimeters |
+| `mm` | Millimeters |
+| `in` | Inches (1in = 96px = 2.54cm) |
+| `pt` | Points (1pt = 1/72 of an inch) |
+| `pc` | Picas (1pc = 12pt) |
+
+On screens, `px` is the only absolute unit you will use often. `cm`, `mm`, `in` and `pt` are mostly for print style sheets.
+
+## Relative units
+
+Relative units depend on something else: the font size, the parent, or the browser window. They make layouts that adapt.
+
+| Unit | Relative to |
+|---|---|
+| `em` | The font size of the element (or its parent, when used for `font-size`) |
+| `rem` | The font size of the root element (`html`), usually 16px |
+| `%` | The parent element (for width) or the parent font size (for `font-size`) |
+| `vw` | 1% of the viewport (browser window) width |
+| `vh` | 1% of the viewport height |
+| `vmin` / `vmax` | 1% of the smaller / larger viewport side |
+| `ch` | The width of the "0" character in the current font |
+| `fr` | A fraction of the free space in a [grid](/en/docs/css/grid) container |
+
+## em vs rem
+
+`em` multiplies with every parent, which can surprise you. `rem` always uses the root size:
+
+<TryIt lang="html">
+
+```html
+<style>
+  html { font-size: 16px; }
+  .parent { font-size: 20px; }
+  .em  { font-size: 1.5em; }   /* 1.5 x 20px = 30px */
+  .rem { font-size: 1.5rem; }  /* 1.5 x 16px = 24px */
+</style>
+
+<div class="parent">
+  <p class="em">1.5em = 30px here</p>
+  <p class="rem">1.5rem = 24px everywhere</p>
+</div>
+```
+
+</TryIt>
+
+## Percent, vw and vh
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    background: #04aa6d;
+    color: white;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .half   { width: 50%; }
+  .vw     { width: 30vw; }
+  .reader { max-width: 30ch; background: #333; }
+</style>
+
+<div class="box half">width: 50% of the parent</div>
+<div class="box vw">width: 30vw (30% of the window)</div>
+<div class="box reader">max-width: 30ch keeps lines short and easy to read, about thirty characters wide.</div>
+```
+
+</TryIt>
+
+A full-screen hero section often uses `height: 100vh`.
+
+## fr in grids
+
+`fr` shares the free space in a grid:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 8px;
+  }
+  .grid div { background: lightblue; padding: 12px; text-align: center; }
+</style>
+
+<div class="grid">
+  <div>1fr</div>
+  <div>2fr</div>
+  <div>1fr</div>
+</div>
+```
+
+</TryIt>
+
+## Which unit should I use?
+
+| Use case | Good unit |
+|---|---|
+| Font sizes | `rem` (respects the user's browser font setting) |
+| Spacing around text (padding, margin) | `rem` or `em` |
+| Borders, shadows, small details | `px` |
+| Widths of columns and boxes | `%`, `fr`, or `max-width` in `px` / `rem` |
+| Full-screen sections | `vh`, `vw` |
+| Line length of text | `ch` (for example `max-width: 65ch`) |
+| Print | `cm`, `mm`, `pt` |
+
+<Callout>
+  Combine units with [math functions](/en/docs/css/math-functions), like `width: calc(100% - 2rem)`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"The html font size is 16px. How big is 2rem?"}
+  options={['2px', '16px', '32px', 'It depends on the parent']}
+  answer={2}
+>
+  `rem` is relative to the root (`html`) font size: 2 x 16px = 32px, no matter what the parent is.
+</Quiz>
+
+<Quiz
+  question={"What does 100vh mean?"}
+  options={['The full height of the browser window', '100 pixels high', '100% of the parent height', '100 times the font size']}
+  answer={0}
+>
+  `1vh` is 1% of the viewport height, so `100vh` is the full window height.
+</Quiz>

@@ -1,0 +1,52 @@
+---
+title: Stash and tags
+description: Save unfinished work temporarily and mark releases.
+icon: Archive
+---
+
+## Temporarily save work
+
+```bash
+git stash
+git stash push -m "work in progress"
+git stash list
+git stash show -p
+git stash apply
+git stash pop
+git stash drop
+```
+
+- `apply` restores a stash but keeps it in the stash list.
+- `pop` restores it and removes it if successful.
+- `drop` deletes a stash entry.
+
+## Tags
+
+```bash
+git tag                         # List tags
+git tag v1.0.0                  # Create a lightweight tag
+git tag -a v1.0.0 -m "Release 1.0.0"
+git show v1.0.0                 # Inspect a tag
+git push origin v1.0.0          # Push one tag
+git push origin --tags          # Push all tags
+git tag -d v1.0.0               # Delete local tag
+git push origin --delete v1.0.0 # Delete remote tag
+```
+
+## Exercise
+
+<Quiz
+  question={"What is the difference between git stash apply and git stash pop?"}
+  options={['apply deletes the stash, while pop keeps it', 'apply restores the stash and keeps it in the list, while pop restores it and removes it', 'apply only works with tags', 'There is no difference']}
+  answer={1}
+>
+  `git stash apply` keeps the entry in the stash list; `git stash pop` removes it after restoring successfully.
+</Quiz>
+
+<Quiz
+  question={"Which command pushes all of your local tags to the remote?"}
+  options={['git push origin --tags', 'git push origin v1.0.0', 'git tag -d v1.0.0', 'git stash push']}
+  answer={0}
+>
+  `git push origin --tags` pushes all tags, while `git push origin v1.0.0` pushes only one tag.
+</Quiz>

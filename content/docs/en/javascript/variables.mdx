@@ -1,0 +1,212 @@
+---
+title: JS Variables
+description: Store values with var, let and const, follow the naming rules, and know when to use each.
+icon: Variable
+---
+
+A **variable** is a named container for a value. You create (declare) a variable with one of three keywords: `let`, `const` or `var`.
+
+<TryIt lang="js">
+
+```js
+let city = "Phnom Penh";
+const country = "Cambodia";
+var population = 2300000;
+
+console.log(city);        // Phnom Penh
+console.log(country);     // Cambodia
+console.log(population);  // 2300000
+```
+
+</TryIt>
+
+## Declaring and assigning
+
+You can declare a variable first and give it a value later. Until then, its value is `undefined`. The `=` sign is the **assignment operator**: it puts a value into the variable.
+
+<TryIt lang="js">
+
+```js
+let fruit;
+console.log(fruit);   // undefined
+
+fruit = "mango";
+console.log(fruit);   // mango
+
+// Several variables in one statement
+let name = "Dara", age = 20, school = "RUPP";
+console.log(name, age, school);
+```
+
+</TryIt>
+
+Variables can be used in expressions:
+
+<TryIt lang="js">
+
+```js
+let price = 2500;
+let quantity = 3;
+let total = price * quantity;
+console.log("Total:", total, "riel");  // Total: 7500 riel
+```
+
+</TryIt>
+
+## Naming rules
+
+Variable names (identifiers) must follow these rules:
+
+- They can contain letters, digits, underscores `_` and dollar signs `$`.
+- They must begin with a letter, `_` or `$`, never a digit.
+- They are case sensitive: `score` and `Score` are different.
+- Reserved words such as `let`, `if` or `return` can't be used.
+
+<Callout title="Tip">
+  Choose names that describe the value: `studentName` is better than `x`. Use camelCase, as in `totalPrice`.
+</Callout>
+
+## let
+
+`let` declares a variable whose value **can change**.
+
+<TryIt lang="js">
+
+```js
+let score = 10;
+score = 15;
+score = score + 5;
+console.log(score);  // 20
+```
+
+</TryIt>
+
+## const
+
+`const` declares a variable that **can't be reassigned**. You must give it a value when you declare it.
+
+<TryIt lang="js">
+
+```js
+const PI = 3.14159;
+console.log(PI);
+
+const shop = "Sokha Mart";
+shop = "Vanna Mart";   // TypeError: Assignment to constant variable.
+```
+
+</TryIt>
+
+### const with objects and arrays
+
+`const` means the **variable** can't point to something else. The object or array it holds **can still be changed**.
+
+<TryIt lang="js">
+
+```js
+const fruits = ["mango", "banana"];
+fruits.push("durian");          // OK: changing the array
+console.log(fruits);            // ["mango", "banana", "durian"]
+
+const student = { name: "Dara", age: 20 };
+student.age = 21;               // OK: changing a property
+console.log(student.age);       // 21
+
+// fruits = ["apple"];          // TypeError: can't reassign
+```
+
+</TryIt>
+
+## Block scope
+
+A **block** is code inside curly braces, for example the body of an `if` or a loop. Variables declared with `let` and `const` exist only inside their block. `var` ignores blocks.
+
+<TryIt lang="js">
+
+```js
+if (true) {
+  let a = "let inside";
+  var b = "var inside";
+}
+
+console.log(b);   // var inside  (var leaks out of the block)
+console.log(a);   // ReferenceError: a is not defined
+```
+
+</TryIt>
+
+Read more in [JS Scope](/en/docs/javascript/scope).
+
+## Redeclaring variables
+
+`var` lets you declare the same name twice, which can overwrite a value by accident. `let` and `const` don't allow it in the same scope.
+
+<TryIt lang="js">
+
+```js
+var color = "red";
+var color = "blue";   // allowed, but risky
+console.log(color);   // blue
+
+let size = "small";
+// let size = "large"; // SyntaxError: 'size' has already been declared
+
+// In a different block, the same name is a new variable
+{
+  let size = "large";
+  console.log(size);  // large
+}
+console.log(size);    // small
+```
+
+</TryIt>
+
+## Comparing var, let and const
+
+| | `var` | `let` | `const` |
+|---|---|---|---|
+| Block scope | No | Yes | Yes |
+| Can be redeclared | Yes | No | No |
+| Can be reassigned | Yes | Yes | No |
+| Must have a value at declaration | No | No | Yes |
+| Usable before the declaration line | Yes, as `undefined` | No (error) | No (error) |
+
+The last row is about [hoisting](/en/docs/javascript/hoisting).
+
+## When to use each
+
+<Steps>
+<Step>
+### Use const by default
+
+Most values never need to be reassigned. `const` makes that clear and prevents mistakes.
+</Step>
+<Step>
+### Use let when the value must change
+
+Counters, totals and values that are updated in a loop need `let`.
+</Step>
+<Step>
+### Avoid var in new code
+
+`var` is the old way, from before 2015. You will see it in older code, so it is good to understand it, but don't use it yourself.
+</Step>
+</Steps>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword should you use for a value that will never be reassigned?"}
+  options={['var', 'let', 'const']}
+  answer={2}
+>
+  Use `const` for values that are not reassigned. Use `let` only when the value needs to change.
+</Quiz>
+
+<Quiz
+  question={"const items = [1, 2]; items.push(3); What happens?"}
+  options={['items becomes [1, 2, 3]', 'TypeError: Assignment to constant variable', 'items stays [1, 2]', 'SyntaxError']}
+  answer={0}
+>
+  `const` stops you from reassigning the variable, but the array itself can still be changed with methods like `push()`.
+</Quiz>

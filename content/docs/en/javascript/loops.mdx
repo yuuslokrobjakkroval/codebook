@@ -1,0 +1,245 @@
+---
+title: JavaScript Loops
+description: Repeat code with for, for...in, for...of, while, and do...while, and control loops with break and continue.
+icon: Repeat
+---
+
+A **loop** runs the same code many times. Instead of writing `console.log` ten times, you write it once inside a loop. JavaScript has several kinds of loops, each good for a different job.
+
+## The for loop
+
+Use `for` when you know how many times to repeat.
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 5; i++) {
+  console.log(`Lap ${i}`);
+}
+// Lap 1, Lap 2, Lap 3, Lap 4, Lap 5
+```
+
+</TryIt>
+
+The three parts inside the parentheses:
+
+1. `let i = 1` (start): create a counter.
+2. `i <= 5` (condition): keep going while this is true.
+3. `i++` (step): runs after each round and adds 1 to the counter.
+
+Counting down, or stepping by more than 1, works too:
+
+<TryIt lang="js">
+
+```js
+for (let i = 3; i > 0; i--) {
+  console.log(i);
+}
+console.log("Go!");
+
+for (let i = 0; i <= 20; i += 5) {
+  console.log(i);  // 0, 5, 10, 15, 20
+}
+```
+
+</TryIt>
+
+A `for` loop is also the classic way to loop over an [array](/en/docs/javascript/arrays) when you need the index:
+
+<TryIt lang="js">
+
+```js
+const students = ["Dara", "Sokha", "Vanna"];
+
+for (let i = 0; i < students.length; i++) {
+  console.log(`${i + 1}. ${students[i]}`);
+}
+```
+
+</TryIt>
+
+## The for...of loop
+
+`for...of` walks through each **value** of an array, a string, a [Set](/en/docs/javascript/sets) or a [Map](/en/docs/javascript/maps). It is the simplest way to loop over a list.
+
+<TryIt lang="js">
+
+```js
+const provinces = ["Phnom Penh", "Siem Reap", "Kampot", "Battambang"];
+
+for (const province of provinces) {
+  console.log(`I want to visit ${province}`);
+}
+
+for (const letter of "Dara") {
+  console.log(letter);  // D, a, r, a
+}
+```
+
+</TryIt>
+
+## The for...in loop
+
+`for...in` walks through the **keys** (property names) of an [object](/en/docs/javascript/objects).
+
+<TryIt lang="js">
+
+```js
+const student = { name: "Sokha", age: 19, city: "Battambang" };
+
+for (const key in student) {
+  console.log(`${key}: ${student[key]}`);
+}
+// name: Sokha
+// age: 19
+// city: Battambang
+```
+
+</TryIt>
+
+<Callout type="warn" title="for...in vs for...of">
+  Use `for...in` for objects and `for...of` for arrays. `for...in` on an array gives you the indexes as strings ("0", "1", ...), not the values.
+</Callout>
+
+## The while loop
+
+Use `while` when you don't know in advance how many times to repeat. It checks the condition **before** each round.
+
+<TryIt lang="js">
+
+```js
+let savings = 0;
+let months = 0;
+
+while (savings < 100) {
+  savings += 30;   // save 30 dollars each month
+  months++;
+}
+
+console.log(`It took ${months} months to save $${savings}.`);
+// It took 4 months to save $120.
+```
+
+</TryIt>
+
+<Callout type="error" title="Infinite loops">
+  If the condition never becomes false, the loop never stops and your browser tab freezes. Always make sure something inside the loop moves it toward the end.
+</Callout>
+
+## The do...while loop
+
+`do...while` checks the condition **after** each round. That means the code always runs **at least once**, even if the condition is false from the start.
+
+<TryIt lang="js">
+
+```js
+let tries = 10;
+
+do {
+  console.log(`Try number ${tries}`);
+  tries++;
+} while (tries < 3);
+// Prints "Try number 10" once, even though 10 < 3 is false
+```
+
+</TryIt>
+
+## break and continue
+
+- `break` stops the loop completely.
+- `continue` skips the rest of this round and moves to the next one.
+
+<TryIt lang="js">
+
+```js
+const numbers = [4, 7, 0, 9, 12];
+
+for (const n of numbers) {
+  if (n === 0) {
+    console.log("Found a zero, stopping.");
+    break;
+  }
+  console.log(n);
+}
+// 4, 7, Found a zero, stopping.
+```
+
+</TryIt>
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 10; i++) {
+  if (i % 2 === 0) {
+    continue;  // skip even numbers
+  }
+  console.log(i);
+}
+// 1, 3, 5, 7, 9
+```
+
+</TryIt>
+
+## Labels (brief)
+
+A **label** names a loop, so `break` or `continue` can target an outer loop from inside a nested one. You will rarely need this.
+
+<TryIt lang="js">
+
+```js
+outer: for (let row = 1; row <= 3; row++) {
+  for (let col = 1; col <= 3; col++) {
+    if (row * col === 4) {
+      console.log("Found 4, stopping both loops");
+      break outer;
+    }
+    console.log(`${row} x ${col} = ${row * col}`);
+  }
+}
+```
+
+</TryIt>
+
+## Which loop should I use?
+
+| Situation | Loop |
+| --- | --- |
+| Repeat a fixed number of times, or need the index | `for` |
+| Go through every value in an array, string, Set or Map | `for...of` |
+| Go through the keys of an object | `for...in` |
+| Repeat until something changes | `while` |
+| Run at least once, then repeat while a condition holds | `do...while` |
+
+Arrays also have their own loop method, `forEach()`, plus `map()` and `filter()`. See [Array Methods](/en/docs/javascript/array-methods).
+
+## Try it
+
+Print the multiplication table for 7:
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 10; i++) {
+  console.log(`7 x ${i} = ${7 * i}`);
+}
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which loop always runs its code at least once?"}
+  options={['for', 'while', 'for...in', 'do...while']}
+  answer={3}
+>
+  `do...while` checks its condition after each round, so the first round always runs.
+</Quiz>
+
+<Quiz
+  question={"Which loop gives you the keys (property names) of an object?"}
+  options={['for...in', 'for...of', 'while']}
+  answer={0}
+>
+  `for...in` loops over an object's keys. `for...of` loops over the values of arrays, strings, Sets and Maps.
+</Quiz>

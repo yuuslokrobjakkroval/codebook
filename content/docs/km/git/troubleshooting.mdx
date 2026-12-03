@@ -1,0 +1,82 @@
+---
+title: ដោះស្រាយបញ្ហា
+description: ដំណោះស្រាយសម្រាប់សារកំហុស Git ដែលជួបញឹកញាប់បំផុត។
+icon: LifeBuoy
+---
+
+## កំហុស៖ `src refspec main does not match any`
+
+ពិនិត្យ branch បច្ចុប្បន្នរបស់អ្នក និងថាតើអ្នកបាន commit រួចហើយឬនៅ៖
+
+```bash
+git branch --show-current
+git status
+git log --oneline -1
+```
+
+ប្រសិនបើ repository មិនទាន់មាន commit នៅឡើយ៖
+
+```bash
+git add .
+git commit -m "initial commit"
+```
+
+Push branch ដែលពិតជាមាន៖
+
+```bash
+git push -u origin main
+```
+
+ប្រសិនបើ branch របស់អ្នកមានឈ្មោះ `master` ឬ `develop` សូមប្រើឈ្មោះនោះជំនួសវិញ ឬប្តូរឈ្មោះវាដោយចេតនា។
+
+## កំហុស៖ `fatal: remote origin already exists`
+
+```bash
+git remote -v
+git remote set-url origin https://github.com/USERNAME/REPOSITORY.git
+```
+
+## សារ៖ `nothing to commit, working tree clean`
+
+មិនមានការផ្លាស់ប្តូរណាមួយដែលត្រូវ commit ទេ។ សូមពិនិត្យ៖
+
+```bash
+git status
+git log --oneline -5
+```
+
+## កំហុស៖ push rejected / non-fast-forward
+
+Fetch ហើយបញ្ចូលការផ្លាស់ប្តូរពី remote ជាមុនសិន៖
+
+```bash
+git fetch origin
+git pull --rebase origin main
+git push origin main
+```
+
+សូមប្រើឈ្មោះ branch ឱ្យត្រឹមត្រូវ។ ដោះស្រាយ conflict ណាមួយមុននឹងបន្ត។
+
+## មើលថាតើ Git នឹងមិនអើពើឯកសារណា
+
+```bash
+git check-ignore -v path/to/file
+```
+
+## លំហាត់
+
+<Quiz
+  question={"អ្នកឃើញកំហុស src refspec main does not match any។ តើមូលហេតុទូទៅគឺជាអ្វី?"}
+  options={['URL របស់ remote សរសេរខុស', 'កំណែ Git របស់អ្នកចាស់ពេក', 'Repository មិនទាន់មាន commit នៅឡើយ ឬ branch មិនមានឈ្មោះ main', 'ឯកសារត្រូវបានរាយក្នុង .gitignore']}
+  answer={2}
+>
+  កំហុសនេះកើតឡើងនៅពេល branch ដែលអ្នក push មិនទាន់មាននៅឡើយ។ សូមបង្កើត commit ដំបូង ឬ push ឈ្មោះ branch ដែលអ្នកពិតជាមាន។
+</Quiz>
+
+<Quiz
+  question={"ការ push របស់អ្នកត្រូវបានបដិសេធដោយសារ non-fast-forward។ តើអ្នកគួរធ្វើអ្វីជាមុនសិន?"}
+  options={['លុប remote branch', 'Fetch ហើយបញ្ចូលការផ្លាស់ប្តូរពី remote ឧទាហរណ៍ដោយប្រើ git pull --rebase origin main', 'ដំណើរការ git reset --hard HEAD~1', 'បង្កើត repository ថ្មីមួយ']}
+  answer={1}
+>
+  Remote មាន commit ដែលអ្នកមិនទាន់មាន។ Fetch ហើយបញ្ចូលពួកវាដោយ `git pull --rebase` ដោះស្រាយ conflict ប្រសិនបើមាន បន្ទាប់មក push ម្តងទៀត។
+</Quiz>

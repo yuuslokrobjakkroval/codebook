@@ -1,0 +1,188 @@
+---
+title: HTML Buttons
+description: Create clickable buttons with the button element, choose the right type, style them and react to clicks.
+icon: MousePointerClick
+---
+
+The `<button>` element creates a clickable button. Buttons are used to submit forms, reset forms, or run JavaScript when the user clicks them.
+
+## The button element
+
+Put the button text between `<button>` and `</button>`. Unlike `<input>` buttons, a `<button>` can contain other HTML, like bold text or an image.
+
+<TryIt lang="html">
+
+```html
+<button>Click me</button>
+
+<button><strong>Buy now</strong> for $5</button>
+```
+
+</TryIt>
+
+## The type attribute
+
+Always set the `type` attribute so the browser knows what the button should do.
+
+| Value | Description |
+|---|---|
+| `submit` | Sends the form data. This is the default inside a `<form>` |
+| `reset` | Clears all the form fields back to their starting values |
+| `button` | Does nothing by itself. Use it for JavaScript actions |
+
+<TryIt lang="html">
+
+```html
+<form action="/register" onsubmit="alert('Form sent!'); return false;">
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name" value="Dara">
+  <br><br>
+  <button type="submit">Submit</button>
+  <button type="reset">Reset</button>
+  <button type="button" onclick="alert('Hello!')">Say hello</button>
+</form>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  A `<button>` inside a `<form>` without a `type` is a submit button. If you only want to run JavaScript, write `type="button"`, or the form will be sent and the page will reload.
+</Callout>
+
+Learn more about forms in [HTML Forms](/en/docs/html/forms).
+
+## The onclick attribute
+
+The `onclick` attribute runs JavaScript when the button is clicked.
+
+<TryIt lang="html">
+
+```html
+<p id="msg">Press the button.</p>
+<button type="button" onclick="document.getElementById('msg').innerHTML = 'Thank you, Sokha!'">
+  Press me
+</button>
+```
+
+</TryIt>
+
+For bigger scripts, call a function:
+
+<TryIt lang="html">
+
+```html
+<p>Count: <span id="count">0</span></p>
+<button type="button" onclick="addOne()">+1</button>
+
+<script>
+let count = 0;
+function addOne() {
+  count++;
+  document.getElementById("count").textContent = count;
+}
+</script>
+```
+
+</TryIt>
+
+## The disabled attribute
+
+A disabled button cannot be clicked, and it looks grey. `disabled` is a boolean attribute: it needs no value.
+
+<TryIt lang="html">
+
+```html
+<button type="button">Enabled</button>
+<button type="button" disabled>Disabled</button>
+```
+
+</TryIt>
+
+JavaScript can turn it on or off:
+
+<TryIt lang="html">
+
+```html
+<label><input type="checkbox" id="agree" onchange="toggle()"> I agree to the terms</label>
+<br><br>
+<button type="button" id="next" disabled>Continue</button>
+
+<script>
+function toggle() {
+  document.getElementById("next").disabled = !document.getElementById("agree").checked;
+}
+</script>
+```
+
+</TryIt>
+
+## Styling buttons with CSS
+
+Buttons can be styled like any other element: colors, padding, borders, rounded corners and a hover effect.
+
+<TryIt lang="html">
+
+```html
+<style>
+.btn {
+  background-color: #04AA6D;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn:hover {
+  background-color: #037d50;
+}
+.btn-outline {
+  background-color: white;
+  color: #04AA6D;
+  border: 2px solid #04AA6D;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>
+
+<button type="button" class="btn">Book a tour</button>
+<button type="button" class="btn btn-outline">Learn more</button>
+<button type="button" class="btn" disabled>Sold out</button>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use a button for actions (save, send, open a menu). Use a link `<a>` to go to another page. This helps keyboard and screen reader users.
+</Callout>
+
+## Common attributes
+
+| Attribute | Description |
+|---|---|
+| `type` | `submit`, `reset` or `button` |
+| `disabled` | Makes the button unclickable |
+| `name` | Name sent with the form data |
+| `value` | Value sent with the form data |
+| `onclick` | JavaScript to run on click |
+| `form` | The id of the form the button belongs to |
+
+## Exercise
+
+<Quiz
+  question={"What is the default type of a <button> inside a <form>?"}
+  options={['button', 'reset', 'submit', 'none']}
+  answer={2}
+>
+  Inside a form, a button without a `type` submits the form. Write `type="button"` for JavaScript-only buttons.
+</Quiz>
+
+<Quiz
+  question={"Which attribute makes a button unclickable?"}
+  options={['disabled', 'readonly', 'hidden', 'locked']}
+  answer={0}
+>
+  `disabled` turns the button off. It is a boolean attribute, so it needs no value.
+</Quiz>

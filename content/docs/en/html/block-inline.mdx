@@ -1,0 +1,158 @@
+---
+title: HTML Block and Inline Elements
+description: Learn the difference between block-level and inline elements, and how div and span are used.
+icon: Square
+---
+
+Every HTML element has a default display value. Most elements are either **block-level** or **inline**. Knowing the difference helps you understand why some elements start on a new line and others do not.
+
+## Block-level elements
+
+A block-level element:
+
+- always starts on a new line,
+- takes up the full width available (it stretches left and right as far as it can),
+- has a top and bottom margin added by the browser (for many elements).
+
+`<p>` and `<div>` are two common block-level elements.
+
+<TryIt lang="html">
+
+```html
+<p style="border: 1px solid red;">This paragraph is a block element.</p>
+<div style="border: 1px solid blue;">This div is a block element too. It fills the whole width.</div>
+```
+
+</TryIt>
+
+These are the block-level elements in HTML:
+
+| | | | |
+|---|---|---|---|
+| `<address>` | `<article>` | `<aside>` | `<blockquote>` |
+| `<canvas>` | `<dd>` | `<div>` | `<dl>` |
+| `<dt>` | `<fieldset>` | `<figcaption>` | `<figure>` |
+| `<footer>` | `<form>` | `<h1>`-`<h6>` | `<header>` |
+| `<hr>` | `<li>` | `<main>` | `<nav>` |
+| `<noscript>` | `<ol>` | `<p>` | `<pre>` |
+| `<section>` | `<table>` | `<tfoot>` | `<ul>` |
+| `<video>` | | | |
+
+## Inline elements
+
+An inline element:
+
+- does not start on a new line,
+- only takes up as much width as it needs.
+
+<TryIt lang="html">
+
+```html
+<p>
+  Welcome to <span style="border: 1px solid red;">Siem Reap</span>,
+  home of <a href="#">Angkor Wat</a> and <strong>great food</strong>.
+</p>
+```
+
+</TryIt>
+
+These are the inline elements in HTML:
+
+| | | | |
+|---|---|---|---|
+| `<a>` | `<abbr>` | `<acronym>` | `<b>` |
+| `<bdo>` | `<big>` | `<br>` | `<button>` |
+| `<cite>` | `<code>` | `<dfn>` | `<em>` |
+| `<i>` | `<img>` | `<input>` | `<kbd>` |
+| `<label>` | `<map>` | `<object>` | `<output>` |
+| `<q>` | `<samp>` | `<script>` | `<select>` |
+| `<small>` | `<span>` | `<strong>` | `<sub>` |
+| `<sup>` | `<textarea>` | `<time>` | `<tt>` |
+| `<var>` | | | |
+
+<Callout type="warn">
+  An inline element should not contain a block-level element. For example, do not put a `<div>` inside a `<span>`.
+</Callout>
+
+## The div element
+
+`<div>` is a block-level container with no special meaning. It is used to group other elements, often so you can style them together.
+
+<TryIt lang="html">
+
+```html
+<div style="background-color: black; color: white; padding: 20px;">
+  <h2>Phnom Penh</h2>
+  <p>Phnom Penh is the capital city of Cambodia.</p>
+  <p>It sits where the Mekong and Tonle Sap rivers meet.</p>
+</div>
+```
+
+</TryIt>
+
+Read more in [HTML Div](/en/docs/html/div).
+
+## The span element
+
+`<span>` is an inline container with no special meaning. It is used to mark up a part of a text, for example to color one word.
+
+<TryIt lang="html">
+
+```html
+<p>
+  My mother has <span style="color: blue; font-weight: bold;">blue</span> eyes
+  and my father has <span style="color: darkolivegreen; font-weight: bold;">dark green</span> eyes.
+</p>
+```
+
+</TryIt>
+
+## Changing the display with CSS
+
+You can change how any element is displayed with the CSS `display` property. For example, `display: inline` makes a block element flow in a line, and `display: block` makes an inline element take the full width.
+
+<TryIt lang="html">
+
+```html
+<style>
+li.inline { display: inline; margin-right: 10px; }
+span.block { display: block; background: lightyellow; }
+</style>
+
+<ul>
+  <li class="inline">Home</li>
+  <li class="inline">Tours</li>
+  <li class="inline">Contact</li>
+</ul>
+
+<span class="block">This span now behaves like a block.</span>
+```
+
+</TryIt>
+
+Learn more in [CSS Display](/en/docs/css/display).
+
+## Summary
+
+| Element | Type | Used for |
+|---|---|---|
+| `<div>` | Block | Grouping larger sections of content |
+| `<span>` | Inline | Marking up a small part of text |
+
+## Exercise
+
+<Quiz
+  question={"Which statement about block-level elements is true?"}
+  options={['They only take as much width as they need', 'They always start on a new line', 'They can never contain other elements', 'They cannot be styled with CSS']}
+  answer={1}
+>
+  Block-level elements start on a new line and take the full available width.
+</Quiz>
+
+<Quiz
+  question={"Which of these is an inline element?"}
+  options={['<div>', '<p>', '<span>', '<section>']}
+  answer={2}
+>
+  `<span>` is inline. `<div>`, `<p>` and `<section>` are block-level.
+</Quiz>

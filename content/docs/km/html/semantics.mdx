@@ -1,0 +1,208 @@
+---
+title: Semantic HTML
+description: រៀបចំរចនាសម្ព័ន្ធទំព័រដោយប្រើ tag ដែលមានអត្ថន័យ សម្រាប់ភាពងាយស្រួលប្រើ និងម៉ាស៊ីនស្វែងរក។
+icon: LayoutTemplate
+---
+
+**Semantic** HTML (HTML ប្រកបដោយអត្ថន័យ) មានន័យថា ការជ្រើសរើស tag ដែលពិពណ៌នាអំពី **អត្ថន័យ** នៃខ្លឹមសារ មិនមែនត្រឹមតែរូបរាងរបស់វាទេ។
+
+<TryIt lang="html">
+
+```html
+<!-- មិនមែន semantic៖ គ្រាន់តែជាប្រអប់ -->
+<div class="header">...</div>
+<div class="nav">...</div>
+
+<!-- Semantic៖ tag ប្រាប់ថាវាជាអ្វី -->
+<header>...</header>
+<nav>...</nav>
+```
+
+</TryIt>
+
+`<div>` (block) និង `<span>` (inline) គឺជាប្រអប់ទូទៅដែលគ្មានអត្ថន័យ។ វានៅតែមានប្រយោជន៍សម្រាប់ការតុបតែង ប៉ុន្តែត្រូវប្រើ semantic tag នៅពេលមាន tag ដែលសមស្រប។
+
+## Tag សម្រាប់ប្លង់ទំព័រ
+
+| Tag         | ប្រើសម្រាប់                                                     |
+| ----------- | -------------------------------------------------------------- |
+| `<header>`  | ខ្លឹមសារណែនាំ៖ logo ចំណងជើងគេហទំព័រ ពេលខ្លះមាន navigation ផង។       |
+| `<nav>`     | ក្រុម link រុករកចម្បង។                                           |
+| `<main>`    | ខ្លឹមសារចម្បងរបស់ទំព័រ។ មានតែ **មួយ** គត់ក្នុងមួយទំព័រ។              |
+| `<section>` | ក្រុមខ្លឹមសារតាមប្រធានបទ ជាធម្មតាមានចំណងជើង។                       |
+| `<article>` | ខ្លឹមសារដែលឈរដោយខ្លួនឯង៖ អត្ថបទ blog ព័ត៌មាន កាតផលិតផល។           |
+| `<aside>`   | ខ្លឹមសារចំហៀង៖ link ពាក់ព័ន្ធ របារចំហៀង កំណត់ចំណាំ។                  |
+| `<footer>`  | ខ្លឹមសារបញ្ចប់៖ រក្សាសិទ្ធិ ទំនាក់ទំនង link។                          |
+
+ប្លង់ទូទៅមួយ៖
+
+```text
+┌──────────────── header ────────────────┐
+│  logo            nav                   │
+├────────────────────────────────────────┤
+│ main                        │  aside   │
+│   section / article         │          │
+├────────────────────────────────────────┤
+│                footer                  │
+└────────────────────────────────────────┘
+```
+
+<Callout type="info">
+  `<section>` ធៀបនឹង `<article>`៖ សួរខ្លួនឯងថា "តើខ្លឹមសារនេះអាចយល់បានដោយខ្លួនវាផ្ទាល់ ឧទាហរណ៍ពេលចែករំលែកនៅលើគេហទំព័រផ្សេងដែរឬទេ?" បើបាន ប្រើ `<article>`។ បើមិនបាន ប្រើ `<section>`។
+</Callout>
+
+## ហេតុអ្វីវាសំខាន់
+
+### ភាពងាយស្រួលប្រើ (accessibility)
+
+Screen reader ប្រើ semantic tag ជា **ចំណុចសម្គាល់ (landmark)**។ អ្នកពិការភ្នែកអាចលោតទៅកាន់ `<nav>` ឬខ្លឹមសារ `<main>` ភ្លាមៗ ជំនួសឱ្យការស្តាប់ទំព័រទាំងមូល។ ចំណងជើងត្រឹមត្រូវ label អត្ថបទ `alt` និង element `<button>` ពិតប្រាកដ សុទ្ធតែជួយបាន។
+
+### SEO
+
+ម៉ាស៊ីនស្វែងរកអាន HTML របស់អ្នក ដើម្បីយល់ពីទំព័រ។ ចំណងជើងច្បាស់លាស់ `<main>` និង `<article>` ជួយឱ្យវារកឃើញអ្វីដែលសំខាន់ ដែលអាចធ្វើឱ្យចំណាត់ថ្នាក់ស្វែងរករបស់អ្នកប្រសើរឡើង។
+
+### កូដងាយអាន
+
+`</nav>` និង `</main>` ងាយយល់ជាងបន្ទាត់ `</div>` វែងៗជាច្រើន។
+
+## Semantic tag មានប្រយោជន៍ផ្សេងទៀត
+
+<TryIt lang="html">
+
+```html
+<time datetime="2025-04-14">Khmer New Year</time>
+
+<address>
+  Street 271, Phnom Penh<br>
+  <a href="mailto:info@example.com">info@example.com</a>
+</address>
+
+<blockquote cite="https://example.com">
+  <p>Learning never exhausts the mind.</p>
+</blockquote>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  កុំប្រើ `<div>` ដែលមានការចុចជាប៊ូតុង។ ចូរប្រើ `<button>`។ វាដំណើរការជាមួយក្តារចុច និង screen reader ដោយស្វ័យប្រវត្តិ។
+</Callout>
+
+## លំហាត់៖ បង្កើតទំព័រពេញលេញមួយ
+
+បង្កើត `profile.html` ហើយសាងសង់ទំព័រផ្ទាល់ខ្លួនមួយ ដែលប្រើអ្វីៗទាំងអស់ពីវគ្គសិក្សានេះ។ សាកល្បងធ្វើដោយខ្លួនឯងជាមុនសិន រួចប្រៀបធៀបជាមួយចម្លើយ។
+
+តម្រូវការ៖
+
+- `<header>` មួយដែលមានឈ្មោះរបស់អ្នក និង `<nav>` ដែលមាន link បីទៅកាន់ផ្នែកនានានៅលើទំព័រ។
+- `<main>` មួយដែលមាន `<section>` "អំពីខ្ញុំ" រួមទាំងរូបភាពដែលមានអត្ថបទ `alt` ល្អ។
+- ផ្នែក "ជំនាញ" ដែលមានបញ្ជី និងតារាង។
+- ផ្នែក "ទំនាក់ទំនង" ដែលមាន form (ឈ្មោះ អ៊ីមែល សារ ប៊ូតុងផ្ញើ)។
+- `<footer>` មួយដែលមានបន្ទាត់រក្សាសិទ្ធិ។
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dara Sok - Profile</title>
+  </head>
+  <body>
+    <header>
+      <h1>Dara Sok</h1>
+      <nav>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section id="about">
+        <h2>About me</h2>
+        <figure>
+          <img src="dara.jpg" alt="Dara smiling in front of a laptop" width="200" height="200">
+          <figcaption>Dara, web development student</figcaption>
+        </figure>
+        <p>I am learning <strong>HTML</strong> in Phnom Penh.</p>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul>
+          <li>HTML</li>
+          <li>Git</li>
+        </ul>
+        <table>
+          <caption>Learning progress</caption>
+          <thead>
+            <tr>
+              <th scope="col">Skill</th>
+              <th scope="col">Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>HTML</td>
+              <td>Beginner</td>
+            </tr>
+            <tr>
+              <td>Git</td>
+              <td>Beginner</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <form action="/contact" method="post">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" required></textarea>
+
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Dara Sok</p>
+    </footer>
+  </body>
+</html>
+```
+
+</TryIt>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ tag មួយណាផ្ទុកមាតិកាសំខាន់នៃទំព័រ ហើយគួរមានតែមួយគត់?"}
+  options={['<section>', '<main>', '<article>', '<div>']}
+  answer={1}
+>
+  `<main>` រុំមាតិកាសំខាន់ ហើយមានតែមួយគត់ក្នុងមួយទំព័រ។ កម្មវិធីអានអេក្រង់អាចលោតទៅវាដោយផ្ទាល់។
+</Quiz>
+
+<Quiz
+  question={"អត្ថបទប្លុកដែលអាចយល់បានដោយខ្លួនឯង ទោះបីចែករំលែកនៅលើគេហទំព័រផ្សេងក៏ដោយ គួរប្រើ tag មួយណា?"}
+  options={['<aside>', '<section>', '<article>', '<span>']}
+  answer={2}
+>
+  `<article>` សម្រាប់មាតិកាដែលឯករាជ្យ។ ប្រើ `<section>` សម្រាប់ក្រុមមាតិកាតាមប្រធានបទ ដែលមិនអាចឈរតែឯងបាន។
+</Quiz>
+
+<Callout title="ជំហានបន្ទាប់">
+  ទំព័ររបស់អ្នកដំណើរការហើយ ប៉ុន្តែវាមើលទៅសាមញ្ញ។ នោះជារឿងធម្មតា។ បន្ទាប់មក សូមរៀន **[CSS](/km/docs/css)** ដើម្បីបន្ថែមពណ៌ ពុម្ពអក្សរ និងប្លង់។
+</Callout>

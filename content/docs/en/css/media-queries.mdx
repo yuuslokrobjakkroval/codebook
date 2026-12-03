@@ -1,0 +1,246 @@
+---
+title: CSS Media Queries
+description: Apply different styles for different screen sizes and user settings.
+icon: Monitor
+---
+
+A media query applies CSS **only when a condition is true**, for example "the screen is at least 768px wide" or "the user prefers dark mode". Media queries are the heart of [responsive web design](/en/docs/css/responsive).
+
+## Syntax
+
+```css
+@media media-type and (condition) {
+  /* CSS rules that apply only when the condition is true */
+}
+```
+
+- **Media type** (optional): `screen`, `print` or `all` (default).
+- **Condition**: a media feature in parentheses, such as `(min-width: 600px)`.
+- Join conditions with `and`. Separate alternatives with a comma (it means "or").
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: lightpink;
+    font-family: sans-serif;
+  }
+  @media screen and (min-width: 600px) {
+    body {
+      background-color: lightgreen;
+    }
+  }
+</style>
+
+<p>Resize the window: the background is pink when the page is narrower than 600px, and green at 600px or wider.</p>
+```
+
+</TryIt>
+
+## min-width and max-width
+
+| Feature | Means | Use it for |
+|---|---|---|
+| `min-width: 768px` | 768px **or wider** | Mobile-first: add styles for bigger screens |
+| `max-width: 767px` | 767px **or narrower** | Desktop-first: change styles for small screens |
+
+You can combine them to target a range:
+
+```css
+/* tablets only */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .sidebar {
+    display: none;
+  }
+}
+```
+
+## Breakpoints
+
+A **breakpoint** is the width where your layout changes. Here a list becomes 1, 2 or 3 columns:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .grid div {
+    padding: 20px;
+    background-color: lightblue;
+    text-align: center;
+  }
+  @media (min-width: 500px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 800px) {
+    .grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+
+<div class="grid">
+  <div>Phnom Penh</div>
+  <div>Siem Reap</div>
+  <div>Battambang</div>
+  <div>Kampot</div>
+  <div>Kep</div>
+  <div>Kratie</div>
+</div>
+```
+
+</TryIt>
+
+## Typical breakpoints
+
+There is no official list, but these widths are common:
+
+| Device | Width | Example query |
+|---|---|---|
+| Small phones | under 600px | default styles (no query) |
+| Large phones / small tablets | 600px and up | `@media (min-width: 600px)` |
+| Tablets | 768px and up | `@media (min-width: 768px)` |
+| Laptops | 1024px and up | `@media (min-width: 1024px)` |
+| Large desktops | 1200px and up | `@media (min-width: 1200px)` |
+
+<Callout>
+  Choose breakpoints where **your content** starts to look bad, not for specific phone models.
+</Callout>
+
+## Mobile-first approach
+
+**Mobile-first** means: write the styles for small screens first, then use `min-width` queries to add styles for bigger screens.
+
+```css
+/* 1. Mobile (default) */
+.menu a {
+  display: block;
+}
+
+/* 2. Tablet and up */
+@media (min-width: 768px) {
+  .menu a {
+    display: inline-block;
+  }
+}
+```
+
+Phones load fewer rules, and the CSS is easier to read because each query only **adds** to the layout.
+
+## orientation
+
+`orientation` checks if the screen is in portrait (taller than wide) or landscape (wider than tall):
+
+<TryIt lang="html">
+
+```html
+<style>
+  .msg { padding: 20px; font-family: sans-serif; }
+  @media (orientation: portrait) {
+    .msg { background-color: khaki; }
+    .msg::after { content: "Portrait"; }
+  }
+  @media (orientation: landscape) {
+    .msg { background-color: lightblue; }
+    .msg::after { content: "Landscape"; }
+  }
+</style>
+
+<div class="msg">Orientation: </div>
+```
+
+</TryIt>
+
+## prefers-color-scheme
+
+`prefers-color-scheme` reads the user's light or dark mode setting. Combine it with [CSS variables](/en/docs/css/variables):
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root {
+    --bg: white;
+    --text: #222;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --text: #eee;
+    }
+  }
+  .page {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 20px;
+  }
+</style>
+
+<div class="page">This box follows your system's light or dark mode.</div>
+```
+
+</TryIt>
+
+## prefers-reduced-motion
+
+Some users turn on "reduce motion" because animations make them dizzy. Respect it:
+
+```css
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+```
+
+## Print styles
+
+`print` styles apply only when the page is printed:
+
+```css
+@media print {
+  nav, .ads {
+    display: none;
+  }
+  body {
+    color: black;
+    background: white;
+  }
+}
+```
+
+## Common media features
+
+| Feature | Description |
+|---|---|
+| `width`, `min-width`, `max-width` | Width of the viewport |
+| `height`, `min-height`, `max-height` | Height of the viewport |
+| `orientation` | `portrait` or `landscape` |
+| `prefers-color-scheme` | `light` or `dark` |
+| `prefers-reduced-motion` | `reduce` or `no-preference` |
+| `hover` | `hover` if the device has a mouse, `none` for touch screens |
+
+## Exercise
+
+<Quiz
+  question={"Which query applies styles to screens 768px wide or wider?"}
+  options={['@media (max-width: 768px)', '@media (min-width: 768px)', '@media (width: 768px)', '@media (orientation: 768px)']}
+  answer={1}
+>
+  `min-width: 768px` means "at least 768px". This is the typical mobile-first pattern.
+</Quiz>
+
+<Quiz
+  question={"In a mobile-first stylesheet, what do the default styles (outside any media query) target?"}
+  options={['Large desktops', 'Printers only', 'Tablets in landscape', 'Small screens like phones']}
+  answer={3}
+>
+  Mobile-first means the default CSS is for phones. `min-width` queries then add styles for bigger screens.
+</Quiz>

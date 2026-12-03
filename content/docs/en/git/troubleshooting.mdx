@@ -1,0 +1,82 @@
+---
+title: Troubleshooting
+description: Fixes for the most common Git error messages.
+icon: LifeBuoy
+---
+
+## Error: `src refspec main does not match any`
+
+Check your current branch and whether you have made a commit:
+
+```bash
+git branch --show-current
+git status
+git log --oneline -1
+```
+
+If the repository has no commit yet:
+
+```bash
+git add .
+git commit -m "initial commit"
+```
+
+Push the branch that actually exists:
+
+```bash
+git push -u origin main
+```
+
+If your branch is named `master` or `develop`, use that name instead, or rename it intentionally.
+
+## Error: `fatal: remote origin already exists`
+
+```bash
+git remote -v
+git remote set-url origin https://github.com/USERNAME/REPOSITORY.git
+```
+
+## Error: `nothing to commit, working tree clean`
+
+There are no detected changes to commit. Check:
+
+```bash
+git status
+git log --oneline -5
+```
+
+## Error: push rejected / non-fast-forward
+
+Fetch and integrate remote changes first:
+
+```bash
+git fetch origin
+git pull --rebase origin main
+git push origin main
+```
+
+Use the correct branch name. Resolve any conflicts before continuing.
+
+## See what Git will ignore
+
+```bash
+git check-ignore -v path/to/file
+```
+
+## Exercise
+
+<Quiz
+  question={"You see the error src refspec main does not match any. What is a common cause?"}
+  options={['The remote URL has a typo', 'Your Git version is too old', 'The repository has no commit yet, or the branch is not named main', 'The file is listed in .gitignore']}
+  answer={2}
+>
+  This error appears when the branch you push does not exist yet. Make a first commit, or push the branch name you actually have.
+</Quiz>
+
+<Quiz
+  question={"Your push is rejected as non-fast-forward. What should you do first?"}
+  options={['Delete the remote branch', 'Fetch and integrate the remote changes, for example with git pull --rebase origin main', 'Run git reset --hard HEAD~1', 'Create a new repository']}
+  answer={1}
+>
+  The remote has commits you do not have yet. Fetch and integrate them with `git pull --rebase`, resolve any conflicts, then push again.
+</Quiz>

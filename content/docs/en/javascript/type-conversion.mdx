@@ -1,0 +1,164 @@
+---
+title: Type Conversion
+description: Convert values between strings, numbers and booleans, and understand automatic conversion.
+icon: ArrowRightLeft
+---
+
+**Type conversion** means changing a value from one type to another, for example from the string `"25"` to the number `25`. JavaScript can do it when you ask (explicit conversion) and sometimes does it by itself (automatic conversion). Knowing both helps you avoid surprising bugs.
+
+## Converting to a string: String()
+
+`String()` turns any value into a string. Numbers also have a `toString()` method.
+
+<TryIt lang="js">
+
+```js
+console.log(String(123));        // "123"
+console.log(String(true));       // "true"
+console.log(String(null));       // "null"
+console.log(String(undefined));  // "undefined"
+
+const price = 4100;
+console.log(price.toString());   // "4100"
+console.log(typeof String(99));  // string
+```
+
+</TryIt>
+
+## Converting to a number: Number()
+
+`Number()` turns a value into a number. If it can't, you get `NaN` ("Not a Number").
+
+<TryIt lang="js">
+
+```js
+console.log(Number("3.14"));   // 3.14
+console.log(Number("  42 "));  // 42 (spaces are ignored)
+console.log(Number(""));       // 0
+console.log(Number("12px"));   // NaN
+console.log(Number(true));     // 1
+console.log(Number(false));    // 0
+console.log(Number(null));     // 0
+console.log(Number(undefined)); // NaN
+```
+
+</TryIt>
+
+The unary `+` operator does the same thing in a shorter way: `+"5"` is `5`.
+
+## parseInt() and parseFloat()
+
+`parseInt()` and `parseFloat()` read a number from the **start** of a string and stop at the first character that doesn't fit. This is useful for values like `"12px"`.
+
+<TryIt lang="js">
+
+```js
+console.log(parseInt("12px"));      // 12
+console.log(parseInt("3.99"));      // 3 (whole numbers only)
+console.log(parseFloat("3.99kg"));  // 3.99
+console.log(parseInt("abc"));       // NaN
+console.log(parseInt("ff", 16));    // 255 (second argument is the base)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Always pass the base to `parseInt()` when the input comes from users: `parseInt(text, 10)`.
+</Callout>
+
+## Converting to a boolean: Boolean()
+
+`Boolean()` returns `true` or `false`. Only a few values are **falsy**: `false`, `0`, `""` (empty string), `null`, `undefined` and `NaN`. Everything else is **truthy**.
+
+<TryIt lang="js">
+
+```js
+console.log(Boolean(0));         // false
+console.log(Boolean(""));        // false
+console.log(Boolean(null));      // false
+console.log(Boolean("0"));       // true (a non-empty string)
+console.log(Boolean("false"));   // true
+console.log(Boolean([]));        // true (an empty array is still an object)
+console.log(Boolean(100));       // true
+```
+
+</TryIt>
+
+## Automatic conversion
+
+When an operator gets values of different types, JavaScript converts them automatically. This is called **type coercion**.
+
+<TryIt lang="js">
+
+```js
+console.log("5" * 2);    // 10  ("5" becomes a number)
+console.log("10" - 3);   // 7
+console.log("6" / "2");  // 3
+console.log("abc" * 2);  // NaN
+console.log(true + 1);   // 2   (true becomes 1)
+```
+
+</TryIt>
+
+## The + operator with strings
+
+The `+` operator is special. If **either** side is a string, it joins (concatenates) instead of adding.
+
+<TryIt lang="js">
+
+```js
+console.log(5 + 5);       // 10
+console.log("5" + 5);     // "55"
+console.log(5 + "5");     // "55"
+console.log(1 + 2 + "3"); // "33" (1 + 2 first, then joined)
+console.log("1" + 2 + 3); // "123"
+
+// A common bug: values from forms are strings
+const a = "20000";
+const b = "5000";
+console.log(a + b);                  // "200005000"
+console.log(Number(a) + Number(b));  // 25000
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Values from input fields, `prompt()` and URLs are always strings. Convert them with `Number()` before doing math.
+</Callout>
+
+## Conversion table
+
+| Value | `String()` | `Number()` | `Boolean()` |
+|---|---|---|---|
+| `0` | `"0"` | `0` | `false` |
+| `1` | `"1"` | `1` | `true` |
+| `""` | `""` | `0` | `false` |
+| `"0"` | `"0"` | `0` | `true` |
+| `"20"` | `"20"` | `20` | `true` |
+| `"Dara"` | `"Dara"` | `NaN` | `true` |
+| `true` | `"true"` | `1` | `true` |
+| `false` | `"false"` | `0` | `false` |
+| `null` | `"null"` | `0` | `false` |
+| `undefined` | `"undefined"` | `NaN` | `false` |
+| `[]` | `""` | `0` | `true` |
+| `[5]` | `"5"` | `5` | `true` |
+
+To check the type of a value after converting, use [typeof](/en/docs/javascript/typeof). To compare values without automatic conversion, use `===` (see [Comparisons](/en/docs/javascript/comparisons)).
+
+## Exercise
+
+<Quiz
+  question={"What is the result of \"3\" + 4 in JavaScript?"}
+  options={['7', '\'34\'', 'NaN', 'an error']}
+  answer={1}
+>
+  When one side of `+` is a string, JavaScript joins the values as text, so the result is the string `"34"`.
+</Quiz>
+
+<Quiz
+  question={"Which value is truthy?"}
+  options={['0', '\'\' (empty string)', 'null', '\'0\'']}
+  answer={3}
+>
+  `"0"` is a non-empty string, so it is truthy. `0`, `""` and `null` are all falsy.
+</Quiz>

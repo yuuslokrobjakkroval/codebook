@@ -1,0 +1,208 @@
+---
+title: HTML Input Types
+description: See all the types of the input element, from text and password to date, color, and range.
+icon: Keyboard
+---
+
+The `type` attribute of `<input>` changes what kind of data the field accepts and how it looks.
+If you leave out `type`, the input is a normal text field.
+On phones, many types also show a matching keyboard, for example only numbers for `tel`.
+
+## Text and password
+
+`text` is a one-line text field. `password` hides the characters as dots.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="user">Username:</label><br>
+  <input type="text" id="user" name="user" value="sokha99"><br>
+  <label for="pwd">Password:</label><br>
+  <input type="password" id="pwd" name="pwd">
+</form>
+```
+
+</TryIt>
+
+## Submit, reset, and button
+
+`submit` sends the form, `reset` sets all fields back to their starting values, and `button` does nothing without JavaScript.
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php">
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name" value="Dara"><br><br>
+  <input type="submit" value="Submit">
+  <input type="reset" value="Reset">
+  <input type="button" value="Click me" onclick="alert('Hello!')">
+</form>
+```
+
+</TryIt>
+
+## Radio and checkbox
+
+Radio buttons allow **one** choice per group (same `name`). Checkboxes allow **many**. Add `checked` to select one by default.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <p>Size:</p>
+  <input type="radio" id="small" name="size" value="small">
+  <label for="small">Small</label>
+  <input type="radio" id="large" name="size" value="large" checked>
+  <label for="large">Large</label>
+
+  <p>Extras:</p>
+  <input type="checkbox" id="ice" name="ice" checked>
+  <label for="ice">Ice</label>
+  <input type="checkbox" id="sugar" name="sugar">
+  <label for="sugar">Extra sugar</label>
+</form>
+```
+
+</TryIt>
+
+## Email, tel, and url
+
+These look like text fields, but the browser checks the format, and phones show a better keyboard.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="email">Email:</label>
+  <input type="email" id="email" name="email" placeholder="vanna@example.com"><br><br>
+  <label for="phone">Phone:</label>
+  <input type="tel" id="phone" name="phone" placeholder="012 345 678"><br><br>
+  <label for="site">Website:</label>
+  <input type="url" id="site" name="site" placeholder="https://example.com"><br><br>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+## Number and range
+
+`number` accepts only numbers. `range` shows a slider. Both can use `min`, `max`, and `step`.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="qty">Quantity (1 to 5):</label>
+  <input type="number" id="qty" name="qty" min="1" max="5" value="1"><br><br>
+  <label for="vol">Volume:</label>
+  <input type="range" id="vol" name="vol" min="0" max="100" step="10">
+</form>
+```
+
+</TryIt>
+
+## Date and time types
+
+The browser shows a date or time picker.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="bday">Birthday:</label>
+  <input type="date" id="bday" name="bday"><br><br>
+  <label for="appt">Appointment time:</label>
+  <input type="time" id="appt" name="appt"><br><br>
+  <label for="meeting">Meeting (date and time):</label>
+  <input type="datetime-local" id="meeting" name="meeting"><br><br>
+  <label for="month">Month:</label>
+  <input type="month" id="month" name="month"><br><br>
+  <label for="week">Week:</label>
+  <input type="week" id="week" name="week">
+</form>
+```
+
+</TryIt>
+
+<Callout>
+  Date pickers look different in each browser. Some browsers do not support `month` and `week` and show a normal text field instead.
+</Callout>
+
+## Color, file, and search
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="fav">Favorite color:</label>
+  <input type="color" id="fav" name="fav" value="#e60000"><br><br>
+  <label for="photo">Upload a photo:</label>
+  <input type="file" id="photo" name="photo" accept="image/*"><br><br>
+  <label for="q">Search tours:</label>
+  <input type="search" id="q" name="q">
+</form>
+```
+
+</TryIt>
+
+## Hidden
+
+A `hidden` input is not shown, but its value is still sent with the form. It is often used for IDs.
+
+```html
+<input type="hidden" name="orderId" value="10245">
+```
+
+<Callout type="warn">
+  Hidden does not mean secret. Anyone can see and change a hidden value with the browser's developer tools.
+</Callout>
+
+## All input types
+
+| Type | Description |
+|---|---|
+| `button` | A clickable button (needs JavaScript) |
+| `checkbox` | A checkbox: zero or more choices |
+| `color` | A color picker |
+| `date` | A date (year, month, day) |
+| `datetime-local` | A date and time, no time zone |
+| `email` | An email address |
+| `file` | A file upload button |
+| `hidden` | A value that is not shown |
+| `image` | A submit button made from an image |
+| `month` | A month and year |
+| `number` | A number |
+| `password` | A password (characters hidden) |
+| `radio` | A radio button: one choice per group |
+| `range` | A slider for a number in a range |
+| `reset` | Resets all form values |
+| `search` | A search field |
+| `submit` | Submits the form |
+| `tel` | A telephone number |
+| `text` | One line of text (the default) |
+| `time` | A time (hours and minutes) |
+| `url` | A web address |
+| `week` | A week and year |
+
+Attributes like `min`, `max`, and `pattern` are covered on [HTML Input Attributes](/en/docs/html/input-attributes).
+
+## Exercise
+
+<Quiz
+  question={"Which input type hides the characters the user types?"}
+  options={['hidden', 'secret', 'text', 'password']}
+  answer={3}
+>
+  `type="password"` shows dots instead of the characters. `hidden` hides the whole field.
+</Quiz>
+
+<Quiz
+  question={"Which input type shows a slider?"}
+  options={['range', 'number', 'slider', 'scroll']}
+  answer={0}
+>
+  `type="range"` creates a slider. Use `min`, `max`, and `step` to control it.
+</Quiz>

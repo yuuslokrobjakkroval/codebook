@@ -1,0 +1,199 @@
+---
+title: JavaScript Timing Events
+description: Run code later with setTimeout, repeat it with setInterval, and stop both with clearTimeout and clearInterval.
+icon: Clock
+---
+
+JavaScript can run code **later**, or **again and again** at a fixed interval. These are called **timing events**. They power clocks, countdowns, slideshows and auto-save.
+
+| Method | Description |
+|---|---|
+| `setTimeout(fn, ms)` | Runs `fn` **once** after `ms` milliseconds |
+| `clearTimeout(id)` | Cancels a timeout before it runs |
+| `setInterval(fn, ms)` | Runs `fn` **repeatedly**, every `ms` milliseconds |
+| `clearInterval(id)` | Stops an interval |
+
+1000 milliseconds = 1 second.
+
+## setTimeout
+
+<TryIt lang="js">
+
+```js
+console.log("Booking a tuk-tuk...");
+
+setTimeout(() => {
+  console.log("Your tuk-tuk has arrived!");
+}, 2000);
+
+console.log("Please wait 2 seconds.");
+```
+
+</TryIt>
+
+The code after `setTimeout` does not wait. The callback runs later. See [Callbacks](/en/docs/javascript/callbacks).
+
+You can pass extra arguments after the delay. They are given to the function:
+
+<TryIt lang="js">
+
+```js
+function greet(name, city) {
+  console.log(`Hello ${name} from ${city}!`);
+}
+
+setTimeout(greet, 1000, "Sokha", "Kampot");
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  `setTimeout(greet(), 1000)` calls `greet` **right away** and passes its result. Pass the function itself: `setTimeout(greet, 1000)`.
+</Callout>
+
+## clearTimeout
+
+`setTimeout` returns an id. Pass it to `clearTimeout` to cancel.
+
+<TryIt lang="html">
+
+```html
+<button onclick="start()">Send message in 3 seconds</button>
+<button onclick="cancel()">Undo</button>
+<p id="status"></p>
+
+<script>
+  let timerId;
+  const statusEl = document.getElementById("status");
+
+  function start() {
+    statusEl.textContent = "Sending in 3 seconds...";
+    timerId = setTimeout(() => {
+      statusEl.textContent = "Message sent to Vanna!";
+    }, 3000);
+  }
+
+  function cancel() {
+    clearTimeout(timerId);
+    statusEl.textContent = "Cancelled.";
+  }
+</script>
+```
+
+</TryIt>
+
+## setInterval and clearInterval
+
+<TryIt lang="js">
+
+```js
+let count = 0;
+
+const id = setInterval(() => {
+  count++;
+  console.log("Tick", count);
+  if (count === 5) {
+    clearInterval(id);
+    console.log("Stopped.");
+  }
+}, 500);
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Always keep the id from `setInterval` and stop it when you are done. A forgotten interval keeps running forever and wastes battery.
+</Callout>
+
+## Example: a digital clock
+
+<TryIt lang="html">
+
+```html
+<style>
+  #clock {
+    font: bold 48px monospace;
+    background: #111; color: #0f0;
+    padding: 16px 24px; display: inline-block; border-radius: 8px;
+  }
+</style>
+
+<div id="clock"></div>
+
+<script>
+  function showTime() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, "0");
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const s = String(now.getSeconds()).padStart(2, "0");
+    document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+  }
+
+  showTime();                // show right away
+  setInterval(showTime, 1000); // then update every second
+</script>
+```
+
+</TryIt>
+
+Learn more about `Date` on the [Dates](/en/docs/javascript/dates) page.
+
+## Example: a countdown
+
+<TryIt lang="html">
+
+```html
+<p>Khmer New Year sale ends in:</p>
+<h2 id="timer">10</h2>
+<button id="startBtn">Start countdown</button>
+
+<script>
+  const timer = document.getElementById("timer");
+  const btn = document.getElementById("startBtn");
+  let intervalId = null;
+
+  btn.addEventListener("click", () => {
+    if (intervalId !== null) return; // already running
+    let seconds = 10;
+    timer.textContent = seconds;
+
+    intervalId = setInterval(() => {
+      seconds--;
+      timer.textContent = seconds;
+      if (seconds === 0) {
+        clearInterval(intervalId);
+        intervalId = null;
+        timer.textContent = "Sale over!";
+      }
+    }, 1000);
+  });
+</script>
+```
+
+</TryIt>
+
+## Timers are not exact
+
+The delay is a **minimum**, not a promise. If the browser is busy, or the tab is in the background, the callback may run late. For accurate clocks, read the real time with `new Date()` each tick (as the clock above does) instead of counting ticks.
+
+<Callout title="Tip">
+  `setTimeout(fn, 0)` does not run immediately. It runs after the current code finishes. This is a common trick to "run this next".
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method runs a function repeatedly at a fixed interval?"}
+  options={['setTimeout()', 'setInterval()', 'repeat()', 'clearInterval()']}
+  answer={1}
+>
+  `setInterval` repeats the function every given number of milliseconds until you call `clearInterval`.
+</Quiz>
+
+<Quiz
+  question={"How do you cancel a timeout created with const t = setTimeout(fn, 5000)?"}
+  options={['clearInterval(fn)', 't.stop()', 'setTimeout(t, 0)', 'clearTimeout(t)']}
+  answer={3}
+>
+  Pass the id returned by `setTimeout` to `clearTimeout`.
+</Quiz>

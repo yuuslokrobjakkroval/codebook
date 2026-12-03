@@ -1,0 +1,209 @@
+---
+title: CSS Image Gallery
+description: Build a responsive image gallery with grid or flexbox, captions and hover effects.
+icon: Image
+---
+
+An **image gallery** shows a set of pictures in neat rows. With CSS Grid or Flexbox you can build one that looks good on every screen size.
+
+## A gallery with CSS Grid
+
+Grid is the easiest way to make equal columns:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .gallery img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+
+<div class="gallery">
+  <img src="https://picsum.photos/id/1015/400/300" alt="River">
+  <img src="https://picsum.photos/id/1016/400/300" alt="Canyon">
+  <img src="https://picsum.photos/id/1018/400/300" alt="Mountains">
+  <img src="https://picsum.photos/id/1019/400/300" alt="Sea">
+  <img src="https://picsum.photos/id/1039/400/300" alt="Waterfall">
+  <img src="https://picsum.photos/id/1043/400/300" alt="Forest">
+</div>
+```
+
+</TryIt>
+
+- `repeat(3, 1fr)` makes three columns of equal width.
+- `object-fit: cover` crops each image to fill its box without stretching it.
+
+## A gallery with Flexbox
+
+Flexbox works too. Let items wrap and give each one a base width:
+
+```css
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gallery img {
+  flex: 1 1 200px;   /* grow, shrink, start at 200px */
+  height: 150px;
+  object-fit: cover;
+}
+```
+
+See [Flexbox](/en/docs/css/flexbox) and [Grid](/en/docs/css/grid) for details.
+
+## Adding captions
+
+Wrap each image in a `<figure>` with a `<figcaption>`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  figure {
+    margin: 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  figure img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+  }
+  figcaption {
+    padding: 8px;
+    text-align: center;
+    font-family: sans-serif;
+  }
+</style>
+
+<div class="gallery">
+  <figure>
+    <img src="https://picsum.photos/id/1015/400/300" alt="Mekong River">
+    <figcaption>Mekong River</figcaption>
+  </figure>
+  <figure>
+    <img src="https://picsum.photos/id/1018/400/300" alt="Cardamom Mountains">
+    <figcaption>Cardamom Mountains</figcaption>
+  </figure>
+  <figure>
+    <img src="https://picsum.photos/id/1019/400/300" alt="Kep beach">
+    <figcaption>Kep beach</figcaption>
+  </figure>
+</div>
+```
+
+</TryIt>
+
+## Hover effect
+
+Make images react when the mouse moves over them. Here they zoom in slightly and get a shadow:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .gallery img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .gallery img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+</style>
+
+<div class="gallery">
+  <img src="https://picsum.photos/id/1015/400/300" alt="River">
+  <img src="https://picsum.photos/id/1016/400/300" alt="Canyon">
+  <img src="https://picsum.photos/id/1018/400/300" alt="Mountains">
+</div>
+```
+
+</TryIt>
+
+You can also use [opacity](/en/docs/css/opacity) for a fade effect on hover.
+
+## Responsive gallery
+
+A fixed number of columns is too many on a phone. Use `auto-fill` with `minmax()` so the browser picks the number of columns for you:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .gallery img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+
+<p>Resize the window: the number of columns changes.</p>
+<div class="gallery">
+  <img src="https://picsum.photos/id/1015/400/300" alt="River">
+  <img src="https://picsum.photos/id/1016/400/300" alt="Canyon">
+  <img src="https://picsum.photos/id/1018/400/300" alt="Mountains">
+  <img src="https://picsum.photos/id/1019/400/300" alt="Sea">
+  <img src="https://picsum.photos/id/1039/400/300" alt="Waterfall">
+  <img src="https://picsum.photos/id/1043/400/300" alt="Forest">
+</div>
+```
+
+</TryIt>
+
+Each column is at least `150px` wide. When there is more room, more columns fit. No media queries needed.
+
+<Callout>
+  Always write a useful `alt` text for gallery images. Screen readers read it aloud, and it shows if the image fails to load.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property crops an image to fill its box without stretching it?"}
+  options={['object-fit: cover', 'background-size: auto', 'image-fit: crop', 'display: block']}
+  answer={0}
+>
+  `object-fit: cover` scales the image to cover the whole box and crops what does not fit, keeping the image's proportions.
+</Quiz>
+
+<Quiz
+  question={"What does grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) do?"}
+  options={['Always makes 150 columns', 'Makes exactly one column', 'Hides images smaller than 150px', 'Fits as many columns of at least 150px as the space allows']}
+  answer={3}
+>
+  `auto-fill` with `minmax(150px, 1fr)` creates as many columns as fit, each at least `150px` wide, so the gallery adapts to the screen size.
+</Quiz>

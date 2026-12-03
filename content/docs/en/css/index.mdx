@@ -1,0 +1,119 @@
+---
+title: CSS Home
+description: Learn CSS, the language that styles web pages, from the basics to Flexbox, Grid and responsive design.
+icon: Palette
+---
+
+**CSS** is the language we use to style web pages. HTML builds the structure of a page; CSS decides how it looks: colors, fonts, spacing, layout, and even animations.
+
+This tutorial teaches CSS from the very beginning. You don't need any experience. If you know a little HTML, you are ready.
+
+## Learn by doing
+
+Every lesson has examples you can edit. Change a value, and the result updates. Try it now: change `teal` to `crimson`, or change `24px` to `40px`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f1ea;
+  }
+  .card {
+    max-width: 320px;
+    margin: 40px auto;
+    padding: 24px;
+    background: white;
+    border-top: 6px solid teal;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    text-align: center;
+  }
+  .card h1 {
+    color: teal;
+    font-size: 24px;
+  }
+  .card button {
+    background-color: teal;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+  }
+</style>
+
+<div class="card">
+  <h1>Welcome to Siem Reap</h1>
+  <p>Visit Angkor Wat at sunrise.</p>
+  <button>Book a tour</button>
+</div>
+```
+
+</TryIt>
+
+Without the `<style>` block, this would be plain black text on a white page. CSS turns it into a card.
+
+## A tiny CSS rule
+
+A CSS rule has a **selector** (what to style) and **declarations** (how to style it):
+
+```css
+h1 {
+  color: navy;
+  font-size: 32px;
+}
+```
+
+This rule makes every `<h1>` heading navy blue and 32 pixels tall. You will learn the details in [CSS Syntax](/en/docs/css/syntax).
+
+## What you will learn
+
+- How to add CSS to a page, and how the "cascade" decides which rule wins
+- Colors, backgrounds, borders, margins and padding
+- Text, fonts and links
+- The box model, display, position and float
+- Selectors, pseudo-classes and pseudo-elements
+- Transitions, animations and CSS variables
+- Page layout with Flexbox and Grid
+- Responsive design that works on phones and desktops
+
+## Course sections
+
+<Cards>
+  <Card title="CSS Tutorial" href="/en/docs/css/introduction" description="Start here: syntax, selectors, colors, the box model, text and layout basics." />
+  <Card title="CSS Advanced" href="/en/docs/css/rounded-corners" description="Rounded corners, gradients, shadows, transforms, transitions and animations." />
+  <Card title="Flexbox & Grid" href="/en/docs/css/flexbox" description="Modern layout tools for rows, columns and full page layouts." />
+  <Card title="Responsive Design" href="/en/docs/css/responsive" description="Make pages that look good on every screen size." />
+  <Card title="CSS Reference" href="/en/docs/css/properties-reference" description="A quick list of CSS properties and what they do." />
+  <Card title="CSS Examples" href="/en/docs/css/examples" description="Ready-made examples to study and change." />
+</Cards>
+
+## How to use this tutorial
+
+<Steps>
+<Step>
+
+**Read the lesson.** Each page explains one topic in short sections.
+
+</Step>
+<Step>
+
+**Edit the examples.** Click into any "Try it Yourself" box, change the CSS, and watch the result change. You can't break anything.
+
+</Step>
+<Step>
+
+**Do the exercise.** Every lesson ends with a short quiz. Answer it to check that you understood the page.
+
+</Step>
+<Step>
+
+**Move on.** Use the navigation at the bottom of each page to go to the next lesson.
+
+</Step>
+</Steps>
+
+<Callout title="Tip">
+  Learn in order. Each lesson builds on the one before it. Start with [CSS Introduction](/en/docs/css/introduction).
+</Callout>

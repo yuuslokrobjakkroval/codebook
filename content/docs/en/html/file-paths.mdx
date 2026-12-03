@@ -1,0 +1,135 @@
+---
+title: HTML File Paths
+description: Understand absolute and relative file paths so your links, images, styles and scripts always load.
+icon: FolderOpen
+---
+
+A file path describes where a file is located in a website's folder structure. You use file paths whenever you link to another page, an image, a style sheet or a JavaScript file.
+
+## Example folder structure
+
+The examples on this page use this website:
+
+```text
+my-website/
+├── index.html
+├── about.html
+├── images/
+│   └── logo.png
+├── css/
+│   └── style.css
+└── tours/
+    ├── siem-reap.html
+    └── photos/
+        └── angkor.jpg
+```
+
+## File path examples
+
+| Path | Meaning |
+|---|---|
+| `<img src="logo.png">` | logo.png is in the same folder as the current page |
+| `<img src="images/logo.png">` | logo.png is in the images folder inside the current folder |
+| `<img src="/images/logo.png">` | logo.png is in the images folder at the root of the website |
+| `<img src="../logo.png">` | logo.png is in the folder one level up from the current folder |
+
+## Absolute file paths
+
+An absolute file path is the full URL to a file, including `https://` and the domain name.
+
+<TryIt lang="html">
+
+```html
+<img src="https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg" alt="W3C logo" width="120">
+```
+
+</TryIt>
+
+Use absolute paths for files on **other** websites.
+
+## Relative file paths
+
+A relative file path points to a file relative to the current page. There are three common forms.
+
+### Same folder or a sub-folder
+
+From `index.html`, the logo is inside the `images` folder:
+
+```html
+<img src="images/logo.png" alt="Logo">
+<a href="about.html">About us</a>
+```
+
+### Root-relative: starting with /
+
+A path that starts with `/` starts at the root (top folder) of the website. It works the same from any page.
+
+```html
+<link rel="stylesheet" href="/css/style.css">
+<img src="/images/logo.png" alt="Logo">
+```
+
+### Going up with ../
+
+`../` means "go up one folder". From `tours/siem-reap.html`, the logo is one level up, then inside `images`:
+
+```html
+<img src="../images/logo.png" alt="Logo">
+<a href="../index.html">Back to home</a>
+```
+
+You can go up more than one level: `../../` goes up two folders.
+
+From the same page, the photo is in a sub-folder:
+
+```html
+<img src="photos/angkor.jpg" alt="Angkor Wat at sunrise">
+```
+
+<Callout>
+  The paths above need the real files to work, so they are not live examples. Try them in your own project folder.
+</Callout>
+
+## A quick test
+
+Here is a relative path to an image that does not exist. The browser shows the `alt` text instead:
+
+<TryIt lang="html">
+
+```html
+<p>Image with a wrong path:</p>
+<img src="images/does-not-exist.png" alt="Missing image: check the path!">
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistakes">
+  - Using backslashes like `images\logo.png`. Always use forward slashes `/` on the web.
+  - Using a local computer path like `C:/Users/Dara/Desktop/logo.png`. It works only on your own computer, not online.
+  - Wrong capital letters. Many web servers see `Logo.png` and `logo.png` as different files.
+</Callout>
+
+## Best practice
+
+- Use **relative paths** for files on your own website. The site keeps working when you move it to a new domain, or test it on your computer.
+- Use **absolute URLs** only for files on other websites.
+- Use lowercase file and folder names without spaces, for example `siem-reap.html` instead of `Siem Reap.html`.
+- Keep a tidy folder structure: put images in `images`, styles in `css` and scripts in `js`.
+
+## Exercise
+
+<Quiz
+  question={"What does ../ mean at the start of a file path?"}
+  options={['The root of the website', 'The current folder', 'One folder up', 'A folder named ".."']}
+  answer={2}
+>
+  `../` moves one level up from the folder of the current page.
+</Quiz>
+
+<Quiz
+  question={"Which path is best for linking to a page on your own website?"}
+  options={['A relative path like about.html', 'A local path like C:/site/about.html', 'A path with backslashes like site\\about.html', 'You cannot link to your own pages']}
+  answer={0}
+>
+  Relative paths keep working when the site moves to another domain or folder.
+</Quiz>

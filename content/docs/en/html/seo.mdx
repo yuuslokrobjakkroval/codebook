@@ -1,0 +1,162 @@
+---
+title: HTML SEO
+description: Use HTML to help search engines understand, rank, and show your pages.
+icon: Search
+---
+
+**SEO** (Search Engine Optimization) means making your pages easy for search engines like Google to find, understand, and show.
+Good HTML is the base of good SEO: the right tags tell search engines what each page is about.
+Most of these tips also make the page better for people, which is what search engines reward.
+
+## The title element
+
+The `<title>` is the blue clickable headline in search results. Make it unique for every page, describe the page, and keep it under about 60 characters.
+
+```html
+<!-- Good -->
+<title>Iced Coffee Menu - Sokha's Cafe, Siem Reap</title>
+
+<!-- Bad -->
+<title>Home</title>
+```
+
+## The meta description
+
+The meta description is often shown as the gray text under the title in search results. Write one or two sentences (about 150 characters) that make people want to click.
+
+```html
+<meta name="description" content="Fresh Khmer iced coffee and pastries near Pub Street in Siem Reap. Open every day from 7:00 to 21:00.">
+```
+
+## Use headings correctly
+
+Use exactly one `<h1>` with the main topic of the page, then `<h2>` to `<h6>` in order. Don't choose a heading just because of its size: use CSS for that.
+
+```html
+<h1>Sokha's Cafe Menu</h1>
+  <h2>Coffee</h2>
+    <h3>Iced coffee</h3>
+  <h2>Pastries</h2>
+```
+
+See [HTML Headings](/en/docs/html/headings).
+
+## Use semantic HTML
+
+Elements like `<header>`, `<nav>`, `<main>`, and `<article>` show search engines where the real content is. Learn them on the [HTML Semantics](/en/docs/html/semantics) page.
+
+<TryIt lang="html">
+
+```html
+<header><h1>Angkor Travel Blog</h1></header>
+<main>
+  <article>
+    <h2>3 Days in Siem Reap</h2>
+    <p>Day one: sunrise at Angkor Wat...</p>
+  </article>
+</main>
+```
+
+</TryIt>
+
+## Alt text for images
+
+Search engines can't see images. The `alt` text describes them, and it also helps blind users.
+
+```html
+<!-- Good -->
+<img src="bayon.jpg" alt="Stone faces of the Bayon temple in Angkor Thom">
+
+<!-- Bad -->
+<img src="IMG_2041.jpg" alt="image">
+```
+
+A clear file name like `bayon-temple.jpg` helps too.
+
+## Descriptive links
+
+Link text should say where the link goes. "Click here" tells search engines nothing.
+
+```html
+<!-- Good -->
+<p>See our <a href="/tours/battambang">Battambang day tours</a>.</p>
+
+<!-- Bad -->
+<p>For Battambang tours, <a href="/tours/battambang">click here</a>.</p>
+```
+
+Link between your own pages too, so search engines can find all of them.
+
+## Performance
+
+Fast pages rank better, and visitors stay longer.
+
+- Make images small: resize them and use modern formats like WebP.
+- Add `loading="lazy"` to images lower on the page.
+- Give images `width` and `height` so the page does not jump while loading.
+- Don't load CSS and JavaScript files you don't use.
+
+```html
+<img src="kampot.webp" alt="River at sunset in Kampot" width="800" height="450" loading="lazy">
+```
+
+## Mobile-friendly pages
+
+Google mostly looks at the **mobile** version of your page. Always add the viewport tag and make your layout responsive.
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+See [HTML Responsive](/en/docs/html/responsive).
+
+## Other helpful head tags
+
+```html
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iced Coffee Menu - Sokha's Cafe, Siem Reap</title>
+  <meta name="description" content="Fresh Khmer iced coffee near Pub Street.">
+  <link rel="canonical" href="https://example.com/menu">
+</head>
+```
+
+The `lang` attribute tells search engines the page language, and `canonical` names the main URL when the same page can be reached by several addresses.
+
+<Callout type="warn">
+  Don't stuff a page with keywords or hide text for search engines. Search engines notice this and may rank the page lower.
+</Callout>
+
+## SEO checklist
+
+| Check | Done when |
+|---|---|
+| Title | Every page has a unique, descriptive `<title>` |
+| Description | Every page has a `<meta name="description">` |
+| Headings | One `<h1>`, headings in order |
+| Semantic HTML | `<header>`, `<nav>`, `<main>`, `<footer>` are used |
+| Images | Every image has useful `alt` text and a clear file name |
+| Links | Link text describes the target page |
+| Speed | Images are small; unused files are removed |
+| Mobile | Viewport tag is present and the layout is responsive |
+| Language | `<html lang="...">` is set |
+
+## Exercise
+
+<Quiz
+  question={"Which text is usually shown under the title in search results?"}
+  options={['The first <h2>', 'The alt text', 'The meta description', 'The footer']}
+  answer={2}
+>
+  The `<meta name="description">` content is often shown as the snippet in search results.
+</Quiz>
+
+<Quiz
+  question={"Which link text is best for SEO?"}
+  options={['Click here', 'Siem Reap temple tours', 'Read more', 'Link']}
+  answer={1}
+>
+  Descriptive link text tells both users and search engines what the target page is about.
+</Quiz>

@@ -1,0 +1,175 @@
+---
+title: CSS Margins
+description: Create space around elements, outside their borders, with the margin properties.
+icon: Move
+---
+
+Margins create space **around** an element, outside its border. Margins are always transparent: the parent's background shows through.
+
+## Margin for each side
+
+CSS has a property for each side of an element:
+
+- `margin-top`
+- `margin-right`
+- `margin-bottom`
+- `margin-left`
+
+Each one can be a length (`px`, `em`, `rem`, ...), a percentage of the parent's width, `auto`, or `inherit`. Negative values are allowed.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    border: 2px solid black;
+    background-color: lightblue;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    margin-right: 100px;
+    margin-left: 60px;
+  }
+</style>
+
+<div class="box">This div has different margins on each side.</div>
+<p>The space outside the border is the margin.</p>
+```
+
+</TryIt>
+
+## The margin shorthand
+
+The `margin` property sets all four sides at once. Like borders, the values go **clockwise from the top**:
+
+| Declaration | Top | Right | Bottom | Left |
+|---|---|---|---|---|
+| `margin: 25px 50px 75px 100px;` | 25px | 50px | 75px | 100px |
+| `margin: 25px 50px 75px;` | 25px | 50px | 75px | 50px |
+| `margin: 25px 50px;` | 25px | 50px | 25px | 50px |
+| `margin: 25px;` | 25px | 25px | 25px | 25px |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    border: 2px solid black;
+    background-color: lightyellow;
+    margin: 25px 50px;
+  }
+</style>
+
+<div class="box">Top and bottom: 25px. Left and right: 50px.</div>
+```
+
+</TryIt>
+
+## Centering with auto
+
+Set `margin` to `auto` on the left and right, and the browser splits the free space equally. The element is **centered horizontally**. The element needs a width for this to work:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center {
+    width: 300px;
+    margin: 0 auto;
+    border: 2px solid teal;
+    padding: 10px;
+    text-align: center;
+  }
+</style>
+
+<div class="center">I am centered on the page.</div>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `margin: 0 auto;` is the classic way to center a block such as a page wrapper. For more ways to center, see [CSS Align](/en/docs/css/align).
+</Callout>
+
+## The inherit value
+
+`inherit` copies the value from the parent element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .parent {
+    border: 2px solid red;
+    margin-left: 80px;
+  }
+  .child {
+    margin-left: inherit;
+    background-color: #fde;
+  }
+</style>
+
+<div class="parent">
+  Parent, 80px left margin.
+  <p class="child">The child inherits the same 80px left margin.</p>
+</div>
+```
+
+</TryIt>
+
+## Margin collapse
+
+Top and bottom margins of blocks sometimes **collapse** into one margin. The result is the **larger** of the two, not the sum.
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    margin: 0 0 50px 0;
+    background-color: lightblue;
+  }
+  h2 {
+    margin: 20px 0 0 0;
+    background-color: lightgreen;
+  }
+</style>
+
+<h1>Heading 1, bottom margin 50px</h1>
+<h2>Heading 2, top margin 20px</h2>
+```
+
+</TryIt>
+
+You might expect 70px between the headings (50 + 20). But the margins collapse, and the gap is only **50px**.
+
+<Callout type="warn">
+  Margin collapse only happens with **top and bottom** margins. Left and right margins never collapse. It also does not happen inside flex and grid containers.
+</Callout>
+
+## Margin vs padding
+
+| | Margin | Padding |
+|---|---|---|
+| Where | Outside the border | Inside the border |
+| Background | Always transparent | Shows the element's background |
+| Negative values | Allowed | Not allowed |
+
+See [CSS Padding](/en/docs/css/padding) and [CSS Box Model](/en/docs/css/box-model).
+
+## Exercise
+
+<Quiz
+  question={"What does margin: 10px 20px; set?"}
+  options={['Top 10px, all other sides 20px', 'Left 10px and right 20px', 'Top and bottom 10px, left and right 20px', 'All sides 30px']}
+  answer={2}
+>
+  With two values, the first is for top and bottom, the second for left and right.
+</Quiz>
+
+<Quiz
+  question={"A div has width: 400px. Which declaration centers it horizontally?"}
+  options={['text-align: center;', 'margin: 0 auto;', 'margin: center;', 'padding: auto;']}
+  answer={1}
+>
+  `margin: 0 auto;` splits the free space equally on the left and right.
+</Quiz>

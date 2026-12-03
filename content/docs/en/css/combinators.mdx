@@ -1,0 +1,167 @@
+---
+title: CSS Combinators
+description: Select elements based on their relationship to other elements.
+icon: GitFork
+---
+
+A **combinator** explains the relationship between two selectors. With combinators you can say things like "paragraphs inside a div" or "the paragraph right after a heading".
+
+CSS has four combinators:
+
+| Combinator | Symbol | Example | Selects |
+|---|---|---|---|
+| Descendant | a space | `div p` | Every `p` inside a `div`, at any depth |
+| Child | `>` | `div > p` | Every `p` that is a direct child of a `div` |
+| Next sibling | `+` | `h2 + p` | The first `p` right after an `h2` |
+| Subsequent sibling | `~` | `h2 ~ p` | Every `p` after an `h2` with the same parent |
+
+## Descendant combinator (space)
+
+A space between two selectors selects all matching elements **inside** the first one, no matter how deep:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div p {
+    background-color: yellow;
+  }
+</style>
+
+<div>
+  <p>Paragraph 1 in the div.</p>
+  <section><p>Paragraph 2, inside a section in the div.</p></section>
+</div>
+<p>Paragraph 3, outside the div.</p>
+```
+
+</TryIt>
+
+Paragraphs 1 and 2 are yellow. Paragraph 3 is not inside the div.
+
+## Child combinator (`>`)
+
+The `>` combinator selects only **direct children**, not grandchildren:
+
+<TryIt lang="html">
+
+```html
+<style>
+  div > p {
+    background-color: lightgreen;
+  }
+</style>
+
+<div>
+  <p>Paragraph 1: a direct child.</p>
+  <section><p>Paragraph 2: a grandchild.</p></section>
+  <p>Paragraph 3: a direct child.</p>
+</div>
+```
+
+</TryIt>
+
+Only paragraphs 1 and 3 are green.
+
+## Next sibling combinator (`+`)
+
+**Siblings** are elements with the same parent. The `+` combinator selects the element that comes **immediately after** another one:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h3 + p {
+    font-weight: bold;
+    color: seagreen;
+  }
+</style>
+
+<h3>Siem Reap</h3>
+<p>This first paragraph after the heading is selected.</p>
+<p>This second paragraph is not.</p>
+```
+
+</TryIt>
+
+This is useful for styling the intro paragraph right after a heading.
+
+## Subsequent sibling combinator (`~`)
+
+The `~` combinator selects **all** following siblings, not only the next one:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h3 ~ p {
+    color: crimson;
+  }
+</style>
+
+<p>Before the heading: not selected.</p>
+<h3>Battambang</h3>
+<p>After the heading: selected.</p>
+<div>A div, not a p.</div>
+<p>Also after the heading: selected.</p>
+```
+
+</TryIt>
+
+<Callout>
+  Sibling combinators only look **forward**. They never select elements that come before the first selector.
+</Callout>
+
+## Combining combinators
+
+You can chain combinators to be very specific:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.menu > li > a {
+    color: white;
+    background-color: steelblue;
+    padding: 4px 8px;
+    text-decoration: none;
+  }
+</style>
+
+<ul class="menu">
+  <li><a href="#">Home</a></li>
+  <li><a href="#">Tours</a>
+    <ul>
+      <li><a href="#">Angkor Wat (not styled)</a></li>
+    </ul>
+  </li>
+</ul>
+```
+
+</TryIt>
+
+Only the links in the top-level menu items are styled, because the nested link is not a direct child of `ul.menu > li`.
+
+<Callout type="warn">
+  Very long selector chains are hard to read and easy to break. Often a simple class name is a better choice.
+</Callout>
+
+For more selector types, see [CSS Selectors](/en/docs/css/selectors) and [CSS Attribute Selectors](/en/docs/css/attribute-selectors).
+
+## Exercise
+
+<Quiz
+  question={"Which selector matches only p elements that are direct children of a div?"}
+  options={['div p', 'div > p', 'div + p', 'div ~ p']}
+  answer={1}
+>
+  The child combinator `>` matches direct children only. A space matches descendants at any depth.
+</Quiz>
+
+<Quiz
+  question={"What does h2 + p select?"}
+  options={['Every p inside an h2', 'Every p after an h2', 'Both the h2 and all p elements', 'The first p immediately after an h2']}
+  answer={3}
+>
+  The next sibling combinator `+` selects only the element right after the first one, with the same parent.
+</Quiz>

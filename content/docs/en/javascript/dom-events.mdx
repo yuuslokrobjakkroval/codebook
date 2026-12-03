@@ -1,0 +1,241 @@
+---
+title: JavaScript DOM Events
+description: React to clicks, typing, form submits, mouse movement and page loads, and use the event object.
+icon: MousePointerClick
+---
+
+An **event** is something that happens on the page: the user clicks a button, types in a box, submits a form, or the page finishes loading. JavaScript can **react** to events by running a function, called an **event handler**.
+
+You met events briefly on the [Events](/en/docs/javascript/events) page. Here we go deeper.
+
+## Three ways to handle an event
+
+<Tabs items={['HTML attribute', 'DOM property', 'addEventListener']}>
+<Tab value="HTML attribute">
+
+```html
+<button onclick="sayHi()">Click</button>
+```
+
+Quick, but mixes HTML and JavaScript.
+
+</Tab>
+<Tab value="DOM property">
+
+```js
+button.onclick = sayHi;
+```
+
+Only **one** handler per event: a new one replaces the old one.
+
+</Tab>
+<Tab value="addEventListener">
+
+```js
+button.addEventListener("click", sayHi);
+```
+
+The recommended way. Allows many handlers. See [Event Listener](/en/docs/javascript/dom-event-listener).
+
+</Tab>
+</Tabs>
+
+## Common events
+
+| Event | When it happens |
+|---|---|
+| `click` | An element is clicked |
+| `dblclick` | An element is double-clicked |
+| `input` | The value of an input changes (every keystroke) |
+| `change` | An input, select or checkbox value is committed |
+| `submit` | A form is submitted |
+| `mouseover` / `mouseout` | The mouse moves onto / off an element |
+| `keydown` / `keyup` | A key is pressed / released |
+| `focus` / `blur` | An element gets / loses focus |
+| `load` | The page (or an image) has finished loading |
+
+## click
+
+<TryIt lang="html">
+
+```html
+<button id="like">Like 👍</button>
+<span id="likes">0</span>
+
+<script>
+  let count = 0;
+  document.getElementById("like").onclick = function () {
+    count++;
+    document.getElementById("likes").textContent = count;
+  };
+</script>
+```
+
+</TryIt>
+
+## input and change
+
+`input` fires on **every** change while typing. `change` fires when the user **finishes** (leaves the field, or picks an option).
+
+<TryIt lang="html">
+
+```html
+<input id="name" placeholder="Type your name">
+<p id="live">Hello!</p>
+
+<select id="city">
+  <option>Phnom Penh</option>
+  <option>Siem Reap</option>
+  <option>Battambang</option>
+</select>
+<p id="chosen"></p>
+
+<script>
+  document.getElementById("name").oninput = function () {
+    document.getElementById("live").textContent = "Hello, " + this.value + "!";
+  };
+  document.getElementById("city").onchange = function () {
+    document.getElementById("chosen").textContent = "You chose " + this.value;
+  };
+</script>
+```
+
+</TryIt>
+
+## mouseover and mouseout
+
+<TryIt lang="html">
+
+```html
+<div id="box" style="padding:20px; background:lightblue; width:200px;">
+  Move your mouse over me
+</div>
+
+<script>
+  const box = document.getElementById("box");
+  box.onmouseover = () => (box.style.background = "orange");
+  box.onmouseout = () => (box.style.background = "lightblue");
+</script>
+```
+
+</TryIt>
+
+## The event object
+
+Every handler receives an **event object** with details about what happened. It is usually named `event` or `e`.
+
+| Property | Description |
+|---|---|
+| `e.type` | The event name, like `"click"` |
+| `e.target` | The element where the event happened |
+| `e.key` | The key pressed (keyboard events) |
+| `e.clientX` / `e.clientY` | The mouse position (mouse events) |
+
+<TryIt lang="html">
+
+```html
+<p>Click anywhere in this box, or press a key.</p>
+<p id="out" style="font-family:monospace"></p>
+
+<script>
+  const out = document.getElementById("out");
+  document.onclick = (e) => {
+    out.textContent = `${e.type} on <${e.target.tagName.toLowerCase()}> at (${e.clientX}, ${e.clientY})`;
+  };
+  document.onkeydown = (e) => {
+    out.textContent = `You pressed: ${e.key}`;
+  };
+</script>
+```
+
+</TryIt>
+
+## keydown
+
+<TryIt lang="html">
+
+```html
+<input id="msg" placeholder="Type and press Enter">
+<ul id="list"></ul>
+
+<script>
+  document.getElementById("msg").onkeydown = (e) => {
+    if (e.key === "Enter" && e.target.value.trim() !== "") {
+      const li = document.createElement("li");
+      li.textContent = e.target.value;
+      document.getElementById("list").appendChild(li);
+      e.target.value = "";
+    }
+  };
+</script>
+```
+
+</TryIt>
+
+## submit and preventDefault
+
+When a form is submitted, the browser normally reloads the page. Call `e.preventDefault()` to stop that and handle the data with JavaScript.
+
+<TryIt lang="html">
+
+```html
+<form id="signup">
+  <input name="email" type="email" placeholder="Email" required>
+  <button>Sign up</button>
+</form>
+<p id="result"></p>
+
+<script>
+  document.getElementById("signup").onsubmit = (e) => {
+    e.preventDefault(); // stop the page from reloading
+    const email = e.target.email.value;
+    document.getElementById("result").textContent = "Thanks! We will email " + email;
+  };
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  Forgetting `preventDefault()` on a form: the page reloads and your JavaScript result disappears in a flash.
+</Callout>
+
+## load
+
+The `load` event on `window` fires when the whole page, including images, has loaded.
+
+<TryIt lang="html">
+
+```html
+<p id="status">Loading...</p>
+
+<script>
+  window.onload = () => {
+    document.getElementById("status").textContent = "Page fully loaded!";
+  };
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `DOMContentLoaded` fires earlier: as soon as the HTML is ready, without waiting for images. It is often the better choice.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which event fires on every keystroke in a text input?"}
+  options={['change', 'submit', 'input', 'load']}
+  answer={2}
+>
+  `input` fires on every change. `change` fires only when the user finishes editing the field.
+</Quiz>
+
+<Quiz
+  question={"What does e.preventDefault() do in a submit handler?"}
+  options={['Stops the browser from submitting and reloading the page', 'Clears the form', 'Validates the email', 'Removes the event handler']}
+  answer={0}
+>
+  It cancels the browser's default action, so the page does not reload and you can handle the data yourself.
+</Quiz>

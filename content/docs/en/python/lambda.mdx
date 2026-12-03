@@ -1,0 +1,169 @@
+---
+title: Lambda
+description: Write small, one-line anonymous functions with the lambda keyword.
+icon: Zap
+---
+
+A **lambda** is a small function without a name. It can take any number of arguments, but it can only have **one expression**. Lambdas are handy when you need a short function for a moment, for example to sort a list.
+
+## Syntax
+
+```text
+lambda arguments : expression
+```
+
+The expression is calculated and returned automatically. You don't write `return`.
+
+<TryIt lang="python">
+
+```python
+add_ten = lambda x: x + 10
+
+print(add_ten(5))   # 15
+print(add_ten(90))  # 100
+```
+
+</TryIt>
+
+The lambda above does the same job as this normal function:
+
+```python
+def add_ten(x):
+    return x + 10
+```
+
+## Multiple arguments
+
+A lambda can take more than one argument. Separate them with commas.
+
+<TryIt lang="python">
+
+```python
+multiply = lambda a, b: a * b
+print(multiply(5, 6))   # 30
+
+total = lambda price, qty, tax: price * qty + tax
+print(total(5000, 3, 1000))   # 16000
+```
+
+</TryIt>
+
+## Lambdas inside functions
+
+The real power of lambdas shows when a function **returns** a lambda. You can use one function to make many small functions.
+
+<TryIt lang="python">
+
+```python
+def multiplier(n):
+    return lambda x: x * n
+
+double = multiplier(2)
+triple = multiplier(3)
+
+print(double(11))   # 22
+print(triple(11))   # 33
+```
+
+</TryIt>
+
+Here is a practical example: a converter from dollars to riel at a chosen rate.
+
+<TryIt lang="python">
+
+```python
+def make_converter(rate):
+    return lambda usd: usd * rate
+
+to_riel = make_converter(4100)
+print(to_riel(5))    # 20500
+print(to_riel(12))   # 49200
+```
+
+</TryIt>
+
+## Lambda with sorted()
+
+`sorted()` has a `key` argument. Pass a lambda to tell Python **what** to sort by.
+
+<TryIt lang="python">
+
+```python
+students = [("Dara", 85), ("Sokha", 92), ("Vanna", 78)]
+
+# sort by score (the second item)
+by_score = sorted(students, key=lambda s: s[1])
+print(by_score)
+
+# highest score first
+print(sorted(students, key=lambda s: s[1], reverse=True))
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+cities = ["Phnom Penh", "Kep", "Battambang", "Siem Reap"]
+
+# sort by the length of the name
+print(sorted(cities, key=lambda c: len(c)))
+```
+
+</TryIt>
+
+## Lambda with map()
+
+`map()` runs a function on **every item** of a list. Wrap the result in `list()` to see it.
+
+<TryIt lang="python">
+
+```python
+prices_usd = [2, 5, 10]
+
+prices_riel = list(map(lambda p: p * 4100, prices_usd))
+print(prices_riel)   # [8200, 20500, 41000]
+```
+
+</TryIt>
+
+## Lambda with filter()
+
+`filter()` keeps only the items where the function returns `True`.
+
+<TryIt lang="python">
+
+```python
+scores = [45, 82, 67, 30, 91, 55]
+
+passed = list(filter(lambda s: s >= 50, scores))
+print(passed)   # [82, 67, 91, 55]
+
+numbers = [1, 2, 3, 4, 5, 6]
+evens = list(filter(lambda n: n % 2 == 0, numbers))
+print(evens)    # [2, 4, 6]
+```
+
+</TryIt>
+
+<Callout title="When to use lambda">
+  Use a lambda for short, simple logic that you use once, like a sort key. If the logic needs several lines, an `if` block or a loop, write a normal function with `def` instead. See [Functions](/en/docs/python/functions).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does (lambda a, b: a + b)(3, 4) return?"}
+  options={['34', '7', 'A function', 'An error']}
+  answer={1}
+>
+  The lambda adds its two arguments: 3 + 4 = 7.
+</Quiz>
+
+<Quiz
+  question={"How many expressions can a lambda contain?"}
+  options={['As many as you like', 'Two', 'Exactly one', 'None']}
+  answer={2}
+>
+  A lambda can take many arguments but only **one** expression, whose value is returned.
+</Quiz>

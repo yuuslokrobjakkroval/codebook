@@ -1,0 +1,174 @@
+---
+title: How To Add CSS
+description: Add CSS to a page with an external style sheet, an internal style block, or inline styles.
+icon: FileCode
+---
+
+When the browser reads a style sheet, it formats the HTML document to match it. There are **three ways** to add CSS to a page:
+
+- **External** CSS: a separate `.css` file
+- **Internal** CSS: a `<style>` element inside the page
+- **Inline** CSS: a `style` attribute on one element
+
+## External CSS
+
+With an external style sheet, you can change the look of a **whole website** by changing one file.
+
+Each HTML page links to the file with a `<link>` element inside the `<head>`:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="mystyle.css">
+</head>
+<body>
+  <h1>Welcome to Phnom Penh</h1>
+  <p>This page is styled by mystyle.css.</p>
+</body>
+</html>
+```
+
+The file `mystyle.css` contains only CSS, with no HTML tags:
+
+```css
+body {
+  background-color: lightblue;
+}
+
+h1 {
+  color: navy;
+  margin-left: 20px;
+}
+```
+
+<Callout type="warn">
+  Don't put a space between a property value and its unit. Write `margin-left: 20px;`, not `margin-left: 20 px;`.
+</Callout>
+
+## Internal CSS
+
+An internal style sheet is useful when **one page** has its own unique style. Put the CSS inside a `<style>` element, normally in the `<head>`:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      background-color: linen;
+    }
+    h1 {
+      color: maroon;
+      margin-left: 40px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sokha's Bakery</h1>
+  <p>Fresh bread every morning.</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+## Inline CSS
+
+An inline style applies to **one single element**. Add the `style` attribute to the element:
+
+<TryIt lang="html">
+
+```html
+<h1 style="color: blue; text-align: center;">Inline heading</h1>
+<p style="color: red;">An inline red paragraph.</p>
+<p>A normal paragraph.</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Use inline styles sparingly">
+  Inline styles mix content and presentation again, which is what CSS was made to avoid. They are hard to reuse and hard to override. Prefer external or internal CSS.
+</Callout>
+
+## Multiple style sheets
+
+A page can use several style sheets at the same time. If two rules set the same property on the same element, the **last one read** wins.
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    color: navy;
+  }
+</style>
+<style>
+  h1 {
+    color: orange;
+  }
+</style>
+
+<h1>Which color am I?</h1>
+```
+
+</TryIt>
+
+The heading is orange, because that rule comes later. If an external style sheet is linked **after** the internal `<style>` element, the external rules win instead. Order matters.
+
+## Cascading order
+
+What happens when many styles target the same element? The browser "cascades" them together into one final style. In general, for the same selector, this is the priority from highest to lowest:
+
+| Priority | Source |
+|---|---|
+| 1 (highest) | Inline style, in the `style` attribute |
+| 2 | External and internal style sheets, the later one wins |
+| 3 (lowest) | The browser's default styles |
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    color: green;
+  }
+</style>
+
+<p>Green, from the style block.</p>
+<p style="color: crimson;">Crimson: the inline style wins.</p>
+```
+
+</TryIt>
+
+<Callout title="There is more to it">
+  The real cascade also looks at how **specific** a selector is, and at `!important`. You will learn these in [CSS Specificity](/en/docs/css/specificity) and [CSS !important](/en/docs/css/important).
+</Callout>
+
+## Which method should I use?
+
+| Method | Best for |
+|---|---|
+| External | Real websites. One file styles every page. |
+| Internal | A single page, a quick test, or a small demo. |
+| Inline | A one-off change, or styles added by JavaScript. |
+
+## Exercise
+
+<Quiz
+  question={"Where does the link element for an external style sheet go?"}
+  options={['Inside the head section', 'At the very end of the body', 'Inside the CSS file', 'Inside a style attribute']}
+  answer={0}
+>
+  The `<link rel="stylesheet">` element belongs inside the `<head>`.
+</Quiz>
+
+<Quiz
+  question={"A p element has color: green in a style block and style=\"color: red\" inline. What color is it?"}
+  options={['Green', 'Black, the browser default', 'Red', 'A mix of green and red']}
+  answer={2}
+>
+  Inline styles have the highest priority, so the paragraph is **red**.
+</Quiz>

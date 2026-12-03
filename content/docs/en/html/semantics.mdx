@@ -1,0 +1,209 @@
+---
+title: HTML Semantic Elements
+description: Structure pages with meaningful tags that browsers, search engines, and screen readers understand.
+icon: LayoutTemplate
+---
+
+A **semantic** element clearly describes its meaning, both to the browser and to the developer.
+`<form>`, `<table>`, and `<article>` are semantic: the name tells you what is inside.
+`<div>` and `<span>` are **non-semantic**: they say nothing about their content.
+
+## Semantic vs non-semantic
+
+Both versions below can look the same, but only the second one explains itself.
+
+<TryIt lang="html">
+
+```html
+<!-- Non-semantic: only boxes -->
+<div class="header">My Blog</div>
+<div class="nav">Home | About</div>
+
+<!-- Semantic: the tag says what it is -->
+<header>My Blog</header>
+<nav>Home | About</nav>
+```
+
+</TryIt>
+
+## A typical page layout
+
+Most pages use the same set of semantic elements:
+
+```text
++-----------------------------+
+|           header            |
++-----------------------------+
+|            nav              |
++------------------+----------+
+|  main            |  aside   |
+|   section        |          |
+|    article       |          |
++------------------+----------+
+|           footer            |
++-----------------------------+
+```
+
+| Element | Meaning |
+|---|---|
+| `<header>` | Introductory content: a logo, a title, sometimes navigation |
+| `<nav>` | A block of main navigation links |
+| `<main>` | The main content of the page (only one per page) |
+| `<section>` | A thematic group of content, usually with a heading |
+| `<article>` | Self-contained content that makes sense on its own |
+| `<aside>` | Content related to the main content, like a sidebar |
+| `<footer>` | Footer for a page or section: author, copyright, links |
+| `<figure>` | Self-contained media such as an image or chart |
+| `<figcaption>` | A caption for a `<figure>` |
+| `<details>` | Extra details the user can open and close |
+| `<summary>` | The visible heading of a `<details>` element |
+| `<time>` | A date or time |
+| `<mark>` | Highlighted text |
+
+## header, nav, and main
+
+<TryIt lang="html">
+
+```html
+<header>
+  <h1>Angkor Travel</h1>
+  <nav>
+    <a href="/">Home</a> |
+    <a href="/tours">Tours</a> |
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Welcome to Siem Reap</h2>
+  <p>Discover the temples of Angkor with a local guide.</p>
+</main>
+```
+
+</TryIt>
+
+<Callout>
+  A page can have several `<header>` elements (for example one inside each `<article>`), but only **one** visible `<main>`.
+</Callout>
+
+## section and article
+
+A `<section>` groups related content. An `<article>` is content that could be shared on its own, like a blog post, a news story, or a product card.
+
+<TryIt lang="html">
+
+```html
+<section>
+  <h2>Latest news</h2>
+
+  <article>
+    <h3>New bridge opens in Phnom Penh</h3>
+    <p>The bridge links the city to Chroy Changvar.</p>
+  </article>
+
+  <article>
+    <h3>Water Festival dates announced</h3>
+    <p>Boat races return to the riverside in November.</p>
+  </article>
+</section>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Ask yourself: "Would this content make sense on another website by itself?" If yes, use `<article>`. If it is just a part of the page, use `<section>`.
+</Callout>
+
+## aside and footer
+
+<TryIt lang="html">
+
+```html
+<article>
+  <h2>Visiting Battambang</h2>
+  <p>Ride the bamboo train and taste the famous rice.</p>
+  <aside>
+    <h4>Did you know?</h4>
+    <p>Battambang is Cambodia's second-largest city.</p>
+  </aside>
+</article>
+
+<footer>
+  <p>Written by Vanna. &copy; 2026 Angkor Travel</p>
+</footer>
+```
+
+</TryIt>
+
+## figure and figcaption
+
+Use `<figure>` for an image, diagram, or code listing, and `<figcaption>` for its caption.
+
+<TryIt lang="html">
+
+```html
+<figure>
+  <img src="https://picsum.photos/400/250" alt="Sunrise over a temple">
+  <figcaption>Fig. 1: Sunrise at Angkor Wat.</figcaption>
+</figure>
+```
+
+</TryIt>
+
+## details and summary
+
+`<details>` creates a box the user can open and close, with no JavaScript. `<summary>` is the clickable title.
+
+<TryIt lang="html">
+
+```html
+<details>
+  <summary>What is the best time to visit Cambodia?</summary>
+  <p>November to February, when it is cooler and dry.</p>
+</details>
+```
+
+</TryIt>
+
+## time and mark
+
+`<time>` marks a date or time. Its `datetime` attribute gives a machine-readable version. `<mark>` highlights text.
+
+<TryIt lang="html">
+
+```html
+<p>The shop opens at <time datetime="07:00">7 in the morning</time>.</p>
+<p>Khmer New Year starts on <time datetime="2026-04-14">14 April</time>.</p>
+<p>Remember to <mark>bring your passport</mark>.</p>
+```
+
+</TryIt>
+
+## Why semantic HTML matters
+
+- **Accessibility:** screen readers can jump straight to `<nav>` or `<main>`. See [HTML Accessibility](/en/docs/html/accessibility).
+- **SEO:** search engines understand which part is the real content. See [HTML SEO](/en/docs/html/seo).
+- **Readable code:** other developers (and future you) see the structure at a glance.
+- **Less CSS and JavaScript:** elements like `<details>` work with no extra code.
+
+<Callout type="warn">
+  Semantic elements do not add any special style. A `<nav>` looks just like a `<div>` until you add CSS. Choose tags by **meaning**, not by look.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which element should hold a blog post that makes sense on its own?"}
+  options={['<section>', '<div>', '<aside>', '<article>']}
+  answer={3}
+>
+  `<article>` is for self-contained content such as a blog post or news story.
+</Quiz>
+
+<Quiz
+  question={"How many visible <main> elements should a page have?"}
+  options={['One', 'One per section', 'As many as you like', 'None, it is deprecated']}
+  answer={0}
+>
+  A page should have only one visible `<main>`, which holds its main content.
+</Quiz>

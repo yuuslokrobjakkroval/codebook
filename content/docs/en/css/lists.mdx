@@ -1,0 +1,191 @@
+---
+title: CSS Lists
+description: Change list markers, use images as markers, and style lists with color.
+icon: List
+---
+
+HTML has two common kinds of lists: **unordered** lists (`<ul>`, with bullets) and **ordered** lists (`<ol>`, with numbers or letters). CSS lets you change the markers, use an image as a marker, move the markers, or remove them completely.
+
+## list-style-type
+
+The `list-style-type` property sets the kind of marker:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.a { list-style-type: circle; }
+  ul.b { list-style-type: square; }
+  ol.c { list-style-type: upper-roman; }
+  ol.d { list-style-type: lower-alpha; }
+</style>
+
+<ul class="a"><li>Rice</li><li>Fish</li></ul>
+<ul class="b"><li>Rice</li><li>Fish</li></ul>
+<ol class="c"><li>Phnom Penh</li><li>Siem Reap</li></ol>
+<ol class="d"><li>Phnom Penh</li><li>Siem Reap</li></ol>
+```
+
+</TryIt>
+
+Common values:
+
+| Value | Marker |
+|---|---|
+| `disc` | Filled circle (default for `<ul>`) |
+| `circle` | Empty circle |
+| `square` | Filled square |
+| `decimal` | 1, 2, 3 (default for `<ol>`) |
+| `lower-alpha` / `upper-alpha` | a, b, c / A, B, C |
+| `lower-roman` / `upper-roman` | i, ii, iii / I, II, III |
+| `none` | No marker |
+
+## list-style-image
+
+Use an image as the marker with `list-style-image`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul {
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='5' fill='seagreen'/%3E%3C/svg%3E");
+  }
+</style>
+
+<ul>
+  <li>Mango</li>
+  <li>Durian</li>
+  <li>Rambutan</li>
+</ul>
+```
+
+</TryIt>
+
+Usually you write a normal file path, like `url("star.png")`.
+
+## list-style-position
+
+`list-style-position` sets where the marker sits:
+
+- `outside` (default): the marker is outside the text box. Wrapped lines line up with the first line's text.
+- `inside`: the marker is part of the text. Wrapped lines start under the marker.
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul { width: 220px; border: 1px solid gray; }
+  .out { list-style-position: outside; }
+  .in  { list-style-position: inside; }
+</style>
+
+<ul class="out">
+  <li>Angkor Wat is a large temple in Siem Reap province.</li>
+</ul>
+<ul class="in">
+  <li>Angkor Wat is a large temple in Siem Reap province.</li>
+</ul>
+```
+
+</TryIt>
+
+## Removing default styles
+
+To remove the markers, use `list-style-type: none`. Lists also have default margin and padding, so set them to `0` too. This is common for navigation menus:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.clean {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>
+
+<ul class="clean">
+  <li>Home</li>
+  <li>Menu</li>
+  <li>Contact</li>
+</ul>
+```
+
+</TryIt>
+
+See [CSS Navigation Bar](/en/docs/css/navigation-bar) for how to build menus from lists.
+
+## The list-style shorthand
+
+`list-style` sets the type, position and image in one line:
+
+```css
+ul {
+  list-style: square inside;
+}
+```
+
+The order is `list-style-type`, `list-style-position`, `list-style-image`. You can leave any of them out.
+
+## Styling lists with colors
+
+Style the `<ul>` or `<ol>` for the whole list, and the `<li>` for each item:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ol {
+    background-color: #ffe0b2;
+    padding: 16px 40px;
+  }
+  ol li {
+    background-color: #fff3e0;
+    margin: 6px 0;
+    padding: 6px;
+  }
+  ul {
+    background-color: #bbdefb;
+    padding: 16px 40px;
+  }
+  ul li {
+    background-color: #e3f2fd;
+    margin: 6px 0;
+    padding: 6px;
+  }
+</style>
+
+<ol>
+  <li>Dara</li>
+  <li>Sokha</li>
+</ol>
+<ul>
+  <li>Coffee: 5,000 riel</li>
+  <li>Tea: 3,000 riel</li>
+</ul>
+```
+
+</TryIt>
+
+<Callout>
+  Want to color only the bullet or number? Use the `::marker` pseudo-element, for example `li::marker` with `color: red`. See [CSS Pseudo-elements](/en/docs/css/pseudo-elements).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which value removes the bullets from a list?"}
+  options={['list-style-type: hidden', 'list-style-type: none', 'list-style-type: empty', 'bullet: off']}
+  answer={1}
+>
+  `list-style-type: none` removes the markers. Often you also set `margin` and `padding` to `0`.
+</Quiz>
+
+<Quiz
+  question={"Which property puts the marker inside the list item's text box?"}
+  options={['list-style-image', 'list-style-type', 'text-align', 'list-style-position']}
+  answer={3}
+>
+  `list-style-position: inside` moves the marker into the text box.
+</Quiz>

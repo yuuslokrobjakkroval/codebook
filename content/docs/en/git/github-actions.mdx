@@ -1,0 +1,163 @@
+---
+title: GitHub Actions
+description: Run tests automatically on every push and pull request with a workflow file.
+icon: Workflow
+---
+
+**GitHub Actions** runs commands for you on GitHub's computers whenever something happens in your repository, such as a push or a new pull request. The most common use is **CI**: automatically testing every change.
+
+## What is CI?
+
+**Continuous Integration (CI)** means every change is built and tested automatically, as soon as it is pushed. Problems are found in minutes, not weeks later.
+
+Without CI, Dara must remember to run the tests before every push. With CI, GitHub runs them and shows a green check or a red cross on every commit and pull request.
+
+## Your first workflow
+
+A workflow is a YAML file in the folder `.github/workflows/`. Create `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Say hello
+        run: echo "Hello from Phnom Penh!"
+```
+
+Commit and push it, and the workflow runs:
+
+```bash
+git add .github/workflows/ci.yml
+git commit -m "Add CI workflow"
+git push
+```
+
+## Workflow building blocks
+
+| Key | Description |
+|---|---|
+| `name` | The name shown in the Actions tab |
+| `on` | The events that start the workflow (`push`, `pull_request`, `schedule`, `workflow_dispatch` for a manual button) |
+| `jobs` | One or more jobs. Jobs run in parallel by default |
+| `runs-on` | The machine type: `ubuntu-latest`, `windows-latest`, or `macos-latest` |
+| `steps` | The list of steps in a job, run in order |
+| `uses` | Runs a ready-made action, for example `actions/checkout@v4` |
+| `run` | Runs shell commands |
+| `with` | Passes inputs to an action |
+
+<Callout type="warn" title="YAML is picky about spaces">
+  YAML uses indentation for structure. Use spaces, never tabs, and keep items at the same level lined up.
+</Callout>
+
+## Example: test a Node.js project
+
+This runs `npm test` on every push to `main` and every pull request:
+
+```yaml
+name: Node.js CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+```
+
+`npm ci` installs exactly the versions in `package-lock.json`, which is what you want in CI.
+
+## Example: test a Python project
+
+This runs `pytest` on three Python versions at once, using a **matrix**:
+
+```yaml
+name: Python CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run tests
+        run: pytest
+```
+
+The `run: |` syntax lets you write several commands on separate lines.
+
+## Read the Actions tab
+
+Open the **Actions** tab of your repository to see every run.
+
+| Icon | Meaning |
+|---|---|
+| Yellow dot | Running |
+| Green check | All steps passed |
+| Red cross | A step failed |
+| Grey circle | Cancelled or skipped |
+
+Click a run, then a job, then a step to see its log. A failing step shows the error output, for example a failed test. Fix the code, push again, and a new run starts.
+
+The same checks appear at the bottom of each pull request. In **Settings > Branches** you can add a branch protection rule that blocks merging until the checks pass.
+
+<Callout title="Secrets">
+  Never write passwords or API keys in a workflow file. Store them in **Settings > Secrets and variables > Actions** and use them as `${{ secrets.MY_KEY }}`.
+</Callout>
+
+See also [Pull requests](/en/docs/git/pull-requests) and [GitHub Pages](/en/docs/git/github-pages), which can also be deployed by Actions.
+
+## Exercise
+
+<Quiz
+  question={"Where must GitHub Actions workflow files be saved?"}
+  options={['In the repository root', 'In .github/workflows/', 'In .git/hooks/', 'In the Actions tab only']}
+  answer={1}
+>
+  GitHub looks for YAML files in `.github/workflows/` and runs them when their `on` events happen.
+</Quiz>
+
+<Quiz
+  question={"In a workflow step, what is the difference between uses and run?"}
+  options={['They are the same', 'uses runs shell commands; run calls an action', 'uses calls a ready-made action; run runs shell commands', 'uses is for Python; run is for Node.js']}
+  answer={2}
+>
+  `uses` runs a published action such as `actions/checkout@v4`. `run` runs commands in the shell, such as `npm test`.
+</Quiz>

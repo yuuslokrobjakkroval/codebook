@@ -1,0 +1,218 @@
+---
+title: HTML Form Elements
+description: Learn every element you can use inside a form, from input and select to fieldset and output.
+icon: List
+---
+
+A `<form>` can contain many kinds of elements, not only `<input>`.
+This page shows each of them with an example.
+
+| Element | Description |
+|---|---|
+| `<input>` | An input field. Its type depends on the `type` attribute |
+| `<label>` | A caption for a form element |
+| `<select>` | A drop-down list |
+| `<option>` | An option in a drop-down list |
+| `<optgroup>` | A group of related options |
+| `<textarea>` | A multi-line text field |
+| `<button>` | A clickable button |
+| `<fieldset>` | Groups related elements |
+| `<legend>` | A caption for a `<fieldset>` |
+| `<datalist>` | A list of suggestions for an input |
+| `<output>` | The result of a calculation |
+
+## The input element
+
+`<input>` can be shown in many ways, depending on its `type`.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name">
+</form>
+```
+
+</TryIt>
+
+All types are explained on [HTML Input Types](/en/docs/html/input-types).
+
+## The label element
+
+`<label>` gives a caption to a form element. Its `for` attribute must equal the `id` of the element. Labels help screen-reader users, and they make small targets like radio buttons easier to click.
+
+<TryIt lang="html">
+
+```html
+<input type="checkbox" id="news" name="news">
+<label for="news">Send me the weekly newsletter</label>
+```
+
+</TryIt>
+
+Click the text: the checkbox changes, too.
+
+## The select element
+
+`<select>` creates a drop-down list. Each `<option>` is one choice. Add `selected` to choose an option by default.
+
+<TryIt lang="html">
+
+```html
+<label for="province">Province:</label>
+<select id="province" name="province">
+  <option value="pp">Phnom Penh</option>
+  <option value="sr" selected>Siem Reap</option>
+  <option value="bb">Battambang</option>
+  <option value="kp">Kampot</option>
+</select>
+```
+
+</TryIt>
+
+### Visible values and multiple selections
+
+`size` sets how many options are visible. `multiple` lets the user choose more than one (with `Ctrl` or `Cmd`).
+
+<TryIt lang="html">
+
+```html
+<label for="fruits">Favorite fruits:</label><br>
+<select id="fruits" name="fruits" size="4" multiple>
+  <option value="mango">Mango</option>
+  <option value="durian">Durian</option>
+  <option value="rambutan">Rambutan</option>
+  <option value="longan">Longan</option>
+  <option value="jackfruit">Jackfruit</option>
+</select>
+```
+
+</TryIt>
+
+### Grouping options with optgroup
+
+<TryIt lang="html">
+
+```html
+<label for="drink">Drink:</label>
+<select id="drink" name="drink">
+  <optgroup label="Coffee">
+    <option value="iced">Iced coffee</option>
+    <option value="milk">Coffee with milk</option>
+  </optgroup>
+  <optgroup label="Juice">
+    <option value="sugarcane">Sugarcane juice</option>
+    <option value="coconut">Coconut water</option>
+  </optgroup>
+</select>
+```
+
+</TryIt>
+
+## The textarea element
+
+`<textarea>` is a multi-line text field. `rows` and `cols` set its visible size (CSS `width` and `height` work too).
+
+<TryIt lang="html">
+
+```html
+<label for="review">Your review:</label><br>
+<textarea id="review" name="review" rows="5" cols="40">The fish amok was delicious!</textarea>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `<textarea>` has no `value` attribute. Put the starting text between the opening and closing tags.
+</Callout>
+
+## The button element
+
+<TryIt lang="html">
+
+```html
+<button type="button" onclick="alert('Hello, Dara!')">Say hello</button>
+<button type="submit">Send</button>
+<button type="reset">Clear</button>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Always set the `type` of a `<button>`. Inside a form, a button with no type is a **submit** button, which can send the form by accident.
+</Callout>
+
+## The fieldset and legend elements
+
+`<fieldset>` groups related fields and draws a box around them. `<legend>` gives the group a title.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <fieldset>
+    <legend>Delivery address</legend>
+    <label for="street">Street:</label>
+    <input type="text" id="street" name="street"><br><br>
+    <label for="city">City:</label>
+    <input type="text" id="city" name="city" value="Phnom Penh">
+  </fieldset>
+</form>
+```
+
+</TryIt>
+
+## The datalist element
+
+`<datalist>` gives an `<input>` a list of suggestions. The user can still type anything. Connect them with the input's `list` attribute and the datalist's `id`.
+
+<TryIt lang="html">
+
+```html
+<label for="town">Town:</label>
+<input list="towns" id="town" name="town">
+<datalist id="towns">
+  <option value="Phnom Penh">
+  <option value="Siem Reap">
+  <option value="Battambang">
+  <option value="Sihanoukville">
+  <option value="Kampot">
+</datalist>
+```
+
+</TryIt>
+
+## The output element
+
+`<output>` shows the result of a calculation, usually done with JavaScript.
+
+<TryIt lang="html">
+
+```html
+<form oninput="total.value = Number(qty.value) * 4000">
+  <label for="qty">Cups of coffee:</label>
+  <input type="range" id="qty" name="qty" min="0" max="10" value="1">
+  <p>Total: <output name="total" for="qty">4000</output> riel</p>
+</form>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which element creates a drop-down list?"}
+  options={['<list>', '<dropdown>', '<select>', '<datalist>']}
+  answer={2}
+>
+  `<select>` with `<option>` elements creates a drop-down list.
+</Quiz>
+
+<Quiz
+  question={"Which element gives a title to a group of fields inside a <fieldset>?"}
+  options={['<legend>', '<caption>', '<label>', '<title>']}
+  answer={0}
+>
+  `<legend>` is the caption of a `<fieldset>`.
+</Quiz>

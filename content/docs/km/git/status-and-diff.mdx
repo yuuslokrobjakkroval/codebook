@@ -1,0 +1,49 @@
+---
+title: ពិនិត្យស្ថានភាព និងការផ្លាស់ប្តូរ
+description: មើលឱ្យច្បាស់ថាអ្វីខ្លះបានផ្លាស់ប្តូរ មុនពេល commit។
+icon: Search
+---
+
+| គោលបំណង | ពាក្យបញ្ជា |
+|---|---|
+| ស្ថានភាព working tree ពេញលេញ | `git status` |
+| ស្ថានភាពសង្ខេប | `git status --short` |
+| Branch បច្ចុប្បន្ន | `git branch --show-current` |
+| ភាពខុសគ្នាដែលមិនទាន់ stage | `git diff` |
+| ភាពខុសគ្នាដែលបាន stage | `git diff --staged` |
+| ភាពខុសគ្នារវាង branch | `git diff main..feature` |
+| បង្ហាញ commit មួយ | `git show COMMIT_HASH` |
+| បង្ហាញឯកសារដែលត្រូវបានតាមដាន | `git ls-files` |
+| បង្ហាញឯកសារដែលត្រូវបានមិនអើពើ (ignored) | `git status --ignored` |
+
+## ការអានស្ថានភាពសង្ខេប
+
+ស្ថានភាពសង្ខេបប្រើនិមិត្តសញ្ញាដូចជា `M` (បានកែប្រែ), `A` (បានបន្ថែម) និង `??` (មិនទាន់ត្រូវបានតាមដាន)។
+
+```bash
+git status --short
+```
+
+```text
+ M src/app.js
+A  src/login.js
+?? notes.txt
+```
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាបង្ហាញភាពខុសគ្នាដែលបាន stage រួចសម្រាប់ commit បន្ទាប់?"}
+  options={['git diff', 'git show', 'git diff --staged', 'git ls-files']}
+  answer={2}
+>
+  `git diff` បង្ហាញការផ្លាស់ប្តូរដែលមិនទាន់ stage ចំណែក `git diff --staged` បង្ហាញអ្វីដែលនឹងចូលទៅក្នុង commit បន្ទាប់។
+</Quiz>
+
+<Quiz
+  question={"នៅក្នុងលទ្ធផលរបស់ git status --short តើ ?? នៅពីមុខឈ្មោះឯកសារមានន័យដូចម្តេច?"}
+  options={['ឯកសារត្រូវបានកែប្រែ', 'ឯកសារត្រូវបាន stage ជាឯកសារថ្មី', 'ឯកសារមាន merge conflict', 'ឯកសារមិនទាន់ត្រូវបានតាមដាន (untracked)']}
+  answer={3}
+>
+  នៅក្នុង `git status --short` សញ្ញា `??` សម្គាល់ឯកសារ untracked, `M` ឯកសារដែលបានកែប្រែ និង `A` ឯកសារដែលបានបន្ថែម។
+</Quiz>

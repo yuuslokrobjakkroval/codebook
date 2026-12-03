@@ -1,0 +1,198 @@
+---
+title: HTML Layout
+description: Build page layouts with semantic layout elements and CSS techniques like flexbox, grid and float.
+icon: LayoutTemplate
+---
+
+Most websites share a similar layout: a header at the top, a navigation menu, the main content, maybe a sidebar, and a footer at the bottom. HTML has special elements for each of these parts, and CSS places them on the screen.
+
+## HTML layout elements
+
+These semantic elements describe the parts of a page:
+
+| Element | Description |
+|---|---|
+| `<header>` | A header for the page or a section (logo, title) |
+| `<nav>` | A set of navigation links |
+| `<main>` | The main content of the page (only one per page) |
+| `<section>` | A section of related content |
+| `<article>` | Independent, self-contained content, like a blog post |
+| `<aside>` | Content beside the main content, like a sidebar |
+| `<footer>` | A footer for the page or a section |
+| `<details>` | Extra details the user can open and close |
+| `<summary>` | The visible heading of a `<details>` element |
+
+<TryIt lang="html">
+
+```html
+<header>
+  <h1>Angkor Travel</h1>
+</header>
+<nav>
+  <a href="#">Home</a> | <a href="#">Tours</a> | <a href="#">Contact</a>
+</nav>
+<main>
+  <article>
+    <h2>Sunrise at Angkor Wat</h2>
+    <p>Arrive before 5:30 to get the best view.</p>
+  </article>
+</main>
+<aside>
+  <p>Tip: bring water and a hat.</p>
+</aside>
+<footer>
+  <p>Copyright Angkor Travel, Siem Reap</p>
+</footer>
+```
+
+</TryIt>
+
+Without CSS these parts just stack on top of each other. Learn more about their meaning in [HTML Semantics](/en/docs/html/semantics).
+
+## Layout techniques
+
+There are four common ways to create a layout with columns:
+
+| Technique | Notes |
+|---|---|
+| CSS framework | Ready-made classes, like Bootstrap or Tailwind CSS. Fast, but you must learn the framework |
+| CSS float | The old classic. Easy to learn, but hard to control and needs clearing |
+| CSS flexbox | Arranges items in one direction (a row or a column). Flexible and easy |
+| CSS grid | Arranges items in rows and columns at the same time. Best for whole-page layouts |
+
+## Float layout
+
+The `float` property was the main layout tool for many years. You will still see it in older websites.
+
+<TryIt lang="html">
+
+```html
+<style>
+* { box-sizing: border-box; }
+header, footer { background: #666; color: white; padding: 10px; text-align: center; }
+nav { float: left; width: 30%; background: #ccc; padding: 10px; height: 200px; }
+article { float: left; width: 70%; background: #f1f1f1; padding: 10px; height: 200px; }
+footer { clear: both; }
+</style>
+
+<header><h2>Cities</h2></header>
+<nav>
+  <ul>
+    <li><a href="#">Phnom Penh</a></li>
+    <li><a href="#">Siem Reap</a></li>
+    <li><a href="#">Kampot</a></li>
+  </ul>
+</nav>
+<article>
+  <h3>Phnom Penh</h3>
+  <p>Phnom Penh is the capital and largest city of Cambodia.</p>
+</article>
+<footer><p>Footer</p></footer>
+```
+
+</TryIt>
+
+## Flexbox layout
+
+With flexbox, the columns always have the same height, and it is easy to make them stack on small screens.
+
+<TryIt lang="html">
+
+```html
+<style>
+* { box-sizing: border-box; }
+header, footer { background: #04AA6D; color: white; padding: 10px; text-align: center; }
+.container { display: flex; }
+nav { flex: 1; background: #ddd; padding: 10px; }
+article { flex: 3; background: #f9f9f9; padding: 10px; }
+
+@media (max-width: 600px) {
+  .container { flex-direction: column; }
+}
+</style>
+
+<header><h2>Cities</h2></header>
+<div class="container">
+  <nav>
+    <ul>
+      <li><a href="#">Phnom Penh</a></li>
+      <li><a href="#">Battambang</a></li>
+    </ul>
+  </nav>
+  <article>
+    <h3>Battambang</h3>
+    <p>Battambang is known for its rice fields and its bamboo train.</p>
+    <p>Make the preview narrow: the columns stack on top of each other.</p>
+  </article>
+</div>
+<footer><p>Footer</p></footer>
+```
+
+</TryIt>
+
+## Grid layout
+
+CSS grid lets you draw the whole page layout with named areas.
+
+<TryIt lang="html">
+
+```html
+<style>
+.page {
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "nav    main   aside"
+    "footer footer footer";
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 8px;
+}
+.page > * { padding: 10px; background: #e8eefc; }
+header { grid-area: header; background: #2c3e50; color: white; }
+nav    { grid-area: nav; }
+main   { grid-area: main; background: white; }
+aside  { grid-area: aside; }
+footer { grid-area: footer; background: #2c3e50; color: white; }
+</style>
+
+<div class="page">
+  <header>Sokha's Blog</header>
+  <nav>Menu</nav>
+  <main>
+    <h3>My trip to Kep</h3>
+    <p>The crab market was amazing.</p>
+  </main>
+  <aside>Popular posts</aside>
+  <footer>Contact: sokha@example.com</footer>
+</div>
+```
+
+</TryIt>
+
+<Callout title="Which technique should I use?">
+  For new websites, use **grid** for the overall page and **flexbox** for rows of items inside it (like a menu or a row of cards). Learn them in [CSS Flexbox](/en/docs/css/flexbox) and [CSS Grid](/en/docs/css/grid).
+</Callout>
+
+<Callout type="warn">
+  Don't use tables for page layout. Tables are for data. Table layouts are hard to change and confuse screen readers.
+</Callout>
+
+A layout should also work on phones. See [HTML Responsive](/en/docs/html/responsive).
+
+## Exercise
+
+<Quiz
+  question={"Which element is meant for a set of navigation links?"}
+  options={['<aside>', '<nav>', '<footer>', '<section>']}
+  answer={1}
+>
+  `<nav>` marks a block of navigation links, such as the main menu.
+</Quiz>
+
+<Quiz
+  question={"Which CSS technique is best for a whole-page layout with rows and columns?"}
+  options={['Tables', 'Float', 'CSS grid', 'The <br> element']}
+  answer={2}
+>
+  CSS grid works in two dimensions, rows and columns, so it suits full-page layouts.
+</Quiz>

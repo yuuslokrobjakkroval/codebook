@@ -1,0 +1,112 @@
+---
+title: JS Home
+description: Learn JavaScript, the programming language of the web, from the very beginning.
+icon: Braces
+---
+
+**JavaScript** is the programming language of the web. HTML gives a page its structure, CSS makes it look good, and JavaScript makes it **do things**: react to clicks, change text, check forms, load data, and much more.
+
+JavaScript is easy to start with. You only need a web browser, and every lesson on this site lets you run the code right on the page.
+
+## Your first JavaScript
+
+Click the **Try it Yourself** button and run the code. Then change the name and run it again.
+
+<TryIt lang="js">
+
+```js
+let name = "Dara";
+console.log("Hello, " + name + "!");
+console.log("2 + 3 =", 2 + 3);
+```
+
+</TryIt>
+
+JavaScript can also change a web page. Click the button in this example:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2 id="title">Welcome to Phnom Penh</h2>
+<button onclick="changeText()">Click me</button>
+
+<script>
+function changeText() {
+  document.getElementById("title").innerHTML = "Welcome to Siem Reap!";
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## Why learn JavaScript?
+
+JavaScript is one of the three languages every web developer must know:
+
+| Language | Job |
+|---|---|
+| HTML | Defines the **content** of web pages |
+| CSS | Defines the **layout and style** of web pages |
+| JavaScript | Defines the **behavior** of web pages |
+
+It runs in every browser, on servers with Node.js, in mobile apps, and even in desktop apps. Learning it opens many doors.
+
+## What you will learn
+
+- The basics: [syntax](/en/docs/javascript/syntax), [variables](/en/docs/javascript/variables), [operators](/en/docs/javascript/operators) and [data types](/en/docs/javascript/data-types).
+- How to reuse code with [functions](/en/docs/javascript/functions) and store data in [objects](/en/docs/javascript/objects) and [arrays](/en/docs/javascript/arrays).
+- How to make decisions with [if...else](/en/docs/javascript/if-else) and repeat work with [loops](/en/docs/javascript/loops).
+- How to wait for slow work with [promises](/en/docs/javascript/promises) and [async/await](/en/docs/javascript/async-await).
+- How to change web pages with the [HTML DOM](/en/docs/javascript/dom-intro) and react to [events](/en/docs/javascript/events).
+- How to use the browser itself: [timers](/en/docs/javascript/timing), [cookies](/en/docs/javascript/cookies) and [local storage](/en/docs/javascript/local-storage).
+
+## Course sections
+
+<Cards>
+  <Card title="JS Tutorial" href="/en/docs/javascript/introduction" description="Syntax, variables, functions, objects, arrays, loops, classes and more." />
+  <Card title="JS Async" href="/en/docs/javascript/callbacks" description="Callbacks, promises, async/await and fetching data." />
+  <Card title="JS HTML DOM" href="/en/docs/javascript/dom-intro" description="Find, change, create and style elements on a web page." />
+  <Card title="JS Browser BOM" href="/en/docs/javascript/window" description="The window object, timers, cookies and local storage." />
+  <Card title="JS Reference" href="/en/docs/javascript/reference" description="Quick lookup of keywords, objects, methods and examples." />
+</Cards>
+
+## How to use Try it Yourself
+
+Every example with a **Try it Yourself** box can be edited and run.
+
+<Steps>
+<Step>
+### Read the example
+
+Read the short explanation and the code. Comments after `//` tell you what each line does.
+</Step>
+<Step>
+### Run it
+
+Press the run button. Examples marked as JavaScript show the `console.log` output. HTML examples show a small live web page.
+</Step>
+<Step>
+### Change it
+
+Change a value, add a line, or break something on purpose. Run it again and see what happens. This is the fastest way to learn.
+</Step>
+</Steps>
+
+<Callout title="Tip">
+  Don't just read the code. Type it yourself. Your fingers learn the syntax faster than your eyes do.
+</Callout>
+
+## Exercises
+
+Each lesson ends with an **Exercise** section: short questions about the page. Pick an answer, and if it is correct you will see a short explanation. If you get it wrong, read the lesson again and try once more.
+
+<Callout type="info">
+  You don't need to install anything to follow this course. When you are ready to build real projects, a code editor such as VS Code and a modern browser are all you need.
+</Callout>

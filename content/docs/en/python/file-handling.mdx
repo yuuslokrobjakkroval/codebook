@@ -1,0 +1,171 @@
+---
+title: Python File Handling
+description: Open files with open(), choose a file mode, and close files safely with the with statement.
+icon: FileText
+---
+
+File handling lets your program save data and read it back later. Python has a built-in `open()` function for working with files. You do not need to import anything to use it.
+
+## The open() function
+
+`open()` takes two main arguments: the **file name** and the **mode**.
+
+```python
+f = open("notes.txt", "r")
+```
+
+The mode tells Python what you want to do with the file: read it, write it, add to it or create it.
+
+## File modes
+
+| Mode | Name | Description |
+|---|---|---|
+| `"r"` | Read | Default. Opens a file for reading. Error if the file does not exist. |
+| `"a"` | Append | Opens a file for adding text at the end. Creates the file if it does not exist. |
+| `"w"` | Write | Opens a file for writing. **Erases** old content. Creates the file if it does not exist. |
+| `"x"` | Create | Creates a new file. Error if the file already exists. |
+
+You can also choose how the file is handled:
+
+| Mode | Name | Description |
+|---|---|---|
+| `"t"` | Text | Default. The file is read and written as text (strings). |
+| `"b"` | Binary | The file is read and written as bytes (for images, PDFs and so on). |
+
+You can combine them. For example, `"rb"` means "read in binary mode" and `"wt"` means "write in text mode".
+
+These two lines do the same thing, because `"r"` and `"t"` are the defaults:
+
+```python
+f = open("notes.txt")
+f = open("notes.txt", "rt")
+```
+
+## A first example
+
+This example creates a file, writes to it, then opens it again to read it.
+
+<TryIt lang="python">
+
+```python
+f = open("hello.txt", "w")
+f.write("Hello, Cambodia!")
+f.close()
+
+f = open("hello.txt", "r")
+print(f.read())
+f.close()
+```
+
+</TryIt>
+
+<Callout title="Try-it files">
+  In the Try-it editor, files live in memory. They exist only while your example runs, so each example creates the files it needs first.
+</Callout>
+
+## Why close files?
+
+When you are done with a file, call `close()`. Closing a file:
+
+- makes sure everything you wrote is really saved to disk,
+- frees the file so other programs can use it,
+- avoids running out of open files in big programs.
+
+<Callout type="warn">
+  If you forget `close()` after writing, some of your text may never be saved.
+</Callout>
+
+## The with statement
+
+The best way to open a file is with the `with` statement. Python closes the file for you automatically when the block ends, even if an error happens.
+
+<TryIt lang="python">
+
+```python
+with open("cities.txt", "w") as f:
+    f.write("Phnom Penh\n")
+    f.write("Siem Reap\n")
+    f.write("Battambang\n")
+
+# The file is closed here
+
+with open("cities.txt") as f:
+    print(f.read())
+
+print(f.closed)   # True
+```
+
+</TryIt>
+
+Use `with` in your own code. The rest of this course does too.
+
+## Mode "x": create only
+
+Mode `"x"` is safe when you do not want to overwrite an existing file.
+
+<TryIt lang="python">
+
+```python
+with open("report.txt", "x") as f:
+    f.write("First report")
+
+try:
+    with open("report.txt", "x") as f:
+        f.write("Second report")
+except FileExistsError:
+    print("report.txt already exists!")
+```
+
+</TryIt>
+
+## Reading a missing file
+
+Opening a file that does not exist in mode `"r"` raises `FileNotFoundError`. You can catch it with [try...except](/en/docs/python/try-except).
+
+<TryIt lang="python">
+
+```python
+try:
+    with open("missing.txt") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("Sorry, that file does not exist.")
+```
+
+</TryIt>
+
+## Encoding
+
+When a file contains non-English text, such as Khmer, pass `encoding="utf-8"` so it is read and written correctly on every computer.
+
+<TryIt lang="python">
+
+```python
+with open("greeting.txt", "w", encoding="utf-8") as f:
+    f.write("សួស្តី")
+
+with open("greeting.txt", encoding="utf-8") as f:
+    print(f.read())
+```
+
+</TryIt>
+
+Learn more in [Read Files](/en/docs/python/read-files), [Write Files](/en/docs/python/write-files) and [Delete Files](/en/docs/python/delete-files).
+
+## Exercise
+
+<Quiz
+  question={"Which mode erases the old content of a file before writing?"}
+  options={['\"a\"', '\"r\"', '\"w\"', '\"x\"']}
+  answer={2}
+>
+  Mode `"w"` (write) empties the file first. Use `"a"` to add to the end instead.
+</Quiz>
+
+<Quiz
+  question={"Why is the with statement a good way to open files?"}
+  options={['It closes the file automatically', 'It makes files load faster', 'It deletes the file afterwards', 'It is the only way to read a file']}
+  answer={0}
+>
+  `with` closes the file when the block ends, even if an error happens.
+</Quiz>

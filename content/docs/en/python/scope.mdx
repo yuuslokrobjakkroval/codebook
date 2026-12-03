@@ -1,0 +1,198 @@
+---
+title: Scope
+description: Learn where a variable can be used, the LEGB rule, and the global and nonlocal keywords.
+icon: Layers
+---
+
+A variable is only available inside the region where it was created. This region is called the variable's **scope**. Understanding scope helps you avoid `NameError` and bugs where a variable has an unexpected value.
+
+## Local scope
+
+A variable created inside a function belongs to that function. It is a **local** variable and can't be used outside.
+
+<TryIt lang="python">
+
+```python
+def show_price():
+    price = 5000          # local variable
+    print(price)
+
+show_price()
+print(price)              # NameError: price is not defined
+```
+
+</TryIt>
+
+## Enclosing scope
+
+A function inside another function can read the variables of the outer function. The outer function's variables are in the **enclosing** scope.
+
+<TryIt lang="python">
+
+```python
+def shop():
+    owner = "Sokha"            # enclosing variable
+
+    def greet():
+        print(f"Welcome to {owner}'s shop!")
+
+    greet()
+
+shop()
+```
+
+</TryIt>
+
+## Global scope
+
+A variable created outside all functions is **global**. It can be read anywhere, both inside and outside functions.
+
+<TryIt lang="python">
+
+```python
+city = "Phnom Penh"        # global variable
+
+def where():
+    print(f"Inside: {city}")
+
+where()
+print(f"Outside: {city}")
+```
+
+</TryIt>
+
+If you create a variable with the same name inside a function, it is a **new local** variable. The global one is not changed.
+
+<TryIt lang="python">
+
+```python
+city = "Phnom Penh"
+
+def move():
+    city = "Siem Reap"     # a new local variable
+    print(city)
+
+move()                     # Siem Reap
+print(city)                # Phnom Penh (unchanged)
+```
+
+</TryIt>
+
+## Built-in scope
+
+Names like `print`, `len` and `range` live in the **built-in** scope. They are available everywhere without importing anything.
+
+<TryIt lang="python">
+
+```python
+print(len("Kampot"))
+print(max(3, 9, 4))
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't name your own variables `list`, `str`, `sum` or `max`. A variable with the same name hides the built-in one, and calls like `list(...)` will stop working.
+</Callout>
+
+## The LEGB rule
+
+When you use a name, Python looks for it in four scopes, in this order:
+
+| Order | Scope | Where |
+|---|---|---|
+| 1 | **L**ocal | Inside the current function |
+| 2 | **E**nclosing | Inside any outer function |
+| 3 | **G**lobal | At the top level of the file |
+| 4 | **B**uilt-in | Python's built-in names |
+
+Python uses the first match it finds.
+
+<TryIt lang="python">
+
+```python
+x = "global"
+
+def outer():
+    x = "enclosing"
+
+    def inner():
+        x = "local"
+        print(x)       # local
+
+    inner()
+    print(x)           # enclosing
+
+outer()
+print(x)               # global
+```
+
+</TryIt>
+
+## The global keyword
+
+To **change** a global variable inside a function, declare it with `global` first.
+
+<TryIt lang="python">
+
+```python
+visitors = 0
+
+def add_visitor():
+    global visitors
+    visitors += 1
+
+add_visitor()
+add_visitor()
+print(visitors)   # 2
+```
+
+</TryIt>
+
+Without `global visitors`, the line `visitors += 1` raises an `UnboundLocalError`.
+
+## The nonlocal keyword
+
+`nonlocal` works like `global`, but for a variable in the **enclosing** function.
+
+<TryIt lang="python">
+
+```python
+def counter():
+    count = 0
+
+    def increase():
+        nonlocal count
+        count += 1
+        return count
+
+    print(increase())   # 1
+    print(increase())   # 2
+    print(increase())   # 3
+
+counter()
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `global` and `nonlocal` rarely. Passing values in as parameters and returning results with `return` is usually clearer. See [Functions](/en/docs/python/functions).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In what order does Python search scopes for a name?"}
+  options={['Global, Local, Built-in, Enclosing', 'Local, Enclosing, Global, Built-in', 'Built-in, Global, Enclosing, Local', 'Enclosing, Local, Global, Built-in']}
+  answer={1}
+>
+  Python follows the LEGB rule: Local, Enclosing, Global, Built-in.
+</Quiz>
+
+<Quiz
+  question={"Which keyword lets an inner function change a variable of its outer function?"}
+  options={['global', 'outer', 'static', 'nonlocal']}
+  answer={3}
+>
+  `nonlocal` refers to a variable in the enclosing function. `global` is for top-level variables.
+</Quiz>

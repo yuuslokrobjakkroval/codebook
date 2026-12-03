@@ -1,0 +1,232 @@
+---
+title: HTML CSS
+description: Add CSS to HTML in three ways (inline, internal and external) and style colors, fonts, borders, padding and margin.
+icon: Brush
+---
+
+CSS stands for **Cascading Style Sheets**. HTML builds the structure of a page; CSS decides how it looks: colors, fonts, spacing and layout. With CSS you can change the look of a whole website by editing one file.
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { background-color: #f4f1e8; }
+  h1   { color: #b5651d; font-family: georgia, serif; }
+  p    { color: #333333; }
+</style>
+
+<h1>Sokha's Coffee</h1>
+<p>The best iced coffee in Battambang.</p>
+```
+
+</TryIt>
+
+## Three ways to add CSS
+
+| Way | Where it goes | Best for |
+| --- | --- | --- |
+| Inline | In the `style` attribute of one element | A quick change to one element |
+| Internal | In a `<style>` element inside `<head>` | One single page |
+| External | In a separate `.css` file, linked with `<link>` | A whole website (the most common way) |
+
+## Inline CSS
+
+Inline CSS styles one element, with the `style` attribute:
+
+<TryIt lang="html">
+
+```html
+<h1 style="color:blue;">A Blue Heading</h1>
+<p style="color:red;">A red paragraph.</p>
+```
+
+</TryIt>
+
+It is quick, but you must repeat it on every element. For more than a few styles, use internal or external CSS.
+
+## Internal CSS
+
+Internal CSS goes in a `<style>` element in the `<head>` of the page. It styles every matching element on that page:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { background-color: powderblue; }
+  h1   { color: blue; }
+  p    { color: red; }
+</style>
+</head>
+<body>
+
+  <h1>Welcome to Kep</h1>
+  <p>Kep is famous for its crab market.</p>
+  <p>Every paragraph on this page is red.</p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+Each rule has a **selector** (like `h1`), and inside the curly braces, one or more `property: value;` pairs.
+
+## External CSS
+
+External CSS lives in its own file. Each HTML page links to it with a `<link>` element in the `<head>`:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>This is a heading</h1>
+  <p>This is a paragraph.</p>
+</body>
+</html>
+```
+
+The file `styles.css` contains only CSS, with no HTML tags:
+
+```css
+body {
+  background-color: powderblue;
+}
+h1 {
+  color: blue;
+}
+p {
+  color: red;
+}
+```
+
+<Callout title="Why external CSS is best">
+  One `.css` file can style hundreds of pages. Change one line, and the whole website changes.
+</Callout>
+
+## Colors, fonts and sizes
+
+These properties change the text:
+
+- `color`: the text color.
+- `font-family`: the font.
+- `font-size`: the text size.
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    color: darkgreen;
+    font-family: verdana, sans-serif;
+    font-size: 300%;
+  }
+  p {
+    color: tomato;
+    font-family: courier, monospace;
+    font-size: 160%;
+  }
+</style>
+
+<h1>Mondulkiri</h1>
+<p>Green hills and waterfalls.</p>
+```
+
+</TryIt>
+
+## Border
+
+The `border` property draws a line around an element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { border: 2px solid powderblue; }
+</style>
+
+<p>This paragraph has a border.</p>
+<p>So does this one.</p>
+```
+
+</TryIt>
+
+## Padding
+
+`padding` is the space **inside** the border, between the text and the border:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    border: 2px solid powderblue;
+    padding: 30px;
+  }
+</style>
+
+<p>This paragraph has 30px of padding.</p>
+```
+
+</TryIt>
+
+## Margin
+
+`margin` is the space **outside** the border, between the element and its neighbors:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    border: 2px solid powderblue;
+    margin: 50px;
+  }
+</style>
+
+<p>This paragraph has a 50px margin.</p>
+<p>So there is space around it.</p>
+```
+
+</TryIt>
+
+## CSS properties used here
+
+| Property | Description |
+| --- | --- |
+| `color` | Text color |
+| `background-color` | Background color |
+| `font-family` | The font of the text |
+| `font-size` | The size of the text |
+| `border` | A line around the element |
+| `padding` | Space inside the border |
+| `margin` | Space outside the border |
+
+<Callout type="warn" title="Common mistake">
+  The `<link>` file path must be correct. If `styles.css` is in a folder called `css`, write `href="css/styles.css"`. See [HTML File Paths](/en/docs/html/file-paths).
+</Callout>
+
+This is only a taste of CSS. Learn it properly in the [CSS course](/en/docs/css).
+
+## Exercise
+
+<Quiz
+  question={"Which is the best way to style a whole website with many pages?"}
+  options={['Inline CSS', 'Internal CSS', 'External CSS', 'HTML attributes']}
+  answer={2}
+>
+  An external `.css` file can be linked from every page, so one change updates the whole site.
+</Quiz>
+
+<Quiz
+  question={"Which property adds space inside the border, around the text?"}
+  options={['padding', 'margin', 'border', 'spacing']}
+  answer={0}
+>
+  `padding` is the space inside the border. `margin` is the space outside it.
+</Quiz>

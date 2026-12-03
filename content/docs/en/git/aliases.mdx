@@ -1,0 +1,167 @@
+---
+title: Git aliases
+description: Create short names for long Git commands to save typing.
+icon: Keyboard
+---
+
+An **alias** is a short name for a longer command. Instead of typing `git status` a hundred times a day, you can type `git st`. Aliases are stored in your Git config, so they work in every repository.
+
+## Create an alias
+
+```bash
+git config --global alias.st status
+```
+
+Now these two commands are the same:
+
+```bash
+git st
+git status
+```
+
+The pattern is `git config --global alias.SHORT "LONG COMMAND"`. Leave out the word `git` in the long part.
+
+## Useful aliases
+
+```bash
+git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.sw switch
+git config --global alias.br branch
+git config --global alias.ci commit
+git config --global alias.unstage "restore --staged"
+git config --global alias.last "log -1 HEAD"
+git config --global alias.amend "commit --amend --no-edit"
+```
+
+| Alias | Runs | Example |
+|---|---|---|
+| `st` | `git status` | `git st` |
+| `co` | `git checkout` | `git co main` |
+| `sw` | `git switch` | `git sw -c feature/menu` |
+| `br` | `git branch` | `git br -a` |
+| `ci` | `git commit` | `git ci -m "Add menu"` |
+| `unstage` | `git restore --staged` | `git unstage menu.html` |
+| `last` | `git log -1 HEAD` | `git last` |
+| `amend` | `git commit --amend --no-edit` | `git amend` |
+
+Extra words after an alias are passed through, so `git co main` runs `git checkout main`.
+
+## A pretty log graph: lg
+
+This is a favourite. It shows the history as a colourful graph, one line per commit:
+
+```bash
+git config --global alias.lg "log --graph --oneline --decorate --all"
+```
+
+```bash
+git lg
+```
+
+```text
+* 7c8d9e0 (HEAD -> main, origin/main) Merge branch 'feature/prices'
+|\
+| * 9f8e7d6 (feature/prices) Add prices in riel
+* | 3f4a5b6 Update opening hours
+|/
+* a1b2c3d Add menu page
+```
+
+A more detailed version with author and date:
+
+```bash
+git config --global alias.lg "log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(green)(%ar)%C(reset) %s %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all"
+```
+
+See [History](/en/docs/git/history) for more `git log` options.
+
+## List, edit, and remove aliases
+
+List all aliases:
+
+```bash
+git config --global --get-regexp alias
+```
+
+```text
+alias.st status
+alias.co checkout
+alias.lg log --graph --oneline --decorate --all
+```
+
+Remove one:
+
+```bash
+git config --global --unset alias.co
+```
+
+Aliases are saved in the `[alias]` section of `~/.gitconfig`, which you can also edit by hand:
+
+```text
+[alias]
+    st = status
+    co = checkout
+    br = branch
+    lg = log --graph --oneline --decorate --all
+```
+
+## Run shell commands
+
+Start an alias with `!` to run any shell command, not just a Git subcommand:
+
+```bash
+git config --global alias.undo "!git reset --soft HEAD~1"
+git config --global alias.visual "!gitk"
+```
+
+## Shell aliases
+
+You can also make aliases in your shell, so you type even less (no `git` at all).
+
+<Tabs items={['Bash / Zsh', 'Windows PowerShell']}>
+  <Tab value="Bash / Zsh">
+    Add lines to `~/.bashrc` or `~/.zshrc`, then open a new terminal:
+
+    ```bash
+    alias gs="git status"
+    alias ga="git add"
+    alias gc="git commit"
+    alias gp="git push"
+    alias gl="git pull"
+    ```
+  </Tab>
+  <Tab value="Windows PowerShell">
+    Add functions to your PowerShell profile (open it with `notepad $PROFILE`):
+
+    ```text
+    function gs { git status $args }
+    function gp { git push $args }
+    function gl { git pull $args }
+    ```
+
+    PowerShell already has built-in aliases named `gc`, `gl`, and `gp`, so you may need `Remove-Item Alias:gp -Force` first or pick other names.
+  </Tab>
+</Tabs>
+
+<Callout>
+  Don't create too many aliases. If you work on a teammate's computer or a server, you'll still need the full commands. Learn them first, then shorten the ones you use most.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command creates the alias git st for git status?"}
+  options={['git alias st status', 'git config --global alias.st status', 'alias git st = status', 'git st --create status']}
+  answer={1}
+>
+  Aliases are config settings named `alias.NAME`. Use `git config --global alias.st status`.
+</Quiz>
+
+<Quiz
+  question={"What does the ! at the start of an alias value mean?"}
+  options={['The alias is deleted', 'The alias is required', 'The alias runs a shell command instead of a Git subcommand', 'The alias forces the command']}
+  answer={2}
+>
+  With `!`, Git runs the rest as a shell command, so you can call `git` several times or use other programs.
+</Quiz>

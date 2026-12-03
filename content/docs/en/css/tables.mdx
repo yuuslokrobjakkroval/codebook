@@ -1,0 +1,200 @@
+---
+title: CSS Tables
+description: Style HTML tables with borders, spacing, alignment, hover effects and stripes.
+icon: Table
+---
+
+A plain HTML table has no borders and very little spacing, so it is hard to read. With a few CSS properties you can make tables clear and good-looking.
+
+## Table borders
+
+Use the `border` property on `table`, `th` and `td`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  table, th, td {
+    border: 1px solid black;
+  }
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td></tr>
+  <tr><td>Sokha</td><td>Siem Reap</td></tr>
+</table>
+```
+
+</TryIt>
+
+You see **double borders**, because the table and each cell have their own border.
+
+## border-collapse
+
+`border-collapse: collapse` merges the borders into single lines:
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid black; }
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td></tr>
+  <tr><td>Sokha</td><td>Siem Reap</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Width and height
+
+Set `width` on the table and `height` on rows or cells:
+
+```css
+table {
+  width: 100%;
+}
+
+th {
+  height: 50px;
+}
+```
+
+## Alignment
+
+- `text-align` sets horizontal alignment: `left`, `center` or `right`.
+- `vertical-align` sets vertical alignment: `top`, `middle` or `bottom`.
+
+By default, `th` is centered and `td` is left-aligned.
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid gray; height: 50px; }
+  th { text-align: left; }
+  td { text-align: center; vertical-align: bottom; }
+</style>
+
+<table>
+  <tr><th>Product</th><th>Price</th></tr>
+  <tr><td>Coffee</td><td>$1.50</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Padding
+
+Use `padding` on `th` and `td` to add space between the text and the border:
+
+```css
+th, td {
+  padding: 12px;
+}
+```
+
+## Horizontal dividers
+
+For a clean look, use only a bottom border on each cell:
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; width: 100%; }
+  th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th><th>Age</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td><td>24</td></tr>
+  <tr><td>Sokha</td><td>Siem Reap</td><td>31</td></tr>
+  <tr><td>Vanna</td><td>Battambang</td><td>19</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Hoverable rows and zebra stripes
+
+Use `tr:hover` to highlight the row under the mouse, and `tr:nth-child(even)` to color every second row:
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 10px; text-align: left; }
+  th { background-color: seagreen; color: white; }
+  tr:nth-child(even) { background-color: #f2f2f2; }
+  tr:hover { background-color: #c8e6c9; }
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th><th>Age</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td><td>24</td></tr>
+  <tr><td>Sokha</td><td>Siem Reap</td><td>31</td></tr>
+  <tr><td>Vanna</td><td>Battambang</td><td>19</td></tr>
+  <tr><td>Bopha</td><td>Kampot</td><td>27</td></tr>
+</table>
+```
+
+</TryIt>
+
+Learn more about `:nth-child()` in [CSS Pseudo-classes](/en/docs/css/pseudo-classes).
+
+## Responsive table
+
+A wide table can be too big for a phone screen. Wrap it in a `<div>` with `overflow-x: auto`, so the user can scroll sideways:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #ccc; padding: 8px; white-space: nowrap; }
+</style>
+
+<div class="table-wrap">
+  <table>
+    <tr><th>Name</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Total</th></tr>
+    <tr><td>Dara</td><td>8 hours</td><td>8 hours</td><td>7 hours</td><td>8 hours</td><td>6 hours</td><td>4 hours</td><td>0 hours</td><td>41 hours</td></tr>
+  </table>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  Only use tables for **tabular data** (rows and columns of information). For page layout, use [Flexbox](/en/docs/css/flexbox) or [Grid](/en/docs/css/grid).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property turns double table borders into single lines?"}
+  options={['border-style: single', 'border-spacing: none', 'border-collapse: collapse', 'border: merge']}
+  answer={2}
+>
+  `border-collapse: collapse` merges the table and cell borders into one line.
+</Quiz>
+
+<Quiz
+  question={"Which selector colors every second row of a table?"}
+  options={['tr:nth-child(even)', 'tr:hover', 'tr:first-child', 'td:even']}
+  answer={0}
+>
+  `tr:nth-child(even)` selects rows 2, 4, 6 and so on. This is called "zebra stripes".
+</Quiz>

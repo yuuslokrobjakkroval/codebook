@@ -1,0 +1,242 @@
+---
+title: HTML Tables
+description: Arrange data in rows and columns with table, tr, th and td, and style tables with CSS.
+icon: Table
+---
+
+HTML tables arrange data into rows and columns, like a spreadsheet. Use them for tabular data such as price lists, timetables and scores. Do not use them for page layout.
+
+## A basic table
+
+A table is made of these elements:
+
+| Element | Description |
+|---|---|
+| `<table>` | The whole table |
+| `<tr>` | A table row |
+| `<th>` | A header cell (bold and centered by default) |
+| `<td>` | A data cell |
+| `<caption>` | A title for the table |
+
+<TryIt lang="html">
+
+```html
+<table>
+  <caption>Bus prices from Phnom Penh</caption>
+  <tr>
+    <th>Destination</th>
+    <th>Hours</th>
+    <th>Price</th>
+  </tr>
+  <tr>
+    <td>Siem Reap</td>
+    <td>6</td>
+    <td>$10</td>
+  </tr>
+  <tr>
+    <td>Battambang</td>
+    <td>5</td>
+    <td>$9</td>
+  </tr>
+</table>
+```
+
+</TryIt>
+
+`<caption>` must come right after the `<table>` start tag.
+
+## Table borders
+
+Tables have no borders by default. Add them with the CSS `border` property. Use `border-collapse: collapse` to merge double borders into one line.
+
+<TryIt lang="html">
+
+```html
+<style>
+table, th, td {
+  border: 1px solid black;
+  border-collapse: collapse;
+}
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td></tr>
+  <tr><td>Sokha</td><td>Kampot</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Table sizes
+
+Use the CSS `width` property on the table or on single columns. Use `height` on rows.
+
+<TryIt lang="html">
+
+```html
+<style>
+table, th, td { border: 1px solid #999; border-collapse: collapse; }
+</style>
+
+<table style="width:100%">
+  <tr style="height:50px">
+    <th style="width:60%">Product</th>
+    <th>Price</th>
+  </tr>
+  <tr><td>Iced coffee</td><td>6,000 riel</td></tr>
+  <tr><td>Num pang</td><td>4,000 riel</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Table headers
+
+Headers do not have to be on the top row. Put `<th>` as the first cell of each row to make vertical headers. Use the `scope` attribute to tell screen readers whether a header belongs to a `col` or a `row`.
+
+<TryIt lang="html">
+
+```html
+<style>
+table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 6px; }
+th { text-align: left; }
+</style>
+
+<table>
+  <tr><th scope="row">Name</th><td>Vanna</td></tr>
+  <tr><th scope="row">Email</th><td>vanna@example.com</td></tr>
+  <tr><th scope="row">Phone</th><td>012 345 678</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Padding and spacing
+
+`padding` adds space inside each cell. `border-spacing` adds space between cells (it only works when borders are not collapsed).
+
+<TryIt lang="html">
+
+```html
+<style>
+table { border-spacing: 10px; }
+th, td { border: 1px solid #999; padding: 12px; }
+</style>
+
+<table>
+  <tr><th>Day</th><th>Class</th></tr>
+  <tr><td>Monday</td><td>HTML</td></tr>
+  <tr><td>Tuesday</td><td>CSS</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Colspan and rowspan
+
+`colspan` makes a cell span several columns. `rowspan` makes a cell span several rows.
+
+<TryIt lang="html">
+
+```html
+<style>
+table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 6px; }
+</style>
+
+<table>
+  <tr>
+    <th>Name</th>
+    <th colspan="2">Phone numbers</th>
+  </tr>
+  <tr>
+    <td rowspan="2">Dara</td>
+    <td>012 111 222</td>
+    <td>097 333 444</td>
+  </tr>
+  <tr>
+    <td>Office: 023 555 666</td>
+    <td>Home: 023 777 888</td>
+  </tr>
+</table>
+```
+
+</TryIt>
+
+## Styling tables
+
+Zebra stripes and hover effects make large tables easier to read. Use the `:nth-child(even)` and `:hover` selectors.
+
+<TryIt lang="html">
+
+```html
+<style>
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background-color: #04AA6D; color: white; }
+tr:nth-child(even) { background-color: #f2f2f2; }
+tr:hover { background-color: #ddd; }
+</style>
+
+<table>
+  <tr><th>Student</th><th>Score</th></tr>
+  <tr><td>Dara</td><td>85</td></tr>
+  <tr><td>Sokha</td><td>92</td></tr>
+  <tr><td>Vanna</td><td>78</td></tr>
+  <tr><td>Bopha</td><td>88</td></tr>
+</table>
+```
+
+</TryIt>
+
+See [CSS Tables](/en/docs/css/tables) for more styling.
+
+## Colgroup
+
+`<colgroup>` with `<col>` elements styles whole columns at once. Put it right after `<caption>` (or after `<table>` if there is no caption). The `span` attribute sets how many columns a `<col>` covers.
+
+<TryIt lang="html">
+
+```html
+<style>
+table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 6px; }
+</style>
+
+<table>
+  <colgroup>
+    <col span="2" style="background-color: #D6EEEE">
+    <col style="background-color: #FFF3CD">
+  </colgroup>
+  <tr><th>MON</th><th>TUE</th><th>WED</th></tr>
+  <tr><td>1</td><td>2</td><td>3</td></tr>
+  <tr><td>8</td><td>9</td><td>10</td></tr>
+</table>
+```
+
+</TryIt>
+
+<Callout>
+  Only a few CSS properties work on `<col>`: `background`, `border`, `width` and `visibility`.
+</Callout>
+
+<Callout title="Tip">
+  For bigger tables, group rows with `<thead>`, `<tbody>` and `<tfoot>`. This helps screen readers and makes styling easier.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which element creates a header cell in a table?"}
+  options={['<td>', '<tr>', '<th>', '<thead>']}
+  answer={2}
+>
+  `<th>` is a header cell. `<td>` is a normal data cell and `<tr>` is a row.
+</Quiz>
+
+<Quiz
+  question={"Which attribute makes a cell stretch across two columns?"}
+  options={['colspan="2"', 'rowspan="2"', 'span="2"', 'width="2"']}
+  answer={0}
+>
+  `colspan` spans columns. `rowspan` spans rows.
+</Quiz>

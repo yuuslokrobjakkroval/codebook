@@ -1,0 +1,348 @@
+---
+title: Python Examples
+description: Short, runnable Python examples grouped by topic, each linked to its lesson.
+icon: Lightbulb
+---
+
+Learning by example is one of the fastest ways to learn. This page has short Python examples grouped by topic. Run each one, change it, and run it again. Every section links to the lesson that explains it.
+
+## Syntax and variables
+
+Learn more: [Syntax](/en/docs/python/syntax), [Variables](/en/docs/python/variables).
+
+<TryIt lang="python">
+
+```python
+name = "Dara"
+age = 21
+print("Hello,", name)
+print(name, "is", age, "years old")
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+x, y, z = "Phnom Penh", "Siem Reap", "Kampot"
+print(x)
+print(y)
+print(z)
+```
+
+</TryIt>
+
+## Numbers and casting
+
+Learn more: [Numbers](/en/docs/python/numbers), [Casting](/en/docs/python/casting).
+
+<TryIt lang="python">
+
+```python
+usd = 12.5
+rate = 4100
+riel = int(usd * rate)
+print(f"${usd} = {riel} riel")
+print(type(usd), type(riel))
+```
+
+</TryIt>
+
+## Strings
+
+Learn more: [Strings](/en/docs/python/strings), [String Methods](/en/docs/python/string-methods).
+
+<TryIt lang="python">
+
+```python
+city = "  siem reap  "
+clean = city.strip().title()
+print(clean)                 # Siem Reap
+print(len(clean))            # 9
+print(clean.upper())         # SIEM REAP
+print(clean.replace("Siem", "Phnom"))
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+word = "Battambang"
+print(word[0])       # B
+print(word[-4:])     # bang
+print(word[::-1])    # reversed
+```
+
+</TryIt>
+
+## Lists
+
+Learn more: [Lists](/en/docs/python/lists), [List Methods](/en/docs/python/list-methods).
+
+<TryIt lang="python">
+
+```python
+fruits = ["mango", "durian", "rambutan"]
+fruits.append("jackfruit")
+fruits.sort()
+print(fruits)
+print(len(fruits), "fruits")
+print("durian" in fruits)
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+prices = [5000, 12000, 3500, 8000]
+expensive = [p for p in prices if p > 5000]
+print(expensive)     # list comprehension
+```
+
+</TryIt>
+
+## Dictionaries
+
+Learn more: [Dictionaries](/en/docs/python/dictionaries).
+
+<TryIt lang="python">
+
+```python
+student = {"name": "Sokha", "age": 19, "city": "Kampot"}
+student["age"] = 20
+student["grade"] = "A"
+
+for key, value in student.items():
+    print(key, "->", value)
+```
+
+</TryIt>
+
+## If...else
+
+Learn more: [If...Else](/en/docs/python/if-else).
+
+<TryIt lang="python">
+
+```python
+temp = 35
+
+if temp >= 35:
+    print("Very hot! Drink water.")
+elif temp >= 28:
+    print("Warm day.")
+else:
+    print("Cool day.")
+```
+
+</TryIt>
+
+## Loops
+
+Learn more: [For Loops](/en/docs/python/for-loops), [While Loops](/en/docs/python/while-loops).
+
+<TryIt lang="python">
+
+```python
+for i in range(1, 6):
+    print(f"7 x {i} = {7 * i}")
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+savings = 0
+month = 0
+while savings < 100:
+    savings += 15
+    month += 1
+print(f"You reach ${savings} after {month} months")
+```
+
+</TryIt>
+
+## Functions and lambda
+
+Learn more: [Functions](/en/docs/python/functions), [Lambda](/en/docs/python/lambda).
+
+<TryIt lang="python">
+
+```python
+def bmi(weight, height):
+    return weight / height ** 2
+
+print(round(bmi(60, 1.70), 1))
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+people = [("Dara", 21), ("Sokha", 19), ("Vanna", 23)]
+people.sort(key=lambda p: p[1])
+print(people)
+```
+
+</TryIt>
+
+## Classes
+
+Learn more: [Classes](/en/docs/python/classes).
+
+<TryIt lang="python">
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+acc = Account("Bopha")
+acc.deposit(50)
+print(acc.owner, acc.balance)
+```
+
+</TryIt>
+
+## Try...except
+
+Learn more: [Try...Except](/en/docs/python/try-except).
+
+<TryIt lang="python">
+
+```python
+values = ["10", "abc", "25"]
+for v in values:
+    try:
+        print(int(v) * 2)
+    except ValueError:
+        print(f"'{v}' is not a number")
+```
+
+</TryIt>
+
+## Dates and math
+
+Learn more: [Dates](/en/docs/python/dates), [Math](/en/docs/python/math).
+
+<TryIt lang="python">
+
+```python
+import datetime
+import math
+
+today = datetime.date.today()
+print(today.strftime("%d %B %Y"))
+print(math.sqrt(144), math.pi)
+```
+
+</TryIt>
+
+## JSON
+
+Learn more: [JSON](/en/docs/python/json).
+
+<TryIt lang="python">
+
+```python
+import json
+
+text = '{"name": "Vanna", "skills": ["Python", "SQL"]}'
+data = json.loads(text)
+print(data["skills"][0])
+print(json.dumps(data, indent=2))
+```
+
+</TryIt>
+
+## Files
+
+Learn more: [File Handling](/en/docs/python/file-handling), [Write Files](/en/docs/python/write-files).
+
+<TryIt lang="python">
+
+```python
+with open("todo.txt", "w") as f:
+    f.write("Buy rice\nCall Dara\n")
+
+with open("todo.txt", "a") as f:
+    f.write("Study Python\n")
+
+with open("todo.txt") as f:
+    for n, line in enumerate(f, start=1):
+        print(n, line.strip())
+```
+
+</TryIt>
+
+## Random
+
+Learn more: [Random Module](/en/docs/python/random-module).
+
+<TryIt lang="python">
+
+```python
+import random
+
+names = ["Dara", "Sokha", "Vanna", "Bopha"]
+print("Winner:", random.choice(names))
+print("Dice:", random.randint(1, 6))
+```
+
+</TryIt>
+
+## NumPy and Pandas
+
+Learn more: [NumPy](/en/docs/python/numpy-intro), [Pandas](/en/docs/python/pandas-intro).
+
+<TryIt lang="python">
+
+```python
+import numpy as np
+
+scores = np.array([85, 67, 92, 55])
+print(scores.mean(), scores.max())
+print(scores[scores >= 65])
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Kampot"],
+    "visitors": [5200, 4800, 1300],
+})
+print(df.sort_values("visitors", ascending=False))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does \"Battambang\"[-4:] return?"}
+  options={['Batt', 'bang', 'g', 'gnab']}
+  answer={1}
+>
+  A negative start index counts from the end, so `[-4:]` gives the last four characters.
+</Quiz>
+
+<Quiz
+  question={"What does [p for p in [5, 12, 3] if p > 4] return?"}
+  options={['[12]', '[3]', '[5, 12]', '[5, 12, 3]']}
+  answer={2}
+>
+  The list comprehension keeps only the items greater than 4: 5 and 12.
+</Quiz>

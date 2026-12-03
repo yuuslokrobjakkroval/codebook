@@ -1,0 +1,157 @@
+---
+title: Python Data Types
+description: Learn Python's built-in data types and how to check and set the type of a value.
+icon: Layers
+---
+
+Every value in Python has a **data type**. The type decides what you can do with the value. For example, you can add two numbers, and you can make a string uppercase.
+
+## Built-in data types
+
+Python has these data types built in:
+
+| Category | Type | Example |
+|---|---|---|
+| Text | `str` | `"Phnom Penh"` |
+| Numeric | `int` | `25` |
+| Numeric | `float` | `4.5` |
+| Numeric | `complex` | `2 + 3j` |
+| Sequence | `list` | `["Dara", "Sokha"]` |
+| Sequence | `tuple` | `("Dara", "Sokha")` |
+| Sequence | `range` | `range(5)` |
+| Mapping | `dict` | `{"name": "Dara", "age": 20}` |
+| Set | `set` | `{"mango", "durian"}` |
+| Set | `frozenset` | `frozenset({"mango", "durian"})` |
+| Boolean | `bool` | `True` |
+| Binary | `bytes` | `b"Hello"` |
+| None | `NoneType` | `None` |
+
+You don't need to learn them all at once. Each one has its own lesson later in the course.
+
+## Getting the data type
+
+Use the `type()` function to see the type of any value or variable:
+
+<TryIt lang="python">
+
+```python
+x = 5000
+print(type(x))
+```
+
+</TryIt>
+
+## Python sets the type for you
+
+When you assign a value, Python chooses the type automatically:
+
+<TryIt lang="python">
+
+```python
+a = "Siem Reap"                 # str
+b = 20                          # int
+c = 20.5                        # float
+d = 1j                          # complex
+e = ["mango", "banana"]         # list
+f = ("mango", "banana")         # tuple
+g = range(6)                    # range
+h = {"name": "Dara", "age": 20} # dict
+i = {"mango", "banana"}         # set
+j = frozenset({"mango"})        # frozenset
+k = True                        # bool
+l = b"Hello"                    # bytes
+m = None                        # NoneType
+
+for value in [a, b, c, d, e, f, g, h, i, j, k, l, m]:
+    print(type(value))
+```
+
+</TryIt>
+
+<Callout type="info">
+  `True`, `False` and `None` start with a capital letter. `true` or `none` gives an error.
+</Callout>
+
+## Setting a specific data type
+
+If you want a specific type, use the type's **constructor function**:
+
+<TryIt lang="python">
+
+```python
+a = str("Battambang")
+b = int(20)
+c = float(20.5)
+d = complex(1j)
+e = list(("mango", "banana"))
+f = tuple(("mango", "banana"))
+g = range(6)
+h = dict(name="Dara", age=20)
+i = set(("mango", "banana"))
+j = frozenset(("mango", "banana"))
+k = bool(5)
+l = bytes(5)
+print(e)
+print(h)
+print(k)
+```
+
+</TryIt>
+
+This is the same idea as [casting](/en/docs/python/casting): turning one type into another.
+
+## Why types matter
+
+The same operator can do different things for different types:
+
+<TryIt lang="python">
+
+```python
+print(2 + 3)        # 5 (adds numbers)
+print("2" + "3")    # 23 (joins strings)
+print([1] + [2])    # [1, 2] (joins lists)
+```
+
+</TryIt>
+
+And some combinations are not allowed:
+
+<TryIt lang="python">
+
+```python
+print("Age: " + 20)   # TypeError
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A `TypeError` means you used a value of the wrong type. Use `str(20)` to turn the number into text first.
+</Callout>
+
+## Mutable and immutable
+
+Some types can be changed after they are created (**mutable**), and some cannot (**immutable**):
+
+| Mutable (can change) | Immutable (cannot change) |
+|---|---|
+| `list`, `dict`, `set` | `str`, `int`, `float`, `tuple`, `frozenset`, `bool` |
+
+You will see why this matters in the lessons on [lists](/en/docs/python/lists) and [tuples](/en/docs/python/tuples).
+
+## Exercise
+
+<Quiz
+  question={"What is the data type of x = 4.5?"}
+  options={['int', 'str', 'decimal', 'float']}
+  answer={3}
+>
+  Numbers with a decimal point are of type `float`.
+</Quiz>
+
+<Quiz
+  question={"Which function shows the data type of a value?"}
+  options={['kind()', 'type()', 'class()', 'datatype()']}
+  answer={1}
+>
+  `type(x)` returns the type of `x`, for example `<class 'int'>`.
+</Quiz>

@@ -1,0 +1,170 @@
+---
+title: Variable និងប្រភេទទិន្នន័យ
+description: រក្សាទុកតម្លៃដោយប្រើ let និង const ហើយរៀនប្រភេទទិន្នន័យមូលដ្ឋាន។
+icon: Variable
+---
+
+**Variable (អថេរ)** គឺជាប្រអប់ដែលមានឈ្មោះ សម្រាប់ផ្ទុកតម្លៃមួយ។ អ្នកបង្កើតវាដោយប្រើ `let` ឬ `const`។
+
+<TryIt lang="js">
+
+```js
+let city = "Phnom Penh";
+const country = "Cambodia";
+
+console.log(city);     // Phnom Penh
+console.log(country);  // Cambodia
+```
+
+</TryIt>
+
+## let ធៀបនឹង const ធៀបនឹង var
+
+- `const` — មិនអាចកំណត់តម្លៃថ្មីបានទេ។ ប្រើវាជាលំនាំដើម។
+- `let` — តម្លៃអាចផ្លាស់ប្តូរនៅពេលក្រោយ។
+- `var` — របៀបចាស់។ ជៀសវាងវានៅក្នុងកូដថ្មី។
+
+<TryIt lang="js">
+
+```js
+let score = 10;
+score = 15;          // បានហើយ let អាចផ្លាស់ប្តូរបាន
+
+const name = "Dara";
+name = "Sokha";      // TypeError: Assignment to constant variable.
+```
+
+</TryIt>
+
+<Callout title="ច្បាប់ងាយចាំ">
+  ចាប់ផ្តើមជាមួយ `const`។ ប្តូរទៅ `let` លុះត្រាតែអ្នកដឹងថាតម្លៃនោះត្រូវផ្លាស់ប្តូរ។
+</Callout>
+
+<Callout type="warn">
+  `var` មិនគោរព block scope ហើយអាចប្រើបានមុនពេលវាត្រូវបានប្រកាស ដែលបង្កឱ្យមានកំហុសពិបាកយល់។ សូមប្រើ `let` និង `const` វិញ។
+</Callout>
+
+## ប្រភេទទិន្នន័យមូលដ្ឋាន
+
+| ប្រភេទ | ឧទាហរណ៍ | អត្ថន័យ |
+| --- | --- | --- |
+| string | `"Sokha"` | អត្ថបទ |
+| number | `42`, `3.14` | លេខគត់ និងលេខទសភាគ |
+| boolean | `true`, `false` | បាទ/ចាស ឬ ទេ |
+| null | `null` | "ទទេដោយចេតនា" |
+| undefined | `undefined` | "មិនទាន់មានតម្លៃ" |
+
+<TryIt lang="js">
+
+```js
+const studentName = "Sokha";   // string
+const age = 21;                // number
+const price = 2.5;             // number
+const isStudent = true;        // boolean
+const middleName = null;       // null: ទទេដោយចេតនា
+let phone;                     // undefined: មិនទាន់កំណត់តម្លៃ
+```
+
+</TryIt>
+
+## ពិនិត្យប្រភេទដោយប្រើ typeof
+
+<TryIt lang="js">
+
+```js
+console.log(typeof "Siem Reap");  // "string"
+console.log(typeof 100);          // "number"
+console.log(typeof false);        // "boolean"
+console.log(typeof undefined);    // "undefined"
+console.log(typeof null);         // "object"  (ចំណុចចម្លែកដ៏ល្បីតាំងពីយូរ)
+```
+
+</TryIt>
+
+<Callout type="info">
+  `typeof null` ផ្តល់លទ្ធផល `"object"`។ នេះជាកំហុសប្រវត្តិសាស្ត្ររបស់ JavaScript ដែលមិនអាចកែបានទៀតទេ។ ដើម្បីពិនិត្យ null សូមប្រើ `value === null`។
+</Callout>
+
+## String និង template literal
+
+String អាចប្រើសញ្ញាសម្រង់ពីរ (double quotes) សញ្ញាសម្រង់មួយ (single quotes) ឬ backtick។ Backtick បង្កើត **template literal** ដែលអនុញ្ញាតឱ្យអ្នកបញ្ចូលតម្លៃដោយប្រើ `${...}`។
+
+<TryIt lang="js">
+
+```js
+const name = "Dara";
+const city = "Battambang";
+
+// របៀបចាស់៖ ភ្ជាប់ដោយ +
+console.log("Hi, " + name + " from " + city + "!");
+
+// Template literal៖ ងាយអានជាង
+console.log(`Hi, ${name} from ${city}!`);
+
+// Expression ណាក៏បាននៅក្នុង ${ }
+console.log(`Next year you will be ${20 + 1}.`);
+```
+
+</TryIt>
+
+Template literal ក៏អាចសរសេរច្រើនបន្ទាត់បានដែរ៖
+
+<TryIt lang="js">
+
+```js
+const message = `Dear Sokha,
+Welcome to the course!`;
+console.log(message);
+```
+
+</TryIt>
+
+## ឧបករណ៍ string ដែលមានប្រយោជន៍
+
+<TryIt lang="js">
+
+```js
+const word = "JavaScript";
+
+console.log(word.length);          // 10
+console.log(word.toUpperCase());   // "JAVASCRIPT"
+console.log(word.includes("Script")); // true
+```
+
+</TryIt>
+
+## សាកល្បងមើល
+
+បង្កើត variable សម្រាប់ឈ្មោះ អាយុ និងទីក្រុងរបស់អ្នក រួចបង្ហាញប្រយោគមួយដោយប្រើ template literal៖
+
+<TryIt lang="js">
+
+```js
+const myName = "Dara";
+const myAge = 20;
+const myCity = "Kampot";
+
+console.log(`My name is ${myName}, I am ${myAge}, and I live in ${myCity}.`);
+```
+
+</TryIt>
+
+## លំហាត់
+
+<Quiz
+  question={"តើមានអ្វីកើតឡើង ប្រសិនបើអ្នកដាក់តម្លៃថ្មីទៅឱ្យ variable ដែលប្រកាសដោយ const?"}
+  options={['តម្លៃថ្មីត្រូវបានរក្សាទុក', 'JavaScript បោះ TypeError', 'Variable ក្លាយជា undefined', 'វាប្តូរទៅជា variable let']}
+  answer={1}
+>
+  Variable `const` មិនអាចដាក់តម្លៃថ្មីបានទេ។ ការសាកល្បងធ្វើបែបនេះនឹងបោះ `TypeError: Assignment to constant variable.`។ ប្រើ `let` នៅពេលតម្លៃត្រូវការផ្លាស់ប្តូរ។
+</Quiz>
+
+<Quiz
+  question={"តើ typeof null ផ្តល់លទ្ធផលអ្វី?"}
+  options={['"null"', '"undefined"', '"object"']}
+  answer={2}
+>
+  `typeof null` ផ្តល់ `"object"` ដោយសារកំហុសចាស់មួយរបស់ JavaScript។ ដើម្បីពិនិត្យ null សូមប្រើ `value === null`។
+</Quiz>
+
+បន្ទាប់៖ [Operator និងលក្ខខណ្ឌ](/km/docs/javascript/operators-and-conditions)។

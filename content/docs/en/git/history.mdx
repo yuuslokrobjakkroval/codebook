@@ -1,0 +1,46 @@
+---
+title: History and comparison
+description: Useful commands to explore and compare project history.
+icon: Clock
+---
+
+```bash
+git log
+git log --oneline
+git log --oneline --graph --all
+git log -5
+git log --author="Your Name"
+git log -- file.txt
+git show HEAD
+git show HEAD~1
+git diff main..feature/login
+git diff --stat
+git blame file.txt
+git reflog
+```
+
+## Recovering with reflog
+
+`git reflog` is especially useful for finding recent branch movements and commits after an accidental reset.
+
+<Callout type="warn">
+  Recovery is not guaranteed forever; reflog entries can expire and unreachable objects can be cleaned up.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command shows a compact graph of the history of all branches?"}
+  options={['git log -5', 'git log --oneline --graph --all', 'git blame file.txt', 'git diff --stat']}
+  answer={1}
+>
+  `--oneline` shortens each commit to one line, `--graph` draws the branch lines, and `--all` includes every branch.
+</Quiz>
+
+<Quiz
+  question={"After an accidental git reset --hard, which command helps you find the lost commit?"}
+  options={['git reflog', 'git blame', 'git status', 'git clean -n']}
+  answer={0}
+>
+  `git reflog` records recent movements of `HEAD` and branches, so you can find the commit hash and reset back to it.
+</Quiz>

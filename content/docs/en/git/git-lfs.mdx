@@ -1,0 +1,153 @@
+---
+title: Git LFS (Large File Storage)
+description: Store large files like videos, images, and datasets outside your normal Git history.
+icon: Database
+---
+
+Git is built for text files such as code. Large binary files, like videos, design files, and big datasets, make a repository slow and heavy. **Git LFS** (Large File Storage) solves this by storing large files on a separate server and keeping only a small pointer file in your Git history.
+
+## Why large files are a problem
+
+Git keeps **every version** of every file forever. Change a 200 MB video 5 times, and your history holds about 1 GB. Every clone downloads all of it.
+
+| Problem | Why |
+|---|---|
+| Slow clones | Everyone downloads every old version |
+| Big repository | Binary files don't compress or diff well |
+| Hard limits | GitHub blocks files over 100 MB and warns above 50 MB |
+
+With LFS, the history stores a tiny pointer like this:
+
+```text
+version https://git-lfs.github.com/spec/v1
+oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393
+size 209715200
+```
+
+The real file is downloaded only for the commit you check out.
+
+## Install Git LFS
+
+<Tabs items={['Windows', 'macOS', 'Linux']}>
+  <Tab value="Windows">
+    Git LFS is included with Git for Windows. Check it:
+
+    ```bash
+    git lfs version
+    ```
+  </Tab>
+  <Tab value="macOS">
+    ```bash
+    brew install git-lfs
+    ```
+  </Tab>
+  <Tab value="Linux">
+    ```bash
+    sudo apt install git-lfs     # Debian / Ubuntu
+    sudo dnf install git-lfs     # Fedora
+    ```
+  </Tab>
+</Tabs>
+
+Then set it up once for your user account:
+
+```bash
+git lfs install
+```
+
+## Track large files
+
+Tell LFS which files to manage, using patterns:
+
+```bash
+git lfs track "*.psd"
+git lfs track "*.mp4"
+git lfs track "data/*.csv"
+```
+
+Quote the patterns so your shell doesn't expand them. Then commit as usual:
+
+```bash
+git add .gitattributes
+git add videos/angkor-wat-tour.mp4
+git commit -m "Add tour video with LFS"
+git push
+```
+
+See which patterns and files are tracked:
+
+```bash
+git lfs track       # List patterns
+git lfs ls-files    # List files stored in LFS
+```
+
+<Callout type="warn">
+  Run `git lfs track` **before** you add the large file. Files committed before tracking are stored in normal Git history. To fix that, see "Migrate existing files" below.
+</Callout>
+
+## The .gitattributes file
+
+`git lfs track` writes its rules to `.gitattributes`. Always commit this file, so teammates use LFS for the same files:
+
+```text
+*.psd filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+data/*.csv filter=lfs diff=lfs merge=lfs -text
+```
+
+## Clone a repository that uses LFS
+
+With Git LFS installed, a normal clone downloads LFS files automatically:
+
+```bash
+git clone https://github.com/dara-sok/tour-videos.git
+```
+
+If you see pointer text instead of real files, LFS wasn't installed. Install it, then run:
+
+```bash
+git lfs pull
+```
+
+## Migrate existing files
+
+If large files are already in your history, `git lfs migrate` rewrites the history to move them into LFS:
+
+```bash
+git lfs migrate import --include="*.mp4" --everything
+git push --force-with-lease --all
+```
+
+<Callout type="error" title="This rewrites history">
+  Migration changes commit hashes on every branch. Tell your team first; everyone must re-clone afterwards. See the golden rule in [Interactive rebase](/en/docs/git/rebase-interactive).
+</Callout>
+
+To move only future commits without rewriting history, just run `git lfs track` and commit from now on.
+
+## GitHub storage limits
+
+GitHub gives every account a free amount of LFS storage and monthly download bandwidth (about 1 GB each on free plans at the time of writing; check GitHub's billing page for current numbers). Every clone and pull of an LFS file counts against bandwidth. If you go over, LFS uploads and downloads are blocked until you buy more or the month resets.
+
+Tips to stay within limits:
+
+- Only track files that are really large and change rarely.
+- Don't use LFS for files you could download from elsewhere, such as dependencies or public datasets.
+- Use `.gitignore` for generated files instead. See [.gitignore](/en/docs/git/gitignore).
+
+## Exercise
+
+<Quiz
+  question={"What does Git store in the repository history for a file tracked by LFS?"}
+  options={['A compressed copy of the file', 'A small pointer file', 'Nothing at all', 'Only the file name']}
+  answer={1}
+>
+  The history holds a small pointer with the file's hash and size. The real content lives on the LFS server.
+</Quiz>
+
+<Quiz
+  question={"Which file stores the LFS tracking rules and must be committed?"}
+  options={['.gitignore', '.gitmodules', '.git/config', '.gitattributes']}
+  answer={3}
+>
+  `git lfs track` writes patterns to `.gitattributes`. Commit it so everyone uses LFS for the same files.
+</Quiz>

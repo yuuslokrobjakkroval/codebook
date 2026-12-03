@@ -1,0 +1,183 @@
+---
+title: Modules
+description: Split your code into files with export and import, and load them with script type="module".
+icon: Package
+---
+
+As programs grow, one big file becomes hard to manage. **Modules** let you split code into separate files. Each file decides what to **export** (share), and other files **import** what they need.
+
+<Callout type="info">
+  Module examples need several files and a web server, so they can't run in the Try it editor. They are shown as plain code with the file name in a comment.
+</Callout>
+
+## Why modules?
+
+- **Organization**: each file has one job, such as math helpers or user data.
+- **No global clutter**: variables in a module are private to that file unless you export them.
+- **Reuse**: import the same helper in many places.
+- **Clear dependencies**: the `import` lines at the top show what a file needs.
+- **Strict by default**: modules always run in [strict mode](/en/docs/javascript/strict-mode).
+
+## Named exports
+
+Put `export` in front of a variable, function or class to share it. A file can have many named exports.
+
+```js
+// currency.js
+export const RATE = 4100;
+
+export function toRiel(dollars) {
+  return dollars * RATE;
+}
+
+export function toDollars(riel) {
+  return riel / RATE;
+}
+```
+
+You can also export at the bottom in one list:
+
+```js
+// greetings.js
+const hello = (name) => `Hello, ${name}!`;
+const bye = (name) => `Goodbye, ${name}!`;
+
+export { hello, bye };
+```
+
+## Importing named exports
+
+Use curly braces and the exact exported names. The path starts with `./` for files in the same folder.
+
+```js
+// main.js
+import { toRiel, RATE } from "./currency.js";
+import { hello } from "./greetings.js";
+
+console.log(hello("Dara"));  // Hello, Dara!
+console.log(toRiel(5));      // 20500
+console.log(RATE);           // 4100
+```
+
+## Default export
+
+A file can have **one** default export. It is usually the main thing the file provides.
+
+```js
+// Student.js
+export default class Student {
+  constructor(name) {
+    this.name = name;
+  }
+  greet() {
+    return `Hi, I'm ${this.name}`;
+  }
+}
+```
+
+When you import a default export, there are **no curly braces**, and you can choose any name:
+
+```js
+// main.js
+import Student from "./Student.js";
+
+const s = new Student("Sokha");
+console.log(s.greet());  // Hi, I'm Sokha
+```
+
+A file can mix both: `import Student, { helper } from "./Student.js";`
+
+## Import aliases
+
+Rename an import with `as`. This avoids name clashes.
+
+```js
+// main.js
+import { toRiel as convert } from "./currency.js";
+import { hello as sayHello } from "./greetings.js";
+
+console.log(convert(2));         // 8200
+console.log(sayHello("Vanna"));  // Hello, Vanna!
+```
+
+Import everything from a file as one object with `* as`:
+
+```js
+// main.js
+import * as currency from "./currency.js";
+
+console.log(currency.RATE);       // 4100
+console.log(currency.toRiel(3));  // 12300
+```
+
+## Named vs default
+
+| | Named export | Default export |
+|---|---|---|
+| How many per file | Any number | One |
+| Export syntax | `export function f()` | `export default function f()` |
+| Import syntax | `import { f } from "./file.js"` | `import f from "./file.js"` |
+| Import name | Must match (or use `as`) | Any name you like |
+
+## Using modules in HTML
+
+To use modules in the browser, add `type="module"` to the `<script>` tag:
+
+```html
+<!-- index.html -->
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>My App</h1>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
+```
+
+Module scripts are loaded like `defer`: they run after the HTML is parsed. Each module runs only once, even if it is imported many times.
+
+You can also write module code inline. This example has no imports, so it runs in the editor. It shows that variables in a module don't become global:
+
+<TryIt lang="html">
+
+```html
+<p id="out"></p>
+
+<script type="module">
+  const city = "Siem Reap";
+  const out = document.getElementById("out");
+  out.textContent = "Inside the module: " + city;
+</script>
+
+<script>
+  // A normal script can't see the module's variables
+  setTimeout(() => {
+    document.getElementById("out").textContent +=
+      " | Outside: " + (typeof city);
+  }, 100);
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common problems">
+Opening the HTML file directly (with `file://`) blocks module imports. Use a local server, for example the Live Server extension in VS Code. Also, in the browser you must write the full file name, including `.js`, in import paths.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How many default exports can one module have?"}
+  options={['None', 'One', 'Two', 'As many as you like']}
+  answer={1}
+>
+  A module can have only one default export, but any number of named exports.
+</Quiz>
+
+<Quiz
+  question={"Which attribute must a script tag have to use import and export in the browser?"}
+  options={['defer', 'async', 'src=\"module\"', 'type=\"module\"']}
+  answer={3}
+>
+  `type="module"` tells the browser to load the script as a module, so `import` and `export` work.
+</Quiz>

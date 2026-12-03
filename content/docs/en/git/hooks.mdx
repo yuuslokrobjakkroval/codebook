@@ -1,0 +1,170 @@
+---
+title: Git hooks
+description: Run scripts automatically before commits, pushes, and other Git events.
+icon: Zap
+---
+
+**Git hooks** are scripts that Git runs automatically at certain moments, such as just before a commit or a push. Use them to run tests, check code style, or enforce a commit message format, so mistakes are caught before they leave your computer.
+
+## Where hooks live
+
+Every repository has a `.git/hooks` folder with sample scripts:
+
+```bash
+ls .git/hooks
+```
+
+```text
+applypatch-msg.sample   pre-commit.sample   pre-push.sample
+commit-msg.sample       pre-rebase.sample   prepare-commit-msg.sample
+```
+
+To turn a hook on, create a file with the exact hook name (no `.sample`) and make it executable. If a hook exits with a non-zero code, Git cancels the action.
+
+<Callout type="warn">
+  The `.git` folder is not committed, so hooks in `.git/hooks` are **not shared** with your team. See "Share hooks with your team" below.
+</Callout>
+
+## Common hooks
+
+| Hook | Runs | Typical use |
+|---|---|---|
+| `pre-commit` | Before a commit is created | Lint, format, run fast tests |
+| `prepare-commit-msg` | Before the message editor opens | Pre-fill the message (e.g. branch name) |
+| `commit-msg` | After you write the message | Check the message format |
+| `post-commit` | After the commit is made | Notifications |
+| `pre-push` | Before pushing | Run the full test suite |
+| `post-merge` | After a merge or pull | Reinstall dependencies |
+
+## Example: pre-commit
+
+This hook stops a commit if any staged file still contains `console.log`. Save it as `.git/hooks/pre-commit`:
+
+```bash
+#!/bin/sh
+# Block commits that contain console.log
+
+if git diff --cached | grep -q "^+.*console\.log"; then
+  echo "Error: remove console.log before committing."
+  exit 1
+fi
+
+exit 0
+```
+
+Make it executable (macOS, Linux, and Git Bash on Windows):
+
+```bash
+chmod +x .git/hooks/pre-commit
+```
+
+Now try to commit a file with `console.log`:
+
+```text
+Error: remove console.log before committing.
+```
+
+The commit is cancelled. Skip hooks for one commit with `git commit --no-verify`, but only when you really must.
+
+## Example: commit-msg
+
+Git passes the path of the message file as the first argument, `$1`. This hook requires messages to start with a type such as `feat:` or `fix:`:
+
+```bash
+#!/bin/sh
+# Require messages like "feat: add menu page"
+
+message=$(head -n 1 "$1")
+
+if ! echo "$message" | grep -qE "^(feat|fix|docs|chore|test): .+"; then
+  echo "Error: commit message must start with feat:, fix:, docs:, chore: or test:"
+  echo "Example: feat: add prices in riel"
+  exit 1
+fi
+```
+
+```bash
+chmod +x .git/hooks/commit-msg
+git commit -m "update stuff"
+```
+
+```text
+Error: commit message must start with feat:, fix:, docs:, chore: or test:
+Example: feat: add prices in riel
+```
+
+## Share hooks with your team
+
+Put the hooks in a normal, committed folder such as `.githooks/`, then tell Git to use it:
+
+```bash
+mkdir .githooks
+mv .git/hooks/pre-commit .githooks/
+git config core.hooksPath .githooks
+git add .githooks
+git commit -m "Share Git hooks"
+```
+
+Each teammate runs the `git config core.hooksPath .githooks` line once after cloning. Mention it in your `README.md`.
+
+## Tools: Husky and pre-commit
+
+Hook managers make sharing hooks automatic.
+
+<Tabs items={['Husky (JavaScript)', 'pre-commit (Python)']}>
+  <Tab value="Husky (JavaScript)">
+    Husky installs hooks when teammates run `npm install`:
+
+    ```bash
+    npm install --save-dev husky
+    npx husky init
+    ```
+
+    This creates `.husky/pre-commit`. Edit it to run your command, for example `npm test`. Often combined with **lint-staged** to check only staged files.
+  </Tab>
+  <Tab value="pre-commit (Python)">
+    The `pre-commit` framework works for any language and is popular in Python projects:
+
+    ```bash
+    pip install pre-commit
+    ```
+
+    Create `.pre-commit-config.yaml`:
+
+    ```yaml
+    repos:
+      - repo: https://github.com/psf/black
+        rev: 24.3.0
+        hooks:
+          - id: black
+    ```
+
+    Then install the hooks:
+
+    ```bash
+    pre-commit install
+    ```
+  </Tab>
+</Tabs>
+
+<Callout>
+  Hooks run on your computer and can be skipped. For rules that must always hold, also check them on the server with [GitHub Actions](/en/docs/git/github-actions).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which hook runs just before a commit is created and can cancel it?"}
+  options={['post-commit', 'pre-commit', 'pre-push', 'post-merge']}
+  answer={1}
+>
+  `pre-commit` runs before the commit. If it exits with a non-zero code, Git cancels the commit.
+</Quiz>
+
+<Quiz
+  question={"Why aren't hooks in .git/hooks shared when you push?"}
+  options={['Hooks are encrypted', 'GitHub deletes them', 'The .git folder itself is not part of the commits', 'Hooks only work on Windows']}
+  answer={2}
+>
+  The `.git` folder is not tracked. Commit hooks in a folder like `.githooks/` and set `core.hooksPath`, or use a tool like Husky.
+</Quiz>

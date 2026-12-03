@@ -1,0 +1,245 @@
+---
+title: JS Events
+description: React to clicks, key presses, mouse moves and page loads with HTML events.
+icon: MousePointerClick
+---
+
+An **HTML event** is something that happens to an element: a user clicks a button, types in a box, moves the mouse, or the page finishes loading. JavaScript can **react** to these events by running code.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<button onclick="document.getElementById('demo').innerHTML = Date()">What time is it?</button>
+<p id="demo"></p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## Common HTML events
+
+| Event | Happens when |
+|---|---|
+| `onclick` | The user clicks an element |
+| `onchange` | An input, select or textarea value has changed |
+| `oninput` | The user types in an input (every key) |
+| `onmouseover` | The mouse moves onto an element |
+| `onmouseout` | The mouse moves away from an element |
+| `onkeydown` | The user presses a key |
+| `onload` | The page (or an image) has finished loading |
+
+## Event handler attributes
+
+The simplest way to react to an event is an **event handler attribute** in the HTML. Its value is JavaScript code. Usually it calls a function.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="count">Clicks: 0</p>
+<button onclick="addClick()">Click me</button>
+
+<script>
+let clicks = 0;
+function addClick() {
+  clicks++;
+  document.getElementById("count").innerHTML = "Clicks: " + clicks;
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+Inside an event attribute, `this` means the element itself:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<button onclick="this.innerHTML = 'Thank you, Sokha!'">Click me</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## onchange
+
+`onchange` runs when the user changes a value and leaves the field, or picks an option in a list.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<select id="city" onchange="showCity()">
+  <option>Phnom Penh</option>
+  <option>Siem Reap</option>
+  <option>Battambang</option>
+</select>
+<p id="demo"></p>
+
+<script>
+function showCity() {
+  let city = document.getElementById("city").value;
+  document.getElementById("demo").innerHTML = "You chose " + city;
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## onmouseover and onmouseout
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<div onmouseover="this.style.background = 'gold'"
+     onmouseout="this.style.background = 'lightblue'"
+     style="background: lightblue; padding: 30px; width: 150px;">
+  Move your mouse over me
+</div>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## onkeydown
+
+`onkeydown` fires every time a key is pressed. The `event` object tells you which key.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<input type="text" placeholder="Type here" onkeydown="showKey(event)">
+<p id="demo"></p>
+
+<script>
+function showKey(event) {
+  document.getElementById("demo").innerHTML = "You pressed: " + event.key;
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## onload
+
+`onload` on the `<body>` runs once the whole page has loaded. It is a good place for setup code.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body onload="start()">
+
+<h2 id="title"></h2>
+
+<script>
+function start() {
+  document.getElementById("title").innerHTML = "Page loaded. Welcome to Kep!";
+}
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## addEventListener
+
+Event attributes mix JavaScript into HTML. In larger projects, the better way is `addEventListener()`, which attaches the code from JavaScript and keeps the HTML clean.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<button id="btn">Say hello</button>
+<p id="demo"></p>
+
+<script>
+document.getElementById("btn").addEventListener("click", function () {
+  document.getElementById("demo").innerHTML = "Hello, Vanna!";
+});
+</script>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+| | Event attribute | `addEventListener` |
+|---|---|---|
+| Written in | HTML | JavaScript |
+| Event name | With `on`: `onclick` | Without `on`: `"click"` |
+| Handlers per event | One | Many |
+| Can be removed | Not easily | Yes, with `removeEventListener()` |
+
+<Callout title="Tip">
+  Event attributes are fine for learning and small demos. For real projects, prefer `addEventListener()`. Learn it in [DOM Event Listener](/en/docs/javascript/dom-event-listener), and see more events in [DOM Events](/en/docs/javascript/dom-events).
+</Callout>
+
+## What can event handlers do?
+
+- Do things every time a page loads or closes.
+- Respond when a user clicks a button.
+- Check what a user typed into a form before it is sent.
+- Change styles when the mouse moves over something.
+
+## Exercise
+
+<Quiz
+  question={"Which event fires when the user clicks an element?"}
+  options={['onmouseover', 'onchange', 'onclick', 'onload']}
+  answer={2}
+>
+  `onclick` runs when the element is clicked. `onmouseover` runs when the mouse moves onto it.
+</Quiz>
+
+<Quiz
+  question={"When using addEventListener, how do you write the click event name?"}
+  options={['"click"', '"onclick"', '"Click()"', '"onClick"']}
+  answer={0}
+>
+  `addEventListener` uses the event name without `on`: `addEventListener("click", myFunction)`.
+</Quiz>

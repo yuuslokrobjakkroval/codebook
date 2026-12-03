@@ -1,0 +1,182 @@
+---
+title: JavaScript DOM CSS
+description: Change styles with element.style and classList, toggle a dark theme, and read styles with getComputedStyle.
+icon: Palette
+---
+
+JavaScript can change how elements look. You can set styles one by one with `element.style`, or (better) add and remove CSS **classes** with `classList`.
+
+## element.style
+
+Every element has a `style` property. Set any CSS property on it. CSS names with a dash become **camelCase**: `background-color` becomes `backgroundColor`.
+
+<TryIt lang="html">
+
+```html
+<p id="text">Style me!</p>
+<button onclick="styleIt()">Apply styles</button>
+
+<script>
+  function styleIt() {
+    const p = document.getElementById("text");
+    p.style.color = "white";
+    p.style.backgroundColor = "darkred";
+    p.style.padding = "10px";
+    p.style.fontSize = "24px";
+    p.style.borderRadius = "8px";
+  }
+</script>
+```
+
+</TryIt>
+
+| CSS property | JavaScript property |
+|---|---|
+| `color` | `style.color` |
+| `background-color` | `style.backgroundColor` |
+| `font-size` | `style.fontSize` |
+| `margin-top` | `style.marginTop` |
+| `z-index` | `style.zIndex` |
+
+<Callout type="warn" title="Common mistake">
+  Values are strings and need units: `el.style.width = "200px"`, not `el.style.width = 200`.
+</Callout>
+
+## Showing and hiding
+
+Set `display` to `"none"` to hide an element, and back to `""` to show it again.
+
+<TryIt lang="html">
+
+```html
+<button onclick="toggleInfo()">Show / hide details</button>
+<p id="info">Angkor Wat opens at 5:00 AM for sunrise.</p>
+
+<script>
+  function toggleInfo() {
+    const info = document.getElementById("info");
+    info.style.display = info.style.display === "none" ? "" : "none";
+  }
+</script>
+```
+
+</TryIt>
+
+## classList
+
+Changing many styles in JavaScript gets messy. A cleaner way: write the styles in CSS, then add or remove a **class**.
+
+| Method | Description |
+|---|---|
+| `classList.add("a")` | Adds a class |
+| `classList.remove("a")` | Removes a class |
+| `classList.toggle("a")` | Adds it if missing, removes it if present |
+| `classList.contains("a")` | `true` if the element has the class |
+| `classList.replace("a", "b")` | Replaces one class with another |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card { padding: 12px; border: 1px solid #ccc; border-radius: 8px; }
+  .highlight { background: #fff3b0; border-color: orange; }
+  .big { font-size: 22px; }
+</style>
+
+<div id="card" class="card">Sokha's order: 2 coffees</div>
+<button onclick="card.classList.add('highlight')">Add highlight</button>
+<button onclick="card.classList.remove('highlight')">Remove highlight</button>
+<button onclick="card.classList.toggle('big')">Toggle big</button>
+<p id="out"></p>
+
+<script>
+  const card = document.getElementById("card");
+  setInterval(() => {
+    document.getElementById("out").textContent =
+      "Classes: " + card.className +
+      " | has highlight? " + card.classList.contains("highlight");
+  }, 200);
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Prefer `classList` over `style`. Your design stays in CSS, and JavaScript only switches it on and off.
+</Callout>
+
+## Example: dark theme toggle
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { font-family: sans-serif; transition: background 0.3s, color 0.3s; }
+  body.dark { background: #1e1e1e; color: #eee; }
+  body.dark button { background: #444; color: #eee; }
+</style>
+
+<h2>Welcome to Phnom Penh</h2>
+<p>Click the button to switch the theme.</p>
+<button id="themeBtn">Dark mode</button>
+
+<script>
+  const btn = document.getElementById("themeBtn");
+  btn.addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    btn.textContent = isDark ? "Light mode" : "Dark mode";
+  });
+</script>
+```
+
+</TryIt>
+
+`classList.toggle` returns `true` if the class is now on, so you can update the button text in one step. To remember the choice after a reload, see [Local Storage](/en/docs/javascript/local-storage).
+
+## getComputedStyle
+
+`element.style` only shows **inline** styles set in HTML or JavaScript. To read the **final** style the browser actually uses (including styles from CSS files), use `getComputedStyle`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  #box { width: 150px; color: navy; font-size: 18px; }
+</style>
+
+<p id="box">Hello</p>
+<pre id="out"></pre>
+
+<script>
+  const box = document.getElementById("box");
+  const computed = getComputedStyle(box);
+
+  document.getElementById("out").textContent =
+    "style.color: '" + box.style.color + "'\n" +
+    "computed color: " + computed.color + "\n" +
+    "computed width: " + computed.width + "\n" +
+    "computed font-size: " + computed.fontSize;
+</script>
+```
+
+</TryIt>
+
+`box.style.color` is empty because the color came from the `<style>` block, not from an inline style. Computed values are read-only and often in a standard form, like `rgb(0, 0, 128)` for `navy`.
+
+## Exercise
+
+<Quiz
+  question={"How do you set the CSS background-color with JavaScript?"}
+  options={['el.style.background-color = "red"', 'el.style.backgroundColor = "red"', 'el.css.backgroundColor = "red"', 'el.backgroundColor = "red"']}
+  answer={1}
+>
+  CSS names with dashes become camelCase in JavaScript: `backgroundColor`.
+</Quiz>
+
+<Quiz
+  question={"What does classList.toggle(\"dark\") do if the element already has the class dark?"}
+  options={['Adds it again', 'Throws an error', 'Removes it', 'Does nothing']}
+  answer={2}
+>
+  `toggle` removes the class if it is present and adds it if it is missing. It returns `true` when the class ends up on.
+</Quiz>

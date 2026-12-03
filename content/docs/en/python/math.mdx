@@ -1,0 +1,171 @@
+---
+title: Math
+description: Do calculations with built-in math functions, the math module and the statistics module.
+icon: Calculator
+---
+
+Python has built-in functions for common calculations. For more advanced maths, it has the `math` module, and for averages it has the `statistics` module. All of them come with Python, so there is nothing to install.
+
+## Built-in math functions
+
+These functions work without importing anything.
+
+<TryIt lang="python">
+
+```python
+prices = [5000, 12000, 3500, 8000]
+
+print(min(prices))   # 3500
+print(max(prices))   # 12000
+print(sum(prices))   # 28500
+
+print(min(4, 9, 1))  # 1
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+print(abs(-7.5))       # 7.5   (distance from zero)
+print(pow(2, 10))      # 1024  (same as 2 ** 10)
+print(round(3.14159, 2))   # 3.14
+print(round(4.7))      # 5
+```
+
+</TryIt>
+
+| Function | Description | Example | Result |
+|---|---|---|---|
+| `min()` | Smallest value | `min(3, 8, 1)` | 1 |
+| `max()` | Largest value | `max(3, 8, 1)` | 8 |
+| `sum()` | Total of a list | `sum([1, 2, 3])` | 6 |
+| `abs()` | Absolute (positive) value | `abs(-5)` | 5 |
+| `pow(x, y)` | x to the power of y | `pow(3, 2)` | 9 |
+| `round(x, n)` | Round to n decimal places | `round(2.567, 1)` | 2.6 |
+
+<Callout type="warn">
+  `round()` uses "banker's rounding" for numbers exactly halfway: `round(2.5)` gives `2` and `round(3.5)` gives `4`. It rounds to the nearest **even** number.
+</Callout>
+
+## The math module
+
+Import `math` to use more functions and constants.
+
+<TryIt lang="python">
+
+```python
+import math
+
+print(math.sqrt(64))     # 8.0
+print(math.ceil(4.2))    # 5  (round up)
+print(math.floor(4.8))   # 4  (round down)
+print(math.pi)           # 3.141592653589793
+print(math.factorial(5)) # 120 (5 * 4 * 3 * 2 * 1)
+```
+
+</TryIt>
+
+`ceil()` is useful when you can't have part of something. For example, how many tuk-tuks do 17 people need if each takes 4?
+
+<TryIt lang="python">
+
+```python
+import math
+
+people = 17
+per_tuktuk = 4
+print(math.ceil(people / per_tuktuk))   # 5 tuk-tuks
+```
+
+</TryIt>
+
+Area of a circle with `math.pi`:
+
+<TryIt lang="python">
+
+```python
+import math
+
+radius = 3
+area = math.pi * radius ** 2
+print(round(area, 2))   # 28.27
+```
+
+</TryIt>
+
+| Function / constant | Description |
+|---|---|
+| `math.sqrt(x)` | Square root of x |
+| `math.ceil(x)` | Round up to the nearest whole number |
+| `math.floor(x)` | Round down to the nearest whole number |
+| `math.factorial(n)` | n! (n times every whole number below it) |
+| `math.pi` | The number pi, about 3.14159 |
+| `math.e` | The number e, about 2.71828 |
+| `math.gcd(a, b)` | Greatest common divisor |
+
+## The statistics module
+
+The `statistics` module calculates averages and other simple statistics.
+
+<TryIt lang="python">
+
+```python
+import statistics
+
+scores = [72, 85, 90, 64, 85, 78]
+
+print(statistics.mean(scores))     # average: 79
+print(statistics.median(scores))   # middle value: 81.5
+print(statistics.mode(scores))     # most common: 85
+```
+
+</TryIt>
+
+| Function | Description |
+|---|---|
+| `statistics.mean()` | The average: total divided by the count |
+| `statistics.median()` | The middle value when sorted |
+| `statistics.mode()` | The value that appears most often |
+
+<Callout title="Tip">
+  The median is often better than the mean when one value is very different from the rest, like one very high price in a list of normal prices.
+</Callout>
+
+## Example: class report
+
+<TryIt lang="python">
+
+```python
+import statistics
+
+scores = {"Dara": 88, "Sokha": 92, "Vanna": 67, "Chenda": 75}
+values = list(scores.values())
+
+print("Highest:", max(values))
+print("Lowest:", min(values))
+print("Average:", round(statistics.mean(values), 1))
+print("Median:", statistics.median(values))
+```
+
+</TryIt>
+
+For more number basics, see [Numbers](/en/docs/python/numbers) and [Operators](/en/docs/python/operators).
+
+## Exercise
+
+<Quiz
+  question={"What does math.ceil(4.1) return?"}
+  options={['4', '4.1', '5', '4.0']}
+  answer={2}
+>
+  `ceil()` always rounds **up** to the next whole number.
+</Quiz>
+
+<Quiz
+  question={"Which function gives the middle value of a sorted list?"}
+  options={['statistics.median()', 'statistics.mean()', 'statistics.mode()', 'max()']}
+  answer={0}
+>
+  The median is the middle value. The mean is the average.
+</Quiz>

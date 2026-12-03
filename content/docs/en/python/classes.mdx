@@ -1,0 +1,192 @@
+---
+title: Classes and Objects
+description: Create your own types with classes, objects, __init__, self and methods.
+icon: Box
+---
+
+Python is an object-oriented language. Almost everything in Python is an **object**, with **properties** (data) and **methods** (functions). A **class** is a blueprint for creating objects. For example, a `Student` class describes what every student has, and each real student (Dara, Sokha) is an object made from it.
+
+## Create a class and an object
+
+Use the `class` keyword to create a class. Call the class like a function to create an object.
+
+<TryIt lang="python">
+
+```python
+class Student:
+    school = "Phnom Penh High School"
+
+s1 = Student()        # create an object
+print(s1.school)
+```
+
+</TryIt>
+
+## The `__init__()` method
+
+`__init__()` runs automatically every time you create a new object. Use it to give the object its starting values.
+
+<TryIt lang="python">
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+s1 = Student("Dara", 17)
+s2 = Student("Sokha", 16)
+
+print(s1.name, s1.age)   # Dara 17
+print(s2.name, s2.age)   # Sokha 16
+```
+
+</TryIt>
+
+## The `self` parameter
+
+`self` refers to **the current object**. It is how a method reaches the object's own properties. It must be the first parameter of every method, but you don't pass it yourself: Python fills it in.
+
+<Callout>
+  The name `self` is only a convention. Python would accept another name, but every Python programmer uses `self`, so you should too.
+</Callout>
+
+## Methods
+
+Methods are functions that belong to an object. Define them inside the class.
+
+<TryIt lang="python">
+
+```python
+class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    def greet(self):
+        print(f"Hello, my name is {self.name}.")
+
+    def passed(self):
+        return self.score >= 50
+
+s1 = Student("Vanna", 72)
+s1.greet()
+print(s1.passed())   # True
+```
+
+</TryIt>
+
+## Modify and delete properties
+
+You can change a property by assigning a new value. Use `del` to delete a property, or a whole object.
+
+<TryIt lang="python">
+
+```python
+class Student:
+    def __init__(self, name, city):
+        self.name = name
+        self.city = city
+
+s1 = Student("Dara", "Phnom Penh")
+
+s1.city = "Siem Reap"   # modify
+print(s1.city)
+
+del s1.city             # delete a property
+print(hasattr(s1, "city"))   # False
+
+del s1                  # delete the object
+```
+
+</TryIt>
+
+## The `__str__()` method
+
+When you `print()` an object, Python shows something like `<__main__.Student object at 0x...>`. Add a `__str__()` method to control what is printed.
+
+<TryIt lang="python">
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.name}: {self.price} riel"
+
+p = Product("Iced coffee", 5000)
+print(p)   # Iced coffee: 5000 riel
+```
+
+</TryIt>
+
+## Class attributes vs instance attributes
+
+- An **instance attribute** (set with `self.x = ...` in `__init__`) belongs to one object.
+- A **class attribute** (set directly inside the class) is shared by all objects.
+
+<TryIt lang="python">
+
+```python
+class Student:
+    country = "Cambodia"          # class attribute (shared)
+
+    def __init__(self, name):
+        self.name = name          # instance attribute (own)
+
+a = Student("Dara")
+b = Student("Sokha")
+
+print(a.name, a.country)   # Dara Cambodia
+print(b.name, b.country)   # Sokha Cambodia
+
+Student.country = "Kingdom of Cambodia"
+print(a.country)           # changed for everyone
+```
+
+</TryIt>
+
+| Kind | Where it is defined | Shared? |
+|---|---|---|
+| Class attribute | Inside the class, outside methods | Yes, by all objects |
+| Instance attribute | Inside a method, with `self.` | No, one per object |
+
+## The `pass` statement
+
+A class body can't be empty. If you want an empty class for now, use `pass`.
+
+<TryIt lang="python">
+
+```python
+class Teacher:
+    pass
+
+t = Teacher()
+print(type(t))
+```
+
+</TryIt>
+
+<Callout title="Good to know">
+  A class can also build on another class and reuse its code. See [Inheritance](/en/docs/python/inheritance).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method runs automatically when a new object is created?"}
+  options={['__str__()', '__init__()', '__new_object__()', 'start()']}
+  answer={1}
+>
+  `__init__()` is called every time you create an object from the class.
+</Quiz>
+
+<Quiz
+  question={"What does self refer to inside a method?"}
+  options={['The class itself', 'The parent class', 'The current object', 'The module']}
+  answer={2}
+>
+  `self` is the object the method was called on.
+</Quiz>

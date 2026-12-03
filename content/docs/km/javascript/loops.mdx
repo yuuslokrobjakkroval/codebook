@@ -1,0 +1,170 @@
+---
+title: Loop
+description: ធ្វើកូដម្តងហើយម្តងទៀតដោយប្រើ for, while និង for...of ហើយគ្រប់គ្រង loop ដោយប្រើ break និង continue។
+icon: Repeat
+---
+
+**Loop (រង្វិលជុំ)** ដំណើរការកូដដដែលច្រើនដង។ ជំនួសឱ្យការសរសេរ `console.log` ដប់ដង អ្នកសរសេរវាតែម្តងនៅក្នុង loop។
+
+## for loop
+
+ប្រើ `for` នៅពេលអ្នកដឹងថាត្រូវធ្វើម្តងទៀតប៉ុន្មានដង។
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 5; i++) {
+  console.log(`Lap ${i}`);
+}
+// Lap 1, Lap 2, Lap 3, Lap 4, Lap 5
+```
+
+</TryIt>
+
+ផ្នែកទាំងបីនៅក្នុងវង់ក្រចក៖
+
+1. `let i = 1` — ចាប់ផ្តើម៖ បង្កើតអ្នករាប់ (counter)។
+2. `i <= 5` — លក្ខខណ្ឌ៖ បន្តដំណើរការដរាបណាវានៅតែ true។
+3. `i++` — ជំហាន៖ ដំណើរការបន្ទាប់ពីជុំនីមួយៗ ដោយបូក 1 ទៅ counter។
+
+ការរាប់ថយក្រោយក៏ដំណើរការដែរ៖
+
+<TryIt lang="js">
+
+```js
+for (let i = 3; i > 0; i--) {
+  console.log(i);
+}
+console.log("Go!");
+```
+
+</TryIt>
+
+## while loop
+
+ប្រើ `while` នៅពេលអ្នកមិនដឹងជាមុនថាត្រូវធ្វើម្តងទៀតប៉ុន្មានដង។
+
+<TryIt lang="js">
+
+```js
+let savings = 0;
+let months = 0;
+
+while (savings < 100) {
+  savings += 30;   // សន្សំ 30 ដុល្លារក្នុងមួយខែ
+  months++;
+}
+
+console.log(`It took ${months} months to save $${savings}.`);
+// It took 4 months to save $120.
+```
+
+</TryIt>
+
+<Callout type="error" title="Loop គ្មានទីបញ្ចប់">
+  ប្រសិនបើលក្ខខណ្ឌមិនដែលក្លាយជា false ទេ loop នឹងមិនឈប់ ហើយផ្ទាំង browser របស់អ្នកនឹងគាំង។ ត្រូវប្រាកដថាមានអ្វីមួយនៅក្នុង loop ដែលនាំវាទៅរកទីបញ្ចប់ជានិច្ច។
+</Callout>
+
+## for...of loop
+
+`for...of` ដើរកាត់ធាតុនីមួយៗនៃ array (ឬតួអក្សរនីមួយៗនៃ string)។ វាជាវិធីសាមញ្ញបំផុតដើម្បី loop លើបញ្ជីមួយ។
+
+<TryIt lang="js">
+
+```js
+const provinces = ["Phnom Penh", "Siem Reap", "Kampot", "Battambang"];
+
+for (const province of provinces) {
+  console.log(`I want to visit ${province}`);
+}
+```
+
+</TryIt>
+
+<TryIt lang="js">
+
+```js
+for (const letter of "Dara") {
+  console.log(letter);  // D, a, r, a
+}
+```
+
+</TryIt>
+
+## break និង continue
+
+- `break` បញ្ឈប់ loop ទាំងស្រុង។
+- `continue` រំលងផ្នែកដែលនៅសល់នៃជុំនេះ ហើយទៅជុំបន្ទាប់។
+
+<TryIt lang="js">
+
+```js
+const numbers = [4, 7, 0, 9, 12];
+
+for (const n of numbers) {
+  if (n === 0) {
+    console.log("Found a zero, stopping.");
+    break;
+  }
+  console.log(n);
+}
+// 4, 7, Found a zero, stopping.
+```
+
+</TryIt>
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 10; i++) {
+  if (i % 2 === 0) {
+    continue;  // រំលងលេខគូ
+  }
+  console.log(i);
+}
+// 1, 3, 5, 7, 9
+```
+
+</TryIt>
+
+## តើគួរប្រើ loop មួយណា?
+
+| ស្ថានភាព | Loop |
+| --- | --- |
+| ធ្វើម្តងទៀតចំនួនដងថេរ | `for` |
+| ធ្វើម្តងទៀតរហូតដល់មានអ្វីផ្លាស់ប្តូរ | `while` |
+| ដើរកាត់ធាតុទាំងអស់ក្នុងបញ្ជី | `for...of` |
+
+## សាកល្បងមើល
+
+បង្ហាញតារាងមេគុណលេខ 7៖
+
+<TryIt lang="js">
+
+```js
+for (let i = 1; i <= 10; i++) {
+  console.log(`7 x ${i} = ${7 * i}`);
+}
+```
+
+</TryIt>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ loop មួយណាជាវិធីងាយស្រួលបំផុត ដើម្បីដើរកាត់ធាតុនីមួយៗក្នុង array?"}
+  options={['while', 'for...of', 'switch']}
+  answer={1}
+>
+  `for...of` ដើរកាត់ធាតុនីមួយៗរបស់ array (ឬតួអក្សរនីមួយៗរបស់ string) ដោយមិនចាំបាច់ប្រើ counter។
+</Quiz>
+
+<Quiz
+  question={"តើ continue ធ្វើអ្វីនៅក្នុង loop?"}
+  options={['បញ្ឈប់ loop ទាំងស្រុង', 'ចាប់ផ្តើម loop ឡើងវិញពីជុំទីមួយ', 'ចេញពីកម្មវិធីទាំងមូល', 'រំលងកូដដែលនៅសល់ក្នុងជុំនេះ ហើយទៅជុំបន្ទាប់']}
+  answer={3}
+>
+  `continue` រំលងទៅជុំបន្ទាប់។ ដើម្បីបញ្ឈប់ loop ទាំងស្រុង សូមប្រើ `break` វិញ។
+</Quiz>
+
+បន្ទាប់៖ [Function](/km/docs/javascript/functions)។

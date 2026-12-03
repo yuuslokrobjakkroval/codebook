@@ -1,0 +1,138 @@
+---
+title: Branching strategies
+description: Compare GitHub Flow, Git Flow, and trunk-based development, and choose branch names.
+icon: Network
+---
+
+A **branching strategy** is a team agreement about how to use branches: where new work starts, how it is reviewed, and how it reaches production. There is no single best strategy. This page compares the three most common ones so you can pick one that fits your team.
+
+## GitHub Flow
+
+GitHub Flow is simple: `main` is always ready to deploy, and every change happens on a short-lived branch.
+
+<Steps>
+  <Step>
+    Create a branch from `main`:
+
+    ```bash
+    git switch main
+    git pull
+    git switch -c feature/khmer-language
+    ```
+  </Step>
+  <Step>
+    Commit your work and push the branch.
+  </Step>
+  <Step>
+    Open a [pull request](/en/docs/git/pull-requests). Tests run and teammates review.
+  </Step>
+  <Step>
+    Merge into `main` and deploy. Delete the branch.
+  </Step>
+</Steps>
+
+```text
+main      ●───────●───────────●───────●
+           \     /             \     /
+feature     ●───●               ●───●
+```
+
+**Good for:** websites and apps that deploy often, small and medium teams, open-source projects.
+
+## Git Flow
+
+Git Flow uses several long-lived and short-lived branches. It suits software that ships numbered versions on a schedule.
+
+| Branch | Purpose | Created from | Merged into |
+|---|---|---|---|
+| `main` | Released code only, tagged with versions | - | - |
+| `develop` | Integration of finished features | `main` | `release/*` |
+| `feature/*` | One new feature | `develop` | `develop` |
+| `release/*` | Prepare a version (final fixes, version number) | `develop` | `main` and `develop` |
+| `hotfix/*` | Urgent fix for production | `main` | `main` and `develop` |
+
+```bash
+git switch develop
+git switch -c feature/receipt-printer
+# ...work, then merge back into develop
+
+git switch -c release/2.0 develop
+# ...final fixes, then merge into main and tag it
+git switch main
+git merge release/2.0
+git tag v2.0
+```
+
+**Good for:** desktop or mobile apps with versioned releases, products that must support several versions at once.
+
+<Callout type="warn">
+  Git Flow is more work: more branches, more merges, more chances for conflicts. Many web teams find it too heavy and use GitHub Flow instead.
+</Callout>
+
+## Trunk-based development
+
+Everyone commits to `main` (the "trunk") very often, at least once a day. Branches, if used at all, live for only hours.
+
+```bash
+git switch main
+git pull --rebase
+# small change, tests pass
+git commit -am "Add VAT to receipt total"
+git push
+```
+
+Unfinished features are hidden behind **feature flags** (settings that turn code on or off), so `main` can always be released. A strong automated test suite with [GitHub Actions](/en/docs/git/github-actions) is required.
+
+**Good for:** experienced teams with good tests and continuous deployment.
+
+## Comparison
+
+| | GitHub Flow | Git Flow | Trunk-based |
+|---|---|---|---|
+| Long-lived branches | `main` | `main`, `develop` | `main` |
+| Branch lifetime | Days | Days to weeks | Hours (or none) |
+| Complexity | Low | High | Low process, high discipline |
+| Release style | Continuous | Scheduled versions | Continuous |
+| Needs strong CI | Helpful | Helpful | Essential |
+| Best for | Most web projects | Versioned products | Large, mature teams |
+
+**Not sure?** Start with GitHub Flow. It is easy to learn and works for most projects. Move to something else only when you have a clear reason.
+
+## Branch naming conventions
+
+Use a prefix that shows the type of work, then a short description in lowercase with hyphens:
+
+| Prefix | Use for | Example |
+|---|---|---|
+| `feature/` | New features | `feature/online-ordering` |
+| `fix/` or `bugfix/` | Bug fixes | `fix/total-price-rounding` |
+| `hotfix/` | Urgent production fixes | `hotfix/login-crash` |
+| `release/` | Preparing a release | `release/1.4.0` |
+| `docs/` | Documentation only | `docs/install-guide` |
+| `chore/` | Maintenance, dependencies | `chore/update-node` |
+
+Some teams add the issue number: `fix/42-total-price-rounding`.
+
+<Callout>
+  Avoid spaces, capital letters, and special characters in branch names. Keep them short, but clear enough that a teammate knows what the branch is for.
+</Callout>
+
+See also [Branches](/en/docs/git/branches) and [Workflows](/en/docs/git/workflows).
+
+## Exercise
+
+<Quiz
+  question={"In Git Flow, which branch collects finished features before a release?"}
+  options={['main', 'develop', 'hotfix', 'trunk']}
+  answer={1}
+>
+  Feature branches merge into `develop`. A `release` branch is created from `develop` and then merged into `main`.
+</Quiz>
+
+<Quiz
+  question={"Which strategy keeps main always deployable and uses short-lived branches merged through pull requests?"}
+  options={['Git Flow', 'Submodules', 'Trunk-based with no reviews', 'GitHub Flow']}
+  answer={3}
+>
+  In GitHub Flow, every change goes through a short-lived branch and a pull request, and `main` is always ready to deploy.
+</Quiz>

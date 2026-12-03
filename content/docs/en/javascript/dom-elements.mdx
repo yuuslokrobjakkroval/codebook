@@ -1,0 +1,217 @@
+---
+title: JavaScript DOM Elements
+description: Find elements by id, tag, class and CSS selector, then create, add, replace and remove them.
+icon: Search
+---
+
+Before you can change an element, you must **find** it. This page shows every common way to select elements, and then how to **create**, **add**, **replace** and **remove** them.
+
+## Finding elements
+
+| Method | Returns |
+|---|---|
+| `document.getElementById(id)` | One element, or `null` |
+| `document.getElementsByTagName(tag)` | An `HTMLCollection` of elements |
+| `document.getElementsByClassName(name)` | An `HTMLCollection` of elements |
+| `document.querySelector(selector)` | The **first** match, or `null` |
+| `document.querySelectorAll(selector)` | A `NodeList` of all matches |
+
+## By id
+
+<TryIt lang="html">
+
+```html
+<p id="intro">Hello from Kampot!</p>
+
+<script>
+  const intro = document.getElementById("intro");
+  intro.style.color = "teal";
+</script>
+```
+
+</TryIt>
+
+## By tag name and class name
+
+These return a list of elements. Use an index or a loop to work with them.
+
+<TryIt lang="html">
+
+```html
+<p>Dara</p>
+<p class="vip">Sokha</p>
+<p class="vip">Vanna</p>
+
+<script>
+  const paragraphs = document.getElementsByTagName("p");
+  console.log(paragraphs.length); // 3
+  paragraphs[0].style.fontWeight = "bold";
+
+  const vips = document.getElementsByClassName("vip");
+  for (const el of vips) {
+    el.style.background = "gold";
+  }
+</script>
+```
+
+</TryIt>
+
+## querySelector and querySelectorAll
+
+These accept **any CSS selector**, so they can do everything the methods above can do, and more.
+
+<TryIt lang="html">
+
+```html
+<ul id="menu">
+  <li>Fish amok</li>
+  <li class="spicy">Kari sach moan</li>
+  <li class="spicy">Samlor korko</li>
+</ul>
+
+<script>
+  // First match only
+  document.querySelector("#menu li").style.fontStyle = "italic";
+
+  // All matches
+  const spicy = document.querySelectorAll("#menu .spicy");
+  spicy.forEach((item) => {
+    item.textContent += " 🌶";
+  });
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Many developers use `querySelector` and `querySelectorAll` for almost everything because they work with any selector: `"#id"`, `".class"`, `"ul > li"`, `"input[type=email]"`.
+</Callout>
+
+## NodeList vs HTMLCollection
+
+| | `HTMLCollection` | `NodeList` |
+|---|---|---|
+| Returned by | `getElementsByTagName`, `getElementsByClassName`, `children` | `querySelectorAll`, `childNodes` |
+| Live? | Yes: updates when the page changes | From `querySelectorAll`: no, it is a snapshot |
+| `forEach` | No | Yes |
+| Index and `length` | Yes | Yes |
+
+Neither one is a real array. To use array methods like `map` or `filter`, convert it with `Array.from(list)` or `[...list]`.
+
+<TryIt lang="html">
+
+```html
+<p class="item">A</p>
+<p class="item">B</p>
+
+<script>
+  const live = document.getElementsByClassName("item");
+  const snapshot = document.querySelectorAll(".item");
+
+  const p = document.createElement("p");
+  p.className = "item";
+  p.textContent = "C";
+  document.body.appendChild(p);
+
+  document.body.append(
+    "Live: " + live.length + ", Snapshot: " + snapshot.length
+  ); // Live: 3, Snapshot: 2
+</script>
+```
+
+</TryIt>
+
+## Creating and adding elements
+
+Use `document.createElement` to make a new element, fill it in, then add it to the page with `appendChild` or `append`.
+
+<TryIt lang="html">
+
+```html
+<ul id="cities">
+  <li>Phnom Penh</li>
+</ul>
+
+<script>
+  const list = document.getElementById("cities");
+
+  const li = document.createElement("li");
+  li.textContent = "Siem Reap";
+  list.appendChild(li);
+
+  const li2 = document.createElement("li");
+  li2.textContent = "Battambang";
+  list.append(li2, "(and more...)"); // append can add several, even text
+</script>
+```
+
+</TryIt>
+
+| Method | Description |
+|---|---|
+| `parent.appendChild(node)` | Adds one node at the end. Returns the node. |
+| `parent.append(a, b, ...)` | Adds one or more nodes **or strings** at the end. |
+| `parent.prepend(node)` | Adds at the start. |
+| `parent.insertBefore(newNode, refNode)` | Adds before another child. |
+
+## Removing elements
+
+Call `remove()` on the element you want to delete.
+
+<TryIt lang="html">
+
+```html
+<p id="ad">This is an ad. Click the button to remove it.</p>
+<button onclick="document.getElementById('ad').remove()">Remove ad</button>
+```
+
+</TryIt>
+
+The older way is `parent.removeChild(child)`. You will still see it in old code.
+
+## Replacing elements
+
+`parent.replaceChild(newChild, oldChild)` swaps one child for another. The newer `oldChild.replaceWith(newChild)` does the same thing.
+
+<TryIt lang="html">
+
+```html
+<div id="box">
+  <p id="old">Loading...</p>
+</div>
+
+<script>
+  const box = document.getElementById("box");
+  const oldP = document.getElementById("old");
+
+  const newP = document.createElement("p");
+  newP.textContent = "Data loaded!";
+  newP.style.color = "green";
+
+  box.replaceChild(newP, oldP);
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  `replaceChild` takes the **new** element first, then the old one. Swapping them causes an error.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method returns only the FIRST element that matches a CSS selector?"}
+  options={['querySelectorAll()', 'getElementsByClassName()', 'querySelector()', 'getElementsByTagName()']}
+  answer={2}
+>
+  `querySelector` returns the first match (or `null`). `querySelectorAll` returns all matches as a `NodeList`.
+</Quiz>
+
+<Quiz
+  question={"Which method can add a plain string AND an element in one call?"}
+  options={['append()', 'appendChild()', 'createElement()', 'replaceChild()']}
+  answer={0}
+>
+  `append` accepts several nodes and strings. `appendChild` accepts exactly one node.
+</Quiz>

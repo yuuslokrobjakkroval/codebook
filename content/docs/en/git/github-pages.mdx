@@ -1,0 +1,167 @@
+---
+title: GitHub Pages
+description: Publish a free static website (HTML, CSS, JavaScript) straight from a GitHub repository.
+icon: Globe
+---
+
+**GitHub Pages** turns a repository into a free website. Push your HTML, CSS, and JavaScript files, and GitHub serves them at an address like `https://dara-sok.github.io/phnom-penh-cafe/`. It works for portfolios, project docs, and small business sites.
+
+<Callout>
+  GitHub Pages hosts **static** files only. It cannot run PHP, Python, or a database. JavaScript that runs in the browser works fine.
+</Callout>
+
+## Prepare your site
+
+Your repository needs an `index.html` file. That is the home page:
+
+```text
+phnom-penh-cafe/
+  index.html
+  menu.html
+  css/
+    style.css
+  js/
+    app.js
+  images/
+    logo.png
+```
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Phnom Penh Cafe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Welcome to Phnom Penh Cafe</h1>
+  <p>Iced coffee: 8,000 riel</p>
+  <script src="js/app.js"></script>
+</body>
+</html>
+```
+
+Use **relative** paths like `css/style.css`. A path starting with `/` points to the root of `dara-sok.github.io`, not your project, and breaks.
+
+## Publish from a branch
+
+<Steps>
+  <Step>
+    Push your site to GitHub:
+
+    ```bash
+    git add .
+    git commit -m "Add website"
+    git push
+    ```
+  </Step>
+  <Step>
+    On GitHub, open **Settings > Pages**.
+  </Step>
+  <Step>
+    Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+  </Step>
+  <Step>
+    Choose the branch (`main`) and the folder: `/ (root)` or `/docs`. Click **Save**.
+  </Step>
+  <Step>
+    Wait a minute, then refresh. GitHub shows the address of your live site.
+  </Step>
+</Steps>
+
+Every new push to that branch updates the site automatically.
+
+| Folder option | Use when |
+|---|---|
+| `/ (root)` | The whole repository is the website |
+| `/docs` | The repository holds code, and the website lives in a `docs` folder |
+
+## Site addresses
+
+| Repository name | Website address |
+|---|---|
+| `dara-sok.github.io` | `https://dara-sok.github.io/` (your user site) |
+| `phnom-penh-cafe` | `https://dara-sok.github.io/phnom-penh-cafe/` (a project site) |
+
+You get one user site per account and as many project sites as you like.
+
+## Custom 404 page
+
+Add a file named `404.html` in the published folder. GitHub shows it when a visitor opens a page that doesn't exist:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Page not found</title>
+</head>
+<body>
+  <h1>Sorry, this page does not exist</h1>
+  <p><a href="./">Back to the home page</a></p>
+</body>
+</html>
+```
+
+## Custom domain
+
+If you own a domain such as `phnompenhcafe.com`:
+
+1. In **Settings > Pages > Custom domain**, enter the domain and save. GitHub adds a `CNAME` file to your repository.
+2. At your domain registrar, add DNS records: a `CNAME` record for `www` pointing to `dara-sok.github.io`, or `A` records for the bare domain (GitHub's docs list the IP addresses).
+3. Tick **Enforce HTTPS** once the certificate is ready.
+
+DNS changes can take up to a day to work everywhere.
+
+## Deploy with GitHub Actions
+
+If your site needs a build step (for example a React, Vite, or Astro project), set **Source** to **GitHub Actions** and add a workflow:
+
+```yaml
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+```
+
+Change `path: dist` to the folder your build creates. Learn more in [GitHub Actions](/en/docs/git/github-actions).
+
+## Exercise
+
+<Quiz
+  question={"Which file does GitHub Pages use as the home page of your site?"}
+  options={['home.html', 'README.md', 'main.html', 'index.html']}
+  answer={3}
+>
+  Like most web servers, GitHub Pages serves `index.html` when someone opens the site's address.
+</Quiz>
+
+<Quiz
+  question={"What can GitHub Pages host?"}
+  options={['Static HTML, CSS and JavaScript files', 'A PHP website with a MySQL database', 'A Python server', 'Any program that listens on a port']}
+  answer={0}
+>
+  GitHub Pages only serves static files. Server-side code and databases need another host.
+</Quiz>

@@ -1,0 +1,236 @@
+---
+title: HTML Input Attributes
+description: Control input fields with attributes like value, required, placeholder, min, max, and pattern.
+icon: Tag
+---
+
+Attributes give an `<input>` extra behavior: a starting value, a hint, limits, or rules the browser checks.
+This page shows the most useful ones.
+
+## value
+
+`value` sets the starting value of the field.
+
+<TryIt lang="html">
+
+```html
+<label for="city">City:</label>
+<input type="text" id="city" name="city" value="Phnom Penh">
+```
+
+</TryIt>
+
+## readonly and disabled
+
+A `readonly` field can't be changed, but it can be selected and its value **is sent**.
+A `disabled` field is grayed out, can't be used, and its value is **not sent**.
+
+<TryIt lang="html">
+
+```html
+<label for="code">Order code (readonly):</label>
+<input type="text" id="code" name="code" value="PP-1024" readonly><br><br>
+<label for="promo">Promo code (disabled):</label>
+<input type="text" id="promo" name="promo" value="SUMMER" disabled>
+```
+
+</TryIt>
+
+## size and maxlength
+
+`size` sets the visible width in characters. `maxlength` limits how many characters can be typed.
+
+<TryIt lang="html">
+
+```html
+<label for="pin">PIN (4 digits max):</label>
+<input type="text" id="pin" name="pin" size="4" maxlength="4">
+```
+
+</TryIt>
+
+## min and max
+
+`min` and `max` set the smallest and largest value for `number`, `range`, `date`, and other time types.
+
+<TryIt lang="html">
+
+```html
+<label for="guests">Guests (1 to 8):</label>
+<input type="number" id="guests" name="guests" min="1" max="8"><br><br>
+<label for="trip">Trip date:</label>
+<input type="date" id="trip" name="trip" min="2026-01-01" max="2026-12-31">
+```
+
+</TryIt>
+
+## multiple
+
+`multiple` allows more than one value. It works with `email` and `file` inputs.
+
+<TryIt lang="html">
+
+```html
+<label for="photos">Choose photos:</label>
+<input type="file" id="photos" name="photos" multiple>
+```
+
+</TryIt>
+
+## pattern
+
+`pattern` sets a regular expression the value must match. Use `title` to explain the rule to the user.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="phone">Phone (9 or 10 digits, starting with 0):</label>
+  <input type="text" id="phone" name="phone" pattern="0[0-9]{8,9}" title="9 or 10 digits, starting with 0">
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+## placeholder
+
+`placeholder` shows a short gray hint inside the field. It disappears when the user types.
+
+<TryIt lang="html">
+
+```html
+<label for="email">Email:</label>
+<input type="email" id="email" name="email" placeholder="dara@example.com">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A placeholder is a hint, not a label. Always add a `<label>` too.
+</Callout>
+
+## required
+
+`required` means the field must be filled in before the form can be submitted.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name" required>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+## step
+
+`step` sets the allowed number intervals. With `step="500"`, only 0, 500, 1000, and so on are valid.
+
+<TryIt lang="html">
+
+```html
+<label for="price">Price in riel:</label>
+<input type="number" id="price" name="price" min="0" step="500" value="4000">
+```
+
+</TryIt>
+
+## autofocus
+
+`autofocus` puts the cursor in the field as soon as the page loads. Use it on at most one field per page.
+
+```html
+<input type="search" name="q" autofocus>
+```
+
+## height and width
+
+`height` and `width` set the size of an `<input type="image">`, which is a submit button made from a picture.
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php">
+  <input type="text" name="q" value="Kampot pepper">
+  <input type="image" src="https://picsum.photos/96/32" alt="Submit" width="96" height="32">
+</form>
+```
+
+</TryIt>
+
+## list
+
+`list` connects an input to a `<datalist>` of suggestions. The value of `list` is the `id` of the datalist.
+
+<TryIt lang="html">
+
+```html
+<label for="drink">Drink:</label>
+<input list="drinks" id="drink" name="drink">
+<datalist id="drinks">
+  <option value="Iced coffee">
+  <option value="Sugarcane juice">
+  <option value="Coconut water">
+</datalist>
+```
+
+</TryIt>
+
+## autocomplete
+
+`autocomplete` turns the browser's saved suggestions `on` or `off` for a field. It can also name the kind of data, such as `email` or `name`, so the browser fills the right value.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="fullname">Full name:</label>
+  <input type="text" id="fullname" name="fullname" autocomplete="name"><br><br>
+  <label for="otp">One-time code:</label>
+  <input type="text" id="otp" name="otp" autocomplete="off">
+</form>
+```
+
+</TryIt>
+
+## Summary
+
+| Attribute | Description |
+|---|---|
+| `value` | The starting value |
+| `readonly` | Can't be changed, but is sent |
+| `disabled` | Can't be used, and is not sent |
+| `size` | Visible width in characters |
+| `maxlength` | Maximum number of characters |
+| `min` / `max` | Smallest / largest allowed value |
+| `multiple` | Allow more than one value (`email`, `file`) |
+| `pattern` | A regular expression the value must match |
+| `placeholder` | A short hint shown inside the field |
+| `required` | The field must be filled in |
+| `step` | Allowed number intervals |
+| `autofocus` | Focus the field when the page loads |
+| `height` / `width` | Size of an `image` input |
+| `list` | Connects to a `<datalist>` |
+| `autocomplete` | Turn browser suggestions on or off |
+
+## Exercise
+
+<Quiz
+  question={"Which attribute makes a field impossible to change, but still sends its value?"}
+  options={['disabled', 'readonly', 'hidden', 'required']}
+  answer={1}
+>
+  `readonly` fields are sent with the form. `disabled` fields are not.
+</Quiz>
+
+<Quiz
+  question={"Which attribute stops the form from being sent when a field is empty?"}
+  options={['placeholder', 'value', 'required', 'autofocus']}
+  answer={2}
+>
+  `required` tells the browser the field must be filled in.
+</Quiz>

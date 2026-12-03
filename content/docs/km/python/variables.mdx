@@ -1,0 +1,184 @@
+---
+title: Variable និងប្រភេទទិន្នន័យ
+description: រក្សាទុកតម្លៃក្នុង variable ហើយរៀនពីប្រភេទទិន្នន័យមូលដ្ឋានរបស់ Python។
+icon: Variable
+---
+
+Variable (អថេរ) គឺជាឈ្មោះដែលរក្សាទុកតម្លៃមួយ។ ប្រើ `=` ដើម្បីផ្តល់តម្លៃ។
+
+<TryIt lang="python">
+
+```python
+name = "Dara"
+age = 20
+print(name)
+print(age)
+```
+
+</TryIt>
+
+អ្នកអាចប្តូរ variable បានគ្រប់ពេល៖
+
+<TryIt lang="python">
+
+```python
+city = "Siem Reap"
+city = "Phnom Penh"   # តម្លៃចាស់ត្រូវបានជំនួស
+print(city)           # Phnom Penh
+```
+
+</TryIt>
+
+<Callout type="info">
+  ឈ្មោះ variable អាចប្រើអក្សរ លេខ និង `_` ប៉ុន្តែមិនអាចចាប់ផ្តើមដោយលេខបានទេ។ រចនាប័ទ្ម Python ប្រើ `snake_case` ឧទាហរណ៍ `total_price`។
+</Callout>
+
+## ប្រភេទទិន្នន័យមូលដ្ឋាន
+
+<TryIt lang="python">
+
+```python
+age = 20              # int    – ចំនួនគត់
+price = 2.50          # float  – ចំនួនទសភាគ
+name = "Sokha"        # str    – អត្ថបទ (string)
+is_student = True     # bool   – True ឬ False
+phone = None          # None   – "មិនទាន់មានតម្លៃ"
+```
+
+</TryIt>
+
+ប្រើ `type()` ដើម្បីពិនិត្យប្រភេទនៃតម្លៃមួយ៖
+
+<TryIt lang="python">
+
+```python
+print(type(age))         # <class 'int'>
+print(type(price))       # <class 'float'>
+print(type(name))        # <class 'str'>
+print(type(is_student))  # <class 'bool'>
+print(type(phone))       # <class 'NoneType'>
+```
+
+</TryIt>
+
+## លេខ និងគណិតវិទ្យា
+
+<TryIt lang="python">
+
+```python
+a = 10
+b = 3
+print(a + b)    # 13
+print(a - b)    # 7
+print(a * b)    # 30
+print(a / b)    # 3.3333333333333335  (ជា float ជានិច្ច)
+print(a // b)   # 3   (ចែកយកចំនួនគត់)
+print(a % b)    # 1   (សំណល់)
+print(a ** 2)   # 100 (ស្វ័យគុណ)
+```
+
+</TryIt>
+
+## String
+
+String (ខ្សែអក្សរ) អាចប្រើសញ្ញាសម្រង់តែមួយ ឬពីរ។ ភ្ជាប់វាដោយប្រើ `+`។
+
+<TryIt lang="python">
+
+```python
+first = "Sok"
+last = "Dara"
+full = first + " " + last
+print(full)            # Sok Dara
+print(len(full))       # 8
+print(full.upper())    # SOK DARA
+```
+
+</TryIt>
+
+## f-string
+
+f-string ដាក់ variable ចូលក្នុងអត្ថបទដោយផ្ទាល់។ សរសេរ `f` នៅមុខសញ្ញាសម្រង់ ហើយដាក់ variable ក្នុងសញ្ញា `{}`។
+
+<TryIt lang="python">
+
+```python
+name = "Sokha"
+price = 4000
+print(f"Hello, {name}!")
+print(f"Coffee costs {price} riel.")
+print(f"Two cups cost {price * 2} riel.")
+```
+
+</TryIt>
+
+```text
+Hello, Sokha!
+Coffee costs 4000 riel.
+Two cups cost 8000 riel.
+```
+
+## input() និងការបំប្លែងប្រភេទ
+
+`input()` សុំឱ្យអ្នកប្រើវាយអ្វីមួយ។ វា**តែងតែផ្តល់មកវិញជា string**។
+
+<TryIt lang="python">
+
+```python
+name = input("What is your name? ")
+print(f"Nice to meet you, {name}!")
+```
+
+</TryIt>
+
+ដើម្បីគណនា សូមបំប្លែងអត្ថបទដោយប្រើ `int()` ឬ `float()`៖
+
+<TryIt lang="python">
+
+```python
+age = int(input("How old are you? "))
+print(f"Next year you will be {age + 1}.")
+
+price = float(input("Price in dollars: "))
+riel = price * 4100
+print(f"That is about {riel} riel.")
+```
+
+</TryIt>
+
+ការបំប្លែងផ្សេងទៀត៖
+
+<TryIt lang="python">
+
+```python
+str(25)       # "25"
+int("42")     # 42
+float("3.5")  # 3.5
+int(3.9)      # 3  (កាត់ចោលខ្ទង់ទសភាគ)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `int("hello")` បង្ក `ValueError` ព្រោះអត្ថបទនោះមិនមែនជាលេខ។ ម្យ៉ាងទៀត `"5" + 5` ជាកំហុស៖ អ្នកមិនអាចបូក string និងលេខបានទេ លុះត្រាតែបំប្លែងជាមុនសិន។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ input() តែងតែផ្តល់តម្លៃប្រភេទអ្វីមកវិញ?"}
+  options={['int', 'float', 'str', 'bool']}
+  answer={2}
+>
+  `input()` តែងតែផ្តល់ **string** មកវិញ។ សូមបំប្លែងវាដោយប្រើ `int()` ឬ `float()` មុនពេលគណនា។
+</Quiz>
+
+<Quiz
+  question={"តើ print(10 // 3) បង្ហាញអ្វី?"}
+  options={['3', '3.3333333333333335', '1', '30']}
+  answer={0}
+>
+  `//` ជាការចែកយកតែលេខគត់ ដូច្នេះ `10 // 3` គឺ `3`។ សំណល់ (`1`) បានមកពី `%`។
+</Quiz>
+
+បន្ទាប់៖ [លក្ខខណ្ឌ](/km/docs/python/conditions)។

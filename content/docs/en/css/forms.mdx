@@ -1,0 +1,238 @@
+---
+title: CSS Forms
+description: Style text inputs, textareas, select menus and buttons to build clean forms.
+icon: Pencil
+---
+
+Default form controls look plain and differ between browsers. With a few CSS properties you can make forms that are clear, friendly and easy to use.
+
+## Styling input fields
+
+Use `width`, `padding`, `margin`, `border` and `border-radius`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    margin: 8px 0;
+    box-sizing: border-box;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+</style>
+
+<label for="fname">First name</label>
+<input type="text" id="fname" placeholder="Dara">
+<label for="lname">Last name</label>
+<input type="text" id="lname" placeholder="Sok">
+```
+
+</TryIt>
+
+<Callout>
+  `box-sizing: border-box` keeps padding and border **inside** the width, so `width: 100%` does not overflow. See [Box Model](/en/docs/css/box-model).
+</Callout>
+
+## Colors and focus
+
+Change the background and text color, and highlight the field the user is typing in with `:focus`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    background-color: #f8f8f8;
+    color: #333;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  input[type="text"]:focus {
+    border-color: #04aa6d;
+    background-color: white;
+  }
+</style>
+
+<p>Click in the field:</p>
+<input type="text" placeholder="Your city, e.g. Siem Reap">
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If you remove the default `outline`, always add another clear focus style (like a border color). Keyboard users need to see which field is active.
+</Callout>
+
+## Textarea
+
+A `<textarea>` takes the same styles. Use `resize` to control how users can resize it:
+
+```css
+textarea {
+  width: 100%;
+  height: 150px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;   /* none, both, horizontal, vertical */
+}
+```
+
+## Select menus
+
+```css
+select {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #f1f1f1;
+}
+```
+
+## Buttons
+
+<TryIt lang="html">
+
+```html
+<style>
+  .btn {
+    background-color: #04aa6d;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background-color: #45a049;
+  }
+</style>
+
+<button class="btn">Submit</button>
+<input type="submit" class="btn" value="Send">
+```
+
+</TryIt>
+
+`cursor: pointer` shows the hand cursor, so users know the button is clickable.
+
+## Useful properties
+
+| Property | Description |
+|---|---|
+| `width` | Width of the field |
+| `padding` | Space inside the field |
+| `border` / `border-radius` | Border and rounded corners |
+| `box-sizing` | Include padding and border in the width |
+| `background-color` / `color` | Background and text color |
+| `outline` | The line drawn around a focused element |
+| `resize` | Whether a textarea can be resized |
+| `cursor` | The mouse cursor shape |
+
+## Example: a styled contact form
+
+This form puts labels and fields side by side on wide screens and stacks them on small screens:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .form-box {
+    max-width: 600px;
+    padding: 20px;
+    border-radius: 6px;
+    background-color: #f2f2f2;
+    font-family: sans-serif;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .row label {
+    flex: 1 1 120px;
+    padding-right: 10px;
+  }
+  .row input, .row select, .row textarea {
+    flex: 3 1 250px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font: inherit;
+  }
+  .row input:focus, .row select:focus, .row textarea:focus {
+    border-color: #04aa6d;
+    outline: 2px solid #c8eedd;
+  }
+  .row textarea { height: 120px; resize: vertical; }
+  .submit {
+    background-color: #04aa6d;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    float: right;
+  }
+  .submit:hover { background-color: #45a049; }
+  .form-box::after { content: ""; display: table; clear: both; }
+</style>
+
+<div class="form-box">
+  <form>
+    <div class="row">
+      <label for="name">Name</label>
+      <input type="text" id="name" placeholder="Vanna Chea">
+    </div>
+    <div class="row">
+      <label for="city">City</label>
+      <select id="city">
+        <option>Phnom Penh</option>
+        <option>Siem Reap</option>
+        <option>Battambang</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="msg">Message</label>
+      <textarea id="msg" placeholder="Write something..."></textarea>
+    </div>
+    <button type="submit" class="submit">Send</button>
+  </form>
+</div>
+```
+
+</TryIt>
+
+Make the preview narrow: each label moves above its field. That is a **responsive form**. You could also do it with a [media query](/en/docs/css/media-queries).
+
+## Exercise
+
+<Quiz
+  question={"Which pseudo-class styles an input while the user is typing in it?"}
+  options={[':hover', ':active', ':visited', ':focus']}
+  answer={3}
+>
+  `:focus` matches the element that currently has keyboard focus, such as the field being typed in.
+</Quiz>
+
+<Quiz
+  question={"Why add box-sizing: border-box to an input with width: 100% and padding?"}
+  options={['It makes the text bold', 'It keeps padding and border inside the 100% width so the input does not overflow', 'It removes the border', 'It makes the input resizable']}
+  answer={1}
+>
+  With `border-box`, the width includes padding and border, so the field fits exactly in its container.
+</Quiz>

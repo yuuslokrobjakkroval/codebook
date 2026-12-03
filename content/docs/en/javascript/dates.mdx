@@ -1,0 +1,203 @@
+---
+title: JavaScript Dates
+description: Create dates, read and change their parts, compare them, and format them for display.
+icon: Calendar
+---
+
+JavaScript uses the `Date` object to work with dates and times: today's date, a birthday, a deadline, or how many days are left until Khmer New Year.
+
+## Creating a date
+
+`new Date()` with no arguments gives the current date and time.
+
+<TryIt lang="js">
+
+```js
+const now = new Date();
+console.log(now);
+console.log(now.toString());
+```
+
+</TryIt>
+
+You can also create a specific date:
+
+<TryIt lang="js">
+
+```js
+// From a date string (ISO format: year-month-day)
+const newYear = new Date("2025-04-14");
+
+// From numbers: year, month, day, hours, minutes
+const meeting = new Date(2025, 3, 14, 9, 30);
+
+console.log(newYear);
+console.log(meeting);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Months start at 0">
+  When you use numbers, January is `0` and December is `11`. So `new Date(2025, 3, 14)` is **April** 14, not March 14.
+</Callout>
+
+## Date formats
+
+The safest format for date strings is **ISO**: `"YYYY-MM-DD"`, optionally with a time.
+
+| Example | Meaning |
+| --- | --- |
+| `"2025-04-14"` | A date (treated as UTC) |
+| `"2025-04-14T09:30:00"` | Date and time (local time) |
+| `"2025-04-14T09:30:00Z"` | Date and time in UTC |
+
+Other formats like `"04/14/2025"` may work, but different browsers can read them differently. Stick to ISO.
+
+## Get methods
+
+Use get methods to read one part of a date.
+
+| Method | Returns |
+| --- | --- |
+| `getFullYear()` | Year, like 2025 |
+| `getMonth()` | Month, 0 to 11 |
+| `getDate()` | Day of the month, 1 to 31 |
+| `getDay()` | Day of the week, 0 (Sunday) to 6 (Saturday) |
+| `getHours()` | Hour, 0 to 23 |
+| `getMinutes()` | Minutes, 0 to 59 |
+| `getSeconds()` | Seconds, 0 to 59 |
+| `getTime()` | Milliseconds since January 1, 1970 |
+
+<TryIt lang="js">
+
+```js
+const d = new Date(2025, 3, 14, 9, 30);
+
+console.log(d.getFullYear());  // 2025
+console.log(d.getMonth());     // 3 (April)
+console.log(d.getDate());      // 14
+console.log(d.getDay());       // 1 (Monday)
+console.log(d.getHours());     // 9
+
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+console.log(days[d.getDay()]); // Mon
+```
+
+</TryIt>
+
+## Set methods
+
+Set methods change one part of a date. They match the get methods: `setFullYear()`, `setMonth()`, `setDate()`, `setHours()`, `setMinutes()`, `setSeconds()`.
+
+<TryIt lang="js">
+
+```js
+const d = new Date(2025, 0, 30);  // January 30
+
+d.setFullYear(2026);
+console.log(d.toDateString());    // Fri Jan 30 2026
+
+// Add 7 days
+d.setDate(d.getDate() + 7);
+console.log(d.toDateString());    // Fri Feb 06 2026 (moves into February)
+```
+
+</TryIt>
+
+JavaScript handles the overflow for you: adding days past the end of a month moves into the next month.
+
+## Comparing dates
+
+You can compare dates with `<` and `>`. To find the difference, subtract them: the result is in milliseconds.
+
+<TryIt lang="js">
+
+```js
+const start = new Date("2025-04-01");
+const newYear = new Date("2025-04-14");
+
+console.log(start < newYear);  // true
+
+const ms = newYear - start;
+const days = ms / (1000 * 60 * 60 * 24);
+console.log(`${days} days until Khmer New Year`);  // 13 days
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't use `===` to compare two dates. They are objects, so `===` checks if they are the same object. Compare `a.getTime() === b.getTime()` instead.
+</Callout>
+
+## Formatting dates
+
+`toLocaleDateString()` formats a date for people to read. Give it a language code and options.
+
+<TryIt lang="js">
+
+```js
+const d = new Date(2025, 3, 14);
+
+console.log(d.toLocaleDateString("en-US"));  // 4/14/2025
+console.log(d.toLocaleDateString("en-GB"));  // 14/04/2025
+
+const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+console.log(d.toLocaleDateString("en-US", options));
+// Monday, April 14, 2025
+
+console.log(d.toLocaleDateString("km-KH", options));
+// The same date in Khmer
+```
+
+</TryIt>
+
+Other useful methods: `toDateString()`, `toISOString()`, and `toLocaleTimeString()`.
+
+<TryIt lang="js">
+
+```js
+const d = new Date(2025, 3, 14, 9, 30);
+
+console.log(d.toDateString());       // Mon Apr 14 2025
+console.log(d.toLocaleTimeString("en-US"));  // 9:30:00 AM
+```
+
+</TryIt>
+
+## Date.now()
+
+`Date.now()` returns the current time in milliseconds. It is handy for measuring how long something takes.
+
+<TryIt lang="js">
+
+```js
+const start = Date.now();
+
+let sum = 0;
+for (let i = 0; i < 1000000; i++) {
+  sum += i;
+}
+
+const end = Date.now();
+console.log(`Took ${end - start} ms`);
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does new Date(2025, 0, 1).getMonth() return?"}
+  options={['1', '0', '12', 'January']}
+  answer={1}
+>
+  Months are numbered from 0, so January is `0`.
+</Quiz>
+
+<Quiz
+  question={"Which method formats a date for people to read, in a chosen language?"}
+  options={['getTime()', 'Date.now()', 'setDate()', 'toLocaleDateString()']}
+  answer={3}
+>
+  `toLocaleDateString("km-KH")` shows the date in Khmer, `"en-US"` in American English, and so on.
+</Quiz>

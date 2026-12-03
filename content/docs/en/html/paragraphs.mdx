@@ -1,0 +1,138 @@
+---
+title: HTML Paragraphs
+description: Write paragraphs with p, add lines and breaks with hr and br, and keep spacing with pre.
+icon: Pilcrow
+---
+
+A paragraph is a block of text. Most of the text on any web page is inside paragraphs. In this lesson you will also learn how the browser handles spaces and line breaks, which often surprises beginners.
+
+## The p element
+
+The `<p>` element defines a paragraph. A paragraph always starts on a new line, and browsers add some space before and after it.
+
+<TryIt lang="html">
+
+```html
+<p>Dara is a student in Phnom Penh.</p>
+<p>He is learning HTML to build his own website.</p>
+```
+
+</TryIt>
+
+## How whitespace collapses
+
+You cannot control the layout of text by adding extra spaces or lines in your code. The browser **collapses** them: many spaces or new lines become a single space.
+
+<TryIt lang="html">
+
+```html
+<p>
+  This paragraph
+  has     many     spaces
+  and many lines in the code,
+  but the browser       ignores them.
+</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  Pressing Enter in your code does **not** start a new line on the page. Use `<br>` for a line break, or a new `<p>` for a new paragraph.
+</Callout>
+
+## Horizontal rules: hr
+
+The `<hr>` tag draws a horizontal line. It shows a change of topic, like a scene break in a story.
+
+<TryIt lang="html">
+
+```html
+<h2>Phnom Penh</h2>
+<p>The capital of Cambodia.</p>
+<hr>
+<h2>Battambang</h2>
+<p>Famous for its bamboo train.</p>
+```
+
+</TryIt>
+
+`<hr>` is an empty element: it has no end tag.
+
+## Line breaks: br
+
+The `<br>` element starts a new line **without** starting a new paragraph. It is useful for addresses and poems.
+
+<TryIt lang="html">
+
+```html
+<p>Sokha Chan<br>House 12, Street 51<br>Siem Reap, Cambodia</p>
+```
+
+</TryIt>
+
+`<br>` is also an empty element.
+
+<Callout title="Tip">
+  Do not use many `<br>` tags to add space between blocks. Use separate paragraphs, or CSS `margin`, instead.
+</Callout>
+
+## Preformatted text: pre
+
+The `<pre>` element shows text exactly as you wrote it. It keeps every space and line break, and uses a fixed-width font.
+
+<TryIt lang="html">
+
+```html
+<pre>
+  Menu          Price
+  ----------    --------
+  Rice          4,000 riel
+  Noodle soup   6,000 riel
+  Iced coffee   5,000 riel
+</pre>
+```
+
+</TryIt>
+
+Compare it with the same text in a `<p>`:
+
+<TryIt lang="html">
+
+```html
+<p>
+  Menu          Price
+  Rice          4,000 riel
+  Noodle soup   6,000 riel
+</p>
+```
+
+</TryIt>
+
+The `<p>` version collapses everything onto one line.
+
+## Paragraph tags
+
+| Tag | Description |
+| --- | --- |
+| `<p>` | A paragraph |
+| `<hr>` | A thematic break (horizontal line) |
+| `<br>` | A single line break |
+| `<pre>` | Preformatted text that keeps spaces and line breaks |
+
+## Exercise
+
+<Quiz
+  question={"Which element keeps all the spaces and line breaks exactly as written?"}
+  options={['<p>', '<br>', '<hr>', '<pre>']}
+  answer={3}
+>
+  `<pre>` shows preformatted text. Other elements collapse extra spaces and line breaks.
+</Quiz>
+
+<Quiz
+  question={"What happens to five spaces in a row inside a <p> element?"}
+  options={['They are shown as one space', 'They are all shown', 'They become a new line', 'The page shows an error']}
+  answer={0}
+>
+  The browser collapses whitespace: many spaces or line breaks become a single space.
+</Quiz>

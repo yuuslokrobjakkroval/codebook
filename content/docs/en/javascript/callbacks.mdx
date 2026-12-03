@@ -1,0 +1,198 @@
+---
+title: JavaScript Callbacks
+description: Pass functions as arguments so other code can call them later.
+icon: Workflow
+---
+
+A **callback** is a function that you pass to another function as an argument. The other function "calls it back" at the right moment. Callbacks are everywhere in JavaScript: array methods, timers, events and older asynchronous code all use them.
+
+## Functions are values
+
+In JavaScript, a function is a value, just like a number or a string. You can store it in a variable and pass it to another function.
+
+<TryIt lang="js">
+
+```js
+function sayHello(name) {
+  console.log("Hello, " + name + "!");
+}
+
+function greetStudent(name, callback) {
+  console.log("A new student arrived.");
+  callback(name);
+}
+
+greetStudent("Dara", sayHello);
+// A new student arrived.
+// Hello, Dara!
+```
+
+</TryIt>
+
+Notice that we pass `sayHello` **without parentheses**. With parentheses, `sayHello()` would run the function right away and pass its result instead.
+
+<Callout type="warn" title="Common mistake">
+  `greetStudent("Dara", sayHello())` is wrong. It calls `sayHello` immediately with no name. Pass the function itself: `sayHello`.
+</Callout>
+
+## Anonymous and arrow callbacks
+
+You don't have to name a callback. You can write it directly in the call, often as an [arrow function](/en/docs/javascript/arrow-functions).
+
+<TryIt lang="js">
+
+```js
+function calculate(a, b, operation) {
+  return operation(a, b);
+}
+
+console.log(calculate(10, 5, (x, y) => x + y)); // 15
+console.log(calculate(10, 5, (x, y) => x * y)); // 50
+console.log(calculate(10, 5, function (x, y) {
+  return x - y;
+}));                                             // 5
+```
+
+</TryIt>
+
+The same `calculate` function does different work depending on the callback you give it.
+
+## Callbacks in array methods
+
+Many [array methods](/en/docs/javascript/array-methods) take a callback. The method calls it once for each item.
+
+<TryIt lang="js">
+
+```js
+const prices = [2, 5, 8, 12];
+
+prices.forEach((price) => console.log("$" + price));
+
+const inRiel = prices.map((price) => price * 4100);
+console.log(inRiel); // [8200, 20500, 32800, 49200]
+
+const cheap = prices.filter((price) => price < 6);
+console.log(cheap);  // [2, 5]
+
+const total = prices.reduce((sum, price) => sum + price, 0);
+console.log(total);  // 27
+```
+
+</TryIt>
+
+| Method | What the callback does |
+|---|---|
+| `forEach` | Runs for each item. Returns nothing. |
+| `map` | Returns a new value for each item. |
+| `filter` | Returns `true` to keep the item. |
+| `find` | Returns `true` for the item you want. |
+| `sort` | Compares two items. |
+| `reduce` | Combines items into one value. |
+
+## Asynchronous callbacks: setTimeout
+
+Some callbacks run **later**, not right away. `setTimeout` runs a callback after a delay in milliseconds.
+
+<TryIt lang="js">
+
+```js
+console.log("1. Order placed");
+
+setTimeout(() => {
+  console.log("3. Your noodles are ready!");
+}, 1000);
+
+console.log("2. Waiting...");
+```
+
+</TryIt>
+
+JavaScript does not stop and wait. It schedules the callback, keeps running the rest of the code, and calls the callback when the time is up. That is why "2" prints before "3". Read more on the [Timing](/en/docs/javascript/timing) page.
+
+Event handlers are callbacks too: `button.addEventListener("click", callback)` runs `callback` each time the button is clicked. See [Event Listener](/en/docs/javascript/dom-event-listener).
+
+## Callbacks with results and errors
+
+Older Node.js code uses a pattern called **error-first callbacks**: the first argument is an error (or `null`), the second is the result.
+
+<TryIt lang="js">
+
+```js
+function findStudent(id, callback) {
+  setTimeout(() => {
+    const students = { 1: "Dara", 2: "Sokha" };
+    if (students[id]) {
+      callback(null, students[id]);
+    } else {
+      callback("Student not found");
+    }
+  }, 500);
+}
+
+findStudent(1, (error, name) => {
+  if (error) console.log("Error:", error);
+  else console.log("Found:", name);
+});
+
+findStudent(9, (error, name) => {
+  if (error) console.log("Error:", error);
+  else console.log("Found:", name);
+});
+```
+
+</TryIt>
+
+## Callback hell
+
+When one async step depends on the one before, callbacks get nested inside callbacks. The code moves to the right and becomes hard to read. This is called **callback hell** (or the "pyramid of doom").
+
+<TryIt lang="js">
+
+```js
+function step(message, callback) {
+  setTimeout(() => {
+    console.log(message);
+    callback();
+  }, 300);
+}
+
+step("Log in", () => {
+  step("Load profile", () => {
+    step("Load orders", () => {
+      step("Show orders", () => {
+        console.log("Done! (but look at that nesting...)");
+      });
+    });
+  });
+});
+```
+
+</TryIt>
+
+Problems with deep nesting:
+
+- It is hard to read and change.
+- Error handling must be repeated at every level.
+- It is easy to forget to call the callback, or call it twice.
+
+<Callout title="Why promises exist">
+  [Promises](/en/docs/javascript/promises) and [async/await](/en/docs/javascript/async-await) were added to solve callback hell. They let you write async steps one after another, in a flat list, with one place to handle errors.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you pass a function named done as a callback?"}
+  options={['run(done())', 'run(done)', 'run("done")', 'run(callback(done))']}
+  answer={1}
+>
+  Pass the function itself, without parentheses. `done()` would call it right away and pass its return value instead.
+</Quiz>
+
+<Quiz
+  question={"What is \"callback hell\"?"}
+  options={['A callback that throws an error', 'A callback that runs forever', 'Many callbacks nested inside each other', 'A callback passed to setTimeout']}
+  answer={2}
+>
+  Callback hell is deep nesting of callbacks, which makes code hard to read. Promises and `async`/`await` fix it.
+</Quiz>

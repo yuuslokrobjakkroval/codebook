@@ -1,0 +1,262 @@
+---
+title: Pandas Introduction
+description: Work with tables of data using Pandas Series and DataFrames, then select, filter, sort and group them.
+icon: Table
+---
+
+**Pandas** is a library for working with tables of data, a bit like a spreadsheet inside Python. You can load data, look at it, pick columns and rows, filter, sort, and make summaries. It is built on top of [NumPy](/en/docs/python/numpy-intro).
+
+## Install and import
+
+On your computer, install it with [pip](/en/docs/python/pip):
+
+```bash
+pip install pandas
+```
+
+By convention, Pandas is imported as `pd`. Pandas already works in the Try-it editor.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+print(pd.__version__)
+```
+
+</TryIt>
+
+## Series: one column
+
+A **Series** is a single column of values with labels (the **index**).
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+temps = pd.Series([33, 31, 35], index=["Phnom Penh", "Siem Reap", "Battambang"])
+print(temps)
+print(temps["Siem Reap"])   # 31
+print(temps.mean())
+```
+
+</TryIt>
+
+## DataFrame: a table
+
+A **DataFrame** is a table with rows and columns. The easiest way to make one is from a [dictionary](/en/docs/python/dictionaries): each key is a column name, each value is a list.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+data = {
+    "name": ["Dara", "Sokha", "Vanna"],
+    "age": [21, 19, 23],
+    "city": ["Phnom Penh", "Kampot", "Siem Reap"],
+}
+
+df = pd.DataFrame(data)
+print(df)
+```
+
+</TryIt>
+
+The numbers on the left (0, 1, 2) are the index. Pandas adds it automatically.
+
+<Callout title="Reading files">
+  On your computer you will often load data from a file with `pd.read_csv("sales.csv")` and save it with `df.to_csv("out.csv", index=False)`.
+</Callout>
+
+## The sales table
+
+The rest of this page uses this small table of monthly sales (in US dollars) for shops in different provinces.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot",
+                 "Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "month":    ["Jan", "Jan", "Jan", "Jan", "Feb", "Feb", "Feb", "Feb"],
+    "product":  ["Coffee", "Coffee", "Rice", "Pepper",
+                 "Rice", "Coffee", "Rice", "Pepper"],
+    "units":    [320, 210, 150, 90, 280, 260, 170, 120],
+    "revenue":  [960, 630, 450, 540, 840, 780, 510, 720],
+})
+
+print(sales)
+```
+
+</TryIt>
+
+## Look at the data
+
+| Method | Description |
+|---|---|
+| `df.head(n)` | First `n` rows (default 5) |
+| `df.tail(n)` | Last `n` rows |
+| `df.shape` | Number of rows and columns |
+| `df.columns` | Column names |
+| `df.info()` | Column types and missing values |
+| `df.describe()` | Count, mean, min, max and more for number columns |
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot",
+                 "Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "units":    [320, 210, 150, 90, 280, 260, 170, 120],
+    "revenue":  [960, 630, 450, 540, 840, 780, 510, 720],
+})
+
+print(sales.head(3))
+print(sales.shape)
+sales.info()
+print(sales.describe())
+```
+
+</TryIt>
+
+## Select columns
+
+Use one column name to get a Series, or a list of names to get a smaller DataFrame.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "units":    [320, 210, 150, 90],
+    "revenue":  [960, 630, 450, 540],
+})
+
+print(sales["revenue"])
+print(sales["revenue"].sum())
+print(sales[["province", "revenue"]])
+```
+
+</TryIt>
+
+## Select rows
+
+- `df.loc[...]` selects by **label** (index value and column name).
+- `df.iloc[...]` selects by **position** (numbers, like a list).
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "units":    [320, 210, 150, 90],
+    "revenue":  [960, 630, 450, 540],
+})
+
+print(sales.loc[1])                      # row with index 1
+print(sales.loc[0:2, ["province", "units"]])
+print(sales.iloc[-1])                    # last row
+```
+
+</TryIt>
+
+## Filter rows
+
+Put a condition inside `[]` to keep only the rows where it is `True`. Combine conditions with `&` (and) and `|` (or), and wrap each condition in parentheses.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot",
+                 "Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "month":    ["Jan", "Jan", "Jan", "Jan", "Feb", "Feb", "Feb", "Feb"],
+    "revenue":  [960, 630, 450, 540, 840, 780, 510, 720],
+})
+
+print(sales[sales["revenue"] > 700])
+print(sales[(sales["month"] == "Feb") & (sales["province"] != "Phnom Penh")])
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Use `&` and `|` with Pandas, not `and` and `or`. Forgetting the parentheses around each condition is a common error too.
+</Callout>
+
+## Add a column and sort
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "units":    [320, 210, 150, 90],
+    "revenue":  [960, 630, 450, 540],
+})
+
+sales["price"] = sales["revenue"] / sales["units"]
+print(sales.sort_values("revenue", ascending=False))
+```
+
+</TryIt>
+
+## Group and summarize
+
+`groupby()` puts rows into groups, then you summarize each group with `sum()`, `mean()`, `count()` and more.
+
+<TryIt lang="python">
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "province": ["Phnom Penh", "Siem Reap", "Battambang", "Kampot",
+                 "Phnom Penh", "Siem Reap", "Battambang", "Kampot"],
+    "month":    ["Jan", "Jan", "Jan", "Jan", "Feb", "Feb", "Feb", "Feb"],
+    "product":  ["Coffee", "Coffee", "Rice", "Pepper",
+                 "Rice", "Coffee", "Rice", "Pepper"],
+    "units":    [320, 210, 150, 90, 280, 260, 170, 120],
+    "revenue":  [960, 630, 450, 540, 840, 780, 510, 720],
+})
+
+by_province = sales.groupby("province")["revenue"].sum()
+print(by_province.sort_values(ascending=False))
+
+print(sales.groupby("product")[["units", "revenue"]].sum())
+print(sales.groupby("month")["revenue"].mean())
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"How do you keep only the rows where revenue is more than 500?"}
+  options={['df.filter(revenue > 500)', 'df[df[\"revenue\"] > 500]', 'df[\"revenue\" > 500]', 'df.where(500)']}
+  answer={1}
+>
+  The condition `df["revenue"] > 500` gives `True`/`False` for each row, and `df[...]` keeps the `True` rows.
+</Quiz>
+
+<Quiz
+  question={"Which code gives the total revenue for each province?"}
+  options={['df.sum(\"province\")', 'df[\"province\"].sum()', 'df.sort_values(\"province\")', 'df.groupby(\"province\")[\"revenue\"].sum()']}
+  answer={3}
+>
+  `groupby("province")` makes one group per province, and `["revenue"].sum()` adds up each group.
+</Quiz>

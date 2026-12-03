@@ -1,0 +1,209 @@
+---
+title: HTML Form Attributes
+description: Control where and how a form sends its data with action, method, target, and more.
+icon: Settings
+---
+
+The `<form>` element has attributes that decide **where** the data goes, **how** it is sent, and **how** the browser behaves.
+This page explains the most important ones.
+
+## The action attribute
+
+`action` is the URL of the **form handler**: the page or program on the server that receives the data.
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php">
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name" value="Vanna">
+  <input type="submit" value="Submit">
+</form>
+```
+
+</TryIt>
+
+If you leave out `action`, the form is sent to the **current page**.
+
+## The target attribute
+
+`target` decides where the response is shown after submitting.
+
+| Value | Description |
+|---|---|
+| `_self` | In the current window (the default) |
+| `_blank` | In a new window or tab |
+| `_parent` | In the parent frame |
+| `_top` | In the full body of the window |
+| `framename` | In a named iframe |
+
+<TryIt lang="html">
+
+```html
+<form action="https://www.google.com/search" target="_blank">
+  <label for="q">Search:</label>
+  <input type="text" id="q" name="q" value="Kep crab market">
+  <input type="submit" value="Search">
+</form>
+```
+
+</TryIt>
+
+## The method attribute
+
+`method` decides how the data is sent: `get` (the default) or `post`.
+
+<Tabs items={['GET', 'POST']}>
+<Tab value="GET">
+
+```html
+<form action="/search" method="get">
+  <input type="text" name="city" value="Siem Reap">
+  <input type="submit">
+</form>
+```
+
+The data is added to the URL: `/search?city=Siem+Reap`.
+
+</Tab>
+<Tab value="POST">
+
+```html
+<form action="/login" method="post">
+  <input type="text" name="user">
+  <input type="password" name="pass">
+  <input type="submit">
+</form>
+```
+
+The data is sent inside the body of the HTTP request, not in the URL.
+
+</Tab>
+</Tabs>
+
+| | GET | POST |
+|---|---|---|
+| Where is the data? | In the URL | In the request body |
+| Visible in the address bar? | Yes | No |
+| Can be bookmarked? | Yes | No |
+| Size limit | About 2000 characters | No practical limit |
+| Good for | Searches, filters | Passwords, sign-ups, orders, file uploads |
+
+<Callout type="warn">
+  Never send passwords or private data with GET. The values appear in the address bar, the browser history, and server logs.
+</Callout>
+
+<Callout title="Tip">
+  POST hides the data from the URL, but it is not encrypted by itself. Always use `https` for sensitive data.
+</Callout>
+
+## The autocomplete attribute
+
+`autocomplete` turns the browser's suggestions on (`on`, the default) or off (`off`). With it on, the browser fills in values the user typed before.
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php" autocomplete="on">
+  <label for="fname">First name:</label>
+  <input type="text" id="fname" name="fname"><br><br>
+  <label for="email">Email:</label>
+  <input type="email" id="email" name="email" autocomplete="off"><br><br>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+You can set `autocomplete` on the whole form and change it for a single input.
+
+## The novalidate attribute
+
+`novalidate` is a boolean attribute. When present, the browser does **not** check the data before sending it. See [Form Validation](/en/docs/html/form-validation).
+
+<TryIt lang="html">
+
+```html
+<form action="/action_page.php" novalidate>
+  <label for="email">Email:</label>
+  <input type="email" id="email" name="email" value="not-an-email" required>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+## The enctype attribute
+
+`enctype` sets how the data is encoded when `method="post"`.
+
+| Value | Use |
+|---|---|
+| `application/x-www-form-urlencoded` | The default. Fine for normal text fields. |
+| `multipart/form-data` | Required when the form uploads files. |
+| `text/plain` | Plain text. Rarely used, mostly for testing. |
+
+```html
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <label for="photo">Your photo:</label>
+  <input type="file" id="photo" name="photo">
+  <input type="submit" value="Upload">
+</form>
+```
+
+<Callout type="error" title="Common mistake">
+  A file upload form without `enctype="multipart/form-data"` and `method="post"` sends only the file name, not the file.
+</Callout>
+
+## The name attribute
+
+A form can have a `name`, so JavaScript can find it with `document.forms`.
+
+<TryIt lang="html">
+
+```html
+<form name="order">
+  <input type="text" name="drink" value="Iced coffee">
+</form>
+
+<p id="result"></p>
+
+<script>
+  const drink = document.forms["order"].drink.value;
+  document.getElementById("result").textContent = "You ordered: " + drink;
+</script>
+```
+
+</TryIt>
+
+## All form attributes
+
+| Attribute | Description |
+|---|---|
+| `accept-charset` | Character encodings used for submission |
+| `action` | Where to send the data |
+| `autocomplete` | Turn browser autocomplete `on` or `off` |
+| `enctype` | How to encode the data (with `post`) |
+| `method` | HTTP method: `get` or `post` |
+| `name` | The name of the form |
+| `novalidate` | Don't validate the form when submitting |
+| `rel` | Relationship between the page and the linked resource |
+| `target` | Where to show the response |
+
+## Exercise
+
+<Quiz
+  question={"Which method should a login form use?"}
+  options={['get', 'post', 'put', 'send']}
+  answer={1}
+>
+  Use `post` so the password does not appear in the URL. And use `https`.
+</Quiz>
+
+<Quiz
+  question={"Which enctype is needed to upload files?"}
+  options={['text/plain', 'application/json', 'application/x-www-form-urlencoded', 'multipart/form-data']}
+  answer={3}
+>
+  File uploads need `enctype="multipart/form-data"` together with `method="post"`.
+</Quiz>

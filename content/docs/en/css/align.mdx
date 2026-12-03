@@ -1,0 +1,217 @@
+---
+title: CSS Align
+description: Center and align elements horizontally and vertically.
+icon: LayoutTemplate
+---
+
+"How do I center this?" is one of the most common CSS questions. The answer depends on **what** you center (text, an image, or a box) and **in which direction** (horizontal or vertical). This page shows the main techniques.
+
+## Center a block element: margin auto
+
+Give the element a `width` (or `max-width`), then set `margin: auto`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center {
+    width: 50%;
+    margin: auto;
+    border: 3px solid seagreen;
+    padding: 10px;
+  }
+</style>
+
+<div class="center">This box is centered horizontally.</div>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `margin: auto` does nothing if the element has no width limit, because a full-width box has no space left to share.
+</Callout>
+
+## Center text
+
+Use `text-align: center` to center the text **inside** an element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box { text-align: center; border: 3px solid steelblue; }
+</style>
+
+<div class="box"><p>Welcome to Phnom Penh!</p></div>
+```
+
+</TryIt>
+
+## Center an image
+
+An image is inline by default. Make it a block, then use `margin: auto`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 120px;
+  }
+</style>
+
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='seagreen'/%3E%3C/svg%3E" alt="Green box">
+```
+
+</TryIt>
+
+## Left and right with position
+
+Use `position: absolute` with `right` or `left` to push an element to one side. Remember that the parent needs `position: relative`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .bar { position: relative; height: 60px; background-color: #eee; }
+  .right {
+    position: absolute;
+    right: 0;
+    width: 120px;
+    background-color: gold;
+    padding: 8px;
+  }
+</style>
+
+<div class="bar">
+  <div class="right">I am on the right.</div>
+</div>
+```
+
+</TryIt>
+
+See [CSS Position](/en/docs/css/position) for more.
+
+## Vertical centering with padding
+
+The simplest way to center something vertically is equal `padding` on the top and bottom:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box { padding: 40px 0; border: 3px solid tomato; text-align: center; }
+</style>
+
+<div class="box">Centered vertically and horizontally.</div>
+```
+
+</TryIt>
+
+## Vertical centering with line-height
+
+For **one line** of text, set `line-height` equal to the `height`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    height: 100px;
+    line-height: 100px;
+    text-align: center;
+    border: 3px solid orange;
+  }
+</style>
+
+<div class="box">One line, centered.</div>
+```
+
+</TryIt>
+
+<Callout>
+  This trick only works for a single line. If the text wraps, each line becomes 100px tall.
+</Callout>
+
+## Vertical centering with position and transform
+
+Place the element at 50% from the top and left, then move it back by half its own size with `transform`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .parent { position: relative; height: 160px; border: 3px solid purple; }
+  .child {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: plum;
+    padding: 10px;
+  }
+</style>
+
+<div class="parent">
+  <div class="child">Exactly in the middle</div>
+</div>
+```
+
+</TryIt>
+
+## Center with Flexbox
+
+Flexbox is the easiest modern way to center in **both** directions:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .parent {
+    display: flex;
+    justify-content: center;   /* horizontal */
+    align-items: center;       /* vertical */
+    height: 160px;
+    border: 3px solid seagreen;
+  }
+</style>
+
+<div class="parent">
+  <div>Centered with Flexbox</div>
+</div>
+```
+
+</TryIt>
+
+Learn more in [Flexbox](/en/docs/css/flexbox).
+
+## Summary
+
+| Goal | Technique |
+|---|---|
+| Center text | `text-align: center` |
+| Center a block horizontally | `width` + `margin: auto` |
+| Center an image | `display: block` + `margin: auto` |
+| Center one line vertically | `line-height` equal to `height` |
+| Center anything both ways | Flexbox, or `position` + `transform` |
+
+## Exercise
+
+<Quiz
+  question={"Which property centers the text inside a div?"}
+  options={['align: center', 'margin: auto', 'text-align: center', 'vertical-align: middle']}
+  answer={2}
+>
+  `text-align: center` centers inline content such as text inside its element.
+</Quiz>
+
+<Quiz
+  question={"With display: flex on the parent, which two properties center a child both horizontally and vertically?"}
+  options={['justify-content: center and align-items: center', 'text-align: center and line-height: center', 'margin: auto and float: center', 'top: 50% and left: 50%']}
+  answer={0}
+>
+  `justify-content: center` centers on the main axis and `align-items: center` centers on the cross axis.
+</Quiz>

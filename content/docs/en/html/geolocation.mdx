@@ -1,0 +1,176 @@
+---
+title: HTML Geolocation API
+description: Get the user's location with navigator.geolocation, and handle errors and privacy.
+icon: MapPin
+---
+
+The **Geolocation API** lets a web page ask for the user's position: latitude and longitude. It is used by maps, delivery apps, and "find the nearest shop" features.
+
+## Privacy first
+
+Location is private information. So the browser always **asks the user** for permission, and the user can say no.
+
+<Callout type="warn">
+  Geolocation only works on secure pages (`https://`) or on `localhost`. On a plain `http://` page it fails.
+</Callout>
+
+## Getting the position
+
+Call `navigator.geolocation.getCurrentPosition()` and give it a function. The browser calls that function when the position is ready.
+
+<TryIt lang="html">
+
+```html
+<button onclick="getLocation()">Where am I?</button>
+<p id="demo"></p>
+
+<script>
+  const out = document.getElementById("demo");
+
+  function getLocation() {
+    if (!("geolocation" in navigator)) {
+      out.textContent = "Geolocation is not supported by this browser.";
+      return;
+    }
+    out.textContent = "Locating...";
+    navigator.geolocation.getCurrentPosition(showPosition, showError);
+  }
+
+  function showPosition(position) {
+    out.textContent =
+      "Latitude: " + position.coords.latitude +
+      ", Longitude: " + position.coords.longitude;
+  }
+
+  function showError(error) {
+    out.textContent = "Error: " + error.message;
+  }
+</script>
+```
+
+</TryIt>
+
+<Callout title="Seeing an error here is expected">
+  The Try it preview runs in a sandboxed frame, and browsers often block location access there. If you see an error message, the error handling is working correctly. Copy the code to your own `.html` file and open it on `localhost` or an `https://` site to see real coordinates.
+</Callout>
+
+## Handling errors
+
+The second function you pass gets an `error` object. Its `code` tells you what went wrong.
+
+| Code | Constant | Meaning |
+|---|---|---|
+| `1` | `PERMISSION_DENIED` | The user (or the page) refused permission |
+| `2` | `POSITION_UNAVAILABLE` | The location could not be found |
+| `3` | `TIMEOUT` | It took too long |
+
+<TryIt lang="html">
+
+```html
+<button onclick="locate()">Try to locate</button>
+<p id="msg"></p>
+
+<script>
+  function locate() {
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        document.getElementById("msg").textContent = "Found you!";
+      },
+      function (error) {
+        let text;
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            text = "You did not allow location access.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            text = "Location information is unavailable.";
+            break;
+          case error.TIMEOUT:
+            text = "The request timed out.";
+            break;
+          default:
+            text = "An unknown error happened.";
+        }
+        document.getElementById("msg").textContent = text;
+      },
+      { timeout: 10000 }
+    );
+  }
+</script>
+```
+
+</TryIt>
+
+The third argument is an options object.
+
+| Option | Description |
+|---|---|
+| `enableHighAccuracy` | `true` asks for GPS-level accuracy (slower, uses more battery) |
+| `timeout` | Maximum time to wait, in milliseconds |
+| `maximumAge` | Accept a saved position this many milliseconds old |
+
+## The position object
+
+| Property | Description |
+|---|---|
+| `coords.latitude` | Latitude in degrees |
+| `coords.longitude` | Longitude in degrees |
+| `coords.accuracy` | Accuracy in meters |
+| `coords.altitude` | Height above sea level (if available) |
+| `coords.speed` | Speed in meters per second (if available) |
+| `timestamp` | When the position was taken |
+
+For example, Phnom Penh is at about latitude `11.56` and longitude `104.92`.
+
+## Showing the position on a map
+
+You can open the coordinates in a map service with a link:
+
+```js
+function showPosition(position) {
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+  const url = "https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon;
+  document.getElementById("demo").innerHTML =
+    '<a href="' + url + '" target="_blank">Open my location on a map</a>';
+}
+```
+
+## Watching the position
+
+`watchPosition()` calls your function again every time the user moves. It is useful for navigation and tracking a delivery. `clearWatch()` stops it.
+
+```js
+const id = navigator.geolocation.watchPosition(showPosition, showError);
+
+// Later, to stop watching:
+navigator.geolocation.clearWatch(id);
+```
+
+| Method | Description |
+|---|---|
+| `getCurrentPosition()` | Gets the position once |
+| `watchPosition()` | Gets the position every time it changes. Returns an ID |
+| `clearWatch(id)` | Stops a `watchPosition()` |
+
+<Callout title="Tip">
+  Only ask for location when the user does something, like clicking a button. A permission popup the moment a page loads feels pushy, and many users say no.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method gets the user's location once?"}
+  options={['navigator.geolocation.watchPosition()', 'navigator.location()', 'navigator.geolocation.getCurrentPosition()', 'window.getLocation()']}
+  answer={2}
+>
+  `getCurrentPosition()` returns the position once. `watchPosition()` keeps updating it.
+</Quiz>
+
+<Quiz
+  question={"What does error code 1 (PERMISSION_DENIED) mean?"}
+  options={['Location access was refused', 'The GPS is broken', 'The request took too long', 'The browser is too old']}
+  answer={0}
+>
+  Code `1` means the user or the page did not allow location access.
+</Quiz>

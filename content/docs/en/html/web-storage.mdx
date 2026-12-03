@@ -1,0 +1,190 @@
+---
+title: HTML Web Storage API
+description: Save data in the browser with localStorage and sessionStorage.
+icon: Database
+---
+
+The **Web Storage API** lets a web page save small pieces of data in the user's browser. The data stays there when the page reloads, so you can remember settings, a shopping cart, or a high score, with no server.
+
+## localStorage vs sessionStorage
+
+There are two storage objects. They work the same way, but keep data for different times.
+
+| | `localStorage` | `sessionStorage` |
+|---|---|---|
+| How long data lasts | Forever, until it is deleted | Until the browser tab is closed |
+| Shared between tabs | Yes, for the same website | No, each tab has its own |
+| Good for | Settings, theme, saved progress | Data for one visit, like a form in progress |
+
+Both store about 5 MB per website, and both store only **strings** (text).
+
+<Callout type="warn">
+  Never store passwords or other secrets in web storage. Any JavaScript on the page can read it.
+</Callout>
+
+## Saving and reading data
+
+Use `setItem(key, value)` to save and `getItem(key)` to read.
+
+<TryIt lang="html">
+
+```html
+<p id="out"></p>
+
+<script>
+  localStorage.setItem("name", "Sokha");
+  localStorage.setItem("city", "Siem Reap");
+
+  const name = localStorage.getItem("name");
+  const city = localStorage.getItem("city");
+  document.getElementById("out").textContent = name + " lives in " + city;
+</script>
+```
+
+</TryIt>
+
+`getItem()` returns `null` if the key does not exist.
+
+## Removing data
+
+<TryIt lang="html">
+
+```html
+<p id="out"></p>
+
+<script>
+  localStorage.setItem("theme", "dark");
+  localStorage.removeItem("theme");          // remove one item
+  const theme = localStorage.getItem("theme");
+  document.getElementById("out").textContent = "Theme: " + theme;  // null
+
+  // localStorage.clear();  // would remove ALL items of this website
+</script>
+```
+
+</TryIt>
+
+## Methods and properties
+
+| Method / Property | Description |
+|---|---|
+| `setItem(key, value)` | Saves a value under a key |
+| `getItem(key)` | Reads the value, or `null` |
+| `removeItem(key)` | Deletes one item |
+| `clear()` | Deletes all items for this website |
+| `key(n)` | Returns the name of the item at position `n` |
+| `length` | The number of saved items |
+
+## Example: a click counter
+
+This counter remembers its value. Click a few times, then click **Run** again: `localStorage` keeps the number. The second counter uses `sessionStorage`.
+
+<TryIt lang="html">
+
+```html
+<button onclick="countLocal()">Click me (localStorage)</button>
+<p id="local"></p>
+
+<button onclick="countSession()">Click me (sessionStorage)</button>
+<p id="session"></p>
+
+<button onclick="resetAll()">Reset</button>
+
+<script>
+  function show() {
+    document.getElementById("local").textContent =
+      "Clicked " + (localStorage.getItem("clicks") || 0) + " times in total.";
+    document.getElementById("session").textContent =
+      "Clicked " + (sessionStorage.getItem("clicks") || 0) + " times in this session.";
+  }
+
+  function countLocal() {
+    const n = Number(localStorage.getItem("clicks")) + 1;
+    localStorage.setItem("clicks", n);
+    show();
+  }
+
+  function countSession() {
+    const n = Number(sessionStorage.getItem("clicks")) + 1;
+    sessionStorage.setItem("clicks", n);
+    show();
+  }
+
+  function resetAll() {
+    localStorage.removeItem("clicks");
+    sessionStorage.removeItem("clicks");
+    show();
+  }
+
+  show();
+</script>
+```
+
+</TryIt>
+
+Notice `Number(...)`: storage gives back a **string**, so we turn it into a number before adding 1. Without it, `"2" + 1` would be `"21"`.
+
+## Storing objects and arrays (JSON)
+
+Web storage only holds strings. To save an object or an array, turn it into a JSON string with `JSON.stringify()`, and turn it back with `JSON.parse()`.
+
+<TryIt lang="html">
+
+```html
+<ul id="cart"></ul>
+
+<script>
+  const cart = [
+    { item: "Iced coffee", price: 6000 },
+    { item: "Num pang", price: 4000 }
+  ];
+
+  // Save: object -> string
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  // Load: string -> object
+  const saved = JSON.parse(localStorage.getItem("cart")) || [];
+
+  saved.forEach(function (row) {
+    const li = document.createElement("li");
+    li.textContent = row.item + ": " + row.price + " riel";
+    document.getElementById("cart").appendChild(li);
+  });
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can see and edit saved data in the browser's developer tools: open them with F12, then look for **Application** (Chrome, Edge) or **Storage** (Firefox).
+</Callout>
+
+## Feature detection
+
+Some browsers block storage in private mode. A safe check:
+
+```js
+if (typeof Storage !== "undefined") {
+  // localStorage and sessionStorage can be used
+} else {
+  // no web storage support
+}
+```
+
+## Exercise
+
+<Quiz
+  question={"Which storage keeps data after the browser is closed and opened again?"}
+  options={['sessionStorage', 'localStorage', 'Both', 'Neither']}
+  answer={1}
+>
+  `localStorage` has no expiry. `sessionStorage` is cleared when the tab is closed.
+</Quiz>
+
+<Quiz
+  question={"How do you save an array in localStorage?"}
+  options={['localStorage.setItem("list", arr)', 'localStorage.saveArray(arr)', 'localStorage.setItem("list", JSON.stringify(arr))', 'localStorage.list = arr.join()']}
+  answer={2}
+>
+  Storage only holds strings, so convert the array with `JSON.stringify()` and read it back with `JSON.parse()`.
+</Quiz>

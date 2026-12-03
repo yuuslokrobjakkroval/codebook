@@ -1,0 +1,189 @@
+---
+title: Python Read Files
+description: Read a whole file, part of a file, one line at a time, or loop over its lines.
+icon: BookOpen
+---
+
+Once a file exists, you can read its content into your program. Python gives you several ways to do it: read everything at once, read a few characters, read one line, or loop over all lines.
+
+In the Try-it editor, each example first **creates** the file it reads, so you can run it straight away.
+
+## Read the whole file
+
+`read()` returns the full content of the file as one string.
+
+<TryIt lang="python">
+
+```python
+with open("students.txt", "w") as f:
+    f.write("Dara\nSokha\nVanna\n")
+
+with open("students.txt") as f:
+    content = f.read()
+
+print(content)
+print(type(content))   # <class 'str'>
+```
+
+</TryIt>
+
+## Read only part of the file
+
+Give `read()` a number to read only that many characters.
+
+<TryIt lang="python">
+
+```python
+with open("welcome.txt", "w") as f:
+    f.write("Welcome to Siem Reap!")
+
+with open("welcome.txt") as f:
+    print(f.read(7))   # Welcome
+    print(f.read(3))   # " to" - it continues where it stopped
+```
+
+</TryIt>
+
+Python remembers its position in the file. Each read continues from where the last one stopped.
+
+## Read one line
+
+`readline()` returns one line, including the newline character `\n` at the end.
+
+<TryIt lang="python">
+
+```python
+with open("students.txt", "w") as f:
+    f.write("Dara\nSokha\nVanna\n")
+
+with open("students.txt") as f:
+    print(f.readline())
+    print(f.readline())
+```
+
+</TryIt>
+
+You will see empty lines between the names, because each line already ends with `\n` and `print()` adds another one. Use `.strip()` to remove it:
+
+<TryIt lang="python">
+
+```python
+with open("students.txt", "w") as f:
+    f.write("Dara\nSokha\nVanna\n")
+
+with open("students.txt") as f:
+    first = f.readline().strip()
+    second = f.readline().strip()
+
+print(first, "and", second)
+```
+
+</TryIt>
+
+## Loop over the lines
+
+The easiest way to read a file line by line is a [for loop](/en/docs/python/for-loops). It also works well for very large files, because Python reads one line at a time.
+
+<TryIt lang="python">
+
+```python
+with open("provinces.txt", "w") as f:
+    f.write("Phnom Penh\nSiem Reap\nBattambang\nKampot\n")
+
+with open("provinces.txt") as f:
+    for line in f:
+        print("-", line.strip())
+```
+
+</TryIt>
+
+## readlines(): all lines as a list
+
+`readlines()` returns a [list](/en/docs/python/lists) with one item per line.
+
+<TryIt lang="python">
+
+```python
+with open("provinces.txt", "w") as f:
+    f.write("Phnom Penh\nSiem Reap\nBattambang\n")
+
+with open("provinces.txt") as f:
+    lines = f.readlines()
+
+print(lines)
+print(len(lines), "provinces")
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `f.read().splitlines()` also gives a list of lines, but without the `\n` at the end of each one.
+</Callout>
+
+## Read methods
+
+| Method | Description |
+|---|---|
+| `read()` | Returns the whole file as one string |
+| `read(n)` | Returns the next `n` characters |
+| `readline()` | Returns the next line (with `\n`) |
+| `readlines()` | Returns a list of all remaining lines |
+| `for line in f` | Loops over the lines one by one |
+
+## Example: total of numbers in a file
+
+A file holds one price per line. We read it and add up the prices.
+
+<TryIt lang="python">
+
+```python
+with open("prices.txt", "w") as f:
+    f.write("5000\n12000\n3500\n8000\n")
+
+total = 0
+with open("prices.txt") as f:
+    for line in f:
+        total += int(line)
+
+print(f"Total: {total} riel")   # Total: 28500 riel
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Everything you read from a text file is a **string**. Use `int()` or `float()` to turn it into a number before doing math.
+</Callout>
+
+## Example: read a CSV-style file
+
+<TryIt lang="python">
+
+```python
+with open("scores.txt", "w") as f:
+    f.write("Dara,85\nSokha,92\nVanna,78\n")
+
+with open("scores.txt") as f:
+    for line in f:
+        name, score = line.strip().split(",")
+        print(f"{name} scored {score}")
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does f.read(5) return?"}
+  options={['The 5th line of the file', 'The next 5 characters', 'The first 5 lines', 'A list of 5 words']}
+  answer={1}
+>
+  `read(n)` returns the next `n` characters from the current position.
+</Quiz>
+
+<Quiz
+  question={"What type is the value returned by read()?"}
+  options={['list', 'int', 'bytes in text mode', 'str']}
+  answer={3}
+>
+  In text mode, `read()` returns a string, even when the file holds numbers.
+</Quiz>

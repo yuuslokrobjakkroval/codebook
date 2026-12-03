@@ -1,0 +1,185 @@
+---
+title: CSS Icons
+description: Add icons to a page with icon libraries or inline SVG, and style them with CSS.
+icon: Star
+---
+
+Icons are small pictures like a house for "Home" or a magnifying glass for "Search". The easiest way to add icons is with an **icon library**. You link the library once, then add icons with a short tag. Because most icons behave like text, you can style them with normal CSS properties such as `color` and `font-size`.
+
+## How icon libraries work
+
+Most icon libraries give you two things:
+
+1. A `<link>` tag (or `<script>` tag) that you put in the `<head>` of your page. It loads the icons from a **CDN** (a fast public server).
+2. A class name or a special tag that shows one icon, usually on an `<i>` or `<span>` element.
+
+<Callout>
+  You need an internet connection for CDN icons to load. If the icons show as empty squares, check that the link is correct.
+</Callout>
+
+## Font Awesome icons
+
+Font Awesome is one of the most popular icon libraries. Add its stylesheet, then use classes like `fa-solid fa-house`:
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  i { margin-right: 12px; }
+</style>
+
+<i class="fa-solid fa-house"></i>
+<i class="fa-solid fa-heart"></i>
+<i class="fa-solid fa-car"></i>
+<i class="fa-solid fa-envelope"></i>
+```
+
+</TryIt>
+
+## Bootstrap Icons
+
+Bootstrap Icons work the same way. The class names start with `bi`:
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  i { font-size: 32px; margin-right: 12px; }
+</style>
+
+<i class="bi bi-house"></i>
+<i class="bi bi-cloud-sun"></i>
+<i class="bi bi-bicycle"></i>
+<i class="bi bi-telephone"></i>
+```
+
+</TryIt>
+
+## Google Material Icons
+
+Google's Material Icons use a single class, `material-icons`. The **text inside** the element picks the icon:
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+  .material-icons { font-size: 36px; color: #1a73e8; }
+</style>
+
+<span class="material-icons">home</span>
+<span class="material-icons">favorite</span>
+<span class="material-icons">shopping_cart</span>
+<span class="material-icons">cloud</span>
+```
+
+</TryIt>
+
+## Inline SVG icons
+
+You can also draw an icon directly in the page with an `<svg>` element. No library is needed. Use `fill="currentColor"` so the icon takes the text color of its parent:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .icon {
+    width: 32px;
+    height: 32px;
+    color: crimson;
+  }
+</style>
+
+<svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/>
+</svg>
+```
+
+</TryIt>
+
+Inline SVG icons are sharp at any size and load without an extra request.
+
+## Styling icons with CSS
+
+Font icons are really text characters, so text properties work on them:
+
+| Property | What it changes |
+|---|---|
+| `font-size` | The size of the icon |
+| `color` | The color of the icon |
+| `text-shadow` | A shadow behind the icon |
+| `background-color`, `padding`, `border-radius` | A box or circle around the icon |
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .big { font-size: 48px; color: seagreen; }
+  .shadow { font-size: 48px; color: orange; text-shadow: 2px 2px 4px gray; }
+  .circle {
+    font-size: 24px;
+    color: white;
+    background-color: #1a73e8;
+    padding: 16px;
+    border-radius: 50%;
+  }
+</style>
+
+<i class="fa-solid fa-leaf big"></i>
+<i class="fa-solid fa-sun shadow"></i>
+<i class="fa-solid fa-phone circle"></i>
+```
+
+</TryIt>
+
+## Icons next to text
+
+Icons often appear beside a label, such as in a button. Add a small margin to separate them:
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  button {
+    font-size: 16px;
+    padding: 10px 16px;
+    background-color: seagreen;
+    color: white;
+    border: none;
+    border-radius: 6px;
+  }
+  button i { margin-right: 8px; }
+</style>
+
+<button><i class="fa-solid fa-cart-shopping"></i>Buy now: $5</button>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  An icon alone does not tell screen readers what it means. If an icon has no text label, add `aria-label` to the button or link that contains it.
+</Callout>
+
+Learn more about text styling in [CSS Text](/en/docs/css/text) and [CSS Fonts](/en/docs/css/fonts).
+
+## Exercise
+
+<Quiz
+  question={"Which CSS property changes the size of a Font Awesome icon?"}
+  options={['icon-size', 'font-size', 'width', 'scale']}
+  answer={1}
+>
+  Font icons behave like text characters, so `font-size` makes them bigger or smaller.
+</Quiz>
+
+<Quiz
+  question={"In an inline SVG, what does fill=\"currentColor\" do?"}
+  options={['It makes the icon transparent', 'It always makes the icon black', 'It uses the CSS color value of the element', 'It picks a random color']}
+  answer={2}
+>
+  `currentColor` means "use the current `color` value", so you can color the SVG with the normal `color` property.
+</Quiz>

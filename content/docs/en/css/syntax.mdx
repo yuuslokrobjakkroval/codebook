@@ -1,0 +1,147 @@
+---
+title: CSS Syntax
+description: Learn how a CSS rule is built from a selector and a declaration block.
+icon: Code
+---
+
+A CSS rule has two main parts: a **selector** and a **declaration block**. Once you understand this pattern, you can read any CSS file.
+
+## The parts of a CSS rule
+
+```css
+h1 {
+  color: blue;
+  font-size: 12px;
+}
+```
+
+| Part | In this example | What it does |
+|---|---|---|
+| Selector | `h1` | Points to the HTML element(s) you want to style. |
+| Declaration block | everything between `{` and `}` | Holds one or more declarations. |
+| Declaration | `color: blue;` | One style instruction: a property and a value. |
+| Property | `color` | The thing you want to change. |
+| Value | `blue` | What you want to change it to. |
+
+## A working example
+
+In this example, all `<p>` elements are centered and red:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    color: red;
+    text-align: center;
+  }
+</style>
+
+<p>Hello from Phnom Penh!</p>
+<p>These paragraphs are styled with CSS.</p>
+```
+
+</TryIt>
+
+Here is what each piece means:
+
+- `p` is the **selector**. It selects every `<p>` element.
+- `color` is a **property**, and `red` is its **value**.
+- `text-align` is a **property**, and `center` is its **value**.
+
+## Declarations
+
+Each declaration has a **property name** and a **value**, separated by a **colon**:
+
+```css
+property: value;
+```
+
+- The declaration block is surrounded by **curly braces**.
+- Declarations end with a **semicolon**.
+- You can put as many declarations as you like in one block.
+
+## Semicolons
+
+The semicolon separates one declaration from the next. If you forget it, the browser can't tell where one declaration ends, and the next one breaks:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h2 {
+    color: green
+    font-size: 40px;
+  }
+</style>
+
+<h2>Missing semicolon</h2>
+<p>The h2 is not green and not 40px. Add the semicolon after green to fix it.</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  A missing semicolon silently breaks the declaration after it. The browser shows no error message. Technically the last semicolon in a block is optional, but always write it. Then you can add new lines safely.
+</Callout>
+
+## Whitespace and formatting
+
+The browser ignores extra spaces and line breaks. These two rules do the same thing:
+
+```css
+p { color: red; text-align: center; }
+
+p {
+  color: red;
+  text-align: center;
+}
+```
+
+The second style is easier to read. Most developers put each declaration on its own line, indented with two spaces.
+
+## Multiple rules
+
+A style sheet is a list of rules. The browser reads them from top to bottom:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body {
+    background-color: #fdf6e3;
+  }
+  h1 {
+    color: darkred;
+  }
+  p {
+    color: #333;
+    line-height: 1.6;
+  }
+</style>
+
+<h1>Angkor Wat</h1>
+<p>Angkor Wat is a temple in Siem Reap, Cambodia.</p>
+```
+
+</TryIt>
+
+Next you will learn about the many kinds of [CSS selectors](/en/docs/css/selectors).
+
+## Exercise
+
+<Quiz
+  question={"In the rule p { color: red; }, what is color?"}
+  options={['The selector', 'The property', 'The value', 'The declaration block']}
+  answer={1}
+>
+  `color` is the **property**, `red` is the value, and `p` is the selector.
+</Quiz>
+
+<Quiz
+  question={"Which character separates declarations inside a declaration block?"}
+  options={['A comma', 'A colon', 'A period', 'A semicolon']}
+  answer={3}
+>
+  Each declaration ends with a **semicolon** (`;`). The colon separates a property from its value.
+</Quiz>

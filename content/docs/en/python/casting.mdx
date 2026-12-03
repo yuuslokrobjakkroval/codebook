@@ -1,0 +1,186 @@
+---
+title: Python Casting
+description: Convert values between types with int(), float() and str(), and handle casting errors.
+icon: ArrowRightLeft
+---
+
+Casting means converting a value from one type to another. For example, turning the text `"25"` into the number `25`.
+
+Python does casting with constructor functions:
+
+| Function | Converts to | Example | Result |
+|---|---|---|---|
+| `int()` | Whole number | `int("25")` | `25` |
+| `float()` | Decimal number | `float("2.5")` | `2.5` |
+| `str()` | Text | `str(25)` | `"25"` |
+| `bool()` | True or False | `bool(0)` | `False` |
+
+## int()
+
+`int()` makes a whole number from an int, a float (by cutting off the decimal part) or a string that contains a whole number.
+
+<TryIt lang="python">
+
+```python
+x = int(1)      # 1
+y = int(2.8)    # 2
+z = int("3")    # 3
+print(x, y, z)
+```
+
+</TryIt>
+
+## float()
+
+`float()` makes a decimal number from an int, a float or a string that contains a number.
+
+<TryIt lang="python">
+
+```python
+a = float(1)       # 1.0
+b = float(2.8)     # 2.8
+c = float("3")     # 3.0
+d = float("4.2")   # 4.2
+print(a, b, c, d)
+```
+
+</TryIt>
+
+## str()
+
+`str()` turns almost any value into a string.
+
+<TryIt lang="python">
+
+```python
+a = str("s1")   # 's1'
+b = str(2)      # '2'
+c = str(3.0)    # '3.0'
+print(a, b, c)
+print(type(b))
+```
+
+</TryIt>
+
+This is useful when you want to join a number to text:
+
+<TryIt lang="python">
+
+```python
+age = 20
+print("Dara is " + str(age) + " years old.")
+```
+
+</TryIt>
+
+## Converting input
+
+Values that come from the user (with `input()`) or from a file are always **strings**. If you want to do math with them, you must cast them first.
+
+```python
+age = input("How old are you? ")   # "20" (a string)
+age = int(age)                     # 20 (an int)
+print(age + 1)
+```
+
+Here is the same idea with a fixed string so you can run it:
+
+<TryIt lang="python">
+
+```python
+text = "5000"              # imagine the user typed this
+price = int(text)
+total = price * 3
+print("Total:", total, "riel")
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Without casting, `"5000" * 3` gives `"500050005000"` (the text repeated 3 times), not `15000`.
+</Callout>
+
+Learn more on the [User Input](/en/docs/python/user-input) page.
+
+## Casting to bool
+
+`bool()` returns `False` for "empty" values like `0`, `""`, `[]` and `None`. Everything else is `True`.
+
+<TryIt lang="python">
+
+```python
+print(bool(0))        # False
+print(bool(""))       # False
+print(bool(42))       # True
+print(bool("Sokha"))  # True
+```
+
+</TryIt>
+
+See [Python Booleans](/en/docs/python/booleans) for more.
+
+## Errors when casting
+
+If a string does not look like a number, `int()` and `float()` raise a `ValueError`:
+
+<TryIt lang="python">
+
+```python
+print(int("hello"))
+```
+
+</TryIt>
+
+```text
+ValueError: invalid literal for int() with base 10: 'hello'
+```
+
+A string with a decimal point can't go straight into `int()`:
+
+<TryIt lang="python">
+
+```python
+print(int(float("2.5")))   # 2 (works)
+print(int("2.5"))          # ValueError
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Spaces around the number are fine: `int(" 42 ")` works. But commas are not: `int("1,000")` fails. Remove them first with `"1,000".replace(",", "")`.
+</Callout>
+
+You can catch casting errors with `try` and `except`, so your program does not crash:
+
+<TryIt lang="python">
+
+```python
+text = "abc"
+try:
+    number = int(text)
+    print(number)
+except ValueError:
+    print("Please enter a whole number.")
+```
+
+</TryIt>
+
+Learn more on the [Try Except](/en/docs/python/try-except) page.
+
+## Exercise
+
+<Quiz
+  question={"What does int(\"7\") + 3 return?"}
+  options={['73', '10', '\"73\"', 'An error']}
+  answer={1}
+>
+  `int("7")` turns the string into the number `7`, so the result is `10`.
+</Quiz>
+
+<Quiz
+  question={"What happens when you run int(\"hello\")?"}
+  options={['It returns 0', 'It returns None', 'It raises a ValueError', 'It returns \'hello\'']}
+  answer={2}
+>
+  `"hello"` is not a number, so Python raises a `ValueError`.
+</Quiz>

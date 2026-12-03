@@ -1,0 +1,79 @@
+---
+title: Push, pull, and fetch
+description: Send your commits to the remote and bring remote changes back.
+icon: ArrowDownUp
+---
+
+## Push a branch to the remote
+
+```bash
+git push origin main
+git push origin develop
+```
+
+Set the upstream on the first push:
+
+```bash
+git push -u origin feature/login
+```
+
+After setting upstream, you can often use:
+
+```bash
+git push
+```
+
+## Fetch remote changes
+
+```bash
+git fetch
+git fetch origin
+git fetch --all
+git fetch --all --prune
+```
+
+Fetch downloads remote updates but does not merge them into your current branch.
+
+## Pull remote changes
+
+```bash
+git pull
+git pull origin main
+```
+
+Pull fetches and then integrates changes into the current branch.
+
+| Command | Downloads changes | Changes your current branch |
+|---|---|---|
+| `git fetch` | Yes | No |
+| `git pull` | Yes | Yes (merge or rebase) |
+
+## Force push
+
+Prefer the safer form:
+
+```bash
+git push --force-with-lease
+```
+
+<Callout type="error">
+  Avoid `git push --force` unless you understand the impact. Force pushing can overwrite commits on a shared remote branch.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the main difference between git fetch and git pull?"}
+  options={['git fetch uploads your commits, while git pull downloads them', 'git fetch downloads changes without changing your current branch, while git pull also integrates them', 'They do exactly the same thing', 'git pull only downloads tags']}
+  answer={1}
+>
+  `git fetch` only downloads remote updates. `git pull` fetches and then merges or rebases them into your current branch.
+</Quiz>
+
+<Quiz
+  question={"If you must force push, which form is safer?"}
+  options={['git push --force', 'git push -u origin main', 'git push --force-with-lease', 'git pull --force']}
+  answer={2}
+>
+  `--force-with-lease` refuses to overwrite remote commits you have not seen, so it is safer than `--force`.
+</Quiz>

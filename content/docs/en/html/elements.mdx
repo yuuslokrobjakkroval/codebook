@@ -1,0 +1,160 @@
+---
+title: HTML Elements
+description: Learn how HTML elements are built from start tags, content and end tags, and how they nest.
+icon: Code
+---
+
+An HTML element is the basic building block of a web page. Every heading, paragraph, link and image on a page is an element. In this lesson you will learn how elements are written and how they fit inside each other.
+
+## What is an element?
+
+An element is everything from the **start tag** to the **end tag**:
+
+```html
+<tagname>Content goes here...</tagname>
+```
+
+| Start tag | Element content | End tag |
+| --- | --- | --- |
+| `<h1>` | My First Heading | `</h1>` |
+| `<p>` | My first paragraph. | `</p>` |
+| `<br>` | none | none |
+
+The end tag looks like the start tag, but with a forward slash `/` before the name.
+
+<TryIt lang="html">
+
+```html
+<h1>Angkor Wat</h1>
+<p>Angkor Wat is in Siem Reap province.</p>
+```
+
+</TryIt>
+
+## Nested elements
+
+Elements can contain other elements. This is called **nesting**. In fact, every HTML document is made of nested elements.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+  <h1>My First Heading</h1>
+  <p>My first <strong>paragraph</strong>.</p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+This example has five elements:
+
+- `<html>` is the root element. It contains `<body>`.
+- `<body>` contains `<h1>` and `<p>`.
+- `<h1>` contains text.
+- `<p>` contains text and a `<strong>` element.
+- `<strong>` contains the word "paragraph".
+
+Close nested elements in the reverse order you opened them. The last one opened is the first one closed:
+
+```html
+<!-- Correct -->
+<p>This is <strong>important</strong>.</p>
+
+<!-- Wrong: the tags overlap -->
+<p>This is <strong>important.</p></strong>
+```
+
+## Never skip the end tag
+
+Some elements still display correctly if you forget the end tag:
+
+<TryIt lang="html">
+
+```html
+<p>This is a paragraph
+<p>This is another paragraph
+```
+
+</TryIt>
+
+<Callout type="warn" title="Do not rely on this">
+  The browser tries to guess what you meant, but guesses can go wrong and cause strange results. Always write the end tag.
+</Callout>
+
+## Empty elements
+
+Elements with no content are called **empty elements** (or void elements). They have a start tag but **no end tag**.
+
+The `<br>` element makes a line break:
+
+<TryIt lang="html">
+
+```html
+<p>Dara Sok<br>Street 271<br>Phnom Penh</p>
+```
+
+</TryIt>
+
+| Element | What it does |
+| --- | --- |
+| `<br>` | Line break |
+| `<hr>` | Horizontal line (thematic break) |
+| `<img>` | Image |
+| `<input>` | Form input field |
+| `<meta>` | Information about the page |
+| `<link>` | Link to an external file, such as a CSS file |
+
+<Callout>
+  You may see empty elements written as `<br />`. That style comes from XHTML. In HTML both `<br>` and `<br />` work.
+</Callout>
+
+## HTML is not case sensitive
+
+Tag names are not case sensitive: `<P>` means the same as `<p>`.
+
+<TryIt lang="html">
+
+```html
+<P>This works.</P>
+<p>This also works.</p>
+```
+
+</TryIt>
+
+The HTML standard does not require lowercase, but the W3C **recommends** it, and almost all developers use lowercase. Use lowercase tags in all your code.
+
+## Common elements
+
+| Element | Description |
+| --- | --- |
+| `<html>` | The root of an HTML document |
+| `<body>` | The visible content of the page |
+| `<h1>` to `<h6>` | Headings |
+| `<p>` | A paragraph |
+| `<a>` | A link |
+| `<strong>` | Important text |
+
+See the full [HTML tag list](/en/docs/html/tag-list) for every element.
+
+## Exercise
+
+<Quiz
+  question={"Which of these is an empty element (no end tag)?"}
+  options={['<p>', '<h1>', '<br>', '<strong>']}
+  answer={2}
+>
+  `<br>` makes a line break and has no content, so it has no end tag.
+</Quiz>
+
+<Quiz
+  question={"What is the correct end tag for a paragraph?"}
+  options={['<p/>', '</p>', '<\\p>', '<end p>']}
+  answer={1}
+>
+  An end tag has a forward slash before the tag name: `</p>`.
+</Quiz>

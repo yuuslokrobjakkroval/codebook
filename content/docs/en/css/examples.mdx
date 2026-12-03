@@ -1,0 +1,493 @@
+---
+title: CSS Examples
+description: Short, runnable CSS examples grouped by topic.
+icon: Sparkles
+---
+
+Learning by example is the fastest way to learn CSS. Each example below is small and runnable: click **Try it Yourself**, change the code, and see what happens. Every section links to the full lesson.
+
+## Colors
+
+Set text and background colors with names, HEX, RGB or HSL. Read more in [CSS Colors](/en/docs/css/colors).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .a { color: white; background-color: tomato; }
+  .b { color: #222; background-color: #ffd700; }
+  .c { color: white; background-color: rgb(70, 130, 180); }
+  .d { color: white; background-color: hsl(120, 60%, 35%); }
+  p { padding: 8px; }
+</style>
+
+<p class="a">Color name: tomato</p>
+<p class="b">HEX: #ffd700</p>
+<p class="c">RGB: rgb(70, 130, 180)</p>
+<p class="d">HSL: hsl(120, 60%, 35%)</p>
+```
+
+</TryIt>
+
+## Backgrounds
+
+A gradient background that covers a whole box. Read more in [CSS Backgrounds](/en/docs/css/backgrounds) and [CSS Gradients](/en/docs/css/gradients).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .hero {
+    height: 140px;
+    background: linear-gradient(135deg, steelblue, gold);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: bold 24px sans-serif;
+  }
+</style>
+
+<div class="hero">Welcome to Siem Reap</div>
+```
+
+</TryIt>
+
+## Borders and rounded corners
+
+Read more in [CSS Borders](/en/docs/css/borders) and [Rounded Corners](/en/docs/css/rounded-corners).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    padding: 16px;
+    margin: 8px;
+  }
+  .solid { border: 3px solid steelblue; }
+  .dashed { border: 3px dashed tomato; }
+  .round { border: 3px solid seagreen; border-radius: 16px; }
+  .circle {
+    width: 80px;
+    height: 80px;
+    border: 3px solid purple;
+    border-radius: 50%;
+  }
+</style>
+
+<div class="box solid">solid</div>
+<div class="box dashed">dashed</div>
+<div class="box round">rounded</div>
+<div class="box circle"></div>
+```
+
+</TryIt>
+
+## Box model
+
+Margin, border and padding around content. Read more in [Box Model](/en/docs/css/box-model).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 200px;
+    padding: 20px;
+    border: 5px solid steelblue;
+    margin: 20px;
+    background-color: lightblue;
+  }
+</style>
+
+<div class="box">Content with padding, border and margin.</div>
+```
+
+</TryIt>
+
+## Text
+
+Alignment, decoration, spacing and shadow. Read more in [CSS Text](/en/docs/css/text) and [CSS Fonts](/en/docs/css/fonts).
+
+<TryIt lang="html">
+
+```html
+<style>
+  h2 {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-shadow: 2px 2px 4px gray;
+    font-family: Georgia, serif;
+  }
+  p {
+    line-height: 1.8;
+    text-indent: 30px;
+  }
+</style>
+
+<h2>Battambang</h2>
+<p>Battambang is famous for its rice fields, colonial buildings and the bamboo train.</p>
+```
+
+</TryIt>
+
+## Links
+
+Style links in each state. Read more in [CSS Links](/en/docs/css/links).
+
+<TryIt lang="html">
+
+```html
+<style>
+  a { color: steelblue; text-decoration: none; }
+  a:hover { color: tomato; text-decoration: underline; }
+  .button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: seagreen;
+    color: white;
+    border-radius: 6px;
+  }
+  .button:hover { background-color: darkgreen; color: white; }
+</style>
+
+<p><a href="#">A normal link</a></p>
+<a class="button" href="#">Link as a button</a>
+```
+
+</TryIt>
+
+## Lists
+
+Remove bullets and turn a list into a menu. Read more in [CSS Lists](/en/docs/css/lists).
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.menu {
+    list-style-type: none;
+    padding: 0;
+    width: 180px;
+    border: 1px solid #ccc;
+  }
+  ul.menu li {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+  }
+  ul.menu li:hover { background-color: #eef; }
+  ol { list-style-type: upper-roman; }
+</style>
+
+<ul class="menu">
+  <li>Home</li>
+  <li>Rooms</li>
+  <li>Contact</li>
+</ul>
+<ol>
+  <li>Phnom Penh</li>
+  <li>Kampot</li>
+</ol>
+```
+
+</TryIt>
+
+## Tables
+
+A striped table with a hover effect. Read more in [CSS Tables](/en/docs/css/tables).
+
+<TryIt lang="html">
+
+```html
+<style>
+  table { border-collapse: collapse; width: 100%; font-family: sans-serif; }
+  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  th { background-color: steelblue; color: white; }
+  tr:nth-child(even) { background-color: #f2f2f2; }
+  tr:hover { background-color: #ffe; }
+</style>
+
+<table>
+  <tr><th>Name</th><th>City</th><th>Price</th></tr>
+  <tr><td>Dara</td><td>Phnom Penh</td><td>$12</td></tr>
+  <tr><td>Sokha</td><td>Siem Reap</td><td>$15</td></tr>
+  <tr><td>Vanna</td><td>Battambang</td><td>$9</td></tr>
+</table>
+```
+
+</TryIt>
+
+## Layout: position
+
+A badge placed in the corner of a card. Read more in [CSS Position](/en/docs/css/position).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    position: relative;
+    width: 200px;
+    padding: 30px 16px;
+    background-color: #f4f4f4;
+    border-radius: 8px;
+  }
+  .badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: crimson;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+</style>
+
+<div class="card">
+  <span class="badge">NEW</span>
+  Kep crab market tour
+</div>
+```
+
+</TryIt>
+
+## Layout: navigation bar
+
+Read more in [Navigation Bar](/en/docs/css/navigation-bar).
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.nav {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background-color: #333;
+    overflow: hidden;
+  }
+  ul.nav li { float: left; }
+  ul.nav a {
+    display: block;
+    color: white;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+  ul.nav a:hover { background-color: steelblue; }
+</style>
+
+<ul class="nav">
+  <li><a href="#">Home</a></li>
+  <li><a href="#">News</a></li>
+  <li><a href="#">About</a></li>
+</ul>
+```
+
+</TryIt>
+
+## Flexbox
+
+Center content and space items. Read more in [CSS Flexbox](/en/docs/css/flexbox).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background-color: #eef;
+  }
+  .row div { flex: 1; padding: 16px; background-color: steelblue; color: white; text-align: center; }
+</style>
+
+<div class="row">
+  <div>One</div>
+  <div>Two</div>
+  <div>Three</div>
+</div>
+```
+
+</TryIt>
+
+## Grid
+
+A responsive card gallery. Read more in [CSS Grid](/en/docs/css/grid).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .gallery div {
+    height: 70px;
+    background-color: khaki;
+    display: grid;
+    place-items: center;
+  }
+</style>
+
+<div class="gallery">
+  <div>1</div><div>2</div><div>3</div>
+  <div>4</div><div>5</div><div>6</div>
+</div>
+```
+
+</TryIt>
+
+## Effects: shadows and opacity
+
+Read more in [CSS Shadows](/en/docs/css/shadows) and [CSS Opacity](/en/docs/css/opacity).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    display: inline-block;
+    width: 140px;
+    padding: 20px;
+    margin: 10px;
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+  }
+  .faded { opacity: 0.4; }
+</style>
+
+<div class="card">Shadow</div>
+<div class="card faded">Opacity 0.4</div>
+```
+
+</TryIt>
+
+## Effects: transforms and transitions
+
+Hover the card. Read more in [2D Transforms](/en/docs/css/transforms-2d) and [CSS Transitions](/en/docs/css/transitions).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    width: 160px;
+    padding: 20px;
+    background-color: steelblue;
+    color: white;
+    border-radius: 8px;
+    transition: transform 0.3s, background-color 0.3s;
+  }
+  .card:hover {
+    transform: scale(1.1) rotate(3deg);
+    background-color: tomato;
+  }
+</style>
+
+<div class="card">Hover me</div>
+```
+
+</TryIt>
+
+## Animations
+
+A bouncing ball. Read more in [CSS Animations](/en/docs/css/animations).
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-60px); }
+  }
+  .ball {
+    width: 40px;
+    height: 40px;
+    margin-top: 70px;
+    border-radius: 50%;
+    background-color: tomato;
+    animation: bounce 1s ease-in-out infinite;
+  }
+</style>
+
+<div class="ball"></div>
+```
+
+</TryIt>
+
+## Variables
+
+Reuse one color everywhere. Read more in [CSS Variables](/en/docs/css/variables).
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root { --brand: seagreen; }
+  h3 { color: var(--brand); }
+  .btn { background-color: var(--brand); color: white; border: none; padding: 10px 18px; }
+</style>
+
+<h3>Vanna's Coffee</h3>
+<button class="btn">Order now</button>
+```
+
+</TryIt>
+
+## Responsive
+
+Change the layout at a breakpoint. Read more in [Media Queries](/en/docs/css/media-queries) and [Responsive Web Design](/en/docs/css/responsive).
+
+<TryIt lang="html">
+
+```html
+<style>
+  .cols { display: flex; flex-direction: column; gap: 8px; }
+  .cols div { padding: 16px; background-color: lightblue; }
+  @media (min-width: 600px) {
+    .cols { flex-direction: row; }
+    .cols div { flex: 1; }
+  }
+</style>
+
+<div class="cols">
+  <div>Column 1</div>
+  <div>Column 2</div>
+  <div>Column 3</div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  Want the full list of properties? See the [CSS Properties Reference](/en/docs/css/properties-reference).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property adds a shadow behind a box?"}
+  options={['text-shadow', 'box-shadow', 'opacity', 'border-shadow']}
+  answer={1}
+>
+  `box-shadow` draws a shadow around an element. `text-shadow` is for text only.
+</Quiz>
+
+<Quiz
+  question={"In the table example, which selector colors every second row?"}
+  options={['tr:hover', 'th', 'tr:nth-child(even)', 'table tr']}
+  answer={2}
+>
+  `tr:nth-child(even)` selects rows 2, 4, 6 and so on, which makes a striped table.
+</Quiz>

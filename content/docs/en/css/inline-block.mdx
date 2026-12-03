@@ -1,0 +1,149 @@
+---
+title: CSS Inline-block
+description: Use display inline-block to put sized boxes side by side in a line.
+icon: Square
+---
+
+`display: inline-block` mixes the best parts of `inline` and `block`. The element stays **in the line** like text, but you can give it a **width, height, padding and margin** like a block.
+
+## inline vs inline-block vs block
+
+| | `inline` | `inline-block` | `block` |
+|---|---|---|---|
+| Starts on a new line? | No | No | Yes |
+| `width` and `height` work? | No | Yes | Yes |
+| Top and bottom `margin` and `padding` push other content? | No | Yes | Yes |
+| Default width | Fits the content | Fits the content | Full width |
+
+## Seeing the difference
+
+The three `<span>` elements below have the same `width`, `height`, `padding` and `margin`. Only `display` changes:
+
+<TryIt lang="html">
+
+```html
+<style>
+  span {
+    width: 90px;
+    height: 40px;
+    padding: 8px;
+    margin: 8px;
+    border: 2px solid steelblue;
+    background-color: lightblue;
+  }
+  .i  span { display: inline; }
+  .ib span { display: inline-block; }
+  .b  span { display: block; }
+</style>
+
+<p class="i">inline: <span>Dara</span> <span>Sokha</span> text after.</p>
+<p class="ib">inline-block: <span>Dara</span> <span>Sokha</span> text after.</p>
+<div class="b">block: <span>Dara</span> <span>Sokha</span> text after.</div>
+```
+
+</TryIt>
+
+- **inline**: width and height are ignored, and the boxes overlap the lines around them.
+- **inline-block**: the boxes keep their size and sit side by side.
+- **block**: each box starts on its own line.
+
+## Boxes in a row
+
+`inline-block` is an easy way to place cards next to each other. They wrap to the next line when there is no more room:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    display: inline-block;
+    width: 140px;
+    height: 80px;
+    margin: 6px;
+    padding: 10px;
+    background-color: #fff3e0;
+    border: 2px solid orange;
+    vertical-align: top;
+  }
+</style>
+
+<div class="card">Fried rice<br>$2.50</div>
+<div class="card">Fish amok<br>$4.00</div>
+<div class="card">Lok lak<br>$4.50</div>
+<div class="card">Iced coffee<br>$1.50</div>
+```
+
+</TryIt>
+
+<Callout>
+  Inline-block boxes line up on the text baseline. Add `vertical-align: top` so boxes with different content line up at the top.
+</Callout>
+
+## Horizontal navigation with inline-block
+
+A common use of `inline-block` is a horizontal menu. Each link gets padding, and the whole padded area is clickable:
+
+<TryIt lang="html">
+
+```html
+<style>
+  ul.nav {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    background-color: #333;
+  }
+  ul.nav li {
+    display: inline-block;
+  }
+  ul.nav a {
+    display: inline-block;
+    color: white;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+  ul.nav a:hover {
+    background-color: seagreen;
+  }
+</style>
+
+<ul class="nav">
+  <li><a href="#">Home</a></li>
+  <li><a href="#">Tours</a></li>
+  <li><a href="#">Hotels</a></li>
+  <li><a href="#">Contact</a></li>
+</ul>
+```
+
+</TryIt>
+
+See [CSS Navigation Bar](/en/docs/css/navigation-bar) for more menu styles.
+
+## The gap between inline-block boxes
+
+Inline-block elements are treated like words. The spaces and line breaks between them in your HTML show up as a small gap (about 4px). You can:
+
+- remove the white space between the tags in the HTML, or
+- use [Flexbox](/en/docs/css/flexbox) with `gap` instead, which gives you full control.
+
+<Callout type="warn">
+  For complex layouts, Flexbox and Grid are more reliable than `inline-block`. Use `inline-block` for small things like buttons, badges and simple menus.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which display value keeps an element in the line but lets width and height work?"}
+  options={['inline-block', 'inline', 'block', 'none']}
+  answer={0}
+>
+  `inline-block` stays in the line like `inline`, but respects `width` and `height` like `block`.
+</Quiz>
+
+<Quiz
+  question={"Which property lines up inline-block boxes of different heights at the top?"}
+  options={['align-items: top', 'text-align: top', 'float: top', 'vertical-align: top']}
+  answer={3}
+>
+  Inline-block boxes sit on the text baseline by default. `vertical-align: top` lines them up at the top.
+</Quiz>

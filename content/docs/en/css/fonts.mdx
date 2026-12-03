@@ -1,0 +1,206 @@
+---
+title: CSS Fonts
+description: Choose font families, fallbacks, styles, weights and sizes, and load Google Fonts including Khmer fonts.
+icon: CaseSensitive
+---
+
+The right font makes a page easy and pleasant to read. CSS lets you choose the font family, style, weight and size of your text.
+
+## Generic font families
+
+CSS has five generic font families. Each one describes a "look", not one exact font:
+
+| Generic family | Description | Examples |
+|---|---|---|
+| `serif` | Small strokes at the ends of letters. Feels formal. | Times New Roman, Georgia |
+| `sans-serif` | Clean lines, no strokes. Feels modern. | Arial, Verdana, Helvetica |
+| `monospace` | Every letter has the same width. Used for code. | Courier New, Consolas |
+| `cursive` | Looks like handwriting | Brush Script MT |
+| `fantasy` | Decorative, playful fonts | Papyrus |
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { font-size: 22px; }
+</style>
+
+<p style="font-family: serif;">serif: Siem Reap</p>
+<p style="font-family: sans-serif;">sans-serif: Siem Reap</p>
+<p style="font-family: monospace;">monospace: Siem Reap</p>
+<p style="font-family: cursive;">cursive: Siem Reap</p>
+<p style="font-family: fantasy;">fantasy: Siem Reap</p>
+```
+
+</TryIt>
+
+## font-family with fallbacks
+
+The `font-family` property takes a list of fonts. If the first font is not installed, the browser tries the next one. **Always end with a generic family** as the last fallback:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .one { font-family: "Times New Roman", Times, serif; }
+  .two { font-family: Arial, Helvetica, sans-serif; }
+  .three { font-family: "Lucida Console", "Courier New", monospace; }
+</style>
+
+<p class="one">Times New Roman</p>
+<p class="two">Arial</p>
+<p class="three">Lucida Console</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Put a font name in quotes when it contains spaces: `"Times New Roman"`. Separate the names with commas.
+</Callout>
+
+## Web safe fonts
+
+"Web safe" fonts are installed on almost every computer, so they are a safe choice:
+
+| Font | Family |
+|---|---|
+| Arial | sans-serif |
+| Verdana | sans-serif |
+| Tahoma | sans-serif |
+| Trebuchet MS | sans-serif |
+| Times New Roman | serif |
+| Georgia | serif |
+| Courier New | monospace |
+
+No font is 100% safe on every device. That's why a generic fallback at the end of the list matters.
+
+## font-style
+
+`font-style` is mostly used for italic text. Values: `normal`, `italic` and `oblique`.
+
+## font-weight
+
+`font-weight` sets how thick the text is. Use `normal`, `bold`, or a number from `100` (thin) to `900` (very thick). `400` is normal and `700` is bold:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .italic { font-style: italic; }
+  .w300 { font-weight: 300; }
+  .bold { font-weight: bold; }
+  .w900 { font-weight: 900; }
+</style>
+
+<p class="italic">An italic paragraph.</p>
+<p class="w300">Weight 300 (light, if the font has it)</p>
+<p class="bold">Bold (700)</p>
+<p class="w900">Weight 900 (black)</p>
+```
+
+</TryIt>
+
+## font-size
+
+`font-size` sets the size of the text. The common units are:
+
+| Unit | Relative to | Example |
+|---|---|---|
+| `px` | Fixed pixels | `16px` |
+| `em` | The parent's font size | `1.5em` = 1.5 times the parent |
+| `rem` | The root (`html`) font size, usually 16px | `2rem` = 32px |
+| `%` | The parent's font size | `120%` |
+| `vw` | 1% of the viewport (window) width | `5vw` |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .px { font-size: 24px; }
+  .parent { font-size: 20px; }
+  .em { font-size: 1.5em; }
+  .rem { font-size: 1.5rem; }
+  .vw { font-size: 6vw; }
+</style>
+
+<p class="px">24px</p>
+<div class="parent">
+  <p class="em">1.5em = 30px, because the parent is 20px</p>
+  <p class="rem">1.5rem = 24px, because the root is 16px</p>
+</div>
+<p class="vw">6vw: resize the window</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use `rem` for most font sizes. It respects the reader's browser settings, and it doesn't grow unexpectedly when elements are nested. See [CSS Units](/en/docs/css/units).
+</Callout>
+
+## The font shorthand
+
+The `font` property sets several font properties at once. The order is: `font-style`, `font-variant`, `font-weight`, `font-size`/`line-height`, `font-family`. The size and family are **required**:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .a { font: 20px Arial, sans-serif; }
+  .b { font: italic bold 18px/30px Georgia, serif; }
+</style>
+
+<p class="a">font: 20px Arial, sans-serif</p>
+<p class="b">font: italic bold 18px/30px Georgia, serif</p>
+```
+
+</TryIt>
+
+## Google Fonts
+
+[Google Fonts](https://fonts.google.com) offers hundreds of free fonts. Add a `<link>` to the font in the `<head>`, then use its name in `font-family`.
+
+Google Fonts also has beautiful **Khmer** fonts, such as **Noto Sans Khmer**, **Battambang**, **Hanuman** and **Moul**:
+
+<TryIt lang="html">
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&family=Battambang&display=swap">
+
+<style>
+  .noto {
+    font-family: "Noto Sans Khmer", sans-serif;
+    font-size: 24px;
+  }
+  .battambang {
+    font-family: "Battambang", serif;
+    font-size: 24px;
+  }
+</style>
+
+<p class="noto">សួស្តី កម្ពុជា (Noto Sans Khmer)</p>
+<p class="battambang">ភ្នំពេញ និង សៀមរាប (Battambang)</p>
+```
+
+</TryIt>
+
+<Callout>
+  The `display=swap` part tells the browser to show text in a fallback font while the web font is loading. Learn other ways to load fonts in [CSS Web Fonts](/en/docs/css/web-fonts).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Why should font-family end with a generic family like sans-serif?"}
+  options={['It makes the text bold', 'It is required to load Google Fonts', 'It sets the font size', 'So the browser has a fallback if no listed font is available']}
+  answer={3}
+>
+  If none of the named fonts are installed, the browser uses a font from the generic family.
+</Quiz>
+
+<Quiz
+  question={"The root font size is 16px. How big is 2rem?"}
+  options={['32px', '16px', '2px', '18px']}
+  answer={0}
+>
+  `rem` is relative to the root font size: 2 times 16px = **32px**.
+</Quiz>

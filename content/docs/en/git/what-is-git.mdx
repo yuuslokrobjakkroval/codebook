@@ -1,0 +1,66 @@
+---
+title: What is Git?
+description: Key terms and the basic Git cycle.
+icon: Info
+---
+
+Git is a version control system. It records changes to files so you can review history, work on separate features, collaborate with others, and restore earlier versions.
+
+## Important terms
+
+| Term | Meaning |
+|---|---|
+| Repository (repo) | A project tracked by Git |
+| Working tree | The files currently in your project folder |
+| Staging area / index | Changes selected for the next commit |
+| Commit | A saved snapshot in project history |
+| Branch | An independent line of development |
+| Remote | A repository hosted elsewhere, such as GitHub |
+| `origin` | The conventional name for the primary remote |
+| `HEAD` | The current commit / checkout position |
+| Merge | Combines histories from branches |
+| Rebase | Replays commits on top of another base |
+
+## The basic Git cycle
+
+```text
+Edit files
+   |
+   v
+git add
+   |
+   v
+Staging area
+   |
+   v
+git commit
+   |
+   v
+Local repository
+   |
+   v
+git push
+   |
+   v
+Remote repository (for example, GitHub)
+```
+
+You edit files, choose which changes to save with `git add`, save them as a commit with `git commit`, and share them with `git push`.
+
+## Exercise
+
+<Quiz
+  question={"What is the staging area (index) in Git?"}
+  options={['A copy of the repository hosted on GitHub', 'The changes selected for the next commit', 'The list of all branches', 'A saved snapshot in project history']}
+  answer={1}
+>
+  The staging area holds the changes you choose with `git add` before you save them as a commit.
+</Quiz>
+
+<Quiz
+  question={"Which command shares your local commits with a remote repository?"}
+  options={['git add', 'git commit', 'git push', 'git init']}
+  answer={2}
+>
+  `git push` sends your local commits to a remote repository, such as GitHub.
+</Quiz>

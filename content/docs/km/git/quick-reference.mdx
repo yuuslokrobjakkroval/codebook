@@ -1,0 +1,37 @@
+---
+title: តារាងពាក្យបញ្ជារហ័ស
+description: ពាក្យបញ្ជា Git ដែលមានប្រយោជន៍បំផុត ក្នុងទំព័រតែមួយ។
+icon: Table
+---
+
+| កិច្ចការ | ពាក្យបញ្ជា |
+|---|---|
+| ចាប់ផ្តើម repository | `git init` |
+| Clone repository | `git clone URL` |
+| ពិនិត្យស្ថានភាព | `git status` |
+| បង្ហាញ branch local | `git branch` |
+| បង្ហាញ branch ទាំងអស់ | `git branch -a` |
+| បង្កើត ហើយប្តូរ branch | `git switch -c NAME` |
+| ប្តូរ branch | `git switch NAME` |
+| ប្តូរឈ្មោះ branch បច្ចុប្បន្ន | `git branch -m NAME` |
+| លុប branch ដែលបាន merge | `git branch -d NAME` |
+| បង្ខំលុប branch | `git branch -D NAME` |
+| Stage ការផ្លាស់ប្តូរទាំងអស់ | `git add -A` |
+| Commit | `git commit -m "MESSAGE"` |
+| មើលប្រវត្តិ | `git log --oneline --graph --all` |
+| ដក stage ឯកសារ | `git restore --staged FILE` |
+| បោះបង់ការកែប្រែឯកសារ | `git restore FILE` |
+| ត្រឡប់ commit ចុងក្រោយ ដោយរក្សា stage | `git reset --soft HEAD~1` |
+| Revert commit ដោយសុវត្ថិភាព | `git revert HASH` |
+| លុបឯកសារដែលកំពុងតាមដាន | `git rm FILE` |
+| ឈប់តាមដាន ប៉ុន្តែរក្សាឯកសារ | `git rm --cached FILE` |
+| បង្ហាញ remote | `git remote -v` |
+| បន្ថែម remote | `git remote add origin URL` |
+| Fetch ការធ្វើបច្ចុប្បន្នភាព | `git fetch --all` |
+| Pull ការផ្លាស់ប្តូរ | `git pull` |
+| Push branch | `git push origin BRANCH` |
+| Push ហើយកំណត់ upstream | `git push -u origin BRANCH` |
+| លុប branch នៅលើ remote | `git push origin --delete NAME` |
+| រក្សាទុកការងារបណ្តោះអាសន្ន | `git stash` |
+| ស្តារ stash | `git stash pop` |
+| ពិនិត្យចលនា HEAD ថ្មីៗ | `git reflog` |

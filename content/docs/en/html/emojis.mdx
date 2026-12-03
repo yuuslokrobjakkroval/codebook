@@ -1,0 +1,136 @@
+---
+title: HTML Emojis
+description: Add emojis to a page as UTF-8 characters or with entity numbers, and size them with CSS.
+icon: Sparkles
+---
+
+Emojis are small pictures like 😀, 👍, and 🍜. They look like images, but they are **characters**, just like the letters A, B, and C.
+That means you can type them into HTML, change their size with CSS, and copy them like text.
+
+## Emojis are characters
+
+Every emoji has a number in the **Unicode** standard. For example, 😀 is number 128512.
+The browser stores and shows emojis the same way it shows letters, so you need a character set that includes them: **UTF-8**.
+
+## The charset
+
+Add this line inside `<head>` so the browser reads your page as UTF-8:
+
+```html
+<meta charset="UTF-8">
+```
+
+UTF-8 covers almost every character in the world: English, Khmer, Chinese, math symbols, and emojis. It is the default for HTML5. Learn more on [HTML Charset](/en/docs/html/charset).
+
+## Typing emojis directly
+
+With UTF-8, you can paste an emoji straight into your HTML.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+</head>
+<body>
+  <h1>Welcome to Cambodia 🇰🇭</h1>
+  <p>Try the noodle soup 🍜 and a fresh mango 🥭!</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  On Windows, press `Win` + `.` to open the emoji picker. On a Mac, press `Ctrl` + `Cmd` + `Space`.
+</Callout>
+
+## Using entity numbers
+
+You can also write an emoji as an **entity number**: `&#` + the decimal number + `;`. Or use the hexadecimal number with `&#x`.
+
+<TryIt lang="html">
+
+```html
+<p>&#128512; &#128516; &#128525; &#128151;</p>
+<p>Same smile, hexadecimal: &#x1F600;</p>
+```
+
+</TryIt>
+
+This is useful when your editor or keyboard can't type the emoji.
+
+## Some emoji entity numbers
+
+| Emoji | Number | Hex | Description |
+|---|---|---|---|
+| 😀 | `&#128512;` | `&#x1F600;` | Grinning face |
+| 😄 | `&#128516;` | `&#x1F604;` | Smiling face with open eyes |
+| 😍 | `&#128525;` | `&#x1F60D;` | Heart eyes |
+| 💗 | `&#128151;` | `&#x1F497;` | Growing heart |
+| 👍 | `&#128077;` | `&#x1F44D;` | Thumbs up |
+| 🍜 | `&#127836;` | `&#x1F35C;` | Noodle soup |
+| ☕ | `&#9749;` | `&#x2615;` | Hot drink |
+| 🛺 | `&#128762;` | `&#x1F6FA;` | Auto rickshaw (tuk-tuk) |
+
+<Callout>
+  Some emojis are made of several characters. The Cambodian flag 🇰🇭 is two "regional indicator" letters, K and H: `&#127472;&#127469;`.
+</Callout>
+
+## Sizing emojis with CSS
+
+Because emojis are text, you resize them with `font-size`, just like letters.
+
+<TryIt lang="html">
+
+```html
+<p style="font-size: 16px;">&#128512; 16px</p>
+<p style="font-size: 48px;">&#128512; 48px</p>
+<p style="font-size: 96px;">&#128512; 96px</p>
+```
+
+</TryIt>
+
+You can use them in buttons and lists too:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .menu { list-style: none; font-size: 20px; }
+  .menu span { font-size: 32px; }
+</style>
+
+<ul class="menu">
+  <li><span>&#127836;</span> Kuy teav - 8,000 riel</li>
+  <li><span>&#9749;</span> Iced coffee - 4,000 riel</li>
+  <li><span>&#129389;</span> Mango shake - 5,000 riel</li>
+</ul>
+<button style="font-size: 18px;">&#128077; Like</button>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Emojis look different on Windows, Android, and iPhone, because each system draws them with its own font. Also, `color` does not change most emojis: they keep their own colors.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which tag makes sure the browser can show emojis correctly?"}
+  options={['<meta name="emoji">', '<meta charset="UTF-8">', '<emoji>', '<link rel="emoji">']}
+  answer={1}
+>
+  UTF-8 includes emojis, so declare it with `<meta charset="UTF-8">`.
+</Quiz>
+
+<Quiz
+  question={"How do you make an emoji bigger?"}
+  options={['With the width attribute', 'With the size attribute', 'With the zoom tag', 'With the CSS font-size property']}
+  answer={3}
+>
+  Emojis are characters, so `font-size` changes their size.
+</Quiz>

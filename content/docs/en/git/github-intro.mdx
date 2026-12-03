@@ -1,0 +1,142 @@
+---
+title: GitHub introduction
+description: Create a GitHub account and repository, push an existing project, and find your way around the web interface.
+icon: Globe
+---
+
+GitHub is a website that hosts Git repositories online. Git runs on your computer; GitHub stores a copy of your repository in the cloud so you can back it up, share it, and work on it with other people.
+
+## Git vs GitHub
+
+| | Git | GitHub |
+|---|---|---|
+| What it is | A version control program | A website and service that hosts Git repositories |
+| Where it runs | On your computer | In the cloud (github.com) |
+| Needs internet | No | Yes |
+| Extras | Commits, branches, history | Pull requests, issues, Actions, Pages, wikis |
+
+Similar services include GitLab and Bitbucket. The Git commands are the same for all of them.
+
+## Create an account
+
+<Steps>
+  <Step>
+    Go to github.com and click **Sign up**.
+  </Step>
+  <Step>
+    Enter your email, a password, and a username (for example `dara-sok`). Your username appears in every repository URL.
+  </Step>
+  <Step>
+    Verify your email address, then turn on two-factor authentication under **Settings > Password and authentication**.
+  </Step>
+</Steps>
+
+<Callout>
+  Use the same email in GitHub as in `git config user.email`. GitHub then links your commits to your profile. See [Install and configure](/en/docs/git/install-and-configure).
+</Callout>
+
+## Create a repository
+
+1. Click the **+** button in the top-right corner and choose **New repository**.
+2. Give it a name, for example `phnom-penh-cafe`.
+3. Choose **Public** (anyone can see it) or **Private** (only you and people you invite).
+4. If you already have a project on your computer, **do not** tick "Add a README", ".gitignore" or "license". An empty repository is easiest to push into.
+5. Click **Create repository**.
+
+GitHub then shows you the URL of the new repository:
+
+```text
+https://github.com/dara-sok/phnom-penh-cafe.git
+```
+
+## Push an existing project
+
+Inside your project folder, connect it to GitHub and push:
+
+```bash
+cd phnom-penh-cafe
+git init                      # Only if it is not a Git repository yet
+git add .
+git commit -m "First commit"
+git branch -M main            # Name the branch main
+git remote add origin https://github.com/dara-sok/phnom-penh-cafe.git
+git push -u origin main
+```
+
+| Command | What it does |
+|---|---|
+| `git remote add origin URL` | Saves the GitHub URL under the short name `origin` |
+| `git branch -M main` | Renames the current branch to `main` |
+| `git push -u origin main` | Uploads `main` and sets `origin/main` as its upstream |
+
+The `-u` (or `--set-upstream`) flag is needed only the first time. After that, plain `git push` and `git pull` know where to go:
+
+```bash
+git push
+git pull
+```
+
+Read more in [Remote repositories](/en/docs/git/remotes) and [Push, pull, and fetch](/en/docs/git/push-pull-fetch).
+
+<Callout type="warn" title="Password not accepted?">
+  GitHub does not accept your account password for `git push` over HTTPS. Use a personal access token or an SSH key. See [SSH keys and tokens](/en/docs/git/ssh-keys).
+</Callout>
+
+## Add a README
+
+A `README.md` file in the root of your repository is shown on the repository's front page. It tells visitors what the project is and how to use it.
+
+```text
+# Phnom Penh Cafe
+
+A small website for a cafe in Phnom Penh.
+
+## How to run
+
+Open index.html in your browser.
+```
+
+Commit and push it like any other file:
+
+```bash
+git add README.md
+git commit -m "Add README"
+git push
+```
+
+You can also click **Add a README** on GitHub and edit it in the browser. Remember to `git pull` afterwards so your computer gets that commit.
+
+## A tour of the web interface
+
+| Tab | What you find there |
+|---|---|
+| **Code** | Files, folders, branches, README, and the green **Code** button with the clone URL |
+| **Issues** | Bug reports, ideas, and tasks. See [Issues](/en/docs/git/issues) |
+| **Pull requests** | Proposed changes waiting for review. See [Pull requests](/en/docs/git/pull-requests) |
+| **Actions** | Automated tests and deployments. See [GitHub Actions](/en/docs/git/github-actions) |
+| **Settings** | Repository name, visibility, collaborators, Pages, branch protection |
+
+Other useful places:
+
+- **Commits** link (above the file list): the full history, like `git log`.
+- **Branch dropdown**: switch between branches in the browser.
+- **Press the `.` key** on a repository page to open it in a web-based editor.
+- **Settings > Collaborators**: invite teammates such as Sokha or Vanna so they can push.
+
+## Exercise
+
+<Quiz
+  question={"What does the -u flag do in git push -u origin main?"}
+  options={['It updates all branches', 'It sets origin/main as the upstream so later git push and git pull work without arguments', 'It uploads only untracked files', 'It forces the push']}
+  answer={1}
+>
+  `-u` (short for `--set-upstream`) remembers the remote branch, so you can type plain `git push` and `git pull` afterwards.
+</Quiz>
+
+<Quiz
+  question={"You want to push an existing local project to a new GitHub repository. What should you avoid when creating the repository on GitHub?"}
+  options={['Choosing a name', 'Making it private', 'Copying the URL', 'Adding a README, .gitignore or license']}
+  answer={3}
+>
+  Those options create a first commit on GitHub. Your local history would then not match, and the first push is rejected until you pull and merge.
+</Quiz>

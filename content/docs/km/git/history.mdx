@@ -1,0 +1,46 @@
+---
+title: ប្រវត្តិ និងការប្រៀបធៀប
+description: ពាក្យបញ្ជាមានប្រយោជន៍សម្រាប់រុករក និងប្រៀបធៀបប្រវត្តិគម្រោង។
+icon: Clock
+---
+
+```bash
+git log
+git log --oneline
+git log --oneline --graph --all
+git log -5
+git log --author="Your Name"
+git log -- file.txt
+git show HEAD
+git show HEAD~1
+git diff main..feature/login
+git diff --stat
+git blame file.txt
+git reflog
+```
+
+## ការស្តារឡើងវិញដោយ reflog
+
+`git reflog` មានប្រយោជន៍ជាពិសេសសម្រាប់ស្វែងរកចលនា branch និង commit ថ្មីៗ បន្ទាប់ពីការ reset ដោយចៃដន្យ។
+
+<Callout type="warn">
+  ការស្តារឡើងវិញមិនត្រូវបានធានាជារៀងរហូតទេ។ ធាតុ reflog អាចផុតកំណត់ ហើយ object ដែលលែងមានការភ្ជាប់អាចត្រូវបានសម្អាតចោល។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណាបង្ហាញក្រាហ្វខ្លីៗនៃប្រវត្តិរបស់ branch ទាំងអស់?"}
+  options={['git log -5', 'git log --oneline --graph --all', 'git blame file.txt', 'git diff --stat']}
+  answer={1}
+>
+  `--oneline` បង្រួម commit នីមួយៗឱ្យនៅមួយបន្ទាត់ `--graph` គូរបន្ទាត់ branch ហើយ `--all` រួមបញ្ចូលគ្រប់ branch។
+</Quiz>
+
+<Quiz
+  question={"បន្ទាប់ពីដំណើរការ git reset --hard ដោយអចេតនា តើពាក្យបញ្ជាមួយណាជួយអ្នកស្វែងរក commit ដែលបាត់?"}
+  options={['git reflog', 'git blame', 'git status', 'git clean -n']}
+  answer={0}
+>
+  `git reflog` កត់ត្រាចលនាថ្មីៗរបស់ `HEAD` និង branch ដូច្នេះអ្នកអាចរក commit hash ហើយ reset ត្រឡប់ទៅវាវិញ។
+</Quiz>

@@ -1,0 +1,144 @@
+---
+title: HTML Text Formatting
+description: Make text bold, italic, highlighted, small, deleted, inserted, subscript or superscript.
+icon: Type
+---
+
+HTML has special elements for text with a special meaning: important text, emphasized text, highlighted text, and more. This lesson shows each one.
+
+<TryIt lang="html">
+
+```html
+<p><b>This text is bold</b></p>
+<p><i>This text is italic</i></p>
+<p>This is <sub>subscript</sub> and <sup>superscript</sup></p>
+```
+
+</TryIt>
+
+## Bold and strong
+
+The `<b>` element makes text **bold**, with no extra meaning.
+
+The `<strong>` element marks text as **important**. Browsers show it in bold too, but screen readers may say it with stronger emphasis.
+
+<TryIt lang="html">
+
+```html
+<p><b>Dara's Shop</b> sells phones and laptops.</p>
+<p><strong>Warning:</strong> The shop is closed on Sunday.</p>
+```
+
+</TryIt>
+
+## Italic and emphasized
+
+The `<i>` element shows text in *italic*. Use it for a different voice: a technical term, a word from another language, a thought.
+
+The `<em>` element marks **emphasized** text. Screen readers stress it when reading.
+
+<TryIt lang="html">
+
+```html
+<p>In Khmer, hello is <i>sua s'dei</i>.</p>
+<p>You <em>must</em> finish your homework before dinner.</p>
+```
+
+</TryIt>
+
+<Callout title="Which one should I use?">
+  Use `<strong>` and `<em>` when the meaning matters (important, stressed). Use `<b>` and `<i>` when you only want the look. Most of the time, `<strong>` and `<em>` are the better choice.
+</Callout>
+
+## Small text
+
+The `<small>` element makes text smaller, for things like copyright notes:
+
+<TryIt lang="html">
+
+```html
+<p>Sokha's Bakery, Battambang</p>
+<p><small>Prices include tax.</small></p>
+```
+
+</TryIt>
+
+## Marked text
+
+The `<mark>` element highlights text, like a highlighter pen:
+
+<TryIt lang="html">
+
+```html
+<p>Do not forget to buy <mark>rice</mark> today.</p>
+```
+
+</TryIt>
+
+## Deleted and inserted text
+
+The `<del>` element marks text that was removed. Browsers draw a line through it.
+
+The `<ins>` element marks text that was added. Browsers underline it.
+
+<TryIt lang="html">
+
+```html
+<p>Price: <del>$20</del> <ins>$15</ins></p>
+<p>My favorite city is <del>Kampot</del> <ins>Kep</ins>.</p>
+```
+
+</TryIt>
+
+## Subscript and superscript
+
+The `<sub>` element writes text lower and smaller: useful for chemical formulas.
+
+The `<sup>` element writes text higher and smaller: useful for powers and footnotes.
+
+<TryIt lang="html">
+
+```html
+<p>Water is H<sub>2</sub>O.</p>
+<p>The area is 25 m<sup>2</sup>.</p>
+<p>2<sup>3</sup> = 8</p>
+```
+
+</TryIt>
+
+## Formatting elements
+
+| Tag | Description |
+| --- | --- |
+| `<b>` | Bold text |
+| `<strong>` | Important text |
+| `<i>` | Text in an alternate voice, usually italic |
+| `<em>` | Emphasized text |
+| `<mark>` | Marked or highlighted text |
+| `<small>` | Smaller text |
+| `<del>` | Deleted (removed) text |
+| `<ins>` | Inserted (added) text |
+| `<sub>` | Subscript text |
+| `<sup>` | Superscript text |
+
+<Callout type="warn" title="Common mistake">
+  Formatting elements are for meaning. To change colors, fonts or sizes for design, use CSS. See [HTML Styles](/en/docs/html/styles).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which element marks text as important?"}
+  options={['<b>', '<strong>', '<i>', '<mark>']}
+  answer={1}
+>
+  `<strong>` gives text strong importance. `<b>` only makes it look bold.
+</Quiz>
+
+<Quiz
+  question={"How do you write the 2 in H2O as a small, low number?"}
+  options={['<sup>2</sup>', '<small>2</small>', '<low>2</low>', '<sub>2</sub>']}
+  answer={3}
+>
+  `<sub>` creates subscript text, which sits lower than the normal line.
+</Quiz>

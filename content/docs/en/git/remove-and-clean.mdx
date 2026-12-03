@@ -1,0 +1,96 @@
+---
+title: Remove files and clean folders
+description: Remove tracked files, stop tracking files, and delete untracked content.
+icon: Eraser
+---
+
+## Remove a tracked file from Git and the working folder
+
+```bash
+git rm file.txt
+```
+
+## Remove a tracked folder
+
+```bash
+git rm -r folder/
+```
+
+## Stop tracking a file but keep it on your computer
+
+```bash
+git rm --cached file.txt
+```
+
+## Stop tracking a folder but keep its local files
+
+```bash
+git rm -r --cached folder/
+```
+
+## Rebuild the Git index while keeping working files
+
+```bash
+git rm -r --cached .
+git add .
+```
+
+<Callout type="warn">
+  Use this carefully; review `.gitignore` first.
+</Callout>
+
+## Remove untracked files and folders
+
+<Steps>
+<Step>
+### Preview first
+
+```bash
+git clean -n
+git clean -nd
+```
+</Step>
+<Step>
+### Delete untracked files
+
+```bash
+git clean -f
+```
+</Step>
+<Step>
+### Delete untracked files and directories
+
+```bash
+git clean -fd
+```
+</Step>
+</Steps>
+
+Also remove ignored files (very destructive; preview first):
+
+```bash
+git clean -ndx
+git clean -fdx
+```
+
+<Callout type="error">
+  `git clean` does not remove tracked files. Its force options can permanently delete untracked work.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command stops tracking file.txt but keeps it on your computer?"}
+  options={['git rm --cached file.txt', 'git rm file.txt', 'git clean -f', 'git restore --staged file.txt']}
+  answer={0}
+>
+  `git rm --cached` removes the file from Git only. Plain `git rm` also deletes it from your working folder.
+</Quiz>
+
+<Quiz
+  question={"Which command deletes untracked files and directories?"}
+  options={['git rm -r folder/', 'git clean -nd', 'git reset --hard', 'git clean -fd']}
+  answer={3}
+>
+  `git clean -fd` deletes untracked files and folders. `git clean -nd` only previews them.
+</Quiz>

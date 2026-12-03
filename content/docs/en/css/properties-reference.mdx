@@ -1,0 +1,237 @@
+---
+title: CSS Properties Reference
+description: A quick reference of the most common CSS properties, grouped by category.
+icon: Library
+---
+
+This page lists the most common CSS properties, grouped by category. Each row has a short description and some example values. Follow the links to the lessons for full explanations and runnable examples.
+
+<Callout>
+  Every property also accepts the global values `inherit`, `initial`, `unset` and `revert`.
+</Callout>
+
+## Color and background
+
+Lessons: [Colors](/en/docs/css/colors), [Backgrounds](/en/docs/css/backgrounds), [Gradients](/en/docs/css/gradients), [Opacity](/en/docs/css/opacity).
+
+| Property | Description | Example values |
+|---|---|---|
+| `color` | Text color | `red`, `#333`, `rgb(0, 0, 0)`, `hsl(200, 50%, 40%)` |
+| `opacity` | Transparency of the whole element | `1`, `0.5`, `0` |
+| `background` | Shorthand for all background properties | `lightblue`, `url(bg.jpg) no-repeat center / cover` |
+| `background-color` | Background color | `white`, `#f4f4f4`, `transparent` |
+| `background-image` | Background image or gradient | `url(photo.jpg)`, `linear-gradient(red, blue)` |
+| `background-repeat` | How the image repeats | `repeat`, `no-repeat`, `repeat-x` |
+| `background-position` | Where the image starts | `center`, `top right`, `50% 0` |
+| `background-size` | Size of the image | `cover`, `contain`, `100px auto` |
+| `background-attachment` | Scrolls with the page or stays fixed | `scroll`, `fixed` |
+| `background-clip` | How far the background extends | `border-box`, `padding-box`, `text` |
+
+## Box model
+
+Lessons: [Box Model](/en/docs/css/box-model), [Margins](/en/docs/css/margins), [Padding](/en/docs/css/padding), [Borders](/en/docs/css/borders), [Height and Width](/en/docs/css/height-width).
+
+| Property | Description | Example values |
+|---|---|---|
+| `width` | Width of the element | `200px`, `50%`, `auto` |
+| `height` | Height of the element | `100px`, `100vh`, `auto` |
+| `min-width` / `max-width` | Smallest / largest width | `300px`, `100%`, `none` |
+| `min-height` / `max-height` | Smallest / largest height | `200px`, `100vh`, `none` |
+| `margin` | Space outside the border | `10px`, `0 auto`, `10px 20px` |
+| `margin-top`, `-right`, `-bottom`, `-left` | Margin on one side | `16px`, `auto` |
+| `padding` | Space inside the border | `16px`, `8px 16px` |
+| `padding-top`, `-right`, `-bottom`, `-left` | Padding on one side | `12px` |
+| `border` | Shorthand: width, style, color | `1px solid #ccc` |
+| `border-width` | Thickness of the border | `2px`, `thin`, `medium` |
+| `border-style` | Line style | `solid`, `dashed`, `dotted`, `none` |
+| `border-color` | Border color | `black`, `#ddd` |
+| `border-radius` | Rounded corners | `8px`, `50%` |
+| `box-sizing` | Whether padding and border count in the width | `content-box`, `border-box` |
+| `outline` | A line outside the border, takes no space | `2px solid blue` |
+| `outline-offset` | Space between outline and border | `4px` |
+
+## Text
+
+Lessons: [Text](/en/docs/css/text), [Text Effects](/en/docs/css/text-effects).
+
+| Property | Description | Example values |
+|---|---|---|
+| `text-align` | Horizontal alignment of text | `left`, `center`, `right`, `justify` |
+| `text-decoration` | Underline and other lines | `none`, `underline`, `line-through` |
+| `text-transform` | Uppercase or lowercase | `uppercase`, `lowercase`, `capitalize` |
+| `text-indent` | Indent of the first line | `30px`, `2em` |
+| `text-shadow` | Shadow behind text | `2px 2px 4px gray` |
+| `text-overflow` | How hidden overflowing text is shown | `clip`, `ellipsis` |
+| `letter-spacing` | Space between letters | `2px`, `0.1em` |
+| `word-spacing` | Space between words | `5px` |
+| `line-height` | Height of each line | `1.5`, `24px` |
+| `white-space` | How spaces and line breaks are handled | `normal`, `nowrap`, `pre` |
+| `word-break` | Where long words can break | `normal`, `break-all` |
+| `overflow-wrap` | Break long words to prevent overflow | `normal`, `break-word` |
+| `vertical-align` | Vertical alignment of inline elements | `middle`, `top`, `baseline` |
+| `direction` | Text direction | `ltr`, `rtl` |
+
+## Font
+
+Lessons: [Fonts](/en/docs/css/fonts), [Web Fonts](/en/docs/css/web-fonts).
+
+| Property | Description | Example values |
+|---|---|---|
+| `font` | Shorthand for the font properties | `italic bold 16px/1.5 Arial, sans-serif` |
+| `font-family` | Typeface, with fallbacks | `Arial, sans-serif`, `Georgia, serif` |
+| `font-size` | Size of the text | `16px`, `1.2rem`, `120%` |
+| `font-weight` | Thickness | `normal`, `bold`, `400`, `700` |
+| `font-style` | Italic or normal | `normal`, `italic` |
+| `font-variant` | Small capitals | `normal`, `small-caps` |
+| `@font-face` | Loads a custom font file (a rule, not a property) | see [Web Fonts](/en/docs/css/web-fonts) |
+
+## Lists and tables
+
+Lessons: [Lists](/en/docs/css/lists), [Tables](/en/docs/css/tables).
+
+| Property | Description | Example values |
+|---|---|---|
+| `list-style` | Shorthand for list properties | `none`, `square inside` |
+| `list-style-type` | Bullet or number style | `disc`, `circle`, `decimal`, `upper-roman` |
+| `list-style-position` | Bullet inside or outside the text box | `outside`, `inside` |
+| `list-style-image` | Image as the bullet | `url(dot.png)` |
+| `border-collapse` | Merge table borders | `separate`, `collapse` |
+| `border-spacing` | Space between cells | `5px` |
+| `caption-side` | Position of the table caption | `top`, `bottom` |
+| `table-layout` | Algorithm for column widths | `auto`, `fixed` |
+
+## Layout and display
+
+Lessons: [Display](/en/docs/css/display), [Overflow](/en/docs/css/overflow), [Float](/en/docs/css/float), [Inline-block](/en/docs/css/inline-block).
+
+| Property | Description | Example values |
+|---|---|---|
+| `display` | How an element is shown | `block`, `inline`, `inline-block`, `flex`, `grid`, `none` |
+| `visibility` | Hide but keep the space | `visible`, `hidden` |
+| `overflow` | What happens when content is too big | `visible`, `hidden`, `scroll`, `auto` |
+| `overflow-x` / `overflow-y` | Overflow in one direction | `auto`, `hidden` |
+| `float` | Push an element to the left or right | `left`, `right`, `none` |
+| `clear` | Stop wrapping around floats | `left`, `right`, `both` |
+| `aspect-ratio` | Width-to-height ratio | `16 / 9`, `1` |
+| `object-fit` | How an image fills its box | `fill`, `cover`, `contain` |
+| `cursor` | Mouse cursor shape | `pointer`, `default`, `not-allowed` |
+| `content` | Content for `::before` and `::after` | `"Hi"`, `counter(item)` |
+
+## Positioning
+
+Lessons: [Position](/en/docs/css/position), [Z-index](/en/docs/css/z-index).
+
+| Property | Description | Example values |
+|---|---|---|
+| `position` | Positioning method | `static`, `relative`, `absolute`, `fixed`, `sticky` |
+| `top`, `right`, `bottom`, `left` | Offset of a positioned element | `0`, `10px`, `50%` |
+| `inset` | Shorthand for top, right, bottom, left | `0`, `10px 20px` |
+| `z-index` | Stack order of positioned elements | `1`, `10`, `-1`, `auto` |
+
+## Flexbox
+
+Lesson: [Flexbox](/en/docs/css/flexbox).
+
+| Property | Description | Example values |
+|---|---|---|
+| `flex-direction` | Direction of the main axis | `row`, `column`, `row-reverse` |
+| `flex-wrap` | Allow items to wrap | `nowrap`, `wrap` |
+| `flex-flow` | Shorthand for direction and wrap | `row wrap` |
+| `justify-content` | Align items on the main axis | `flex-start`, `center`, `space-between` |
+| `align-items` | Align items on the cross axis | `stretch`, `center`, `flex-end` |
+| `align-content` | Align wrapped lines | `flex-start`, `space-around` |
+| `gap` | Space between items | `16px`, `10px 20px` |
+| `order` | Visual order of an item | `0`, `1`, `-1` |
+| `flex-grow` | How much an item grows | `0`, `1`, `2` |
+| `flex-shrink` | How much an item shrinks | `1`, `0` |
+| `flex-basis` | Starting size of an item | `auto`, `200px`, `30%` |
+| `flex` | Shorthand for grow, shrink, basis | `1`, `0 0 200px`, `none` |
+| `align-self` | Cross-axis alignment for one item | `auto`, `center`, `flex-end` |
+
+## Grid
+
+Lesson: [Grid](/en/docs/css/grid).
+
+| Property | Description | Example values |
+|---|---|---|
+| `grid-template-columns` | Column sizes | `1fr 1fr`, `repeat(3, 1fr)`, `200px 1fr` |
+| `grid-template-rows` | Row sizes | `auto 1fr auto`, `100px` |
+| `grid-template-areas` | Named layout areas | `"header header" "nav main"` |
+| `grid-auto-rows` | Size of automatic rows | `100px`, `minmax(80px, auto)` |
+| `grid-auto-flow` | How items are placed automatically | `row`, `column`, `dense` |
+| `gap`, `row-gap`, `column-gap` | Space between tracks | `10px`, `1rem 2rem` |
+| `justify-items` | Horizontal alignment inside cells | `stretch`, `center`, `start` |
+| `align-items` | Vertical alignment inside cells | `stretch`, `center`, `end` |
+| `place-items` | Shorthand for align-items and justify-items | `center` |
+| `grid-column` | Columns an item covers | `1 / 3`, `span 2`, `1 / -1` |
+| `grid-row` | Rows an item covers | `2 / 4`, `span 3` |
+| `grid-area` | Area name, or row and column lines | `header`, `1 / 1 / 3 / 3` |
+| `justify-self` / `align-self` | Alignment for one item | `center`, `end` |
+
+## Effects
+
+Lessons: [Shadows](/en/docs/css/shadows), [Rounded Corners](/en/docs/css/rounded-corners), [2D Transforms](/en/docs/css/transforms-2d), [3D Transforms](/en/docs/css/transforms-3d).
+
+| Property | Description | Example values |
+|---|---|---|
+| `box-shadow` | Shadow around a box | `0 4px 8px rgba(0, 0, 0, 0.2)` |
+| `filter` | Visual effects | `blur(4px)`, `grayscale(100%)`, `brightness(1.2)` |
+| `transform` | Move, rotate, scale, skew | `translate(10px, 0)`, `rotate(45deg)`, `scale(1.5)` |
+| `transform-origin` | Point the transform is based on | `center`, `top left`, `50% 50%` |
+| `perspective` | Depth for 3D children | `500px`, `1000px` |
+| `transform-style` | Keep children in 3D space | `flat`, `preserve-3d` |
+| `backface-visibility` | Show or hide the back side | `visible`, `hidden` |
+| `mix-blend-mode` | How the element blends with what is behind | `normal`, `multiply`, `screen` |
+
+## Animation and transition
+
+Lessons: [Transitions](/en/docs/css/transitions), [Animations](/en/docs/css/animations).
+
+| Property | Description | Example values |
+|---|---|---|
+| `transition` | Shorthand for all transition properties | `all 0.3s ease`, `opacity 1s` |
+| `transition-property` | Property to animate | `width`, `background-color`, `all` |
+| `transition-duration` | Length of the transition | `0.3s`, `500ms` |
+| `transition-timing-function` | Speed curve | `ease`, `linear`, `ease-in-out` |
+| `transition-delay` | Wait before starting | `0s`, `0.5s` |
+| `animation` | Shorthand for all animation properties | `spin 1s linear infinite` |
+| `animation-name` | Name of the `@keyframes` rule | `spin`, `fade-in` |
+| `animation-duration` | Length of one cycle | `2s` |
+| `animation-delay` | Wait before starting | `1s` |
+| `animation-iteration-count` | Number of cycles | `1`, `3`, `infinite` |
+| `animation-direction` | Play direction | `normal`, `reverse`, `alternate` |
+| `animation-timing-function` | Speed curve | `ease`, `linear`, `steps(4)` |
+| `animation-fill-mode` | Styles before and after the animation | `none`, `forwards`, `both` |
+| `animation-play-state` | Run or pause | `running`, `paused` |
+
+## Other useful properties
+
+| Property | Description | Example values |
+|---|---|---|
+| `--*` (custom property) | A CSS variable, read with `var()` | `--main-color: steelblue` |
+| `counter-reset` | Creates or resets a counter | `section` |
+| `counter-increment` | Increases a counter | `section` |
+| `pointer-events` | Whether the element reacts to the mouse | `auto`, `none` |
+| `user-select` | Whether text can be selected | `auto`, `none` |
+| `resize` | Lets the user resize an element | `none`, `both`, `vertical` |
+| `scroll-behavior` | Smooth scrolling for anchor links | `auto`, `smooth` |
+
+See also: [CSS Variables](/en/docs/css/variables), [CSS Counters](/en/docs/css/counters), [CSS Examples](/en/docs/css/examples).
+
+## Exercise
+
+<Quiz
+  question={"Which property sets the space inside an element's border?"}
+  options={['margin', 'padding', 'gap', 'outline']}
+  answer={1}
+>
+  `padding` is the space between the content and the border. `margin` is the space outside the border.
+</Quiz>
+
+<Quiz
+  question={"Which value of position keeps an element fixed on the screen while the page scrolls?"}
+  options={['static', 'relative', 'absolute', 'fixed']}
+  answer={3}
+>
+  `position: fixed` places the element relative to the browser window, so it stays in place when you scroll.
+</Quiz>

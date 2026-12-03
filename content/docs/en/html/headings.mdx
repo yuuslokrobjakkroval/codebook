@@ -1,0 +1,131 @@
+---
+title: HTML Headings
+description: Use the h1 to h6 elements to give your page clear titles and subtitles.
+icon: Heading1
+---
+
+Headings are titles and subtitles on a web page. They help readers scan the page, and they tell search engines and screen readers how the content is organized.
+
+## HTML headings
+
+HTML has six levels of headings, from `<h1>` to `<h6>`.
+
+- `<h1>` is the most important heading.
+- `<h6>` is the least important heading.
+
+<TryIt lang="html">
+
+```html
+<h1>Heading 1</h1>
+<h2>Heading 2</h2>
+<h3>Heading 3</h3>
+<h4>Heading 4</h4>
+<h5>Heading 5</h5>
+<h6>Heading 6</h6>
+```
+
+</TryIt>
+
+<Callout>
+  Browsers automatically add some space (a margin) before and after each heading.
+</Callout>
+
+## Headings show structure
+
+Think of headings like the table of contents of a book. Use `<h1>` for the main topic, `<h2>` for the big sections, and `<h3>` for the parts inside a section.
+
+<TryIt lang="html">
+
+```html
+<h1>Travel in Cambodia</h1>
+
+<h2>Phnom Penh</h2>
+<p>The capital city, on the Mekong River.</p>
+
+<h3>Royal Palace</h3>
+<p>Home of the King of Cambodia.</p>
+
+<h2>Siem Reap</h2>
+<p>The gateway to the temples of Angkor.</p>
+
+<h3>Angkor Wat</h3>
+<p>The largest religious monument in the world.</p>
+```
+
+</TryIt>
+
+## Why headings are important
+
+- **Readers** skim headings to find what they want.
+- **Search engines** use headings to understand what the page is about.
+- **Screen readers** let blind users jump from heading to heading, like a menu.
+
+Some rules for good headings:
+
+1. Use **one** `<h1>` per page, for the main title.
+2. Go down in order: `<h2>` after `<h1>`, `<h3>` after `<h2>`. Do not skip levels.
+3. Use headings only for titles, not to make text big or bold.
+
+<Callout type="warn" title="Common mistake">
+  Do not use a heading just because you want large, bold text. Use CSS to change the size of text, and keep headings for real titles.
+</Callout>
+
+## Heading sizes
+
+Each heading level has a default size. You can change it with the `style` attribute and the CSS `font-size` property:
+
+<TryIt lang="html">
+
+```html
+<h1 style="font-size:60px;">Big Heading 1</h1>
+<h1>Normal Heading 1</h1>
+<h3 style="font-size:40px;">A large Heading 3</h3>
+```
+
+</TryIt>
+
+The level still describes importance, even when you change the size. See [HTML Styles](/en/docs/html/styles) to learn more.
+
+## The hr element
+
+The `<hr>` element draws a horizontal line. It is often used to separate sections of a page:
+
+<TryIt lang="html">
+
+```html
+<h1>Sokha's Bakery</h1>
+<p>Fresh bread every morning.</p>
+<hr>
+<h2>Prices</h2>
+<p>Baguette: 1,000 riel</p>
+```
+
+</TryIt>
+
+## Heading tags
+
+| Tag | Description |
+| --- | --- |
+| `<h1>` | The main heading of the page. Use only one |
+| `<h2>` | A section heading |
+| `<h3>` | A heading inside an `<h2>` section |
+| `<h4>` to `<h6>` | Deeper levels, used less often |
+| `<hr>` | A thematic break between sections |
+
+## Exercise
+
+<Quiz
+  question={"Which tag creates the largest, most important heading?"}
+  options={['<h6>', '<head>', '<h1>', '<heading>']}
+  answer={2}
+>
+  `<h1>` is the most important heading. `<h6>` is the least important.
+</Quiz>
+
+<Quiz
+  question={"How many <h1> headings should a page usually have?"}
+  options={['One', 'Two', 'Six', 'As many as you like']}
+  answer={0}
+>
+  A page should usually have one `<h1>`: its main title. Use `<h2>` and lower for sections.
+</Quiz>

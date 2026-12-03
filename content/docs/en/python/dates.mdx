@@ -1,0 +1,200 @@
+---
+title: Dates
+description: Work with dates and times using the datetime module, strftime and timedelta.
+icon: Calendar
+---
+
+Python has no special date type, but the built-in `datetime` module gives you everything you need to create, format and calculate dates and times.
+
+## Get the current date and time
+
+Import the module and call `datetime.now()`.
+
+<TryIt lang="python">
+
+```python
+import datetime
+
+now = datetime.datetime.now()
+print(now)
+```
+
+</TryIt>
+
+The result looks like `2026-12-03 14:25:07.512345`: year, month, day, hour, minute, second and microsecond. You can read each part separately:
+
+<TryIt lang="python">
+
+```python
+import datetime
+
+now = datetime.datetime.now()
+print(now.year)
+print(now.month)
+print(now.day)
+print(now.hour, now.minute)
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Many people write `from datetime import datetime, date, timedelta` so they can type `datetime.now()` instead of `datetime.datetime.now()`. The rest of this page uses that style.
+</Callout>
+
+## Create a date
+
+Pass the year, month and day to `datetime()`. Hour, minute and second are optional.
+
+<TryIt lang="python">
+
+```python
+from datetime import datetime, date
+
+khmer_new_year = datetime(2027, 4, 14)
+print(khmer_new_year)
+
+meeting = datetime(2027, 1, 15, 9, 30)   # 9:30 AM
+print(meeting)
+
+# date() has no time part
+birthday = date(2008, 6, 1)
+print(birthday)
+print(date.today())
+```
+
+</TryIt>
+
+## Format dates with strftime()
+
+`strftime()` turns a date into a string in the format you choose. Each format code starts with `%`.
+
+<TryIt lang="python">
+
+```python
+from datetime import datetime
+
+d = datetime(2027, 4, 14, 18, 5)
+
+print(d.strftime("%d/%m/%Y"))          # 14/04/2027
+print(d.strftime("%A, %d %B %Y"))      # Wednesday, 14 April 2027
+print(d.strftime("%I:%M %p"))          # 06:05 PM
+print(d.strftime("%Y-%m-%d %H:%M"))    # 2027-04-14 18:05
+```
+
+</TryIt>
+
+### Format codes
+
+| Code | Meaning | Example |
+|---|---|---|
+| `%a` | Weekday, short | Wed |
+| `%A` | Weekday, full | Wednesday |
+| `%d` | Day of month (01-31) | 14 |
+| `%b` | Month name, short | Apr |
+| `%B` | Month name, full | April |
+| `%m` | Month as a number (01-12) | 04 |
+| `%y` | Year, two digits | 27 |
+| `%Y` | Year, four digits | 2027 |
+| `%H` | Hour (00-23) | 18 |
+| `%I` | Hour (01-12) | 06 |
+| `%p` | AM or PM | PM |
+| `%M` | Minute (00-59) | 05 |
+| `%S` | Second (00-59) | 00 |
+| `%j` | Day of the year (001-366) | 104 |
+| `%%` | A literal % sign | % |
+
+## Read a date from a string
+
+`strptime()` does the opposite: it turns a string into a date. You must give the format of the string.
+
+<TryIt lang="python">
+
+```python
+from datetime import datetime
+
+text = "25/12/2026"
+d = datetime.strptime(text, "%d/%m/%Y")
+print(d.year, d.month, d.day)
+```
+
+</TryIt>
+
+## Add and subtract time with timedelta
+
+A `timedelta` is a length of time, such as 7 days or 3 hours. Add it to a date or subtract it.
+
+<TryIt lang="python">
+
+```python
+from datetime import datetime, timedelta
+
+order_date = datetime(2026, 12, 3)
+delivery = order_date + timedelta(days=5)
+print("Delivery:", delivery.strftime("%d %B %Y"))
+
+one_week_ago = order_date - timedelta(weeks=1)
+print("A week ago:", one_week_ago.date())
+
+later = order_date + timedelta(hours=36)
+print(later)
+```
+
+</TryIt>
+
+Subtracting two dates gives you a `timedelta`:
+
+<TryIt lang="python">
+
+```python
+from datetime import date
+
+today = date(2026, 12, 3)
+new_year = date(2027, 4, 14)
+
+wait = new_year - today
+print(f"{wait.days} days until Khmer New Year")
+```
+
+</TryIt>
+
+## Compare dates
+
+Use the normal comparison operators (`==`, `<`, `>`, and so on). A date that is later is "greater".
+
+<TryIt lang="python">
+
+```python
+from datetime import date
+
+deadline = date(2026, 12, 31)
+submitted = date(2026, 12, 20)
+
+if submitted <= deadline:
+    print("On time")
+else:
+    print("Late")
+
+dates = [date(2027, 1, 5), date(2026, 11, 2), date(2026, 12, 25)]
+print(min(dates))      # earliest date
+print(sorted(dates))
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which format code shows the full month name, like April?"}
+  options={['%m', '%b', '%B', '%M']}
+  answer={2}
+>
+  `%B` is the full month name. `%b` is short (Apr), `%m` is the number (04) and `%M` is minutes.
+</Quiz>
+
+<Quiz
+  question={"What do you get when you subtract one date from another?"}
+  options={['A timedelta', 'A string', 'A new date', 'An error']}
+  answer={0}
+>
+  The difference between two dates is a `timedelta`. Use `.days` to get the number of days.
+</Quiz>

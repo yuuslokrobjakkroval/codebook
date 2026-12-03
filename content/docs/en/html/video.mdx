@@ -1,0 +1,166 @@
+---
+title: HTML Video
+description: Play videos on a web page with the video element.
+icon: Video
+---
+
+The `<video>` element plays a video file directly in the browser. You can show controls, start it automatically, add several file formats, and even control it with JavaScript.
+
+## The video element
+
+<TryIt lang="html">
+
+```html
+<video width="320" height="240" controls>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+```
+
+</TryIt>
+
+How it works:
+
+- `controls` adds play, pause, volume, and full-screen buttons.
+- `<source>` points to the video file. `type` tells the browser the format.
+- The text inside is shown only if the browser cannot play video.
+
+## Width and height
+
+Always set `width` and `height` (or set the width with CSS). The browser then reserves space for the video, so the page does not jump while it loads.
+
+<TryIt lang="html">
+
+```html
+<video width="200" controls>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+
+<video style="width:100%; max-width:480px;" controls>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+```
+
+</TryIt>
+
+`width:100%` with a `max-width` makes the video responsive: it shrinks on small screens.
+
+## Autoplay
+
+`autoplay` starts the video by itself. Most browsers **block** autoplay with sound, so add `muted` too.
+
+<TryIt lang="html">
+
+```html
+<video width="320" autoplay muted loop>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+```
+
+</TryIt>
+
+`loop` plays the video again when it ends.
+
+<Callout type="warn">
+  Autoplay without `muted` usually does nothing in Chrome, Safari, and Firefox. Users dislike sound that starts by surprise.
+</Callout>
+
+## Multiple sources
+
+You can list several `<source>` elements. The browser plays the **first** one it supports.
+
+```html
+<video width="320" controls>
+  <source src="movie.webm" type="video/webm">
+  <source src="movie.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+```
+
+## Poster image
+
+`poster` shows a picture before the video starts playing.
+
+<TryIt lang="html">
+
+```html
+<video width="320" controls poster="https://picsum.photos/320/180">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+```
+
+</TryIt>
+
+## Video attributes
+
+| Attribute | Description |
+|---|---|
+| `src` | The video file (if you don't use `<source>`) |
+| `controls` | Shows the play/pause controls |
+| `autoplay` | Starts playing automatically |
+| `muted` | Starts with the sound off |
+| `loop` | Starts again when finished |
+| `poster` | An image shown before playing |
+| `width` / `height` | The size of the video player |
+| `preload` | Hint: `none`, `metadata`, or `auto` |
+| `playsinline` | Plays inside the page on iPhones instead of full screen |
+
+## Controlling video with JavaScript
+
+The video element has methods and properties you can use from JavaScript. Here we build our own buttons.
+
+<TryIt lang="html">
+
+```html
+<video id="myVideo" width="320">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+<br>
+<button onclick="playVid()">Play</button>
+<button onclick="pauseVid()">Pause</button>
+<button onclick="makeBig()">Big</button>
+<button onclick="makeSmall()">Small</button>
+
+<script>
+  const vid = document.getElementById("myVideo");
+
+  function playVid() { vid.play(); }
+  function pauseVid() { vid.pause(); }
+  function makeBig() { vid.width = 480; }
+  function makeSmall() { vid.width = 240; }
+</script>
+```
+
+</TryIt>
+
+| Method / Property | Description |
+|---|---|
+| `play()` | Starts playing |
+| `pause()` | Pauses |
+| `currentTime` | The current position, in seconds |
+| `duration` | The length of the video, in seconds |
+| `paused` | `true` if the video is paused |
+| `volume` | Volume from `0` to `1` |
+| `muted` | `true` if the sound is off |
+
+<Callout title="Tip">
+  Add captions with the `<track>` element and a `.vtt` subtitle file. Captions help deaf users and people watching without sound.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which attribute shows the play and pause buttons on a video?"}
+  options={['buttons', 'play', 'show', 'controls']}
+  answer={3}
+>
+  The `controls` attribute adds the browser's built-in video controls.
+</Quiz>
+
+<Quiz
+  question={"Why should you add muted when you use autoplay?"}
+  options={['It makes the video load faster', 'Browsers usually block autoplay with sound', 'It is required by HTML for all videos', 'It hides the controls']}
+  answer={1}
+>
+  Most browsers only allow autoplay when the video is muted.
+</Quiz>

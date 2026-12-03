@@ -1,0 +1,322 @@
+---
+title: Responsive Web Design
+description: Make pages look good on phones, tablets and desktops.
+icon: Smartphone
+---
+
+**Responsive web design** means one page that adapts to every screen: small phones, tablets, laptops and big monitors. The content is the same; only the layout changes. You do it with HTML and CSS only, using the viewport meta tag, flexible layouts, flexible media, and media queries.
+
+## The viewport
+
+The **viewport** is the visible area of the page. Without the viewport meta tag, phones pretend to be about 980px wide and zoom out, so your page looks tiny. Put this line in the `<head>` of every page:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+- `width=device-width` makes the page as wide as the device screen.
+- `initial-scale=1` sets the zoom level to 100% when the page loads.
+
+<Callout type="warn">
+  Never set a fixed width wider than the screen (like `width: 1200px`). The user would have to scroll sideways. Use `max-width` and percentages instead.
+</Callout>
+
+## Grid view
+
+Many responsive pages use a **grid view**: the page is split into columns (often 12). On a wide screen an element might take 3 columns; on a phone it takes all 12.
+
+<TryIt lang="html">
+
+```html
+<style>
+  * { box-sizing: border-box; }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 8px;
+  }
+  .row > div {
+    grid-column: span 12;            /* phones: full width */
+    padding: 15px;
+    background-color: lightblue;
+    font-family: sans-serif;
+  }
+  @media (min-width: 600px) {
+    .menu    { grid-column: span 3 !important; }
+    .content { grid-column: span 9 !important; }
+  }
+</style>
+
+<div class="row">
+  <div class="menu">Menu</div>
+  <div class="content">Content: resize the window to see the columns change.</div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  `box-sizing: border-box` makes padding and borders part of the width, so columns never overflow. Most responsive pages set it on every element. See [Box Model](/en/docs/css/box-model).
+</Callout>
+
+## Media queries
+
+[Media queries](/en/docs/css/media-queries) apply CSS only at certain screen sizes. They are how the layout changes at a **breakpoint**:
+
+```css
+/* phones: one column (default) */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* tablets and up: two columns */
+@media (min-width: 768px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* laptops and up: four columns */
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+```
+
+## Mobile first
+
+**Mobile first** means you design for the small screen first, then add `min-width` media queries for bigger screens. Small screens get the simplest CSS, and the page works well on slow phones.
+
+| Approach | Default styles for | Media queries use |
+|---|---|---|
+| Mobile first | Phones | `min-width` |
+| Desktop first | Desktops | `max-width` |
+
+Mobile first is the recommended approach today.
+
+## Responsive images
+
+An image with a fixed width breaks small layouts. Make it scale down with its container:
+
+<TryIt lang="html">
+
+```html
+<style>
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .box {
+    width: 60%;
+    border: 2px solid steelblue;
+    padding: 8px;
+  }
+</style>
+
+<div class="box">
+  <img
+    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='300'><rect width='800' height='300' fill='teal'/><text x='400' y='160' font-size='48' fill='white' text-anchor='middle'>800 x 300 image</text></svg>"
+    alt="Sample image"
+  />
+</div>
+```
+
+</TryIt>
+
+| CSS | Result |
+|---|---|
+| `width: 100%` | Always fills the container, can grow bigger than the original (blurry) |
+| `max-width: 100%` | Shrinks if needed, never grows bigger than the original (recommended) |
+
+To send smaller files to phones, use the HTML `<picture>` element or the `srcset` attribute:
+
+```html
+<picture>
+  <source srcset="angkor-large.jpg" media="(min-width: 800px)" />
+  <img src="angkor-small.jpg" alt="Angkor Wat at sunrise" />
+</picture>
+```
+
+For background images, use `background-size: cover` so the image always fills its box.
+
+## Responsive videos
+
+Videos work like images:
+
+```css
+video {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+An embedded video (`<iframe>`) has no natural size. Use `aspect-ratio` to keep the 16:9 shape at any width:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: black;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+  }
+</style>
+
+<!-- In a real page this would be an <iframe> with the same class -->
+<div class="video">16:9 video area</div>
+```
+
+</TryIt>
+
+## Responsive text
+
+Use relative units like `rem` for text. `clamp()` lets the size grow with the screen but stay between a minimum and a maximum:
+
+```css
+h1 {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+}
+```
+
+See [CSS Units](/en/docs/css/units) and [Math Functions](/en/docs/css/math-functions).
+
+## Example: a complete responsive page
+
+Resize the window: below 700px everything stacks in one column and the menu stacks too.
+
+<TryIt lang="html">
+
+```html
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; }
+
+  header {
+    background-color: steelblue;
+    color: white;
+    padding: 16px;
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    background-color: #333;
+  }
+  nav a {
+    color: white;
+    padding: 12px 16px;
+    text-decoration: none;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+  .card {
+    background-color: #f4f4f4;
+    padding: 16px;
+    border-radius: 8px;
+  }
+  footer {
+    text-align: center;
+    padding: 12px;
+    background-color: #ddd;
+  }
+
+  @media (min-width: 700px) {
+    nav { flex-direction: row; }
+    .layout { grid-template-columns: 2fr 1fr; }
+  }
+</style>
+
+<header>
+  <h1>Kampot Guesthouse</h1>
+</header>
+<nav>
+  <a href="#">Home</a>
+  <a href="#">Rooms</a>
+  <a href="#">Contact</a>
+</nav>
+<div class="layout">
+  <main class="card">
+    <h2>Welcome</h2>
+    <p>Quiet rooms by the river. Prices from $15 a night.</p>
+  </main>
+  <aside class="card">
+    <h3>Contact</h3>
+    <p>Ask for Vanna or Sokha.</p>
+  </aside>
+</div>
+<footer>Kampot, Cambodia</footer>
+```
+
+</TryIt>
+
+## Checklist
+
+<Steps>
+
+<Step>
+
+Add the viewport meta tag.
+
+</Step>
+
+<Step>
+
+Set `box-sizing: border-box` on all elements.
+
+</Step>
+
+<Step>
+
+Write mobile styles first, then add `min-width` media queries.
+
+</Step>
+
+<Step>
+
+Use [Flexbox](/en/docs/css/flexbox) and [Grid](/en/docs/css/grid) for flexible layouts.
+
+</Step>
+
+<Step>
+
+Give images and videos `max-width: 100%`.
+
+</Step>
+
+<Step>
+
+Test on a real phone, or with your browser's device mode.
+
+</Step>
+
+</Steps>
+
+## Exercise
+
+<Quiz
+  question={"Why do you add the viewport meta tag?"}
+  options={['To load the page faster', 'To make the page width match the device screen', 'To add a media query', 'To make images responsive']}
+  answer={1}
+>
+  `width=device-width` stops phones from zooming out to show a desktop-sized page.
+</Quiz>
+
+<Quiz
+  question={"Which CSS makes an image shrink with its container but never grow larger than its real size?"}
+  options={['width: 100%', 'height: 100%', 'max-width: 100%; height: auto;', 'display: none']}
+  answer={2}
+>
+  `max-width: 100%` lets the image shrink, and `height: auto` keeps its shape.
+</Quiz>

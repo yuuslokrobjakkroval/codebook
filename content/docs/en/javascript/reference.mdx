@@ -1,0 +1,249 @@
+---
+title: JavaScript Reference
+description: Quick reference tables for the most used JavaScript built-in methods, functions, keywords and operators.
+icon: Library
+---
+
+This page lists the most used JavaScript built-ins in one place. Use it as a cheat sheet. Each section links to the lesson with full explanations and examples.
+
+## String methods
+
+Strings are **immutable**: these methods return a new value and never change the original. See [String Methods](/en/docs/javascript/string-methods).
+
+| Method | Description |
+|---|---|
+| `length` | The number of characters (a property) |
+| `at(i)` | The character at index `i`. Negative counts from the end. |
+| `charAt(i)` | The character at index `i` |
+| `concat(a, b)` | Joins strings |
+| `includes(text)` | `true` if the string contains `text` |
+| `startsWith(text)` | `true` if the string starts with `text` |
+| `endsWith(text)` | `true` if the string ends with `text` |
+| `indexOf(text)` | The first position of `text`, or `-1` |
+| `lastIndexOf(text)` | The last position of `text`, or `-1` |
+| `slice(start, end)` | Part of the string. Accepts negative indexes. |
+| `substring(start, end)` | Part of the string. No negative indexes. |
+| `toUpperCase()` | Converts to upper case |
+| `toLowerCase()` | Converts to lower case |
+| `trim()` | Removes spaces from both ends |
+| `trimStart()` / `trimEnd()` | Removes spaces from one end |
+| `padStart(n, s)` / `padEnd(n, s)` | Pads to length `n` with `s` |
+| `repeat(n)` | Repeats the string `n` times |
+| `replace(a, b)` | Replaces the first match |
+| `replaceAll(a, b)` | Replaces all matches |
+| `split(sep)` | Splits into an array |
+| `match(regex)` | Finds matches of a [regular expression](/en/docs/javascript/regexp) |
+
+## Array methods
+
+See [Arrays](/en/docs/javascript/arrays) and [Array Methods](/en/docs/javascript/array-methods). **Changes** means the method modifies the original array.
+
+| Method | Description | Changes the array? |
+|---|---|---|
+| `length` | The number of items (a property) | |
+| `push(x)` | Adds to the end | Yes |
+| `pop()` | Removes from the end | Yes |
+| `unshift(x)` | Adds to the start | Yes |
+| `shift()` | Removes from the start | Yes |
+| `splice(i, n, ...items)` | Removes and/or inserts items | Yes |
+| `sort(fn)` | Sorts the items | Yes |
+| `reverse()` | Reverses the order | Yes |
+| `fill(value)` | Fills with a value | Yes |
+| `slice(start, end)` | Copies a part | No |
+| `concat(arr)` | Joins arrays | No |
+| `join(sep)` | Joins items into a string | No |
+| `indexOf(x)` | The position of `x`, or `-1` | No |
+| `includes(x)` | `true` if `x` is in the array | No |
+| `at(i)` | The item at `i`. Negative counts from the end. | No |
+| `forEach(fn)` | Runs `fn` for each item | No |
+| `map(fn)` | A new array of results | No |
+| `filter(fn)` | A new array of items that pass | No |
+| `reduce(fn, start)` | Combines items into one value | No |
+| `find(fn)` | The first item that passes, or `undefined` | No |
+| `findIndex(fn)` | The index of the first item that passes, or `-1` | No |
+| `some(fn)` | `true` if at least one item passes | No |
+| `every(fn)` | `true` if all items pass | No |
+| `flat()` | Flattens nested arrays | No |
+| `toSorted(fn)` | A sorted copy | No |
+| `Array.isArray(x)` | `true` if `x` is an array | No |
+| `Array.from(x)` | Makes an array from a list-like value | No |
+
+## Number methods
+
+See [Numbers](/en/docs/javascript/numbers).
+
+| Method | Description |
+|---|---|
+| `toFixed(n)` | A string with `n` decimals |
+| `toString()` | Converts to a string |
+| `toLocaleString()` | Formats for the user's locale, like `4,100` |
+| `Number(x)` | Converts a value to a number |
+| `Number.isInteger(x)` | `true` if `x` is a whole number |
+| `Number.isNaN(x)` | `true` if `x` is `NaN` |
+| `Number.parseFloat(s)` | Reads a decimal number from a string |
+| `Number.parseInt(s)` | Reads a whole number from a string |
+| `Number.MAX_SAFE_INTEGER` | The largest safe integer |
+
+## Math methods
+
+See [Math](/en/docs/javascript/math).
+
+| Method | Description |
+|---|---|
+| `Math.round(x)` | Rounds to the nearest integer |
+| `Math.floor(x)` | Rounds down |
+| `Math.ceil(x)` | Rounds up |
+| `Math.trunc(x)` | Removes the decimals |
+| `Math.abs(x)` | The absolute (positive) value |
+| `Math.max(a, b, ...)` | The largest value |
+| `Math.min(a, b, ...)` | The smallest value |
+| `Math.pow(x, y)` | `x` to the power of `y` (same as `x ** y`) |
+| `Math.sqrt(x)` | The square root |
+| `Math.random()` | A random number from 0 (included) to 1 (not included) |
+| `Math.PI` | The number pi, about 3.14159 |
+
+## Object static methods
+
+See [Objects](/en/docs/javascript/objects).
+
+| Method | Description |
+|---|---|
+| `Object.keys(obj)` | An array of the keys |
+| `Object.values(obj)` | An array of the values |
+| `Object.entries(obj)` | An array of `[key, value]` pairs |
+| `Object.fromEntries(pairs)` | Builds an object from `[key, value]` pairs |
+| `Object.assign(target, src)` | Copies properties into `target` |
+| `Object.freeze(obj)` | Makes an object unchangeable |
+| `Object.hasOwn(obj, key)` | `true` if the object has that own key |
+| `structuredClone(obj)` | Makes a deep copy (a global function) |
+
+## Date methods
+
+See [Dates](/en/docs/javascript/dates). Months count from **0** (January) to **11** (December).
+
+| Method | Description |
+|---|---|
+| `new Date()` | The current date and time |
+| `new Date(y, m, d)` | A specific date |
+| `Date.now()` | Milliseconds since 1 January 1970 |
+| `getFullYear()` | The year, like `2026` |
+| `getMonth()` | The month, 0-11 |
+| `getDate()` | The day of the month, 1-31 |
+| `getDay()` | The weekday, 0 (Sunday) to 6 |
+| `getHours()` / `getMinutes()` / `getSeconds()` | The time parts |
+| `getTime()` | Milliseconds since 1970 |
+| `setFullYear(y)` / `setMonth(m)` / `setDate(d)` | Change a part of the date |
+| `toISOString()` | A standard string, like `2026-04-14T00:00:00.000Z` |
+| `toLocaleDateString()` | The date in the user's format |
+| `toLocaleTimeString()` | The time in the user's format |
+
+## Global functions and objects
+
+| Name | Description |
+|---|---|
+| `parseInt(s)` | Reads a whole number from a string |
+| `parseFloat(s)` | Reads a decimal number from a string |
+| `isNaN(x)` | `true` if `x` is not a number after conversion |
+| `String(x)` / `Number(x)` / `Boolean(x)` | [Type conversion](/en/docs/javascript/type-conversion) |
+| `JSON.stringify(x)` | Converts a value to a [JSON](/en/docs/javascript/json) string |
+| `JSON.parse(s)` | Converts a JSON string to a value |
+| `encodeURIComponent(s)` | Makes text safe for a URL |
+| `decodeURIComponent(s)` | Reverses `encodeURIComponent` |
+| `setTimeout(fn, ms)` | Runs `fn` once later ([Timing](/en/docs/javascript/timing)) |
+| `setInterval(fn, ms)` | Runs `fn` repeatedly |
+| `fetch(url)` | Requests data ([Fetch](/en/docs/javascript/fetch)) |
+| `console.log(x)` | Prints to the console |
+
+## Keywords
+
+| Keyword | Description |
+|---|---|
+| `var` / `let` / `const` | Declare [variables](/en/docs/javascript/variables) |
+| `function` | Declares a [function](/en/docs/javascript/functions) |
+| `return` | Returns a value from a function |
+| `if` / `else` | Run code on a [condition](/en/docs/javascript/if-else) |
+| `switch` / `case` / `default` | Choose between many cases ([Switch](/en/docs/javascript/switch)) |
+| `for` / `while` / `do` | [Loops](/en/docs/javascript/loops) |
+| `break` / `continue` | Leave a loop / skip to the next round |
+| `try` / `catch` / `finally` / `throw` | Handle [errors](/en/docs/javascript/errors) |
+| `class` / `extends` / `super` / `new` | [Classes](/en/docs/javascript/classes) and objects |
+| `this` | The current object ([this](/en/docs/javascript/this)) |
+| `import` / `export` | [Modules](/en/docs/javascript/modules) |
+| `async` / `await` | [Async functions](/en/docs/javascript/async-await) |
+| `typeof` | Returns the type of a value ([typeof](/en/docs/javascript/typeof)) |
+| `instanceof` | `true` if an object was made by a class |
+| `delete` | Removes a property from an object |
+| `in` | `true` if a key exists in an object |
+
+## Operators
+
+See [Operators](/en/docs/javascript/operators) and [Comparisons](/en/docs/javascript/comparisons).
+
+**Arithmetic**
+
+| Operator | Description | Example |
+|---|---|---|
+| `+` | Addition (or join strings) | `5 + 2` is `7` |
+| `-` | Subtraction | `5 - 2` is `3` |
+| `*` | Multiplication | `5 * 2` is `10` |
+| `/` | Division | `5 / 2` is `2.5` |
+| `%` | Remainder | `5 % 2` is `1` |
+| `**` | Power | `5 ** 2` is `25` |
+| `++` / `--` | Add one / subtract one | `x++` |
+
+**Assignment**
+
+| Operator | Same as |
+|---|---|
+| `x = y` | Set `x` to `y` |
+| `x += y` | `x = x + y` |
+| `x -= y` | `x = x - y` |
+| `x *= y` | `x = x * y` |
+| `x /= y` | `x = x / y` |
+| `x ??= y` | Set `x` to `y` only if `x` is `null` or `undefined` |
+
+**Comparison**
+
+| Operator | Description |
+|---|---|
+| `===` | Equal value **and** type (use this) |
+| `!==` | Not equal value or type |
+| `==` | Equal after type conversion (avoid) |
+| `!=` | Not equal after type conversion (avoid) |
+| `>` / `<` | Greater than / less than |
+| `>=` / `<=` | Greater or equal / less or equal |
+
+**Logical and others**
+
+| Operator | Description |
+|---|---|
+| `&&` | AND: `true` if both sides are true |
+| `\|\|` | OR: `true` if at least one side is true |
+| `!` | NOT: flips `true` and `false` |
+| `??` | Nullish coalescing: the right side if the left is `null` or `undefined` |
+| `?.` | Optional chaining: `user?.address` is `undefined` instead of an error |
+| `condition ? a : b` | Ternary: `a` if the condition is true, otherwise `b` |
+| `...` | [Spread or rest](/en/docs/javascript/spread-rest) |
+| `typeof` | The type of a value as a string |
+
+<Callout title="Tip">
+  For DOM and browser objects, see [DOM Methods](/en/docs/javascript/dom-methods), [DOM Elements](/en/docs/javascript/dom-elements) and [JS Window](/en/docs/javascript/window). For runnable code, see [JavaScript Examples](/en/docs/javascript/examples).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which array method changes the original array?"}
+  options={['map()', 'slice()', 'filter()', 'push()']}
+  answer={3}
+>
+  `push` adds an item to the original array. `map`, `slice` and `filter` return new arrays and leave the original alone.
+</Quiz>
+
+<Quiz
+  question={"What does new Date().getMonth() return in January?"}
+  options={['0', '1', '\'January\'', '\'Jan\'']}
+  answer={0}
+>
+  Months count from 0, so January is `0` and December is `11`.
+</Quiz>

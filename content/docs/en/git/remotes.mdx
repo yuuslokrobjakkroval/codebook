@@ -1,0 +1,61 @@
+---
+title: Remote repositories
+description: Connect your local repository to GitHub, GitLab, or Bitbucket.
+icon: Cloud
+---
+
+A remote is another copy of your repository, often hosted on GitHub, GitLab, or Bitbucket.
+
+## List remote connections
+
+```bash
+git remote
+git remote -v
+```
+
+## Add a remote
+
+```bash
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+```
+
+## Change the remote URL
+
+```bash
+git remote set-url origin https://github.com/USERNAME/NEW-REPOSITORY.git
+```
+
+## Show a remote URL
+
+```bash
+git remote get-url origin
+```
+
+## Rename or remove a remote
+
+```bash
+git remote rename origin upstream
+git remote remove origin
+```
+
+<Callout>
+  Removing a remote only removes the local connection name; it does not delete the hosted repository.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command changes the URL of the existing origin remote?"}
+  options={['git remote set-url origin NEW_URL', 'git remote add origin NEW_URL', 'git remote rename origin NEW_URL', 'git remote get-url origin']}
+  answer={0}
+>
+  `git remote set-url` updates the URL of a remote that already exists.
+</Quiz>
+
+<Quiz
+  question={"What happens when you run git remote remove origin?"}
+  options={['The repository on GitHub is deleted', 'All local commits are deleted', 'Only the local connection named origin is removed', 'The remote branches are merged into main']}
+  answer={2}
+>
+  `git remote remove` only removes the local connection name. The hosted repository is not deleted.
+</Quiz>

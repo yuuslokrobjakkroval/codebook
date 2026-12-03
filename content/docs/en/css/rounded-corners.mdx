@@ -1,0 +1,166 @@
+---
+title: CSS Rounded Corners
+description: Round the corners of elements with border-radius, and make circles and pills.
+icon: Square
+---
+
+The `border-radius` property rounds the corners of an element. It works on any element with a background, a border or an image.
+
+## Basic rounded corners
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 200px;
+    padding: 20px;
+    margin-bottom: 10px;
+    background: #04aa6d;
+    color: white;
+  }
+  .r1 { border-radius: 8px; }
+  .r2 { border-radius: 25px; }
+  .r3 { border-radius: 25px; background: none; color: black; border: 2px solid #04aa6d; }
+</style>
+
+<div class="box r1">border-radius: 8px</div>
+<div class="box r2">border-radius: 25px</div>
+<div class="box r3">Rounded border</div>
+```
+
+</TryIt>
+
+## One to four values
+
+Like `margin` and `padding`, `border-radius` takes one to four values. The order starts at the **top-left** and goes clockwise:
+
+| Values | Meaning |
+|---|---|
+| `border-radius: 15px` | All four corners |
+| `border-radius: 15px 50px` | Top-left and bottom-right / top-right and bottom-left |
+| `border-radius: 15px 50px 30px` | Top-left / top-right and bottom-left / bottom-right |
+| `border-radius: 15px 50px 30px 5px` | Top-left / top-right / bottom-right / bottom-left |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 120px;
+    height: 80px;
+    margin: 6px;
+    background: #2196f3;
+  }
+</style>
+
+<div class="box" style="border-radius: 15px;"></div>
+<div class="box" style="border-radius: 15px 50px;"></div>
+<div class="box" style="border-radius: 15px 50px 30px;"></div>
+<div class="box" style="border-radius: 15px 50px 30px 5px;"></div>
+```
+
+</TryIt>
+
+You can also set one corner at a time:
+
+```css
+.tab {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+```
+
+## Circles and pills
+
+- `border-radius: 50%` on a **square** element makes a circle.
+- A very large radius on a wide element makes a **pill** shape.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .pill {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: #ff9800;
+    color: white;
+    font-family: sans-serif;
+  }
+</style>
+
+<img class="avatar" src="https://picsum.photos/id/64/200/200" alt="Profile photo of Sokha">
+<br><br>
+<span class="pill">New</span>
+<span class="pill" style="background: #04aa6d;">Phnom Penh</span>
+```
+
+</TryIt>
+
+<Callout>
+  Use `999px` (or any big value) for pills, not `50%`. On a wide box, `50%` makes an oval instead of round ends.
+</Callout>
+
+## Elliptical corners
+
+Add a slash `/` to set the **horizontal** and **vertical** radius separately. This makes oval-shaped corners:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 160px;
+    height: 100px;
+    margin: 6px;
+    background: #9c27b0;
+  }
+</style>
+
+<div class="box" style="border-radius: 50px / 15px;"></div>
+<div class="box" style="border-radius: 15px / 50px;"></div>
+<div class="box" style="border-radius: 50%;"></div>
+```
+
+</TryIt>
+
+- `50px / 15px`: each corner is 50px wide and 15px tall.
+- `50%` on a rectangle makes a full ellipse.
+
+## Images and overflow
+
+If a box has rounded corners but the content inside it has square corners, the content sticks out. Add `overflow: hidden` to clip it:
+
+```css
+.card {
+  border-radius: 12px;
+  overflow: hidden;   /* the image inside gets rounded corners too */
+}
+```
+
+## Exercise
+
+<Quiz
+  question={"Which CSS makes a square image into a circle?"}
+  options={['border-radius: 50%', 'border-radius: circle', 'border: round', 'border-radius: 0']}
+  answer={0}
+>
+  `border-radius: 50%` on an element with equal width and height makes a perfect circle.
+</Quiz>
+
+<Quiz
+  question={"With border-radius: 10px 20px 30px 40px, which corner gets 30px?"}
+  options={['Top-left', 'Top-right', 'Bottom-left', 'Bottom-right']}
+  answer={3}
+>
+  The order is top-left, top-right, bottom-right, bottom-left (clockwise), so the third value goes to the bottom-right corner.
+</Quiz>

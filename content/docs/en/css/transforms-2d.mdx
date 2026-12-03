@@ -1,0 +1,226 @@
+---
+title: CSS 2D Transforms
+description: Move, rotate, scale and skew elements with the transform property.
+icon: Move
+---
+
+The `transform` property changes the **shape and position** of an element without moving the elements around it. You can move it, turn it, make it bigger or smaller, and slant it.
+
+Transforms are often combined with [transitions](/en/docs/css/transitions) to make smooth hover effects.
+
+## 2D transform functions
+
+| Function | Description |
+|---|---|
+| `translate(x, y)` | Moves the element left/right and up/down |
+| `translateX(x)` / `translateY(y)` | Moves along one axis only |
+| `rotate(angle)` | Turns the element clockwise (negative values turn it counter-clockwise) |
+| `scale(x, y)` | Makes the element bigger or smaller |
+| `scaleX(x)` / `scaleY(y)` | Scales the width or the height only |
+| `skew(x-angle, y-angle)` | Slants the element |
+| `skewX(angle)` / `skewY(angle)` | Slants along one axis only |
+| `matrix(a, b, c, d, e, f)` | Combines all 2D transforms in one function |
+
+## translate()
+
+`translate()` moves an element from its current position. The first value moves it right, the second moves it down:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 120px;
+    padding: 20px;
+    background-color: lightblue;
+    border: 2px solid steelblue;
+  }
+  .moved {
+    transform: translate(60px, 20px);
+    background-color: khaki;
+  }
+</style>
+
+<div class="box">Normal</div>
+<div class="box moved">Moved 60px right, 20px down</div>
+```
+
+</TryIt>
+
+<Callout>
+  Unlike `position: relative`, `translate()` never changes the layout. The space the element used is kept, and other elements do not move.
+</Callout>
+
+## rotate()
+
+`rotate()` turns an element. Use `deg` (degrees) for the angle:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    display: inline-block;
+    width: 100px;
+    padding: 20px;
+    margin: 30px;
+    background-color: salmon;
+    text-align: center;
+  }
+  .r20 { transform: rotate(20deg); }
+  .rminus { transform: rotate(-20deg); }
+</style>
+
+<div class="card r20">20deg</div>
+<div class="card rminus">-20deg</div>
+```
+
+</TryIt>
+
+## scale()
+
+`scale()` changes the size. `1` is the normal size, `2` is double, `0.5` is half. With one value both width and height change; use `scaleX()` or `scaleY()` for one direction:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 80px;
+    padding: 15px;
+    margin: 40px;
+    background-color: lightgreen;
+    text-align: center;
+  }
+  .big { transform: scale(1.5); }
+  .wide { transform: scaleX(2); }
+  .tall { transform: scaleY(0.5); }
+</style>
+
+<div class="box">Normal</div>
+<div class="box big">scale(1.5)</div>
+<div class="box wide">scaleX(2)</div>
+<div class="box tall">scaleY(0.5)</div>
+```
+
+</TryIt>
+
+## skew()
+
+`skew()` slants an element along the X axis, the Y axis, or both:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 160px;
+    padding: 20px;
+    margin: 20px;
+    background-color: plum;
+  }
+  .sx { transform: skewX(20deg); }
+  .sy { transform: skewY(10deg); }
+  .both { transform: skew(20deg, 10deg); }
+</style>
+
+<div class="box sx">skewX(20deg)</div>
+<div class="box sy">skewY(10deg)</div>
+<div class="box both">skew(20deg, 10deg)</div>
+```
+
+</TryIt>
+
+## Combining transforms
+
+Put several functions in one `transform`, separated by spaces. They run **from right to left**, so the order changes the result:
+
+```css
+.badge {
+  transform: translateX(50px) rotate(10deg) scale(1.2);
+}
+```
+
+<Callout type="warn">
+  A second `transform` declaration **replaces** the first one. Write `transform: rotate(10deg) scale(2);`, not two separate `transform` lines.
+</Callout>
+
+## matrix()
+
+`matrix()` combines scale, skew and translate in six numbers: `matrix(scaleX, skewY, skewX, scaleY, translateX, translateY)`. It is mostly used by tools and libraries. As a beginner, use the named functions instead.
+
+```css
+.box {
+  /* same as scale(1) skew(0) translate(50px, 20px) */
+  transform: matrix(1, 0, 0, 1, 50, 20);
+}
+```
+
+## transform-origin
+
+By default an element rotates and scales around its **center**. `transform-origin` changes that point:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 100px;
+    height: 60px;
+    margin: 40px;
+    background-color: orange;
+    transform: rotate(30deg);
+  }
+  .corner { transform-origin: top left; }
+</style>
+
+<div class="box">center</div>
+<div class="box corner">top left</div>
+```
+
+</TryIt>
+
+Values can be keywords (`top`, `left`, `center`, `bottom`, `right`), lengths (`10px 20px`) or percentages (`0% 100%`).
+
+## Example: hover zoom
+
+<TryIt lang="html">
+
+```html
+<style>
+  .photo {
+    width: 160px;
+    height: 100px;
+    background: linear-gradient(135deg, teal, gold);
+    transition: transform 0.3s;
+  }
+  .photo:hover {
+    transform: scale(1.1) rotate(-3deg);
+  }
+</style>
+
+<p>Hover over the box:</p>
+<div class="photo"></div>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which transform makes an element twice as big?"}
+  options={['translate(2)', 'rotate(2deg)', 'scale(2)', 'skew(2deg)']}
+  answer={2}
+>
+  `scale(2)` doubles the width and height. `scale(1)` is the normal size.
+</Quiz>
+
+<Quiz
+  question={"What does transform-origin change?"}
+  options={['The point the element rotates and scales around', 'The element\'s position in the page flow', 'The speed of the transform', 'The color of the element']}
+  answer={0}
+>
+  `transform-origin` sets the fixed point for the transform. The default is the center of the element.
+</Quiz>

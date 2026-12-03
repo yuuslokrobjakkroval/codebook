@@ -1,0 +1,170 @@
+---
+title: Flexbox
+description: តម្រៀប item ជាជួរដេក ឬជួរឈរ ជាមួយគម្លាតដែលបត់បែនបាន។
+icon: Columns3
+---
+
+Flexbox តម្រៀប item តាម **ទិសតែមួយ**៖ ជួរដេក (row) ឬជួរឈរ (column)។ វាល្អឥតខ្ចោះសម្រាប់របាររុករក (navigation bar) របារឧបករណ៍ និងការដាក់អ្វីៗនៅកណ្ដាល។
+
+## Container និង items
+
+កំណត់ `display: flex` លើ **parent**។ កូនផ្ទាល់របស់វាក្លាយជា **flex item**៖
+
+<TryIt lang="html">
+
+```html
+<div class="container">
+  <div class="item">1</div>
+  <div class="item">2</div>
+  <div class="item">3</div>
+</div>
+```
+
+</TryIt>
+
+```css
+.container {
+  display: flex;
+}
+
+.item {
+  padding: 16px;
+  background-color: lightblue;
+}
+```
+
+ឥឡូវនេះ item ទាំងអស់ស្ថិតនៅក្បែរគ្នាជាជួរដេក។
+
+## flex-direction
+
+```css
+.container {
+  display: flex;
+  flex-direction: row;       /* លំនាំដើម៖ ពីឆ្វេងទៅស្ដាំ */
+  flex-direction: column;    /* ពីលើចុះក្រោម */
+}
+```
+
+ទិសនេះកំណត់ **អ័ក្សមេ** (main axis)។ ទិសម្ខាងទៀតគឺ **អ័ក្សឆ្លង** (cross axis)។
+
+## justify-content (អ័ក្សមេ)
+
+```css
+.container {
+  display: flex;
+  justify-content: flex-start;     /* លំនាំដើម៖ ប្រមូលនៅខាងដើម */
+  justify-content: center;         /* នៅកណ្ដាល */
+  justify-content: flex-end;       /* ប្រមូលនៅខាងចុង */
+  justify-content: space-between;  /* item ដំបូង និងចុងក្រោយនៅគែម */
+  justify-content: space-around;   /* គម្លាតស្មើគ្នាជុំវិញ item */
+}
+```
+
+## align-items (អ័ក្សឆ្លង)
+
+```css
+.container {
+  display: flex;
+  height: 200px;
+  align-items: stretch;      /* លំនាំដើម៖ ពង្រីកពេញកម្ពស់ */
+  align-items: flex-start;   /* ខាងលើ */
+  align-items: center;       /* កណ្ដាល */
+  align-items: flex-end;     /* ខាងក្រោម */
+}
+```
+
+## gap
+
+`gap` បន្ថែមគម្លាត **រវាង** item ដោយមិនចាំបាច់ប្រើ margin៖
+
+```css
+.container {
+  display: flex;
+  gap: 16px;
+}
+```
+
+## flex-wrap
+
+តាមលំនាំដើម item ត្រូវបានបង្រួមឱ្យនៅលើបន្ទាត់តែមួយ។ `flex-wrap: wrap` អនុញ្ញាតឱ្យពួកវាចុះទៅបន្ទាត់ថ្មី៖
+
+```css
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.item {
+  flex: 1 1 200px;   /* រីក, រួម, ចាប់ផ្ដើមពី 200px */
+}
+```
+
+<Callout type="info">
+  `flex: 1` លើគ្រប់ item ធ្វើឱ្យពួកវាចែកទំហំស្មើៗគ្នា។
+</Callout>
+
+## ឧទាហរណ៍៖ ដាក់នៅកណ្ដាលឥតខ្ចោះ
+
+```css
+.center {
+  display: flex;
+  justify-content: center;   /* ផ្ដេក */
+  align-items: center;       /* បញ្ឈរ */
+  min-height: 100vh;         /* កម្ពស់ពេញអេក្រង់ */
+}
+```
+
+## ឧទាហរណ៍៖ របាររុករក
+
+<TryIt lang="html">
+
+```html
+<nav class="navbar">
+  <a href="/" class="logo">MySite</a>
+  <div class="links">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+  </div>
+</nav>
+```
+
+</TryIt>
+
+```css
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+}
+
+.links {
+  display: flex;
+  gap: 16px;
+}
+```
+
+<Callout type="warn">
+  `justify-content` និង `align-items` ប្តូរទិសគ្នា នៅពេលអ្នកប្រើ `flex-direction: column`។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"ជាមួយ display: flex និង flex-direction: row លំនាំដើម តើ property មួយណាដែលរៀបចំគម្លាត item តាម main axis (ផ្តេក)?"}
+  options={['align-items', 'flex-wrap', 'flex-direction', 'justify-content']}
+  answer={3}
+>
+  `justify-content` ធ្វើការលើ main axis ហើយ `align-items` ធ្វើការលើ cross axis។ ជាមួយ `flex-direction: column` ទាំងពីរប្តូរទិសគ្នា។
+</Quiz>
+
+<Quiz
+  question={"តើអ្នកដាក់ display: flex នៅឯណា?"}
+  options={['នៅលើ container មេ ហើយកូនផ្ទាល់របស់វាក្លាយជា flex item', 'នៅលើ item កូននីមួយៗ', 'តែនៅលើ element body ប៉ុណ្ណោះ', 'នៅលើ item ចុងក្រោយក្នុងជួរ']}
+  answer={0}
+>
+  `display: flex` ដាក់នៅលើ **មេ**។ កូនផ្ទាល់របស់វាក្លាយជា flex item ដោយស្វ័យប្រវត្តិ។
+</Quiz>
+
+បន្ទាប់៖ [Grid](/km/docs/css/grid)។

@@ -1,0 +1,186 @@
+---
+title: .gitignore
+description: Tell Git which files and folders it should never track.
+icon: Eye
+---
+
+A `.gitignore` file lists files that Git should ignore: build output, installed packages, log files, and secrets such as `.env`. Ignored files don't show up in `git status` and are not added by `git add .`.
+
+## Create a .gitignore file
+
+Create a file named `.gitignore` (with the dot, no extension) in the root of your repository, and commit it so the whole team shares the same rules:
+
+```text
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+
+# Logs
+*.log
+```
+
+```bash
+git add .gitignore
+git commit -m "Add .gitignore"
+```
+
+## Pattern syntax
+
+| Pattern | Matches |
+|---|---|
+| `notes.txt` | Any file named `notes.txt`, in any folder |
+| `/notes.txt` | Only `notes.txt` in the repository root |
+| `build/` | Any folder named `build` and everything in it |
+| `*.log` | Every file ending in `.log` |
+| `temp?.txt` | `temp1.txt`, `tempA.txt` (`?` is one character) |
+| `logs/**/*.txt` | `.txt` files in `logs` and all its subfolders |
+| `!keep.log` | Do **not** ignore `keep.log` (negation) |
+| `# comment` | A comment; the line is ignored |
+
+Blank lines are ignored too. Each `.gitignore` applies to its own folder and below, so you can also put one inside a subfolder.
+
+## Negation with !
+
+Start a pattern with `!` to make an exception:
+
+```text
+# Ignore all .log files...
+*.log
+
+# ...except this one
+!important.log
+```
+
+<Callout type="warn">
+  You cannot un-ignore a file inside an ignored **folder**. With `logs/` ignored, `!logs/keep.log` does nothing. Ignore the contents instead: `logs/*` and then `!logs/keep.log`.
+</Callout>
+
+## Global gitignore
+
+Some files come from your own computer or editor, not the project: `.DS_Store` on macOS, `Thumbs.db` on Windows, `.idea/` from JetBrains. Put these in a global ignore file instead of every project:
+
+```bash
+git config --global core.excludesFile ~/.gitignore_global
+```
+
+```text
+# ~/.gitignore_global
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+```
+
+## Ignore a file that is already tracked
+
+`.gitignore` only affects **untracked** files. If you committed a file before ignoring it, Git keeps tracking it. Remove it from the index (but keep it on disk):
+
+```bash
+git rm --cached .env
+git commit -m "Stop tracking .env"
+```
+
+For a whole folder:
+
+```bash
+git rm -r --cached node_modules
+git commit -m "Stop tracking node_modules"
+```
+
+<Callout type="error" title="Secrets stay in history">
+  `git rm --cached` removes the file from future commits only. If you committed a password or API key, it is still in the old commits. Change the password or key right away.
+</Callout>
+
+## Template: Node.js
+
+```text
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS files
+.DS_Store
+```
+
+## Template: Python
+
+```text
+# Byte-compiled files
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Build output
+dist/
+build/
+*.egg-info/
+```
+
+GitHub keeps a large collection of templates in the `github/gitignore` repository, and offers them when you create a new repository.
+
+## Check why a file is ignored
+
+`git check-ignore` tells you which rule ignores a file:
+
+```bash
+git check-ignore -v debug.log
+```
+
+```text
+.gitignore:8:*.log	debug.log
+```
+
+This means line 8 of `.gitignore` (the pattern `*.log`) ignores `debug.log`. No output means the file is not ignored.
+
+List all ignored files in the project:
+
+```bash
+git status --ignored
+```
+
+See also [Remove and clean](/en/docs/git/remove-and-clean).
+
+## Exercise
+
+<Quiz
+  question={"You committed .env before adding it to .gitignore. How do you stop tracking it but keep the file on your computer?"}
+  options={['git rm .env', 'git rm --cached .env', 'git restore .env', 'Just add .env to .gitignore']}
+  answer={1}
+>
+  `git rm --cached` removes the file from Git's index only. Adding it to `.gitignore` alone does nothing for files that are already tracked.
+</Quiz>
+
+<Quiz
+  question={"Which .gitignore line ignores every file that ends in .log?"}
+  options={['!*.log', 'log/', '*.log', '# *.log']}
+  answer={2}
+>
+  `*` matches any characters, so `*.log` matches every `.log` file. `!` would un-ignore and `#` starts a comment.
+</Quiz>

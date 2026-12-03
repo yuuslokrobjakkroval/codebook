@@ -1,0 +1,212 @@
+---
+title: CSS Selectors
+description: Choose which HTML elements your CSS rules apply to with element, id, class, universal and grouping selectors.
+icon: Search
+---
+
+A CSS **selector** finds (or "selects") the HTML elements you want to style. It is the first part of every CSS rule.
+
+CSS selectors come in five groups:
+
+- **Simple selectors**: select by element name, id or class (this page)
+- **Combinator selectors**: select by the relationship between elements ([CSS Combinators](/en/docs/css/combinators))
+- **Pseudo-class selectors**: select by state, like hover ([CSS Pseudo-classes](/en/docs/css/pseudo-classes))
+- **Pseudo-element selectors**: style a part of an element ([CSS Pseudo-elements](/en/docs/css/pseudo-elements))
+- **Attribute selectors**: select by attribute ([CSS Attribute Selectors](/en/docs/css/attribute-selectors))
+
+## The element selector
+
+The element selector selects HTML elements by their **tag name**. This rule styles every `<p>` on the page:
+
+<TryIt lang="html">
+
+```html
+<style>
+  p {
+    text-align: center;
+    color: red;
+  }
+</style>
+
+<p>Every paragraph will be affected.</p>
+<p>Me too!</p>
+<p>And me!</p>
+```
+
+</TryIt>
+
+## The id selector
+
+The id selector uses the `id` attribute. Write a hash (`#`) followed by the id.
+
+An id must be **unique** on the page, so the id selector targets exactly one element:
+
+<TryIt lang="html">
+
+```html
+<style>
+  #para1 {
+    text-align: center;
+    color: blue;
+  }
+</style>
+
+<p id="para1">Hello Dara!</p>
+<p>This paragraph is not affected.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  An id name cannot start with a number. `#1para` will not work.
+</Callout>
+
+## The class selector
+
+The class selector uses the `class` attribute. Write a period (`.`) followed by the class name.
+
+Many elements can share the same class:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center {
+    text-align: center;
+    color: green;
+  }
+</style>
+
+<h1 class="center">Green and centered heading</h1>
+<p class="center">Green and centered paragraph.</p>
+<p>A normal paragraph.</p>
+```
+
+</TryIt>
+
+## Element with a class
+
+You can say "only `<p>` elements with this class" by joining the tag and class with no space: `p.center`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  p.center {
+    text-align: center;
+    color: green;
+  }
+</style>
+
+<h1 class="center">This heading is not affected</h1>
+<p class="center">This paragraph is green and centered.</p>
+```
+
+</TryIt>
+
+## Multiple classes
+
+An element can have more than one class. Separate the class names with a space in the HTML:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .center { text-align: center; }
+  .large { font-size: 300%; }
+</style>
+
+<p class="center large">Sokha's cafe: big and centered.</p>
+<p class="center">Only centered.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A class name cannot start with a number, and it is case-sensitive: `.Price` and `.price` are different.
+</Callout>
+
+## The universal selector
+
+The universal selector (`*`) selects **every** element on the page:
+
+<TryIt lang="html">
+
+```html
+<style>
+  * {
+    color: purple;
+    font-family: Georgia, serif;
+  }
+</style>
+
+<h1>Battambang</h1>
+<p>Every element on the page is affected.</p>
+<p>Including this one.</p>
+```
+
+</TryIt>
+
+You will often see `*` used to reset spacing or to set `box-sizing` for everything. See [CSS Box Model](/en/docs/css/box-model).
+
+## The grouping selector
+
+If several selectors need the same style, don't repeat the rule. Group them with **commas**:
+
+```css
+/* Repeated */
+h1 { color: teal; }
+h2 { color: teal; }
+p  { color: teal; }
+
+/* Grouped */
+h1, h2, p {
+  color: teal;
+}
+```
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1, h2, p {
+    text-align: center;
+    color: teal;
+  }
+</style>
+
+<h1>Kampot</h1>
+<h2>Pepper and rivers</h2>
+<p>All three elements share one rule.</p>
+```
+
+</TryIt>
+
+## Simple selectors reference
+
+| Selector | Example | Selects |
+|---|---|---|
+| `#id` | `#firstname` | The element with `id="firstname"` |
+| `.class` | `.intro` | All elements with `class="intro"` |
+| `element.class` | `p.intro` | Only `<p>` elements with `class="intro"` |
+| `*` | `*` | All elements |
+| `element` | `p` | All `<p>` elements |
+| `element, element` | `div, p` | All `<div>` elements and all `<p>` elements |
+
+## Exercise
+
+<Quiz
+  question={"Which selector styles the element with id=\"header\"?"}
+  options={['.header', '#header', 'header', '*header']}
+  answer={1}
+>
+  The id selector uses a hash: `#header`. A period (`.header`) selects a class.
+</Quiz>
+
+<Quiz
+  question={"What does h1, p { color: red; } do?"}
+  options={['Styles only p elements inside h1', 'Styles h1 elements that have class p', 'Nothing, it is invalid', 'Makes all h1 and all p elements red']}
+  answer={3}
+>
+  The comma groups selectors. The rule applies to every `<h1>` **and** every `<p>`.
+</Quiz>

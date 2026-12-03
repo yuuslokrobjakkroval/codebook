@@ -1,0 +1,201 @@
+---
+title: Python If...Else
+description: Make decisions in your program with if, elif and else.
+icon: Workflow
+---
+
+Conditions let your program choose what to do. An `if` statement runs a block of code only when a condition is `True`. Conditions usually use the comparison operators: `==`, `!=`, `<`, `<=`, `>` and `>=`.
+
+## if
+
+<TryIt lang="python">
+
+```python
+temperature = 35
+
+if temperature > 30:
+    print("It is hot today.")
+    print("Drink some water!")
+```
+
+</TryIt>
+
+The lines that belong to the `if` must be **indented** (usually 4 spaces). Python uses indentation instead of brackets to mark a block.
+
+<Callout type="warn">
+  Forgetting the colon `:` at the end of the `if` line, or forgetting to indent, causes an error.
+</Callout>
+
+## elif
+
+`elif` means "else if". It checks another condition when the ones before it were `False`.
+
+<TryIt lang="python">
+
+```python
+a = 33
+b = 33
+
+if b > a:
+    print("b is greater than a")
+elif a == b:
+    print("a and b are equal")
+```
+
+</TryIt>
+
+## else
+
+`else` catches everything that no earlier condition caught.
+
+<TryIt lang="python">
+
+```python
+score = 58
+
+if score >= 80:
+    print("Grade A")
+elif score >= 65:
+    print("Grade B")
+elif score >= 50:
+    print("Grade C")
+else:
+    print("Fail")
+```
+
+</TryIt>
+
+Python checks the conditions from top to bottom and runs only the **first** block whose condition is true.
+
+## Short-hand if
+
+If there is only one statement to run, you can put it on the same line as the `if`.
+
+<TryIt lang="python">
+
+```python
+balance = 20000
+if balance > 0: print("You have money left.")
+```
+
+</TryIt>
+
+## Ternary operator (short-hand if...else)
+
+A conditional expression picks one of two values in a single line: `value_if_true if condition else value_if_false`.
+
+<TryIt lang="python">
+
+```python
+age = 16
+status = "adult" if age >= 18 else "minor"
+print(status)   # minor
+
+price = 5000
+print("Expensive" if price > 10000 else "Cheap")
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Use the ternary form only for simple choices. For anything longer, a normal `if...else` is easier to read.
+</Callout>
+
+## and, or, not
+
+Combine conditions with logical operators.
+
+<TryIt lang="python">
+
+```python
+age = 25
+has_ticket = True
+is_member = False
+
+if age >= 18 and has_ticket:
+    print("You can enter.")
+
+if has_ticket or is_member:
+    print("Welcome to the show.")
+
+if not is_member:
+    print("Join our club for a discount!")
+```
+
+</TryIt>
+
+## Nested if
+
+You can put an `if` inside another `if`.
+
+<TryIt lang="python">
+
+```python
+x = 41
+
+if x > 10:
+    print("Above ten,")
+    if x > 20:
+        print("and also above 20!")
+    else:
+        print("but not above 20.")
+```
+
+</TryIt>
+
+## The pass statement
+
+An `if` block cannot be empty. If you need a placeholder, write `pass`. It does nothing.
+
+<TryIt lang="python">
+
+```python
+city = "Siem Reap"
+
+if city == "Siem Reap":
+    pass   # TODO: add Angkor Wat info later
+
+print("Program continues.")
+```
+
+</TryIt>
+
+## Example: shipping cost
+
+<TryIt lang="python">
+
+```python
+city = "Battambang"
+total = 30   # dollars
+
+if total >= 50:
+    shipping = 0
+elif city == "Phnom Penh":
+    shipping = 1.5
+else:
+    shipping = 3
+
+print(f"Shipping to {city}: ${shipping}")
+```
+
+</TryIt>
+
+To choose between many fixed values, see [Python Match](/en/docs/python/match). Learn more about `True` and `False` in [Python Booleans](/en/docs/python/booleans).
+
+## Exercise
+
+<Quiz
+  question={"What does this print? x = 7; print(\"even\" if x % 2 == 0 else \"odd\")"}
+  options={['even', 'odd', '7', 'An error']}
+  answer={1}
+>
+  `7 % 2` is `1`, so the condition is false and the `else` value `"odd"` is used.
+</Quiz>
+
+<Quiz
+  question={"Which keyword do you use as a placeholder for an empty if block?"}
+  options={['skip', 'continue', 'pass', 'None']}
+  answer={2}
+>
+  `pass` does nothing and lets you leave a block empty without an error.
+</Quiz>

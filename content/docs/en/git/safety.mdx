@@ -1,0 +1,47 @@
+---
+title: Safety notes
+description: Habits that protect your work and your team.
+icon: ShieldCheck
+---
+
+1. **Check before deleting:** use `git status` and inspect the target branch or files.
+2. **Be careful with `git reset --hard`:** it discards tracked uncommitted changes.
+3. **Preview `git clean`:** run `git clean -n` or `git clean -nd` before deleting untracked content.
+4. **Prefer `git revert` for shared commits:** it preserves existing history and adds an undo commit.
+5. **Avoid force-pushing shared branches:** if necessary, prefer `--force-with-lease` and coordinate with your team.
+6. **Commit meaningful units of work:** small, clear commits are easier to review and undo.
+7. **Never commit secrets:** keep passwords, API keys, private keys, and `.env` files out of Git. Use `.gitignore` and rotate a secret if it was already pushed.
+
+## Example `.gitignore`
+
+```text title=".gitignore"
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+```
+
+## Exercise
+
+<Quiz
+  question={"What should you run before git clean -f to preview what would be deleted?"}
+  options={['git reset --hard', 'git clean -n', 'git stash drop', 'git rm --cached .']}
+  answer={1}
+>
+  `git clean -n` (or `git clean -nd` for folders) lists what would be deleted without deleting anything.
+</Quiz>
+
+<Quiz
+  question={"You accidentally pushed a file containing an API key. What should you do?"}
+  options={['Nothing, as long as the repository is private', 'Delete the file from your computer only', 'Rename the file and commit again', 'Rotate (replace) the secret and keep such files out of Git with .gitignore']}
+  answer={3}
+>
+  Once a secret is pushed, assume it is exposed: rotate it, and use `.gitignore` to keep files like `.env` out of Git.
+</Quiz>
+
+---
+
+Keep this guide nearby, but always check `git status` before destructive commands. For the complete official reference, see the [Git Documentation](https://git-scm.com/doc).

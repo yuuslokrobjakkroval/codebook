@@ -1,0 +1,156 @@
+---
+title: CSS Web Fonts
+description: Use custom fonts on your website with @font-face and Google Fonts, including Khmer fonts.
+icon: CaseSensitive
+---
+
+Visitors can only see fonts that are installed on their device, unless you send the font with your page. **Web fonts** let you use any font: you load the font file, and the browser uses it to draw your text.
+
+There are two common ways:
+
+1. **Google Fonts**: link to a free font hosted by Google.
+2. **@font-face**: host the font file yourself.
+
+## Google Fonts
+
+Pick fonts at fonts.google.com, then add a `<link>` in your page's `<head>` and use the font name in CSS. This example loads a Latin font (Poppins) and a Khmer font (Noto Sans Khmer):
+
+<TryIt lang="html">
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: "Poppins", "Noto Sans Khmer", sans-serif;
+  }
+  h1 { font-weight: 700; }
+</style>
+
+<h1>Welcome to Cambodia</h1>
+<p>សួស្តី! សូមស្វាគមន៍មកកាន់ភ្នំពេញ។</p>
+<p>English text uses Poppins, Khmer text uses Noto Sans Khmer.</p>
+```
+
+</TryIt>
+
+Poppins has no Khmer letters, so the browser moves to the next font in the list for the Khmer text. This is how one `font-family` can serve two languages.
+
+Other good Khmer fonts on Google Fonts: **Battambang**, **Kantumruy Pro**, **Siemreap**, **Hanuman** and **Moul** (for titles).
+
+<TryIt lang="html">
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+
+<style>
+  h2 { font-family: "Moul", serif; color: #032ea1; }
+  p  { font-family: "Battambang", sans-serif; font-size: 18px; }
+</style>
+
+<h2>ប្រាសាទអង្គរវត្ត</h2>
+<p>អង្គរវត្តស្ថិតនៅខេត្តសៀមរាប។</p>
+```
+
+</TryIt>
+
+## @font-face
+
+To host a font yourself, declare it with `@font-face`, then use it like any other font:
+
+```css
+@font-face {
+  font-family: "MyKhmerFont";
+  src: url("/fonts/my-khmer-font.woff2") format("woff2"),
+       url("/fonts/my-khmer-font.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MyKhmerFont";
+  src: url("/fonts/my-khmer-font-bold.woff2") format("woff2");
+  font-weight: 700;
+}
+
+body {
+  font-family: "MyKhmerFont", sans-serif;
+}
+```
+
+Each weight or style (bold, italic) is a separate file and a separate `@font-face` rule with the **same** `font-family` name.
+
+| Descriptor | Description |
+|---|---|
+| `font-family` | The name you choose for the font |
+| `src` | The font file URL(s) and their format |
+| `font-weight` | Which weight this file contains (400, 700, ...) |
+| `font-style` | `normal` or `italic` |
+| `font-display` | What to show while the font is loading |
+| `unicode-range` | Only download this file for certain characters |
+
+## Font formats
+
+| Format | Notes |
+|---|---|
+| WOFF2 | Best compression, supported by all modern browsers. **Use this.** |
+| WOFF | Older, slightly larger. A fallback for very old browsers. |
+| TTF / OTF | Desktop font files. They work, but are larger. Convert them to WOFF2. |
+| EOT, SVG fonts | Outdated. Do not use. |
+
+<Callout type="warn">
+  Check the font's license before you host it. Fonts from Google Fonts are free and open source, so they are safe to use and self-host.
+</Callout>
+
+## font-display
+
+`font-display` controls what visitors see while the font downloads:
+
+| Value | Description |
+|---|---|
+| `auto` | The browser decides |
+| `block` | Text is invisible for a short time, then the font appears |
+| `swap` | Shows a fallback font right away, then swaps to the web font. **Recommended.** |
+| `fallback` | Short invisible period, short swap period, then keeps the fallback |
+| `optional` | Uses the web font only if it loads very quickly |
+
+With Google Fonts, `&display=swap` in the URL sets `font-display: swap` for you.
+
+## Fallback fonts
+
+Always end `font-family` with fallbacks, in case the web font fails to load:
+
+```css
+body {
+  font-family: "Poppins", "Noto Sans Khmer", "Khmer OS", Arial, sans-serif;
+}
+```
+
+- List the web fonts first.
+- Then fonts that are often installed (like `Khmer OS` on many Cambodian computers, or `Arial`).
+- End with a **generic family**: `sans-serif`, `serif` or `monospace`.
+
+<Callout>
+  Khmer text needs more vertical space for vowels and subscripts. A `line-height` of about `1.6` to `1.8` makes it easier to read. See [CSS Fonts](/en/docs/css/fonts) and [CSS Text](/en/docs/css/text).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which font format should you use for web fonts today?"}
+  options={['EOT', 'SVG', 'TTF', 'WOFF2']}
+  answer={3}
+>
+  WOFF2 has the best compression and works in all modern browsers.
+</Quiz>
+
+<Quiz
+  question={"What does font-display: swap do?"}
+  options={['Shows a fallback font right away, then switches to the web font when it loads', 'Hides the text until the font loads', 'Swaps bold and normal weights', 'Never loads the web font']}
+  answer={0}
+>
+  `swap` shows text immediately in a fallback font and swaps to the web font once it has downloaded, so visitors can read right away.
+</Quiz>

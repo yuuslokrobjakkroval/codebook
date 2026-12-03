@@ -1,0 +1,242 @@
+---
+title: JavaScript Arrays
+description: Store a list of values in one variable, then read, change, and loop over them.
+icon: Brackets
+---
+
+An **array** stores a list of values in one variable. Instead of making `city1`, `city2`, `city3`, you make one array called `cities`.
+
+## Creating an array
+
+Write the values inside square brackets, separated by commas.
+
+<TryIt lang="js">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Battambang"];
+const prices = [1000, 2500, 4000];
+const mixed = ["Dara", 21, true];
+
+console.log(cities);
+console.log(prices);
+console.log(mixed);
+```
+
+</TryIt>
+
+<Callout>
+  You may also see `new Array("a", "b")`. It works, but the square bracket form is shorter and clearer. Use square brackets.
+</Callout>
+
+## Accessing items
+
+Each item has a position number called an **index**. The first index is **0**, not 1.
+
+<TryIt lang="js">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Battambang"];
+
+console.log(cities[0]);   // Phnom Penh
+console.log(cities[2]);   // Battambang
+console.log(cities[5]);   // undefined (no item there)
+console.log(cities.at(-1)); // Battambang (last item)
+```
+
+</TryIt>
+
+## Changing items
+
+Assign a new value to an index.
+
+<TryIt lang="js">
+
+```js
+const fruits = ["mango", "banana", "durian"];
+fruits[1] = "rambutan";
+
+console.log(fruits);  // ["mango", "rambutan", "durian"]
+```
+
+</TryIt>
+
+## Array length
+
+The `length` property tells you how many items an array has. The last index is always `length - 1`.
+
+<TryIt lang="js">
+
+```js
+const students = ["Dara", "Sokha", "Vanna", "Bopha"];
+
+console.log(students.length);                    // 4
+console.log(students[students.length - 1]);      // Bopha
+```
+
+</TryIt>
+
+## Adding items
+
+`push()` adds an item to the end of an array.
+
+<TryIt lang="js">
+
+```js
+const students = ["Dara", "Sokha"];
+students.push("Vanna");
+
+console.log(students);         // ["Dara", "Sokha", "Vanna"]
+console.log(students.length);  // 3
+```
+
+</TryIt>
+
+There are many more ways to add, remove and change items. See [Array Methods](/en/docs/javascript/array-methods).
+
+## Looping over an array
+
+There are three common ways to visit every item.
+
+<Tabs items={['for', 'for...of', 'forEach']}>
+<Tab value="for">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Kampot"];
+
+for (let i = 0; i < cities.length; i++) {
+  console.log(i, cities[i]);
+}
+```
+
+Use it when you need the index number.
+
+</Tab>
+<Tab value="for...of">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Kampot"];
+
+for (const city of cities) {
+  console.log(city);
+}
+```
+
+The simplest choice when you only need the values.
+
+</Tab>
+<Tab value="forEach">
+
+```js
+const cities = ["Phnom Penh", "Siem Reap", "Kampot"];
+
+cities.forEach((city, index) => {
+  console.log(index, city);
+});
+```
+
+Runs a function for every item.
+
+</Tab>
+</Tabs>
+
+<TryIt lang="js">
+
+```js
+const prices = [1000, 2500, 4000];
+let total = 0;
+
+for (const price of prices) {
+  total += price;
+}
+
+console.log(`Total: ${total} riel`);  // Total: 7500 riel
+```
+
+</TryIt>
+
+Learn more about loops in [JavaScript Loops](/en/docs/javascript/loops).
+
+## Is it an array?
+
+`typeof` says arrays are `"object"`, which is not helpful. Use `Array.isArray()` instead.
+
+<TryIt lang="js">
+
+```js
+const cities = ["Phnom Penh", "Kampot"];
+
+console.log(typeof cities);         // object
+console.log(Array.isArray(cities)); // true
+console.log(Array.isArray("Kampot")); // false
+```
+
+</TryIt>
+
+## Arrays are objects
+
+Arrays are a special kind of [object](/en/docs/javascript/objects). The difference:
+
+- **Arrays** use numbered indexes: `cities[0]`.
+- **Objects** use named keys: `person.name`.
+
+Use an array for an ordered list of similar things. Use an object when each value has a name.
+
+## const arrays
+
+An array declared with `const` cannot be **replaced**, but its items **can** be changed.
+
+<TryIt lang="js">
+
+```js
+const colors = ["red", "blue"];
+
+colors.push("green");   // OK
+colors[0] = "yellow";   // OK
+console.log(colors);    // ["yellow", "blue", "green"]
+
+// colors = ["pink"];   // Error: Assignment to constant variable
+```
+
+</TryIt>
+
+## Nested arrays
+
+An array can hold other arrays. This is useful for tables or grids.
+
+<TryIt lang="js">
+
+```js
+const scores = [
+  ["Dara", 85],
+  ["Sokha", 92],
+  ["Vanna", 78],
+];
+
+console.log(scores[1]);     // ["Sokha", 92]
+console.log(scores[1][0]);  // Sokha
+console.log(scores[1][1]);  // 92
+
+for (const [name, score] of scores) {
+  console.log(`${name}: ${score}`);
+}
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What is the index of the first item in an array?"}
+  options={['1', '0', '-1']}
+  answer={1}
+>
+  Array indexes start at 0. The first item is `arr[0]`.
+</Quiz>
+
+<Quiz
+  question={"Which is the best way to check if a value is an array?"}
+  options={['typeof value', 'value.length', 'value === []', 'Array.isArray(value)']}
+  answer={3}
+>
+  `typeof` returns "object" for arrays, so use `Array.isArray()`.
+</Quiz>

@@ -1,0 +1,179 @@
+---
+title: JavaScript HTML DOM
+description: Learn what the DOM is and how JavaScript uses it to read and change a web page.
+icon: Network
+---
+
+The **DOM** (Document Object Model) is how the browser represents a web page in memory. When a page loads, the browser turns your HTML into a tree of objects. JavaScript can read and change that tree, and the page updates right away.
+
+With the DOM, JavaScript can:
+
+- Change any HTML element, attribute or text
+- Change CSS styles
+- Add and remove elements
+- React to events like clicks and key presses
+
+## The DOM tree
+
+Take this small page:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Shop</title>
+  </head>
+  <body>
+    <h1>Welcome</h1>
+    <p>Fresh mangoes from <b>Battambang</b>.</p>
+  </body>
+</html>
+```
+
+The browser builds this tree from it:
+
+```text
+document
+ └── html
+      ├── head
+      │    └── title
+      │         └── "My Shop"
+      └── body
+           ├── h1
+           │    └── "Welcome"
+           └── p
+                ├── "Fresh mangoes from "
+                ├── b
+                │    └── "Battambang"
+                └── "."
+```
+
+Every part of the tree is a **node**:
+
+| Node type | Example |
+|---|---|
+| Document node | `document`, the whole page |
+| Element node | `<body>`, `<h1>`, `<p>` |
+| Text node | The text `"Welcome"` |
+| Attribute | `id="title"` on an element |
+| Comment node | An HTML comment |
+
+Elements inside another element are its **children**. The outer element is the **parent**. Elements that share a parent are **siblings**. You move around this tree on the [DOM Navigation](/en/docs/javascript/dom-navigation) page.
+
+## The document object
+
+`document` is your entry point to the page. Every DOM task starts with it.
+
+<TryIt lang="html">
+
+```html
+<h1>Hello</h1>
+
+<script>
+  document.write("<p>Page title: " + document.title + "</p>");
+  document.write("<p>Page URL: " + document.URL + "</p>");
+  document.write("<p>Number of h1 tags: " + document.getElementsByTagName("h1").length + "</p>");
+</script>
+```
+
+</TryIt>
+
+Common `document` properties:
+
+| Property | Description |
+|---|---|
+| `document.title` | The page title |
+| `document.body` | The `<body>` element |
+| `document.head` | The `<head>` element |
+| `document.documentElement` | The `<html>` element |
+| `document.URL` | The full URL of the page |
+| `document.forms` | All `<form>` elements |
+| `document.images` | All `<img>` elements |
+
+<Callout type="warn">
+  `document.write` is fine for quick demos, but never use it in real pages after they load: it erases the whole page. Use the methods on the next pages instead.
+</Callout>
+
+## Your first DOM change
+
+Find an element by its `id`, then change its content:
+
+<TryIt lang="html">
+
+```html
+<h2 id="greeting">Hello!</h2>
+<button onclick="changeText()">Change text</button>
+
+<script>
+  function changeText() {
+    const heading = document.getElementById("greeting");
+    heading.textContent = "Welcome to Siem Reap!";
+    heading.style.color = "darkgreen";
+  }
+</script>
+```
+
+</TryIt>
+
+Three steps happen here, and you will use them all the time:
+
+<Steps>
+<Step>
+
+**Find** the element: `document.getElementById("greeting")`.
+
+</Step>
+<Step>
+
+**Change** it: set `textContent`, a style, or an attribute.
+
+</Step>
+<Step>
+
+The browser **updates** the page instantly.
+
+</Step>
+</Steps>
+
+## Scripts need the elements to exist
+
+JavaScript can only find elements that the browser has already read. Put your `<script>` at the **end of the body**, or use the `defer` attribute in the head.
+
+<TryIt lang="html">
+
+```html
+<p id="msg">Original text</p>
+
+<script>
+  // This works because the <p> is above the script
+  document.getElementById("msg").textContent = "Changed by JavaScript";
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  If `getElementById` returns `null`, the script probably ran before the element existed, or the id has a typo.
+</Callout>
+
+## The DOM is not the HTML file
+
+The DOM is a **live copy** in memory. When JavaScript changes the DOM, the page on screen changes, but your `.html` file on disk stays the same. Reload the page and the changes are gone.
+
+## Exercise
+
+<Quiz
+  question={"What does DOM stand for?"}
+  options={['Data Object Model', 'Document Object Model', 'Display Output Method', 'Document Order Map']}
+  answer={1}
+>
+  DOM means Document Object Model: the browser's tree of objects that represents the page.
+</Quiz>
+
+<Quiz
+  question={"Which object is the entry point to the DOM?"}
+  options={['window.page', 'html', 'body', 'document']}
+  answer={3}
+>
+  The `document` object represents the whole page. Methods like `document.getElementById` start every DOM task.
+</Quiz>

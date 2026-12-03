@@ -1,0 +1,225 @@
+---
+title: CSS Gradients
+description: Create smooth color transitions with linear, radial and conic gradients.
+icon: Palette
+---
+
+A **gradient** is a smooth change from one color to another. CSS gradients are images made by the browser, so you use them in `background-image` (or `background`). No image file is needed.
+
+| Function | Description |
+|---|---|
+| `linear-gradient()` | Colors change along a straight line |
+| `radial-gradient()` | Colors spread out from a center point |
+| `conic-gradient()` | Colors rotate around a center point |
+| `repeating-linear-gradient()` | A linear gradient that repeats |
+| `repeating-radial-gradient()` | A radial gradient that repeats |
+
+## Linear gradients
+
+By default, a linear gradient goes from **top to bottom**:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    height: 120px;
+    background-image: linear-gradient(#04aa6d, #ffeb3b);
+  }
+</style>
+
+<div class="box"></div>
+```
+
+</TryIt>
+
+## Direction
+
+Use `to` with a side or a corner:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 150px;
+    height: 90px;
+    margin: 4px;
+    color: white;
+    font-family: sans-serif;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  .right  { background: linear-gradient(to right, #e91e63, #2196f3); }
+  .corner { background: linear-gradient(to bottom right, #e91e63, #2196f3); }
+  .top    { background: linear-gradient(to top, #e91e63, #2196f3); }
+</style>
+
+<div class="box right">to right</div>
+<div class="box corner">to bottom right</div>
+<div class="box top">to top</div>
+```
+
+</TryIt>
+
+## Angles
+
+For full control, use an angle. `0deg` points up, `90deg` points right, `180deg` points down:
+
+```css
+.box {
+  background: linear-gradient(45deg, #ff9800, #9c27b0);
+}
+```
+
+## Multiple color stops
+
+Add as many colors as you want. You can also set where each color sits:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .rainbow {
+    height: 60px;
+    background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
+  }
+  .stops {
+    height: 60px;
+    margin-top: 8px;
+    background: linear-gradient(to right, #032ea1 0% 25%, #e00025 25% 75%, #032ea1 75% 100%);
+  }
+</style>
+
+<div class="rainbow"></div>
+<div class="stops"></div>
+```
+
+</TryIt>
+
+When two stops share the same position, the change is **sharp**, not smooth. The second bar uses this to make hard stripes in blue and red.
+
+## Transparency
+
+Use `rgba()` or `transparent` to fade into the background. This is common on top of images:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .hero {
+    height: 180px;
+    background:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8)),
+      url("https://picsum.photos/id/1018/800/400") center / cover;
+    color: white;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    font-family: sans-serif;
+  }
+</style>
+
+<div class="hero"><h2>Visit Mondulkiri</h2></div>
+```
+
+</TryIt>
+
+## Repeating gradients
+
+`repeating-linear-gradient()` repeats the pattern to fill the box. It is handy for stripes:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .stripes {
+    height: 80px;
+    background: repeating-linear-gradient(45deg, #ffeb3b 0 15px, #333 15px 30px);
+  }
+</style>
+
+<div class="stripes"></div>
+```
+
+</TryIt>
+
+## Radial gradients
+
+A radial gradient starts in the center and spreads out. The shape can be `ellipse` (default) or `circle`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    display: inline-block;
+    width: 180px;
+    height: 120px;
+    margin: 4px;
+  }
+  .a { background: radial-gradient(#ffeb3b, #ff9800, #e91e63); }
+  .b { background: radial-gradient(circle, #ffeb3b, #ff9800, #e91e63); }
+  .c { background: radial-gradient(circle at top left, white, #2196f3); }
+</style>
+
+<div class="box a"></div>
+<div class="box b"></div>
+<div class="box c"></div>
+```
+
+</TryIt>
+
+`at top left` moves the center. `repeating-radial-gradient()` makes rings.
+
+## Conic gradients
+
+A conic gradient rotates colors around a center, like a color wheel. With hard stops it makes a pie chart:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .wheel, .pie {
+    display: inline-block;
+    width: 140px;
+    height: 140px;
+    margin: 6px;
+    border-radius: 50%;
+  }
+  .wheel {
+    background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  }
+  .pie {
+    background: conic-gradient(#04aa6d 0 40%, #2196f3 40% 75%, #ff9800 75% 100%);
+  }
+</style>
+
+<div class="wheel"></div>
+<div class="pie"></div>
+```
+
+</TryIt>
+
+<Callout>
+  Gradients are images, so `background-color: linear-gradient(...)` does **not** work. Use `background-image` or the `background` shorthand. See [CSS Backgrounds](/en/docs/css/backgrounds).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the default direction of linear-gradient(red, blue)?"}
+  options={['Left to right', 'Top to bottom', 'Center outward', 'Clockwise']}
+  answer={1}
+>
+  A linear gradient goes from top to bottom unless you give a direction or angle.
+</Quiz>
+
+<Quiz
+  question={"Which function makes colors rotate around a center point, like a pie chart?"}
+  options={['radial-gradient()', 'repeating-linear-gradient()', 'conic-gradient()', 'linear-gradient()']}
+  answer={2}
+>
+  `conic-gradient()` rotates the colors around the center. With hard color stops it looks like a pie chart.
+</Quiz>

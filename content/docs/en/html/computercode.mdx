@@ -1,0 +1,149 @@
+---
+title: HTML Computer Code Elements
+description: Show keyboard input, program output, code, and variables with special HTML elements.
+icon: Code
+---
+
+HTML has a few elements made for showing computer-related text: keys to press, program output, code, and variables.
+Browsers usually display them in a **monospace** font, where every letter has the same width.
+Using the right element also tells search engines and screen readers what the text means.
+
+## The kbd element: keyboard input
+
+The `<kbd>` element shows a key or keys the user should press.
+
+<TryIt lang="html">
+
+```html
+<p>Save the document by pressing <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+<p>On a Mac, press <kbd>Cmd</kbd> + <kbd>S</kbd> instead.</p>
+```
+
+</TryIt>
+
+## The samp element: program output
+
+The `<samp>` element shows sample output from a program or computer.
+
+<TryIt lang="html">
+
+```html
+<p>When the file is missing, the program prints:</p>
+<p><samp>Error: file not found.</samp></p>
+```
+
+</TryIt>
+
+## The code element: a piece of code
+
+The `<code>` element marks a short piece of computer code inside normal text.
+
+<TryIt lang="html">
+
+```html
+<p>Use the <code>alert()</code> function to show a message box.</p>
+<p>The <code>&lt;p&gt;</code> tag creates a paragraph.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  To show a tag such as `<p>` as text, write `&lt;p&gt;` in your HTML. Otherwise the browser reads it as a real tag. See [HTML Entities](/en/docs/html/entities).
+</Callout>
+
+## The var element: variables
+
+The `<var>` element marks a variable in math or programming. Browsers show it in *italic* by default.
+
+<TryIt lang="html">
+
+```html
+<p>The area of a rectangle is <var>width</var> × <var>height</var>.</p>
+<p>If <var>x</var> = 5, then 2<var>x</var> = 10.</p>
+```
+
+</TryIt>
+
+## The pre element: preformatted text
+
+Browsers normally collapse extra spaces and line breaks. The `<pre>` element keeps them exactly as written, so it is perfect for longer code.
+
+Wrap `<code>` inside `<pre>` for a block of code:
+
+<TryIt lang="html">
+
+```html
+<pre><code>function greet(name) {
+  return "Hello, " + name + "!";
+}
+
+greet("Dara");
+</code></pre>
+```
+
+</TryIt>
+
+Compare with a normal paragraph, where the spaces and line breaks disappear:
+
+<TryIt lang="html">
+
+```html
+<p>
+  Line one
+      Line two with spaces
+</p>
+
+<pre>
+  Line one
+      Line two with spaces
+</pre>
+```
+
+</TryIt>
+
+## Putting it together
+
+<TryIt lang="html">
+
+```html
+<p>Open a terminal, type <kbd>python --version</kbd> and press <kbd>Enter</kbd>.</p>
+<p>You should see something like:</p>
+<pre><samp>Python 3.12.1</samp></pre>
+<p>Then run this code, where <var>price</var> is in riel:</p>
+<pre><code>price = 4000
+print(price * 2)</code></pre>
+```
+
+</TryIt>
+
+## Summary
+
+| Element | Meaning | Default look |
+|---|---|---|
+| `<kbd>` | Keyboard input | Monospace |
+| `<samp>` | Sample output from a program | Monospace |
+| `<code>` | A piece of computer code | Monospace |
+| `<var>` | A variable | Italic |
+| `<pre>` | Preformatted text (keeps spaces and line breaks) | Monospace, spaces kept |
+
+<Callout title="Tip">
+  You can change how all of these look with CSS, for example to give `<kbd>` a border so it looks like a real key.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which element shows a key the user should press?"}
+  options={['<key>', '<samp>', '<kbd>', '<var>']}
+  answer={2}
+>
+  `<kbd>` stands for keyboard input.
+</Quiz>
+
+<Quiz
+  question={"Which element keeps spaces and line breaks exactly as written?"}
+  options={['<pre>', '<code>', '<p>', '<samp>']}
+  answer={0}
+>
+  `<pre>` shows preformatted text. Wrap `<code>` inside it for blocks of code.
+</Quiz>

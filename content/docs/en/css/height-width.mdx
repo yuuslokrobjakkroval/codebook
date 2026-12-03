@@ -1,0 +1,147 @@
+---
+title: CSS Height and Width
+description: Set the size of elements with height, width, and their min and max limits.
+icon: Ruler
+---
+
+The `height` and `width` properties set the size of an element. By default they size the **content area**, inside the padding, border and margin.
+
+## Setting height and width
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    height: 150px;
+    width: 50%;
+    background-color: powderblue;
+  }
+</style>
+
+<div class="box">This div is 150px tall and half as wide as its parent.</div>
+```
+
+</TryIt>
+
+## Values
+
+| Value | Meaning |
+|---|---|
+| `auto` | The browser calculates the size (default) |
+| length | A fixed size, like `200px`, `10em` or `15rem` |
+| `%` | A percentage of the parent element |
+| `initial` | Back to the default value |
+| `inherit` | The same value as the parent |
+
+<TryIt lang="html">
+
+```html
+<style>
+  div {
+    background-color: lightgreen;
+    margin-bottom: 8px;
+    padding: 6px;
+  }
+  .fixed { width: 250px; height: 60px; }
+  .percent { width: 80%; }
+  .auto { width: auto; }
+</style>
+
+<div class="fixed">width 250px, height 60px</div>
+<div class="percent">width 80%</div>
+<div class="auto">width auto: fills the line</div>
+```
+
+</TryIt>
+
+<Callout title="Remember">
+  `height` and `width` do not include padding, border or margin, unless you use `box-sizing: border-box`. See [CSS Box Model](/en/docs/css/box-model).
+</Callout>
+
+## max-width
+
+A fixed `width` causes a problem on small screens. A 600px box is wider than many phones, so the browser adds a horizontal scrollbar.
+
+`max-width` fixes this. The element is **at most** that wide, but it can shrink when the screen is narrow:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .fixed {
+    width: 600px;
+    background-color: mistyrose;
+    margin-bottom: 10px;
+  }
+  .flexible {
+    max-width: 600px;
+    background-color: lightcyan;
+  }
+</style>
+
+<div class="fixed">width: 600px. Too wide on a small screen.</div>
+<div class="flexible">max-width: 600px. Shrinks on a small screen.</div>
+```
+
+</TryIt>
+
+Make the result window narrow to see the difference. Learn more in [CSS Max-width](/en/docs/css/max-width).
+
+<Callout type="warn">
+  If you set both, `max-width` wins over `width`.
+</Callout>
+
+## Min and max properties
+
+| Property | Description |
+|---|---|
+| `height` | Sets the height |
+| `width` | Sets the width |
+| `max-height` | The largest height the element can have |
+| `max-width` | The largest width the element can have |
+| `min-height` | The smallest height the element can have |
+| `min-width` | The smallest width the element can have |
+
+`min-height` is useful when the content changes. The box is never shorter than the minimum, but it can grow if the text is long:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    width: 220px;
+    min-height: 100px;
+    border: 2px solid teal;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div class="card">Short text. Still 100px tall.</div>
+<div class="card">
+  A longer description of Battambang, a calm city on the Sangker River,
+  famous for its bamboo train, its old French buildings and its rice fields.
+  This card grows taller to fit.
+</div>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which property lets an element shrink on small screens but never grow wider than 500px?"}
+  options={['width: 500px', 'min-width: 500px', 'max-width: 500px', 'height: 500px']}
+  answer={2}
+>
+  `max-width` sets an upper limit, so the element can still shrink on narrow screens.
+</Quiz>
+
+<Quiz
+  question={"What does width: 50% mean?"}
+  options={['Half the width of the parent element', 'Half the width of the image', 'Half the default font size', '50 pixels']}
+  answer={0}
+>
+  A percentage width is relative to the **parent element**.
+</Quiz>

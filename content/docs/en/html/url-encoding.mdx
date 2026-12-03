@@ -1,0 +1,128 @@
+---
+title: HTML URL Encoding
+description: Understand the parts of a URL and how special characters are encoded for the web.
+icon: Link
+---
+
+A **URL** (Uniform Resource Locator) is a web address, like `https://www.example.com/tours.html`.
+URLs can only be sent over the internet using a limited set of ASCII characters.
+**URL encoding** converts other characters, such as spaces or Khmer letters, into a safe format.
+
+## The parts of a URL
+
+```text
+https://www.example.com:443/tours/siem-reap.html?day=2&lang=en#prices
+\___/   \_____________/ \_/ \__________________/ \____________/ \____/
+scheme       host       port        path              query     fragment
+```
+
+| Part | Example | Meaning |
+|---|---|---|
+| Scheme | `https` | The protocol. `https` is secure HTTP. |
+| Host | `www.example.com` | The domain name of the server. |
+| Port | `443` | The port number. Usually left out (80 for `http`, 443 for `https`). |
+| Path | `/tours/siem-reap.html` | The folder and file on the server. |
+| Query | `?day=2&lang=en` | Extra data as `name=value` pairs, joined with `&`. |
+| Fragment | `#prices` | A position inside the page, linked to an element's `id`. |
+
+## Common URL schemes
+
+| Scheme | Used for |
+|---|---|
+| `http` | Normal web pages, not encrypted |
+| `https` | Secure web pages (encrypted) |
+| `ftp` | Downloading and uploading files |
+| `file` | A file on your own computer |
+| `mailto` | Opening an email program |
+| `tel` | Starting a phone call |
+
+## What is URL encoding?
+
+Some characters are not allowed in a URL, and some have a special meaning (`?`, `&`, `#`, `/`).
+URL encoding replaces such a character with a `%` followed by two hexadecimal digits.
+
+For example, a space becomes `%20`:
+
+```text
+my photo.jpg        ->  my%20photo.jpg
+Siem Reap & Kampot  ->  Siem%20Reap%20%26%20Kampot
+```
+
+In the **query** part of a URL, a space is often written as `+` instead, for example `?city=Phnom+Penh`.
+
+## Forms encode for you
+
+When a form uses `method="get"`, the browser URL-encodes the values and puts them in the URL. Try submitting this form and look at the result.
+
+<TryIt lang="html">
+
+```html
+<form action="https://www.google.com/search" method="get" target="_blank">
+  <label for="q">Search</label>
+  <input type="text" id="q" name="q" value="Angkor Wat & Bayon">
+  <button type="submit">Go</button>
+</form>
+```
+
+</TryIt>
+
+The new tab's address contains `q=Angkor+Wat+%26+Bayon`. See [HTML Form Attributes](/en/docs/html/form-attributes).
+
+## Encoding with JavaScript
+
+JavaScript has a built-in function, `encodeURIComponent()`, that encodes a value for you.
+
+<TryIt lang="js">
+
+```js
+console.log(encodeURIComponent("Phnom Penh"));
+console.log(encodeURIComponent("rice & fish"));
+console.log(encodeURIComponent("100% fresh?"));
+console.log(encodeURIComponent("ភ្នំពេញ"));
+
+console.log(decodeURIComponent("Siem%20Reap"));
+```
+
+</TryIt>
+
+Non-ASCII characters, like Khmer letters, are first turned into UTF-8 bytes, and every byte is encoded. That is why one Khmer letter becomes `%E1%9E%97` (three bytes).
+
+## Common URL encodings
+
+| Character | Encoded | Character | Encoded |
+|---|---|---|---|
+| space | `%20` | `&` | `%26` |
+| `!` | `%21` | `+` | `%2B` |
+| `"` | `%22` | `,` | `%2C` |
+| `#` | `%23` | `/` | `%2F` |
+| `$` | `%24` | `:` | `%3A` |
+| `%` | `%25` | `=` | `%3D` |
+| `'` | `%27` | `?` | `%3F` |
+| `(` | `%28` | `@` | `%40` |
+| `)` | `%29` | `€` | `%E2%82%AC` |
+
+<Callout title="Tip">
+  Avoid spaces and special characters in your own file names. Use `my-photo.jpg` instead of `My Photo.jpg`, and you will rarely need URL encoding. See the [HTML Style Guide](/en/docs/html/style-guide).
+</Callout>
+
+<Callout type="warn">
+  Don't encode the whole URL with `encodeURIComponent()`: it also encodes `:` and `/`, which breaks the address. Encode only the values you put inside it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is a space in URL encoding?"}
+  options={['%20', '%26', '&nbsp;', '%2F']}
+  answer={0}
+>
+  A space is encoded as `%20`. In query strings it is also often written as `+`.
+</Quiz>
+
+<Quiz
+  question={"In https://example.com/menu.html?drink=coffee, what is ?drink=coffee called?"}
+  options={['The scheme', 'The host', 'The fragment', 'The query']}
+  answer={3}
+>
+  The query starts with `?` and holds `name=value` pairs.
+</Quiz>

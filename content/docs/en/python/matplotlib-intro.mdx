@@ -1,0 +1,188 @@
+---
+title: Matplotlib Introduction
+description: Draw line plots and bar charts, add labels and titles, and save figures with Matplotlib.
+icon: Palette
+---
+
+**Matplotlib** is the most popular Python library for drawing charts. With a few lines of code you can turn numbers into line plots, bar charts, pie charts and more. It works well with [NumPy](/en/docs/python/numpy-intro) and [Pandas](/en/docs/python/pandas-intro).
+
+<Callout type="warn" title="Run these on your computer">
+  Matplotlib opens a chart window, so the examples on this page do not run in the Try-it editor. Run them on your own computer. Each example describes the chart you will see.
+</Callout>
+
+## Install and import
+
+Install Matplotlib with [pip](/en/docs/python/pip):
+
+```bash
+pip install matplotlib
+```
+
+Most code uses the `pyplot` part of Matplotlib, imported as `plt`:
+
+```python
+import matplotlib.pyplot as plt
+```
+
+## Your first line plot
+
+`plt.plot(x, y)` draws a line through the points. `plt.show()` opens a window with the chart.
+
+```python
+import matplotlib.pyplot as plt
+
+days = [1, 2, 3, 4, 5, 6, 7]
+temps = [31, 33, 34, 32, 35, 36, 33]
+
+plt.plot(days, temps)
+plt.show()
+```
+
+**Result:** a window with a blue line that rises from 31 on day 1 to a peak of 36 on day 6, then drops to 33 on day 7. The x-axis shows the days and the y-axis shows the temperatures.
+
+## Labels and titles
+
+A chart without labels is hard to read. Add a title and axis labels.
+
+```python
+import matplotlib.pyplot as plt
+
+days = [1, 2, 3, 4, 5, 6, 7]
+temps = [31, 33, 34, 32, 35, 36, 33]
+
+plt.plot(days, temps, marker="o", color="orange")
+plt.title("Phnom Penh temperature, first week of April")
+plt.xlabel("Day")
+plt.ylabel("Temperature (C)")
+plt.grid(True)
+plt.show()
+```
+
+**Result:** the same line, now orange with a round dot on each day, a title at the top, "Day" under the x-axis, "Temperature (C)" beside the y-axis, and light grid lines behind the plot.
+
+## Several lines and a legend
+
+Call `plot()` more than once to draw several lines. Give each a `label`, then call `plt.legend()`.
+
+```python
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr", "May"]
+phnom_penh = [960, 840, 1010, 1120, 1080]
+siem_reap = [630, 780, 820, 700, 650]
+
+plt.plot(months, phnom_penh, marker="o", label="Phnom Penh")
+plt.plot(months, siem_reap, marker="s", label="Siem Reap")
+plt.title("Monthly revenue (USD)")
+plt.xlabel("Month")
+plt.ylabel("Revenue")
+plt.legend()
+plt.show()
+```
+
+**Result:** two lines over the months Jan to May. The Phnom Penh line stays higher, around 840 to 1120. The Siem Reap line is lower and peaks at 820 in March. A small box (the legend) shows which colour is which city.
+
+## Bar charts
+
+`plt.bar()` draws vertical bars. Use `plt.barh()` for horizontal bars.
+
+```python
+import matplotlib.pyplot as plt
+
+provinces = ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"]
+revenue = [1800, 1410, 960, 1260]
+
+plt.bar(provinces, revenue, color="seagreen")
+plt.title("Revenue by province (USD)")
+plt.ylabel("Revenue")
+plt.show()
+```
+
+**Result:** four green bars, one per province. Phnom Penh is the tallest (1800), then Siem Reap (1410), Kampot (1260) and Battambang (960).
+
+## Common pyplot functions
+
+| Function | Description |
+|---|---|
+| `plt.plot(x, y)` | Line plot |
+| `plt.bar(x, height)` | Vertical bar chart |
+| `plt.barh(y, width)` | Horizontal bar chart |
+| `plt.scatter(x, y)` | Scatter plot (dots only) |
+| `plt.pie(values, labels=...)` | Pie chart |
+| `plt.hist(values)` | Histogram |
+| `plt.title(text)` | Chart title |
+| `plt.xlabel(text)` / `plt.ylabel(text)` | Axis labels |
+| `plt.legend()` | Shows the labels of each line |
+| `plt.grid(True)` | Adds grid lines |
+| `plt.figure(figsize=(w, h))` | Starts a new figure with a size in inches |
+| `plt.savefig(file)` | Saves the chart to a file |
+| `plt.show()` | Opens the chart window |
+
+## Save a figure
+
+`plt.savefig()` saves the chart as an image. The file type comes from the extension: `.png`, `.jpg`, `.pdf` or `.svg`.
+
+```python
+import matplotlib.pyplot as plt
+
+provinces = ["Phnom Penh", "Siem Reap", "Battambang", "Kampot"]
+revenue = [1800, 1410, 960, 1260]
+
+plt.figure(figsize=(8, 4))
+plt.bar(provinces, revenue)
+plt.title("Revenue by province (USD)")
+plt.tight_layout()
+plt.savefig("revenue.png", dpi=150)
+print("Saved revenue.png")
+```
+
+Output:
+
+```text
+Saved revenue.png
+```
+
+**Result:** a file named `revenue.png` appears in your current folder. It is a wide (8 by 4 inch) bar chart at 150 dots per inch, good for reports and slides.
+
+<Callout title="Tip">
+  Call `plt.savefig()` **before** `plt.show()`. After the window is closed, the figure is cleared and you would save an empty image.
+</Callout>
+
+## Plotting a Pandas DataFrame
+
+Pandas has a `.plot()` method that uses Matplotlib for you.
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.DataFrame({
+    "month": ["Jan", "Feb", "Mar", "Apr"],
+    "coffee": [960, 840, 1010, 1120],
+    "rice": [450, 510, 480, 530],
+})
+
+df.plot(x="month", kind="bar", title="Sales by product")
+plt.ylabel("Revenue (USD)")
+plt.show()
+```
+
+**Result:** a grouped bar chart with two bars for each month, one for coffee and one for rice, and a legend that names them.
+
+## Exercise
+
+<Quiz
+  question={"Which function draws a bar chart?"}
+  options={['plt.plot()', 'plt.bars()', 'plt.bar()', 'plt.chart()']}
+  answer={2}
+>
+  `plt.bar()` draws vertical bars. `plt.plot()` draws lines.
+</Quiz>
+
+<Quiz
+  question={"Why should you call plt.savefig() before plt.show()?"}
+  options={['After show() the figure is cleared, so you may save an empty image', 'savefig() only works in the Try-it editor', 'show() deletes the file', 'It makes the chart load faster']}
+  answer={0}
+>
+  Once the chart window is closed, the figure is gone. Save it first.
+</Quiz>

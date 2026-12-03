@@ -1,0 +1,186 @@
+---
+title: CSS Shadows
+description: Add shadows to text with text-shadow and to boxes with box-shadow.
+icon: Contrast
+---
+
+Shadows add depth to a page. CSS has two shadow properties:
+
+| Property | Description |
+|---|---|
+| `text-shadow` | Adds a shadow to text |
+| `box-shadow` | Adds a shadow to the box of an element |
+
+## text-shadow
+
+The basic syntax is: horizontal offset, vertical offset, blur (optional), color.
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 { font-family: sans-serif; }
+  .one   { text-shadow: 2px 2px gray; }
+  .two   { text-shadow: 2px 2px 5px gray; }
+  .three { text-shadow: 2px 2px 4px #000; color: white; }
+</style>
+
+<h1 class="one">Hard shadow</h1>
+<h1 class="two">Blurred shadow</h1>
+<h1 class="three">White text, dark shadow</h1>
+```
+
+</TryIt>
+
+- Positive horizontal values move the shadow right; negative values move it left.
+- Positive vertical values move it down; negative values move it up.
+
+## Multiple shadows and glow
+
+Separate several shadows with commas. A shadow with **no offset** and a big blur makes a **glow**:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { background: #222; font-family: sans-serif; }
+  .glow {
+    color: white;
+    text-shadow: 0 0 5px #0ff, 0 0 15px #0ff, 0 0 30px #0ff;
+  }
+  .outline {
+    color: white;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  }
+</style>
+
+<h1 class="glow">Neon Siem Reap</h1>
+<h1 class="outline">Outlined text</h1>
+```
+
+</TryIt>
+
+## box-shadow
+
+`box-shadow` takes: horizontal offset, vertical offset, blur, spread, color.
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    width: 200px;
+    padding: 20px;
+    margin: 24px;
+    background: #fff8dc;
+  }
+  .a { box-shadow: 10px 10px gray; }
+  .b { box-shadow: 10px 10px 8px gray; }
+  .c { box-shadow: 0 0 10px 5px #04aa6d; }
+</style>
+
+<div class="box a">Offset only</div>
+<div class="box b">Offset and blur</div>
+<div class="box c">Blur and spread (glow)</div>
+```
+
+</TryIt>
+
+| Value | Description |
+|---|---|
+| Horizontal offset | Moves the shadow right (positive) or left (negative) |
+| Vertical offset | Moves the shadow down (positive) or up (negative) |
+| Blur | Bigger values make softer edges (default 0) |
+| Spread | Bigger values make the shadow larger; negative values shrink it |
+| Color | The shadow color; `rgba()` gives a soft, natural look |
+| `inset` | Draws the shadow inside the box |
+
+## Inset shadows
+
+The `inset` keyword puts the shadow **inside** the element. It looks pressed in:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .inset {
+    width: 220px;
+    padding: 20px;
+    background: #eee;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+</style>
+
+<div class="inset">I look pressed into the page.</div>
+```
+
+</TryIt>
+
+## Multiple box shadows
+
+Layer shadows for a more realistic look: a small sharp one plus a large soft one.
+
+```css
+.card {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.15);
+}
+```
+
+## Example: a card
+
+<TryIt lang="html">
+
+```html
+<style>
+  .card {
+    width: 260px;
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: sans-serif;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s;
+  }
+  .card:hover {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+  }
+  .card img { width: 100%; display: block; }
+  .card .body { padding: 12px 16px; }
+  .card h3 { margin: 0 0 6px; }
+  .card p { margin: 0; color: #555; }
+</style>
+
+<div class="card">
+  <img src="https://picsum.photos/id/1040/520/300" alt="Old temple">
+  <div class="body">
+    <h3>Angkor Wat</h3>
+    <p>Siem Reap province. Entry from $37.</p>
+  </div>
+</div>
+```
+
+</TryIt>
+
+<Callout>
+  Soft shadows with low opacity (like `rgba(0, 0, 0, 0.2)`) look more natural than solid gray or black.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword puts a box-shadow inside the element?"}
+  options={['inside', 'inner', 'inset', 'spread']}
+  answer={2}
+>
+  `inset` draws the shadow inside the box, so it looks pressed in.
+</Quiz>
+
+<Quiz
+  question={"How do you add more than one shadow to the same element?"}
+  options={['Separate the shadows with commas', 'Write box-shadow twice', 'Use the multiple keyword', 'It is not possible']}
+  answer={0}
+>
+  Both `text-shadow` and `box-shadow` accept a comma-separated list of shadows. Writing the property twice just replaces the first one.
+</Quiz>

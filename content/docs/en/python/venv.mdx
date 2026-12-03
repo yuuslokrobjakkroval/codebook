@@ -1,0 +1,174 @@
+---
+title: Virtual Environments
+description: Keep each project's packages separate with venv, and activate it on Windows, macOS and Linux.
+icon: FolderOpen
+---
+
+A **virtual environment** is a private folder of packages for one project. Without one, every package you install with [pip](/en/docs/python/pip) goes into the same global place, and different projects can fight over versions. For example, an old project may need `pandas` 1.5 while a new one needs `pandas` 2.2. With a virtual environment, each project gets its own copy.
+
+<Callout>
+  The commands on this page run in a **terminal**, inside your project folder. They can't run in the Try it editor.
+</Callout>
+
+## Why use a virtual environment?
+
+- Each project has its own packages and versions.
+- You don't need admin rights to install packages.
+- `pip freeze` lists only this project's packages, so `requirements.txt` stays clean.
+- If something breaks, you can delete the folder and create it again.
+
+## Create a virtual environment
+
+Python includes the `venv` module. Go to your project folder and run:
+
+<Tabs items={['Windows', 'macOS / Linux']}>
+  <Tab value="Windows">
+
+```bash
+cd my-project
+python -m venv .venv
+```
+
+  </Tab>
+  <Tab value="macOS / Linux">
+
+```bash
+cd my-project
+python3 -m venv .venv
+```
+
+  </Tab>
+</Tabs>
+
+This creates a folder called `.venv` with its own copy of Python and pip. `.venv` is just a name: many people also use `venv` or `env`.
+
+```text
+my-project/
+├── .venv/
+│   ├── Scripts/   (Windows)  or  bin/   (macOS / Linux)
+│   └── Lib/ ...
+└── main.py
+```
+
+## Activate the environment
+
+You must **activate** the environment before using it. The command depends on your system and terminal.
+
+<Tabs items={['Windows (Command Prompt)', 'Windows (PowerShell)', 'macOS / Linux']}>
+  <Tab value="Windows (Command Prompt)">
+
+```bash
+.venv\Scripts\activate.bat
+```
+
+  </Tab>
+  <Tab value="Windows (PowerShell)">
+
+```bash
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell says running scripts is disabled, run this once and try again:
+
+```bash
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+  </Tab>
+  <Tab value="macOS / Linux">
+
+```bash
+source .venv/bin/activate
+```
+
+  </Tab>
+</Tabs>
+
+When it is active, the environment's name appears at the start of your prompt:
+
+```text
+(.venv) C:\Users\Dara\my-project>
+```
+
+## Install packages inside it
+
+While the environment is active, `pip install` puts packages inside `.venv` only.
+
+```bash
+pip install requests
+pip list
+```
+
+Inside the environment, `python` and `pip` always point to the environment's own copies, even on macOS and Linux. Run your program as usual:
+
+```bash
+python main.py
+```
+
+Save the packages so others can rebuild the same environment:
+
+```bash
+pip freeze > requirements.txt
+```
+
+Someone else (or you, on another computer) can then do:
+
+```bash
+python -m venv .venv
+# activate it (see above), then:
+pip install -r requirements.txt
+```
+
+## Deactivate
+
+When you are done, leave the environment with:
+
+```bash
+deactivate
+```
+
+The `(.venv)` disappears from the prompt, and `python` points to your global Python again.
+
+## Add the venv folder to .gitignore
+
+The `.venv` folder can be hundreds of megabytes, and it only works on your computer. **Don't commit it to Git.** Add it to your `.gitignore` file instead:
+
+```text
+# .gitignore
+.venv/
+__pycache__/
+```
+
+Commit `requirements.txt` instead. It is small and lets anyone rebuild the environment.
+
+<Callout title="Tip">
+  Code editors like VS Code detect `.venv` automatically and ask if you want to use it. Choose **Yes** so the editor runs your code with the right packages.
+</Callout>
+
+## Command summary
+
+| Task | Windows | macOS / Linux |
+|---|---|---|
+| Create | `python -m venv .venv` | `python3 -m venv .venv` |
+| Activate | `.venv\Scripts\activate` | `source .venv/bin/activate` |
+| Install a package | `pip install name` | `pip install name` |
+| Save packages | `pip freeze > requirements.txt` | `pip freeze > requirements.txt` |
+| Deactivate | `deactivate` | `deactivate` |
+
+## Exercise
+
+<Quiz
+  question={"Which command creates a virtual environment named .venv?"}
+  options={['pip install venv', 'python -m venv .venv', 'python venv create', 'venv new .venv']}
+  answer={1}
+>
+  `python -m venv .venv` runs the built-in `venv` module and creates the folder.
+</Quiz>
+
+<Quiz
+  question={"Should you commit the .venv folder to Git?"}
+  options={['Yes, always', 'Only on Windows', 'Yes, but only the Scripts folder', 'No: add it to .gitignore and commit requirements.txt']}
+  answer={3}
+>
+  The folder is large and machine-specific. `requirements.txt` is enough to rebuild it.
+</Quiz>

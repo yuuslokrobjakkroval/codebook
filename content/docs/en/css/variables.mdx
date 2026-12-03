@@ -1,0 +1,224 @@
+---
+title: CSS Variables
+description: Store values in custom properties and reuse them with var().
+icon: Variable
+---
+
+CSS variables (also called **custom properties**) store a value once so you can reuse it everywhere. Change the variable in one place and every element that uses it updates.
+
+## Declaring and using a variable
+
+A variable name starts with **two dashes**: `--main-color`. Read it with the `var()` function:
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root {
+    --main-color: steelblue;
+    --space: 16px;
+  }
+  h2 {
+    color: var(--main-color);
+  }
+  .btn {
+    padding: var(--space);
+    background-color: var(--main-color);
+    color: white;
+    border: none;
+  }
+</style>
+
+<h2>Welcome to Battambang</h2>
+<button class="btn">Book a tour</button>
+```
+
+</TryIt>
+
+<Callout>
+  Variable names are **case-sensitive**: `--Color` and `--color` are two different variables.
+</Callout>
+
+## var() with a fallback
+
+`var()` takes an optional second value. It is used when the variable is not defined:
+
+```css
+.box {
+  /* uses orange if --accent does not exist */
+  background-color: var(--accent, orange);
+}
+```
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box {
+    padding: 20px;
+    background-color: var(--accent, orange);
+  }
+</style>
+
+<div class="box">--accent is not set, so the fallback is used.</div>
+```
+
+</TryIt>
+
+## Global vs local scope
+
+| Scope | Where you declare it | Who can use it |
+|---|---|---|
+| Global | In the `:root` selector | Every element on the page |
+| Local | Inside any other selector | That element and its children only |
+
+`:root` means the `<html>` element, the top of the page. Variables are inherited, just like `color`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root {
+    --bg: lightblue;   /* global */
+  }
+  .card {
+    --bg: khaki;       /* local: only inside .card */
+  }
+  .box {
+    background-color: var(--bg);
+    padding: 12px;
+    margin: 8px;
+  }
+</style>
+
+<div class="box">Global: lightblue</div>
+<div class="card">
+  <div class="box">Inside .card: khaki</div>
+</div>
+```
+
+</TryIt>
+
+## Overriding a variable
+
+You can give a variable a new value in a more specific selector. This is great for **variations** of a component:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .btn {
+    --btn-color: steelblue;
+    padding: 10px 20px;
+    border: none;
+    color: white;
+    background-color: var(--btn-color);
+  }
+  .btn.danger { --btn-color: crimson; }
+  .btn.success { --btn-color: seagreen; }
+</style>
+
+<button class="btn">Normal</button>
+<button class="btn danger">Delete</button>
+<button class="btn success">Save</button>
+```
+
+</TryIt>
+
+## Theming: light and dark
+
+Put all your colors in variables. A dark theme then only needs new values:
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root {
+    --bg: white;
+    --text: #222;
+    --card: #f0f0f0;
+  }
+  .dark {
+    --bg: #1e1e1e;
+    --text: #eee;
+    --card: #333;
+  }
+  .page {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    font-family: sans-serif;
+  }
+  .card {
+    background-color: var(--card);
+    padding: 12px;
+    border-radius: 8px;
+  }
+</style>
+
+<div class="page">
+  <div class="card">Light theme</div>
+</div>
+<div class="page dark">
+  <div class="card">Dark theme</div>
+</div>
+```
+
+</TryIt>
+
+To follow the user's system setting automatically, change the variables inside `@media (prefers-color-scheme: dark)`. See [Media Queries](/en/docs/css/media-queries).
+
+## Changing variables with JavaScript
+
+JavaScript can read and set variables with `getPropertyValue()` and `setProperty()`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  :root { --theme: steelblue; }
+  .box {
+    padding: 20px;
+    color: white;
+    background-color: var(--theme);
+  }
+</style>
+
+<div class="box">Sokha's shop</div>
+<button onclick="setColor('crimson')">Red</button>
+<button onclick="setColor('seagreen')">Green</button>
+<p id="out"></p>
+
+<script>
+  const root = document.documentElement;
+  function setColor(color) {
+    root.style.setProperty('--theme', color);
+    const value = getComputedStyle(root).getPropertyValue('--theme');
+    document.getElementById('out').textContent = 'Now: ' + value;
+  }
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Variables work for property **values** only. You cannot use them for property names or selectors.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you read the value of a variable named --size?"}
+  options={['$size', 'var(--size)', '--size()', 'get(--size)']}
+  answer={1}
+>
+  Use `var(--size)`. You can add a fallback: `var(--size, 16px)`.
+</Quiz>
+
+<Quiz
+  question={"Where do you declare a variable so the whole page can use it?"}
+  options={['In the body selector only', 'Inside a media query', 'In the :root selector', 'In a class selector']}
+  answer={2}
+>
+  Variables in `:root` are global. Variables declared in other selectors are local to that element and its children.
+</Quiz>

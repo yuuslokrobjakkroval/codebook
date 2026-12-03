@@ -1,0 +1,132 @@
+---
+title: HTML Charset
+description: Learn what a character set is and why every page should use UTF-8.
+icon: Binary
+---
+
+Computers store text as numbers. A **character set** (charset) is the table that says which number stands for which character.
+If the browser uses the wrong table, your text turns into strange symbols like `Ã©` or `???`.
+To display a page correctly, the browser must know the character set the page uses.
+
+## The meta charset tag
+
+You tell the browser the character set with a `<meta>` tag in `<head>`:
+
+```html
+<meta charset="UTF-8">
+```
+
+Put it **first** inside `<head>`, before the `<title>`, so the browser knows the charset before it reads any text.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Charset demo</title>
+</head>
+<body>
+  <p>English: Hello</p>
+  <p>Khmer: សួស្តី</p>
+  <p>Symbols: € ៛ © →</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+## A short history of character sets
+
+### ASCII
+
+**ASCII** was the first widely used character set. It has 128 characters: English letters A to Z and a to z, the digits 0 to 9, some punctuation, and control characters.
+It has no accented letters, no Khmer, and no emojis.
+
+### ANSI (Windows-1252)
+
+**ANSI**, also called Windows-1252, was the default character set of old Windows systems. It keeps the first 128 ASCII characters and adds 128 more, such as `é`, `ü`, and `€`.
+
+### ISO-8859-1
+
+**ISO-8859-1** was the default character set for HTML 4. Like ANSI, it extends ASCII to 256 characters for Western European languages.
+
+```html
+<!-- HTML 4 style -->
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+```
+
+### UTF-8
+
+**UTF-8** is part of **Unicode**, which aims to include every character in every language. UTF-8 is compatible with ASCII, and it can encode more than a million characters.
+It is the default character set for HTML5 and is used by almost every website today.
+
+| Charset | Characters | Covers |
+|---|---|---|
+| ASCII | 128 | English letters, digits, basic punctuation |
+| ANSI (Windows-1252) | 256 | ASCII plus Western European letters |
+| ISO-8859-1 | 256 | ASCII plus Western European letters |
+| UTF-8 | Over 1 million | Almost every language, symbols, and emojis |
+
+## Why UTF-8?
+
+- **One charset for every language.** English, Khmer, Thai, Chinese, and Arabic can all appear on the same page.
+- **It is the standard.** HTML5 assumes UTF-8, and search engines and browsers expect it.
+- **Symbols and emojis.** The riel sign `៛`, math symbols, and emojis like 😀 all work.
+- **Compatible with ASCII.** Plain English text is stored exactly the same way as in ASCII.
+
+### Khmer text needs UTF-8
+
+Khmer letters are not in ASCII, ANSI, or ISO-8859-1. Only Unicode (UTF-8) can store them.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <title>ស្វាគមន៍</title>
+</head>
+<body>
+  <h1>សូមស្វាគមន៍មកកាន់ភ្នំពេញ</h1>
+  <p>Welcome to Phnom Penh!</p>
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  The `meta` tag is only a promise. Your editor must **save** the file as UTF-8 too. In VS Code, the encoding is shown in the bottom bar; make sure it says "UTF-8".
+</Callout>
+
+<Callout title="Tip">
+  Use `lang="km"` on Khmer pages. It helps screen readers pronounce the text and helps browsers pick a good Khmer font.
+</Callout>
+
+## What happens with the wrong charset?
+
+If a UTF-8 file is read as ISO-8859-1, every character that is not plain ASCII is shown as two or three wrong characters. For example, `é` becomes `Ã©`, and Khmer text becomes long rows of strange symbols.
+The fix is always the same: save the file as UTF-8 and add `<meta charset="UTF-8">`.
+
+Related pages: [HTML Entities](/en/docs/html/entities), [HTML Symbols](/en/docs/html/symbols), and [HTML Emojis](/en/docs/html/emojis).
+
+## Exercise
+
+<Quiz
+  question={"Which character set should modern HTML pages use?"}
+  options={['ASCII', 'ISO-8859-1', 'UTF-8', 'ANSI']}
+  answer={2}
+>
+  UTF-8 is the HTML5 default and supports almost every language, including Khmer.
+</Quiz>
+
+<Quiz
+  question={"Where should <meta charset=\"UTF-8\"> go?"}
+  options={['Early inside <head>, before the title', 'At the end of <body>', 'Inside the first <p>', 'After the closing </html> tag']}
+  answer={0}
+>
+  Put it first inside `<head>`, so the browser knows the charset before reading any text.
+</Quiz>

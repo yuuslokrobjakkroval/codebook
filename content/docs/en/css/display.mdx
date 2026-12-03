@@ -1,0 +1,174 @@
+---
+title: CSS Display
+description: Control how an element is shown with block, inline, inline-block and none.
+icon: Eye
+---
+
+The `display` property is one of the most important CSS properties for layout. It decides **how an element takes up space**: on its own line, inside a line of text, or not at all.
+
+## Block elements
+
+A **block** element always starts on a new line and stretches to the full width available.
+
+Examples of block elements: `<div>`, `<p>`, `<h1>` to `<h6>`, `<ul>`, `<li>`, `<form>`, `<section>`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  div, p { background-color: lightblue; border: 1px solid steelblue; }
+</style>
+
+<div>I am a div.</div>
+<p>I am a paragraph.</p>
+```
+
+</TryIt>
+
+## Inline elements
+
+An **inline** element does not start on a new line. It only takes as much width as it needs.
+
+Examples of inline elements: `<span>`, `<a>`, `<strong>`, `<em>`, `<img>`.
+
+<TryIt lang="html">
+
+```html
+<style>
+  span { background-color: gold; }
+</style>
+
+<p>Dara lives in <span>Phnom Penh</span> and works in <span>Kandal</span>.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `width`, `height`, and top and bottom `margin` do not work on inline elements.
+</Callout>
+
+## Display values
+
+| Value | Description |
+|---|---|
+| `block` | Starts on a new line and takes the full width |
+| `inline` | Stays in the line and takes only the width it needs. Width and height are ignored |
+| `inline-block` | Stays in the line, but width, height, padding and margin all work |
+| `none` | The element is not shown, and takes no space |
+| `flex` | Makes the element a flex container. See [Flexbox](/en/docs/css/flexbox) |
+| `grid` | Makes the element a grid container. See [Grid](/en/docs/css/grid) |
+
+## Overriding the default display
+
+Every element has a default `display` value, but you can change it. A common example is turning `<li>` items into inline items to make a horizontal menu:
+
+<TryIt lang="html">
+
+```html
+<style>
+  li {
+    display: inline;
+    margin-right: 16px;
+  }
+</style>
+
+<ul>
+  <li><a href="#">Home</a></li>
+  <li><a href="#">Menu</a></li>
+  <li><a href="#">Contact</a></li>
+</ul>
+```
+
+</TryIt>
+
+You can also make an inline element behave like a block:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a {
+    display: block;
+    background-color: seagreen;
+    color: white;
+    padding: 8px;
+    margin-bottom: 4px;
+  }
+</style>
+
+<a href="#">Siem Reap</a>
+<a href="#">Battambang</a>
+```
+
+</TryIt>
+
+<Callout>
+  Changing `display` only changes how the element is shown. It does not change what kind of element it is. For example, an inline element with `display: block` still cannot contain a `<div>` in valid HTML.
+</Callout>
+
+## display: none
+
+`display: none` hides an element completely. The page is laid out as if the element did not exist:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .hidden { display: none; }
+</style>
+
+<p>Line 1</p>
+<p class="hidden">Line 2 (hidden)</p>
+<p>Line 3</p>
+```
+
+</TryIt>
+
+JavaScript often switches `display: none` on and off to show or hide menus and pop-ups.
+
+## display: none vs visibility: hidden
+
+`visibility: hidden` also hides an element, but the element **still takes up its space**. You see an empty gap:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box { background-color: lightcoral; padding: 10px; margin: 4px 0; }
+  .none { display: none; }
+  .invisible { visibility: hidden; }
+</style>
+
+<div class="box">Box A</div>
+<div class="box none">Box B (display: none)</div>
+<div class="box">Box C</div>
+<hr>
+<div class="box">Box A</div>
+<div class="box invisible">Box B (visibility: hidden)</div>
+<div class="box">Box C</div>
+```
+
+</TryIt>
+
+| Property | Hidden? | Takes space? |
+|---|---|---|
+| `display: none` | Yes | No |
+| `visibility: hidden` | Yes | Yes |
+
+## Exercise
+
+<Quiz
+  question={"Which display value lets an element sit in a line of text but still accept width and height?"}
+  options={['inline', 'inline-block', 'none', 'block']}
+  answer={1}
+>
+  `inline-block` stays in the line like `inline`, but `width`, `height`, padding and margin work like on a block.
+</Quiz>
+
+<Quiz
+  question={"What is the difference between display: none and visibility: hidden?"}
+  options={['There is no difference', 'visibility: hidden removes the element from the HTML', 'display: none keeps the empty space', 'visibility: hidden keeps the empty space; display: none does not']}
+  answer={3}
+>
+  Both hide the element, but `visibility: hidden` still reserves its space on the page.
+</Quiz>

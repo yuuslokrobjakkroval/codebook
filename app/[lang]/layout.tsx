@@ -1,0 +1,36 @@
+import { RootProvider } from 'fumadocs-ui/provider/next';
+import { i18nProvider } from 'fumadocs-ui/i18n';
+import { Inter, Noto_Sans_Khmer } from 'next/font/google';
+import type { Metadata } from 'next';
+import { translations } from '@/lib/layout.shared';
+import { i18n } from '@/lib/i18n';
+import { appName } from '@/lib/shared';
+import { CourseBar } from '@/components/course-bar';
+import '../global.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const khmer = Noto_Sans_Khmer({ subsets: ['khmer'], variable: '--font-khmer' });
+
+export const metadata: Metadata = {
+  title: { template: `%s | ${appName}`, default: appName },
+  description: 'Free coding courses — Git, HTML, CSS, JavaScript and Python — in English and Khmer.',
+};
+
+export function generateStaticParams() {
+  return i18n.languages.map((lang) => ({ lang }));
+}
+
+export default async function Layout({ params, children }: LayoutProps<'/[lang]'>) {
+  const { lang } = await params;
+
+  return (
+    <html lang={lang} className={`${inter.variable} ${khmer.variable}`} suppressHydrationWarning>
+      <body className="flex flex-col min-h-screen">
+        <RootProvider i18n={i18nProvider(translations, lang)}>
+          <CourseBar lang={lang} />
+          {children}
+        </RootProvider>
+      </body>
+    </html>
+  );
+}

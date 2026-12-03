@@ -1,0 +1,169 @@
+---
+title: JS Introduction
+description: What JavaScript can do on a web page, how it differs from Java, and where it runs.
+icon: Info
+---
+
+This page shows some of the things JavaScript can do. Don't worry if you don't understand every line yet: each idea gets its own lesson later.
+
+## JavaScript can change HTML content
+
+One of the most used JavaScript methods is `getElementById()`. It finds an HTML element by its `id`. Then the `innerHTML` property changes what is inside it.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>What can JavaScript do?</h2>
+<p id="demo">JavaScript can change HTML content.</p>
+
+<button type="button" onclick="document.getElementById('demo').innerHTML = 'Hello, Sokha!'">
+  Click me
+</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout type="info">
+  JavaScript accepts both double quotes and single quotes. In the example above, the attribute uses double quotes, so the text inside uses single quotes.
+</Callout>
+
+## JavaScript can change HTML attributes
+
+Here JavaScript changes the `type` attribute of an input box. Switching it from `password` to `text` shows the hidden password.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<input id="pass" type="password" value="angkor123">
+
+<button onclick="document.getElementById('pass').type = 'text'">Show</button>
+<button onclick="document.getElementById('pass').type = 'password'">Hide</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## JavaScript can change CSS styles
+
+Changing the `style` of an element is like changing its CSS.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="demo">Battambang is famous for its rice.</p>
+
+<button onclick="document.getElementById('demo').style.fontSize = '30px'">Bigger</button>
+<button onclick="document.getElementById('demo').style.color = 'green'">Green</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## JavaScript can hide and show elements
+
+Set `style.display` to `"none"` to hide an element, and to `"block"` to show it again.
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<p id="secret">The temple opens at 5 am.</p>
+
+<button onclick="document.getElementById('secret').style.display = 'none'">Hide</button>
+<button onclick="document.getElementById('secret').style.display = 'block'">Show</button>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+## JavaScript can calculate
+
+JavaScript is a full programming language, so it can also do math, make decisions, and repeat work.
+
+<TryIt lang="js">
+
+```js
+let pricePerKg = 3500;   // riel
+let kilos = 4;
+console.log("Total:", pricePerKg * kilos, "riel");  // Total: 14000 riel
+```
+
+</TryIt>
+
+## JavaScript and Java
+
+JavaScript and Java are **completely different languages**, in both concept and design. The similar name was a marketing choice in 1995.
+
+| | JavaScript | Java |
+|---|---|---|
+| Runs in | Browsers, Node.js | Java Virtual Machine (JVM) |
+| Types | Dynamic: a variable can hold any type | Static: you declare the type |
+| Compiling | Not needed, the engine runs the source | Compiled to bytecode first |
+| Main use | Web pages, web servers, apps | Android, large business systems |
+
+JavaScript was created by Brendan Eich in 1995 and became an official standard, called **ECMAScript**, in 1997. Modern JavaScript (ES6 and later) added `let`, `const`, arrow functions, classes and much more.
+
+## Where JavaScript runs
+
+<Tabs items={['Browser', 'Node.js']}>
+<Tab value="Browser">
+
+Every web browser has a JavaScript engine built in: V8 in Chrome and Edge, SpiderMonkey in Firefox, JavaScriptCore in Safari. Press `F12` in your browser and open the **Console** tab to type JavaScript directly.
+
+In the browser, JavaScript can use the page (the [DOM](/en/docs/javascript/dom-intro)) and the browser window (the [BOM](/en/docs/javascript/window)).
+
+</Tab>
+<Tab value="Node.js">
+
+[Node.js](https://nodejs.org) runs JavaScript outside the browser, for example on a web server. Save code in a file such as `hello.js` and run it in a terminal:
+
+```bash
+node hello.js
+```
+
+Node.js has no web page, so there is no `document`, but it can read files and talk to databases.
+
+</Tab>
+</Tabs>
+
+## Exercise
+
+<Quiz
+  question={"Which property changes the content inside an HTML element?"}
+  options={['innerHTML', 'getElementById', 'style', 'src']}
+  answer={0}
+>
+  `innerHTML` holds the content of an element. `getElementById()` only finds the element.
+</Quiz>
+
+<Quiz
+  question={"Is JavaScript the same language as Java?"}
+  options={['Yes, JavaScript is a small version of Java', 'Yes, but JavaScript runs in the browser', 'No, they are completely different languages']}
+  answer={2}
+>
+  JavaScript and Java only share part of a name. They are different languages with different designs.
+</Quiz>

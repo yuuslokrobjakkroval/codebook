@@ -1,0 +1,52 @@
+---
+title: Stash និង Tag
+description: រក្សាទុកការងារមិនទាន់រួចរាល់ជាបណ្តោះអាសន្ន និងសម្គាល់ការចេញផ្សាយ។
+icon: Archive
+---
+
+## រក្សាទុកការងារជាបណ្តោះអាសន្ន
+
+```bash
+git stash
+git stash push -m "work in progress"
+git stash list
+git stash show -p
+git stash apply
+git stash pop
+git stash drop
+```
+
+- `apply` ស្តារ stash មកវិញ ប៉ុន្តែនៅតែរក្សាវាក្នុងបញ្ជី stash។
+- `pop` ស្តារវាមកវិញ ហើយលុបវាចេញពីបញ្ជី ប្រសិនបើជោគជ័យ។
+- `drop` លុប stash មួយចេញ។
+
+## Tag
+
+```bash
+git tag                         # បង្ហាញ tag ទាំងអស់
+git tag v1.0.0                  # បង្កើត lightweight tag
+git tag -a v1.0.0 -m "Release 1.0.0"
+git show v1.0.0                 # ពិនិត្យ tag មួយ
+git push origin v1.0.0          # Push tag មួយ
+git push origin --tags          # Push tag ទាំងអស់
+git tag -d v1.0.0               # លុប tag នៅលើកុំព្យូទ័រ
+git push origin --delete v1.0.0 # លុប tag នៅលើ remote
+```
+
+## លំហាត់
+
+<Quiz
+  question={"តើភាពខុសគ្នារវាង git stash apply និង git stash pop គឺជាអ្វី?"}
+  options={['apply លុប stash ចោល ចំណែក pop រក្សាវាទុក', 'apply ស្តារ stash ហើយរក្សាវានៅក្នុងបញ្ជី ចំណែក pop ស្តារវា ហើយដកវាចេញ', 'apply ដំណើរការតែជាមួយ tag ប៉ុណ្ណោះ', 'គ្មានភាពខុសគ្នាទេ']}
+  answer={1}
+>
+  `git stash apply` រក្សាធាតុនោះនៅក្នុងបញ្ជី stash ចំណែក `git stash pop` ដកវាចេញបន្ទាប់ពីស្តារបានជោគជ័យ។
+</Quiz>
+
+<Quiz
+  question={"តើពាក្យបញ្ជាមួយណា push tag ទាំងអស់ក្នុងម៉ាស៊ីនរបស់អ្នកទៅកាន់ remote?"}
+  options={['git push origin --tags', 'git push origin v1.0.0', 'git tag -d v1.0.0', 'git stash push']}
+  answer={0}
+>
+  `git push origin --tags` push tag ទាំងអស់ ចំណែក `git push origin v1.0.0` push តែ tag មួយប៉ុណ្ណោះ។
+</Quiz>

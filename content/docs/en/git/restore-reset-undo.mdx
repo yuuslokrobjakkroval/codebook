@@ -1,0 +1,96 @@
+---
+title: Restore, reset, and undo
+description: Unstage files, discard edits, and move branches back in history.
+icon: RotateCcw
+---
+
+These commands have different purposes. Check `git status` before undoing anything.
+
+## Unstage a file but keep its edits
+
+```bash
+git restore --staged file.txt
+```
+
+Unstage everything:
+
+```bash
+git reset
+```
+
+## Discard edits in a tracked file
+
+```bash
+git restore file.txt
+```
+
+This discards unstaged changes in that file. It does not normally remove untracked files.
+
+## Reset the current branch to an earlier commit
+
+| Mode | Branch moves back | Staging area | Working files |
+|---|---|---|---|
+| `--soft` | Yes | Changes kept **staged** | Kept |
+| `--mixed` (default) | Yes | Cleared | Changes kept, **unstaged** |
+| `--hard` | Yes | Cleared | **Discarded** |
+
+```bash
+git reset --soft HEAD~1
+```
+
+Moves the branch back one commit and keeps the changes staged.
+
+```bash
+git reset --mixed HEAD~1
+```
+
+Moves the branch back one commit and keeps the changes in the working tree, unstaged. This is the default reset mode.
+
+```bash
+git reset --hard HEAD~1
+```
+
+Moves the branch back one commit and discards tracked working-tree and staging changes.
+
+Reset to a particular commit:
+
+```bash
+git reset --hard COMMIT_HASH
+```
+
+Reset to match the remote main branch:
+
+```bash
+git fetch origin
+git reset --hard origin/main
+```
+
+<Callout type="error" title="Warning">
+  `--hard` can permanently discard uncommitted work. Make a backup or stash changes first if you might need them.
+</Callout>
+
+## Safer alternative for undoing a published commit
+
+```bash
+git revert COMMIT_HASH
+```
+
+`git revert` creates a new commit that reverses the selected commit. It is usually safer than rewriting shared history.
+
+## Exercise
+
+<Quiz
+  question={"After git reset --soft HEAD~1, where are the changes from the undone commit?"}
+  options={['They are discarded', 'In the working tree, unstaged', 'Still staged', 'Moved to the stash']}
+  answer={2}
+>
+  `--soft` moves the branch back but keeps the changes staged. `--mixed` keeps them unstaged, and `--hard` discards them.
+</Quiz>
+
+<Quiz
+  question={"You need to undo a commit that has already been pushed and shared. Which command is the safest choice?"}
+  options={['git reset --hard HEAD~1', 'git reset --soft HEAD~1', 'git restore .', 'git revert COMMIT_HASH']}
+  answer={3}
+>
+  `git revert` creates a new commit that reverses the selected commit, so it does not rewrite shared history.
+</Quiz>

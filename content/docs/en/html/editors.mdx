@@ -1,0 +1,152 @@
+---
+title: HTML Editors
+description: Write HTML in a simple text editor or VS Code, save it as a .html file, and open it in a browser.
+icon: Pencil
+---
+
+You do not need special software to write HTML. Any plain text editor works. In this lesson you will create your first HTML file on your own computer, save it, and open it in a browser.
+
+## Which editor should I use?
+
+| Editor | Good for |
+| --- | --- |
+| Notepad (Windows) | Your very first file. Already installed on every Windows PC |
+| TextEdit (Mac) | The same, on a Mac. Switch it to plain text mode first |
+| Visual Studio Code | Real projects. Free, with colors, auto-complete and extensions |
+
+<Callout type="warn">
+  Do not use a word processor like Microsoft Word. It saves hidden formatting, not plain text, and the browser cannot read it as HTML.
+</Callout>
+
+## Write HTML with Notepad
+
+<Steps>
+<Step>
+
+**Open Notepad.** Press the Windows key, type **Notepad**, and press Enter.
+
+</Step>
+<Step>
+
+**Write some HTML.** Type or paste the code below.
+
+</Step>
+<Step>
+
+**Save the page.** Choose **File → Save as**. Name the file `index.html` and set the encoding to **UTF-8**. In "Save as type", choose **All files** so Notepad does not add `.txt`.
+
+</Step>
+<Step>
+
+**Open it in a browser.** Double-click the file. It opens in your default browser.
+
+</Step>
+</Steps>
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+  <h1>My First Heading</h1>
+  <p>Hello from Phnom Penh!</p>
+
+</body>
+</html>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can name the file `index.html` or `index.htm`. Both work, but `.html` is the common choice. `index.html` is also the file a web server shows first in a folder.
+</Callout>
+
+## Write HTML with VS Code
+
+Visual Studio Code is the most popular editor for web developers. It is free and works on Windows, Mac and Linux.
+
+<Steps>
+<Step>
+
+Download it from the official website and install it.
+
+</Step>
+<Step>
+
+Create a folder for your site, for example `my-site`. In VS Code, choose **File → Open Folder** and open it.
+
+</Step>
+<Step>
+
+Click the **New File** icon and name it `index.html`.
+
+</Step>
+<Step>
+
+Type `!` and press **Tab**. VS Code writes a full HTML skeleton for you.
+
+</Step>
+</Steps>
+
+The `!` shortcut gives you this starting code:
+
+<TryIt lang="html">
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h1>Vanna's Website</h1>
+</body>
+</html>
+```
+
+</TryIt>
+
+## Open the file in a browser
+
+There are several ways to view your page:
+
+- Double-click the `.html` file in File Explorer.
+- Drag the file into an open browser window.
+- Right-click the file and choose **Open with**, then pick a browser.
+
+After you change the code, **save** the file (Ctrl+S) and **reload** the browser (F5 or Ctrl+R) to see the change.
+
+## Live preview tips
+
+Saving and reloading many times gets slow. These tips help:
+
+- **Live Server extension:** In VS Code, install the **Live Server** extension. Right-click `index.html` and choose **Open with Live Server**. The page reloads every time you save.
+- **Auto save:** In VS Code, turn on **File → Auto Save** so you never forget to save.
+- **Side by side:** Put the editor on one half of the screen and the browser on the other half.
+- **Try it editor:** For quick experiments, use the Try it editor on this site. No file needed.
+
+<Callout type="warn" title="Common mistake">
+  If your change does not appear, check that you saved the file and that you are opening the same file you edited. Look at the file path in the browser address bar.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which file name should you use for an HTML page?"}
+  options={['index.txt', 'index.docx', 'index.html', 'index.web']}
+  answer={2}
+>
+  HTML files end with `.html` (or `.htm`). Other extensions are not read as HTML by the browser.
+</Quiz>
+
+<Quiz
+  question={"In VS Code, what can you type and then press Tab to get a full HTML skeleton?"}
+  options={['!', '#', 'html5', '?']}
+  answer={0}
+>
+  Typing `!` and pressing **Tab** uses VS Code's built-in Emmet shortcut to write the HTML skeleton.
+</Quiz>

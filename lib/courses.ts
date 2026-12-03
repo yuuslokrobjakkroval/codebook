@@ -1,0 +1,73 @@
+/**
+ * The list of courses, used by the course tab bar and the home page.
+ * `id` must match the folder name in content/docs/{en,km}/<id>.
+ */
+export type Course = {
+  id: string;
+  name: string;
+  /** Tailwind text color for the course icon/accent */
+  color: string;
+  group: 'web' | 'frameworks' | 'backend' | 'programming' | 'tools';
+  description: { en: string; km: string };
+};
+
+export const courses: Course[] = [
+  {
+    id: 'html',
+    name: 'HTML',
+    color: 'text-red-500',
+    group: 'web',
+    description: {
+      en: 'The language for building web pages: elements, links, images, tables, forms and more.',
+      km: 'ភាសាសម្រាប់បង្កើតទំព័រវេប៖ element, link, រូបភាព, តារាង, form និងច្រើនទៀត។',
+    },
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    color: 'text-blue-500',
+    group: 'web',
+    description: {
+      en: 'Style web pages with colors, fonts, the box model, Flexbox, Grid and animations.',
+      km: 'តុបតែងទំព័រវេបដោយពណ៌ ពុម្ពអក្សរ box model, Flexbox, Grid និង animation។',
+    },
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    color: 'text-yellow-500',
+    group: 'web',
+    description: {
+      en: 'Program the behavior of web pages: variables, functions, objects, the DOM and async code.',
+      km: 'សរសេរកម្មវិធីគ្រប់គ្រងឥរិយាបថទំព័រវេប៖ variable, function, object, DOM និង async។',
+    },
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    color: 'text-emerald-500',
+    group: 'programming',
+    description: {
+      en: 'A simple, powerful language for scripts, data, automation and back-end development.',
+      km: 'ភាសាងាយ និងមានឥទ្ធិពល សម្រាប់ script, ទិន្នន័យ, ស្វ័យប្រវត្តិកម្ម និង back-end។',
+    },
+  },
+  {
+    id: 'git',
+    name: 'Git',
+    color: 'text-orange-600',
+    group: 'tools',
+    description: {
+      en: 'Track changes, work with branches, undo mistakes and collaborate on GitHub.',
+      km: 'តាមដានការផ្លាស់ប្តូរ ធ្វើការជាមួយ branch ត្រឡប់កំហុស និងសហការលើ GitHub។',
+    },
+  },
+];
+
+export const groupNames: Record<Course['group'], { en: string; km: string }> = {
+  web: { en: 'Web development', km: 'ការអភិវឌ្ឍវេប' },
+  frameworks: { en: 'Frameworks', km: 'Framework' },
+  backend: { en: 'Back-end & databases', km: 'Back-end និងមូលដ្ឋានទិន្នន័យ' },
+  programming: { en: 'Programming languages', km: 'ភាសាសរសេរកម្មវិធី' },
+  tools: { en: 'Tools', km: 'ឧបករណ៍' },
+};

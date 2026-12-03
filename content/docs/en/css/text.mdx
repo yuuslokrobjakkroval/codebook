@@ -1,0 +1,244 @@
+---
+title: CSS Text
+description: Format text with color, alignment, decoration, transformation, spacing and shadows.
+icon: Type
+---
+
+CSS has many properties for formatting text. You can change its color, alignment, decoration, letter case, spacing and more.
+
+## Text color and background
+
+`color` sets the text color. Pair it with `background-color` for good contrast:
+
+<TryIt lang="html">
+
+```html
+<style>
+  body { color: #333; }
+  h1 {
+    color: white;
+    background-color: darkslateblue;
+    padding: 8px;
+  }
+</style>
+
+<h1>Phnom Penh News</h1>
+<p>Body text in dark gray is easy to read.</p>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Always check the contrast between text and background. Light gray text on white is hard for many people to read.
+</Callout>
+
+## text-align
+
+`text-align` sets the horizontal alignment: `left`, `right`, `center` or `justify`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 { text-align: center; }
+  .date { text-align: right; }
+  .story { text-align: justify; width: 300px; }
+</style>
+
+<h1>Water Festival</h1>
+<p class="date">November 2026</p>
+<p class="story">Every year, boat teams from all over Cambodia race on the Tonle Sap river in Phnom Penh. Crowds watch from the riverside.</p>
+```
+
+</TryIt>
+
+`justify` stretches each line so both edges are straight, like in a newspaper.
+
+## vertical-align
+
+`vertical-align` sets the vertical position of an inline element, like an image, inside a line of text:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .box { display: inline-block; width: 20px; height: 20px; background: tomato; }
+  .top { vertical-align: top; }
+  .middle { vertical-align: middle; }
+  .bottom { vertical-align: bottom; }
+</style>
+
+<p style="font-size: 30px;">Top <span class="box top"></span> text</p>
+<p style="font-size: 30px;">Middle <span class="box middle"></span> text</p>
+<p style="font-size: 30px;">Bottom <span class="box bottom"></span> text</p>
+```
+
+</TryIt>
+
+## direction
+
+`direction` sets the writing direction. `rtl` (right to left) is used for languages like Arabic and Hebrew:
+
+```css
+p.rtl {
+  direction: rtl;
+}
+```
+
+## text-decoration
+
+`text-decoration` adds or removes lines on text: `none`, `underline`, `overline` or `line-through`. You can also set the color, style and thickness:
+
+<TryIt lang="html">
+
+```html
+<style>
+  a { text-decoration: none; }
+  .under { text-decoration: underline wavy red; }
+  .old-price { text-decoration: line-through; }
+  .over { text-decoration: overline; }
+</style>
+
+<p><a href="#">A link without an underline</a></p>
+<p class="under">A wavy red underline</p>
+<p>Price: <span class="old-price">$12</span> $9</p>
+<p class="over">An overline</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Don't underline text that is not a link. Readers expect underlined text to be clickable.
+</Callout>
+
+## text-transform
+
+`text-transform` changes the letter case: `uppercase`, `lowercase` or `capitalize`:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .upper { text-transform: uppercase; }
+  .lower { text-transform: lowercase; }
+  .cap { text-transform: capitalize; }
+</style>
+
+<p class="upper">siem reap province</p>
+<p class="lower">SIEM REAP PROVINCE</p>
+<p class="cap">siem reap province</p>
+```
+
+</TryIt>
+
+## Spacing: indent, letters, lines and words
+
+<TryIt lang="html">
+
+```html
+<style>
+  .indent { text-indent: 40px; }
+  .letters { letter-spacing: 5px; }
+  .tight { letter-spacing: -1px; }
+  .lines { line-height: 2; }
+  .words { word-spacing: 20px; }
+</style>
+
+<p class="indent">The first line of this paragraph is indented by 40px. The other lines are not indented at all.</p>
+<p class="letters">letter-spacing 5px</p>
+<p class="tight">letter-spacing -1px</p>
+<p class="lines">line-height 2 gives this paragraph extra space between its lines, which helps when text is long.</p>
+<p class="words">word-spacing makes these words far apart</p>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  A unitless `line-height` such as `1.5` is the best choice. It scales with the font size of each element.
+</Callout>
+
+## white-space
+
+`white-space` controls how spaces and line breaks inside an element are handled:
+
+| Value | Effect |
+|---|---|
+| `normal` | Spaces collapse, lines wrap (default) |
+| `nowrap` | Spaces collapse, lines never wrap |
+| `pre` | Keep all spaces and line breaks, no wrapping |
+| `pre-wrap` | Keep spaces and line breaks, and wrap lines |
+
+<TryIt lang="html">
+
+```html
+<style>
+  .nowrap { white-space: nowrap; width: 150px; border: 1px solid #999; }
+  .pre { white-space: pre; }
+</style>
+
+<p class="nowrap">This long sentence stays on one line.</p>
+<p class="pre">Spaces    and
+line breaks    are kept.</p>
+```
+
+</TryIt>
+
+## text-shadow
+
+`text-shadow` adds a shadow: horizontal offset, vertical offset, blur, and color:
+
+<TryIt lang="html">
+
+```html
+<style>
+  h1 {
+    color: white;
+    text-shadow: 2px 2px 4px #000000;
+  }
+  h2 {
+    text-shadow: 0 0 8px gold;
+  }
+</style>
+
+<h1>Angkor Wat</h1>
+<h2>A glowing heading</h2>
+```
+
+</TryIt>
+
+See [CSS Shadows](/en/docs/css/shadows) and [CSS Text Effects](/en/docs/css/text-effects) for more.
+
+## Text properties
+
+| Property | Description |
+|---|---|
+| `color` | The text color |
+| `text-align` | Horizontal alignment |
+| `vertical-align` | Vertical alignment of inline elements |
+| `direction` | Text direction |
+| `text-decoration` | Underline, overline, line-through |
+| `text-transform` | Uppercase, lowercase, capitalize |
+| `text-indent` | Indent of the first line |
+| `letter-spacing` | Space between characters |
+| `line-height` | Height of each line |
+| `word-spacing` | Space between words |
+| `white-space` | How whitespace is handled |
+| `text-shadow` | Shadow behind the text |
+
+## Exercise
+
+<Quiz
+  question={"Which property removes the underline from links?"}
+  options={['text-align: none', 'text-decoration: none', 'text-transform: none', 'font-style: none']}
+  answer={1}
+>
+  `text-decoration: none;` removes the underline.
+</Quiz>
+
+<Quiz
+  question={"Which declaration turns all letters into capitals?"}
+  options={['text-transform: capitalize', 'font-variant: big', 'text-transform: uppercase', 'letter-spacing: uppercase']}
+  answer={2}
+>
+  `uppercase` turns every letter into a capital. `capitalize` only changes the first letter of each word.
+</Quiz>

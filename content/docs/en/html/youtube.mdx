@@ -1,0 +1,170 @@
+---
+title: HTML YouTube Videos
+description: Embed YouTube videos in your web page with an iframe.
+icon: Play
+---
+
+Video files are large and slow to host yourself. An easy solution is to upload the video to YouTube and **embed** it in your page with an `<iframe>`.
+
+## Get the video ID
+
+Every YouTube video has an ID. You find it in the address of the video:
+
+```text
+https://www.youtube.com/watch?v=tgbNymZ7vqY
+                                 ^^^^^^^^^^^
+                                 video ID
+```
+
+## Embed with an iframe
+
+To embed the video, use the **embed URL**, not the normal watch URL:
+
+```text
+https://www.youtube.com/embed/tgbNymZ7vqY
+```
+
+<TryIt lang="html">
+
+```html
+<iframe width="420" height="315"
+  src="https://www.youtube.com/embed/tgbNymZ7vqY"
+  title="YouTube video player"
+  allowfullscreen>
+</iframe>
+```
+
+</TryIt>
+
+Steps:
+
+<Steps>
+<Step>
+Upload the video to YouTube (or pick a public video).
+</Step>
+<Step>
+Copy the video ID from the address bar.
+</Step>
+<Step>
+Put `https://www.youtube.com/embed/VIDEO_ID` in the `src` of an `<iframe>`.
+</Step>
+<Step>
+Set `width` and `height`, and add a `title` for screen readers.
+</Step>
+</Steps>
+
+<Callout type="warn">
+  The normal `watch?v=` address does not work inside an iframe. YouTube refuses to show it. Always use the `/embed/` address.
+</Callout>
+
+You can also copy ready-made code from YouTube: click **Share**, then **Embed**. See [HTML Iframes](/en/docs/html/iframes) to learn more about iframes.
+
+## Adding parameters
+
+You change how the player works by adding parameters to the end of the URL. The first one starts with `?`, the others are joined with `&`.
+
+```text
+https://www.youtube.com/embed/tgbNymZ7vqY?autoplay=1&mute=1
+```
+
+## Autoplay and mute
+
+`autoplay=1` starts the video when the page loads. Browsers only allow this when the sound is off, so also add `mute=1`.
+
+<TryIt lang="html">
+
+```html
+<iframe width="420" height="315"
+  src="https://www.youtube.com/embed/tgbNymZ7vqY?autoplay=1&mute=1"
+  title="YouTube video player"
+  allow="autoplay">
+</iframe>
+```
+
+</TryIt>
+
+## Loop
+
+`loop=1` repeats the video. For a single video, you must also add `playlist=` with the **same** video ID.
+
+<TryIt lang="html">
+
+```html
+<iframe width="420" height="315"
+  src="https://www.youtube.com/embed/tgbNymZ7vqY?playlist=tgbNymZ7vqY&loop=1"
+  title="YouTube video player">
+</iframe>
+```
+
+</TryIt>
+
+`playlist` can also hold several IDs separated by commas, to play videos one after another.
+
+## Controls
+
+`controls=0` hides the player controls. `controls=1` (the default) shows them.
+
+<TryIt lang="html">
+
+```html
+<iframe width="420" height="315"
+  src="https://www.youtube.com/embed/tgbNymZ7vqY?controls=0"
+  title="YouTube video player">
+</iframe>
+```
+
+</TryIt>
+
+## Parameter list
+
+| Parameter | Values | Description |
+|---|---|---|
+| `autoplay` | `0` or `1` | Start playing automatically |
+| `mute` | `0` or `1` | Start with sound off |
+| `loop` | `0` or `1` | Repeat the video (needs `playlist`) |
+| `playlist` | Video IDs | Videos to play after the first one |
+| `controls` | `0` or `1` | Hide or show the controls |
+| `start` | Seconds | Start at this time, like `start=30` |
+| `end` | Seconds | Stop at this time |
+
+## Responsive YouTube video
+
+A fixed width can be too wide for phones. This CSS keeps the video at the 16:9 shape and full width:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+</style>
+
+<iframe class="video"
+  src="https://www.youtube.com/embed/tgbNymZ7vqY"
+  title="YouTube video player"
+  allowfullscreen>
+</iframe>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which URL should you use in the iframe src?"}
+  options={['https://www.youtube.com/watch?v=ID', 'https://www.youtube.com/embed/ID', 'https://youtu.be/ID', 'https://www.youtube.com/video/ID']}
+  answer={1}
+>
+  Only the `/embed/` address can be shown inside an iframe.
+</Quiz>
+
+<Quiz
+  question={"To loop a single YouTube video, what must you add together with loop=1?"}
+  options={['mute=1', 'controls=0', 'autoplay=1', 'playlist= with the same video ID']}
+  answer={3}
+>
+  YouTube only loops a playlist, so add `playlist=` with the same video ID.
+</Quiz>

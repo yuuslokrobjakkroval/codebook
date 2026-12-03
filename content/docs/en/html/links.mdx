@@ -1,0 +1,194 @@
+---
+title: HTML Links
+description: Use the a element to link to other pages, files, email addresses, phone numbers and parts of the same page.
+icon: Link
+---
+
+Links let visitors jump from one page to another. They are what make the web a "web". In HTML, you create a link with the `<a>` (anchor) element.
+
+## Link syntax
+
+The `href` attribute holds the address the link goes to. The text between `<a>` and `</a>` is what the visitor sees and clicks.
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.w3.org/">Visit the W3C website</a>
+```
+
+</TryIt>
+
+By default, links look like this in every browser:
+
+- An unvisited link is underlined and blue.
+- A visited link is underlined and purple.
+- An active link (while you click it) is underlined and red.
+
+<Callout title="Tip">
+  Write link text that makes sense on its own. "Read the Phnom Penh travel guide" is much better than "click here".
+</Callout>
+
+## The target attribute
+
+The `target` attribute says where to open the linked page.
+
+| Value | Description |
+|---|---|
+| `_self` | Opens in the same tab (the default) |
+| `_blank` | Opens in a new tab or window |
+| `_parent` | Opens in the parent frame |
+| `_top` | Opens in the full body of the window |
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.w3.org/" target="_blank">Open W3C in a new tab</a>
+```
+
+</TryIt>
+
+## Absolute vs relative URLs
+
+An **absolute URL** is a full web address, with `https://` and the domain name. A **relative URL** points to a file on the same website, without the domain.
+
+<TryIt lang="html">
+
+```html
+<h2>Absolute URLs</h2>
+<p><a href="https://www.w3.org/">W3C</a></p>
+<p><a href="https://www.google.com/">Google</a></p>
+
+<h2>Relative URLs</h2>
+<p><a href="about.html">About us</a></p>
+<p><a href="/tours/siem-reap.html">Siem Reap tours</a></p>
+```
+
+</TryIt>
+
+Learn more about relative paths in [HTML File Paths](/en/docs/html/file-paths).
+
+## An image as a link
+
+Put an `<img>` inside `<a>` to make the image clickable.
+
+<TryIt lang="html">
+
+```html
+<a href="index.html">
+  <img src="logo.png" alt="Go to the home page" width="100" height="100">
+</a>
+```
+
+</TryIt>
+
+## Email and phone links
+
+Use `mailto:` to open the visitor's email program, and `tel:` to start a phone call (very useful on mobile phones).
+
+<TryIt lang="html">
+
+```html
+<p><a href="mailto:dara@example.com">Send Dara an email</a></p>
+<p><a href="tel:+85512345678">Call us: 012 345 678</a></p>
+```
+
+</TryIt>
+
+## A button as a link
+
+HTML buttons do not have an `href`. To make a button go to another page, add a little JavaScript:
+
+<TryIt lang="html">
+
+```html
+<button onclick="document.location='https://www.w3.org/'">Go to W3C</button>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In most cases a normal `<a>` styled with CSS to look like a button is the better choice. It works without JavaScript and screen readers know it is a link.
+</Callout>
+
+## Link titles
+
+The `title` attribute adds extra information. It appears as a tooltip when the mouse hovers over the link.
+
+<TryIt lang="html">
+
+```html
+<a href="https://www.w3.org/" title="The organization that writes web standards">W3C</a>
+```
+
+</TryIt>
+
+## Bookmarks: links to a part of a page
+
+A bookmark lets visitors jump to a section on a long page. First give the target element an `id`, then link to it with `#` followed by the id.
+
+<TryIt lang="html">
+
+```html
+<p><a href="#chapter4">Jump to Chapter 4</a></p>
+
+<h2>Chapter 1</h2>
+<p>Text text text...</p>
+<h2>Chapter 2</h2>
+<p>Text text text...</p>
+<h2>Chapter 3</h2>
+<p>Text text text...</p>
+<h2 id="chapter4">Chapter 4</h2>
+<p>You jumped here!</p>
+```
+
+</TryIt>
+
+You can also link to a bookmark on another page: `href="guide.html#chapter4"`. See [HTML id](/en/docs/html/id) for more.
+
+## Link colors with CSS
+
+Use CSS pseudo-classes to change how links look in each state:
+
+| Selector | When it applies |
+|---|---|
+| `a:link` | A normal, unvisited link |
+| `a:visited` | A link the user has already visited |
+| `a:hover` | When the mouse is over the link |
+| `a:active` | At the moment the link is clicked |
+
+<TryIt lang="html">
+
+```html
+<style>
+a:link    { color: green; text-decoration: none; }
+a:visited { color: purple; }
+a:hover   { color: red; text-decoration: underline; }
+a:active  { color: orange; }
+</style>
+
+<a href="https://www.w3.org/" target="_blank">Hover over me</a>
+```
+
+</TryIt>
+
+<Callout>
+  Write these rules in the order link, visited, hover, active. Otherwise some of them will not work. Read more in [CSS Links](/en/docs/css/links).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which attribute makes a link open in a new browser tab?"}
+  options={['href="_blank"', 'target="_blank"', 'title="_blank"', 'new="tab"']}
+  answer={1}
+>
+  `target="_blank"` opens the linked page in a new tab or window.
+</Quiz>
+
+<Quiz
+  question={"How do you link to an element with id=\"contact\" on the same page?"}
+  options={['href="contact"', 'href=".contact"', 'href="id:contact"', 'href="#contact"']}
+  answer={3}
+>
+  A `#` followed by the id creates a bookmark link to that element.
+</Quiz>

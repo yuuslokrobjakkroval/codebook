@@ -1,0 +1,180 @@
+---
+title: JavaScript Cookies
+description: Create, read, change and delete cookies with document.cookie, and compare cookies with localStorage.
+icon: Cookie
+---
+
+A **cookie** is a small piece of text that the browser stores for a website. Cookies let a site remember things between visits, like a username, a language choice or a login session. Cookies are also **sent to the server** with every request.
+
+<Callout>
+  Cookies may not work inside the Try-it box, which runs in a sandboxed frame. If an example shows an empty result, copy the code into a real HTML file served from a website (cookies also don't work on `file://` pages in some browsers).
+</Callout>
+
+## Creating a cookie
+
+Assign a `name=value` string to `document.cookie`:
+
+```js
+document.cookie = "username=Dara";
+```
+
+Without an expiry date, this is a **session cookie**: it is deleted when the browser closes.
+
+## expires and path
+
+Add options after the value, separated by semicolons:
+
+```js
+document.cookie = "username=Dara; expires=Fri, 31 Dec 2027 12:00:00 UTC; path=/";
+```
+
+| Option | Description |
+|---|---|
+| `expires=date` | When the cookie is deleted (a UTC date string) |
+| `max-age=seconds` | How many seconds the cookie lives. Easier than `expires`. |
+| `path=/` | Which pages can see it. `/` means the whole site. |
+| `secure` | Only sent over HTTPS |
+| `samesite=lax` | Limits sending the cookie to other sites |
+
+<TryIt lang="html">
+
+```html
+<button onclick="save()">Save cookie for 7 days</button>
+<p id="out"></p>
+
+<script>
+  function save() {
+    try {
+      const d = new Date();
+      d.setTime(d.getTime() + 7 * 24 * 60 * 60 * 1000);
+      document.cookie = "city=Siem Reap; expires=" + d.toUTCString() + "; path=/";
+      document.getElementById("out").textContent = "All cookies: " + document.cookie;
+    } catch (e) {
+      document.getElementById("out").textContent = "Cookies are blocked here: " + e.message;
+    }
+  }
+</script>
+```
+
+</TryIt>
+
+## Reading cookies
+
+Reading `document.cookie` returns **all** cookies for the page as one string:
+
+```text
+username=Dara; city=Siem Reap; lang=km
+```
+
+You don't get `expires` or `path` back, only `name=value` pairs.
+
+## Changing a cookie
+
+Write a cookie with the **same name** (and same path). The new value replaces the old one.
+
+```js
+document.cookie = "username=Sokha; path=/";
+```
+
+Notice that assigning to `document.cookie` **adds or updates one** cookie. It does not erase the others.
+
+## Deleting a cookie
+
+Set an expiry date in the past (or `max-age=0`). Use the same path.
+
+```js
+document.cookie = "username=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+```
+
+## Helper functions
+
+Working with the cookie string by hand is clumsy, so most people write small helpers:
+
+<TryIt lang="html">
+
+```html
+<input id="name" placeholder="Your name">
+<button onclick="remember()">Remember me</button>
+<button onclick="forget()">Forget me</button>
+<p id="out"></p>
+
+<script>
+  function setCookie(name, value, days) {
+    const maxAge = days * 24 * 60 * 60;
+    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/`;
+  }
+
+  function getCookie(name) {
+    const parts = document.cookie.split("; ");
+    for (const part of parts) {
+      const [key, value] = part.split("=");
+      if (key === name) return decodeURIComponent(value);
+    }
+    return null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = `${name}=; max-age=0; path=/`;
+  }
+
+  function show() {
+    const user = getCookie("username");
+    document.getElementById("out").textContent =
+      user ? "Welcome back, " + user + "!" : "Hello, stranger.";
+  }
+
+  function remember() {
+    setCookie("username", document.getElementById("name").value, 30);
+    show();
+  }
+
+  function forget() {
+    deleteCookie("username");
+    show();
+  }
+
+  try { show(); } catch (e) {
+    document.getElementById("out").textContent = "Cookies are blocked here.";
+  }
+</script>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `encodeURIComponent` makes values with spaces, commas or semicolons safe to store. Always decode with `decodeURIComponent` when you read them.
+</Callout>
+
+## Cookies vs localStorage
+
+| | Cookies | `localStorage` |
+|---|---|---|
+| Size | About 4 KB per cookie | About 5 MB per site |
+| Sent to the server | Yes, with every request | No |
+| Expiry | You choose (or end of session) | Never, until deleted |
+| API | One awkward string | Simple `setItem` / `getItem` |
+| Good for | Login sessions, server settings | Themes, drafts, app data |
+
+For data only your JavaScript needs, [Local Storage](/en/docs/javascript/local-storage) is simpler. Use cookies when the **server** needs to see the value.
+
+<Callout type="warn" title="Security">
+  Never store passwords or private data in cookies set by JavaScript. Login cookies should be set by the server with the `HttpOnly` flag, so JavaScript cannot read them at all.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you delete a cookie named lang?"}
+  options={['delete document.cookie.lang', 'document.cookie = ""', 'document.cookie = "lang=; max-age=0; path=/"', 'document.cookie.remove("lang")']}
+  answer={2}
+>
+  Set the cookie again with `max-age=0` (or an expiry date in the past) and the same path.
+</Quiz>
+
+<Quiz
+  question={"Which is TRUE about cookies but NOT about localStorage?"}
+  options={['They are sent to the server with every request', 'They can store 5 MB', 'They never expire', 'They use setItem()']}
+  answer={0}
+>
+  Cookies travel to the server with each request. `localStorage` stays in the browser only.
+</Quiz>

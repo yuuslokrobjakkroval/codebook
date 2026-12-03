@@ -1,0 +1,179 @@
+---
+title: JavaScript DOM Methods
+description: Use DOM methods and properties like getElementById, innerHTML, textContent and innerText.
+icon: Code
+---
+
+In the DOM, every HTML element is an **object**. Objects have **methods** (actions you can do) and **properties** (values you can read or set). This page shows the most important ones for getting started.
+
+## Methods vs properties
+
+| | Method | Property |
+|---|---|---|
+| What it is | An action | A value |
+| How you use it | Call it with parentheses | Read or assign it |
+| Example | `document.getElementById("demo")` | `element.innerHTML = "Hi"` |
+
+<TryIt lang="html">
+
+```html
+<p id="demo">Old text</p>
+
+<script>
+  // getElementById is a METHOD: it finds an element
+  const p = document.getElementById("demo");
+
+  // innerHTML is a PROPERTY: we set its value
+  p.innerHTML = "New text from JavaScript";
+</script>
+```
+
+</TryIt>
+
+## getElementById
+
+The most common way to find one element. It returns the element with that `id`, or `null` if none exists.
+
+<TryIt lang="html">
+
+```html
+<h2 id="city">Phnom Penh</h2>
+<p id="result"></p>
+
+<script>
+  const city = document.getElementById("city");
+  const missing = document.getElementById("nope");
+
+  document.getElementById("result").textContent =
+    "Found: " + city.textContent + " | Missing: " + missing;
+</script>
+```
+
+</TryIt>
+
+<Callout type="warn">
+  The method name is `getElementById` with a lowercase **d** at the end. `getElementByID` does not exist and causes an error.
+</Callout>
+
+## innerHTML
+
+`innerHTML` gets or sets the HTML inside an element. Tags in the string become real elements.
+
+<TryIt lang="html">
+
+```html
+<div id="box"></div>
+
+<script>
+  document.getElementById("box").innerHTML =
+    "<h3>Menu</h3><ul><li>Fish amok</li><li>Lok lak</li></ul>";
+</script>
+```
+
+</TryIt>
+
+## textContent
+
+`textContent` gets or sets only the **text**. Tags in the string are shown as plain text, not turned into elements.
+
+<TryIt lang="html">
+
+```html
+<p id="a"></p>
+<p id="b"></p>
+
+<script>
+  document.getElementById("a").innerHTML = "<b>Bold?</b>";
+  document.getElementById("b").textContent = "<b>Bold?</b>";
+</script>
+```
+
+</TryIt>
+
+## textContent vs innerHTML vs innerText
+
+<TryIt lang="html">
+
+```html
+<div id="info">
+  Hello <b>Sokha</b>
+  <span style="display:none">(hidden note)</span>
+</div>
+<pre id="out"></pre>
+
+<script>
+  const info = document.getElementById("info");
+  document.getElementById("out").textContent =
+    "innerHTML:   " + info.innerHTML.trim() + "\n\n" +
+    "textContent: " + info.textContent.trim() + "\n\n" +
+    "innerText:   " + info.innerText.trim();
+</script>
+```
+
+</TryIt>
+
+| Property | Returns | Notes |
+|---|---|---|
+| `innerHTML` | Text **and** HTML tags | Parses HTML when you set it |
+| `textContent` | All text, including hidden text | Fast. Treats tags as plain text |
+| `innerText` | Only the **visible** text | Respects CSS, so it is slower |
+
+<Callout type="error" title="Security">
+  Never put user input (form fields, URL values) into `innerHTML`. Someone could inject a harmful script. Use `textContent` for text from users.
+</Callout>
+
+<Callout title="Which one should I use?">
+  Use `textContent` for plain text (most of the time). Use `innerHTML` only when you really need to build HTML from your own trusted strings.
+</Callout>
+
+## Other common methods and properties
+
+| Method / property | Description |
+|---|---|
+| `document.getElementById(id)` | Find one element by id |
+| `document.querySelector(css)` | Find the first element matching a CSS selector |
+| `document.createElement(tag)` | Create a new element |
+| `element.innerHTML` | The HTML inside the element |
+| `element.textContent` | The text inside the element |
+| `element.style` | The inline CSS styles |
+| `element.setAttribute(name, value)` | Set an attribute |
+| `element.addEventListener(type, fn)` | Run a function on an event |
+
+You learn more about these on [DOM Elements](/en/docs/javascript/dom-elements), [DOM HTML](/en/docs/javascript/dom-html), [DOM CSS](/en/docs/javascript/dom-css) and [DOM Events](/en/docs/javascript/dom-events).
+
+## Example: a click counter
+
+<TryIt lang="html">
+
+```html
+<p>Visitors to Angkor Wat today: <span id="count">0</span></p>
+<button onclick="addVisitor()">Add visitor</button>
+
+<script>
+  let visitors = 0;
+  function addVisitor() {
+    visitors++;
+    document.getElementById("count").textContent = visitors;
+  }
+</script>
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which property shows tags like <b> as plain text instead of making text bold?"}
+  options={['innerHTML', 'textContent', 'outerHTML', 'style']}
+  answer={1}
+>
+  `textContent` treats everything as text, so `<b>` appears literally. `innerHTML` parses it as HTML.
+</Quiz>
+
+<Quiz
+  question={"In element.innerHTML = \"Hi\", what is innerHTML?"}
+  options={['A method', 'An event', 'A property', 'A selector']}
+  answer={2}
+>
+  `innerHTML` is a property: you assign a value to it. Methods are called with parentheses, like `getElementById("x")`.
+</Quiz>

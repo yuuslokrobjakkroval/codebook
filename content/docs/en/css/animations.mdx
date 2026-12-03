@@ -1,0 +1,237 @@
+---
+title: CSS Animations
+description: Animate elements with @keyframes and the animation properties.
+icon: Film
+---
+
+CSS animations change an element's style **step by step**, without JavaScript. Unlike [transitions](/en/docs/css/transitions), an animation can start by itself, have many steps, and repeat forever.
+
+## The @keyframes rule
+
+An animation has two parts:
+
+1. A `@keyframes` rule that describes **what** changes.
+2. The `animation` properties on the element that say **how** it plays.
+
+```css
+@keyframes change-color {
+  from { background-color: tomato; }
+  to   { background-color: gold; }
+}
+
+.box {
+  animation-name: change-color;
+  animation-duration: 3s;
+}
+```
+
+`from` is the start (0%) and `to` is the end (100%).
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes change-color {
+    from { background-color: tomato; }
+    to   { background-color: gold; }
+  }
+  .box {
+    width: 120px;
+    height: 120px;
+    background-color: tomato;
+    animation-name: change-color;
+    animation-duration: 3s;
+  }
+</style>
+
+<div class="box"></div>
+```
+
+</TryIt>
+
+## Percentages
+
+Use percentages to add more steps:
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes move {
+    0%   { left: 0;     background-color: tomato; }
+    25%  { left: 200px; background-color: gold; }
+    50%  { left: 200px; top: 100px; background-color: lightgreen; }
+    100% { left: 0;     top: 0;     background-color: tomato; }
+  }
+  .box {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    animation: move 4s infinite;
+  }
+</style>
+
+<div class="box"></div>
+```
+
+</TryIt>
+
+## Animation properties
+
+| Property | Description | Example values |
+|---|---|---|
+| `animation-name` | Name of the `@keyframes` rule | `move` |
+| `animation-duration` | How long one cycle takes | `2s`, `500ms` |
+| `animation-delay` | Wait before starting | `1s`, `-1s` |
+| `animation-iteration-count` | How many times it plays | `1`, `3`, `infinite` |
+| `animation-direction` | Play forwards, backwards or alternate | `normal`, `reverse`, `alternate` |
+| `animation-timing-function` | The speed curve | `ease`, `linear`, `ease-in-out` |
+| `animation-fill-mode` | Styles before/after the animation | `none`, `forwards`, `backwards`, `both` |
+| `animation-play-state` | Pause or run | `running`, `paused` |
+| `animation` | Shorthand for all of the above | `move 2s ease 1s infinite` |
+
+## animation-delay and animation-iteration-count
+
+`animation-delay` waits before starting. A **negative** delay starts the animation part-way through.
+
+`animation-iteration-count` sets how many times it runs. `infinite` repeats forever.
+
+```css
+.box {
+  animation-name: move;
+  animation-duration: 2s;
+  animation-delay: 1s;
+  animation-iteration-count: 3;
+}
+```
+
+## animation-direction
+
+| Value | Description |
+|---|---|
+| `normal` | Forwards, from 0% to 100% (default) |
+| `reverse` | Backwards, from 100% to 0% |
+| `alternate` | Forwards, then backwards |
+| `alternate-reverse` | Backwards, then forwards |
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes slide {
+    from { margin-left: 0; }
+    to   { margin-left: 250px; }
+  }
+  .ball {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: steelblue;
+    animation: slide 1.5s infinite alternate ease-in-out;
+  }
+</style>
+
+<div class="ball"></div>
+```
+
+</TryIt>
+
+## animation-timing-function
+
+It works exactly like `transition-timing-function`: `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out` or `cubic-bezier(...)`. Use `linear` for things that spin at a steady speed.
+
+## animation-fill-mode
+
+When an animation ends, the element jumps back to its normal style. `animation-fill-mode` changes this:
+
+| Value | Description |
+|---|---|
+| `none` | No styles from the animation before or after it runs (default) |
+| `forwards` | Keeps the styles of the last keyframe |
+| `backwards` | Uses the first keyframe during the delay |
+| `both` | Both `forwards` and `backwards` |
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes grow {
+    from { width: 50px; }
+    to   { width: 250px; }
+  }
+  .bar {
+    height: 30px;
+    margin: 8px 0;
+    background-color: orange;
+    width: 50px;
+    animation: grow 2s 1s;
+  }
+  .keep { animation-fill-mode: forwards; }
+</style>
+
+<div class="bar">none</div>
+<div class="bar keep">forwards</div>
+```
+
+</TryIt>
+
+## The animation shorthand
+
+```css
+/* name | duration | timing-function | delay | iteration-count | direction | fill-mode */
+.box {
+  animation: move 3s ease-in-out 1s infinite alternate both;
+}
+```
+
+<Callout type="warn">
+  Like `transition`, the first time value is the **duration** and the second is the **delay**. Always include the name and the duration.
+</Callout>
+
+## Example: loading spinner
+
+<TryIt lang="html">
+
+```html
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 6px solid #ddd;
+    border-top-color: steelblue;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+<div class="spinner"></div>
+<p>Loading...</p>
+```
+
+</TryIt>
+
+<Callout title="Respect user settings">
+  Some people feel sick from motion on screen. Use the `prefers-reduced-motion` [media query](/en/docs/css/media-queries) to turn off big animations for them.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which value makes an animation repeat forever?"}
+  options={['animation-iteration-count: infinite', 'animation-direction: alternate', 'animation-fill-mode: forwards', 'animation-duration: 0s']}
+  answer={0}
+>
+  `animation-iteration-count: infinite` repeats the animation without stopping.
+</Quiz>
+
+<Quiz
+  question={"An element jumps back to its first style when the animation ends. Which property keeps the last keyframe's style?"}
+  options={['animation-delay', 'animation-direction', 'animation-fill-mode: forwards', 'animation-play-state: paused']}
+  answer={2}
+>
+  `animation-fill-mode: forwards` keeps the styles from the last keyframe after the animation finishes.
+</Quiz>

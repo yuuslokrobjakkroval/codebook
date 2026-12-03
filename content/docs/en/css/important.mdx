@@ -1,0 +1,118 @@
+---
+title: CSS !important
+description: Learn what the !important rule does, how to override it, and when to use it.
+icon: Zap
+---
+
+The `!important` rule gives a declaration more priority than all normal declarations, no matter how specific their selectors are. It is powerful, so use it with care.
+
+## What is !important?
+
+Add `!important` after a value, before the semicolon:
+
+<TryIt lang="html">
+
+```html
+<style>
+  #intro { color: red; }
+  .text { color: blue; }
+  p { color: green !important; }
+</style>
+
+<p id="intro" class="text">I am green.</p>
+```
+
+</TryIt>
+
+Normally `#intro` would win because of its higher [specificity](/en/docs/css/specificity). With `!important`, the `p` rule wins.
+
+## !important beats inline styles
+
+`!important` even beats an inline `style` attribute:
+
+<TryIt lang="html">
+
+```html
+<style>
+  .alert { background-color: orange !important; }
+</style>
+
+<div class="alert" style="background-color: lightblue; padding: 12px;">
+  My background is orange, not light blue.
+</div>
+```
+
+</TryIt>
+
+## Overriding !important
+
+The only way to beat an `!important` declaration is **another `!important` declaration** that either:
+
+1. has a **higher specificity**, or
+2. has the **same specificity** and comes **later** in the CSS.
+
+<TryIt lang="html">
+
+```html
+<style>
+  p { color: green !important; }
+  .warning { color: red !important; }   /* higher specificity: wins */
+</style>
+
+<p>Normal paragraph: green.</p>
+<p class="warning">Warning paragraph: red.</p>
+```
+
+</TryIt>
+
+<Callout type="warn" title="The !important war">
+  Every time you use `!important`, the next person needs another `!important` to change it. Soon the whole style sheet is full of them and nothing is easy to change. Fix the specificity instead.
+</Callout>
+
+## When to use it (rarely)
+
+There are a few good reasons for `!important`:
+
+- **Utility classes** that must always work, such as a `.hidden` class:
+
+  ```css
+  .hidden {
+    display: none !important;
+  }
+  ```
+
+- **Overriding third-party CSS** (a library or plugin) that you cannot edit and that uses very specific selectors or inline styles.
+- **User style sheets** and accessibility tools, where a user forces bigger text or higher contrast.
+
+## Better alternatives
+
+Before you reach for `!important`, try:
+
+| Instead of `!important` | Try |
+|---|---|
+| A rule that does not apply | Check the selector is correct, and look in the browser DevTools |
+| A rule that loses to another rule | Make the selector a bit more specific, like `.card .title` |
+| Two rules with the same specificity | Move your rule later in the CSS |
+| Fighting a long selector | Simplify the other selector so both are easy to override |
+
+<Callout>
+  In the browser DevTools (right-click, then Inspect), crossed-out declarations are the ones that lost. This shows you which rule is winning and why.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which can override a declaration marked !important?"}
+  options={['An inline style without !important', 'A selector with an id but no !important', 'Nothing can ever override it', 'Another !important declaration with higher or equal (and later) specificity']}
+  answer={3}
+>
+  Only another `!important` declaration can beat it: one with higher specificity, or equal specificity that comes later.
+</Quiz>
+
+<Quiz
+  question={"What is a good use of !important?"}
+  options={['A utility class like .hidden that must always hide an element', 'Making every heading style work', 'Fixing a typo in a selector', 'Making CSS load faster']}
+  answer={0}
+>
+  Utility classes such as `.hidden` are one of the few good uses. In most other cases, fix the specificity instead.
+</Quiz>

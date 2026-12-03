@@ -1,0 +1,37 @@
+---
+title: Command quick reference
+description: The most useful Git commands on one page.
+icon: Table
+---
+
+| Task | Command |
+|---|---|
+| Initialize repository | `git init` |
+| Clone repository | `git clone URL` |
+| Check status | `git status` |
+| List local branches | `git branch` |
+| List all branches | `git branch -a` |
+| Create and switch branch | `git switch -c NAME` |
+| Switch branch | `git switch NAME` |
+| Rename current branch | `git branch -m NAME` |
+| Delete merged branch | `git branch -d NAME` |
+| Force-delete branch | `git branch -D NAME` |
+| Stage all changes | `git add -A` |
+| Commit | `git commit -m "MESSAGE"` |
+| View history | `git log --oneline --graph --all` |
+| Unstage file | `git restore --staged FILE` |
+| Discard file edits | `git restore FILE` |
+| Undo last commit, keep staged | `git reset --soft HEAD~1` |
+| Revert a commit safely | `git revert HASH` |
+| Remove tracked file | `git rm FILE` |
+| Stop tracking, keep local file | `git rm --cached FILE` |
+| List remotes | `git remote -v` |
+| Add remote | `git remote add origin URL` |
+| Fetch updates | `git fetch --all` |
+| Pull changes | `git pull` |
+| Push branch | `git push origin BRANCH` |
+| Push and set upstream | `git push -u origin BRANCH` |
+| Delete remote branch | `git push origin --delete NAME` |
+| Save work temporarily | `git stash` |
+| Restore stash | `git stash pop` |
+| Inspect recent HEAD movements | `git reflog` |

@@ -1,0 +1,144 @@
+---
+title: Selectors
+description: ជ្រើសរើស element HTML ដែល rule CSS របស់អ្នកត្រូវអនុវត្ត។
+icon: Target
+---
+
+selector (អ្នកជ្រើសរើស) ប្រាប់ browser ថា rule មួយគួររចនា **element ណាខ្លះ**។ សូមប្រើ HTML នេះសម្រាប់ឧទាហរណ៍ខាងក្រោម៖
+
+<TryIt lang="html">
+
+```html
+<h1 id="main-title">My Blog</h1>
+<p class="intro">Welcome to my blog.</p>
+<p>A normal paragraph.</p>
+<nav>
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+</nav>
+```
+
+</TryIt>
+
+## Element selector
+
+រចនា element គ្រប់ធាតុនៃប្រភេទនោះ៖
+
+```css
+p {
+  color: gray;
+}
+```
+
+## Class selector
+
+ចាប់ផ្តើមដោយសញ្ញាចុច `.` ហើយរចនាគ្រប់ element ដែលមាន class នោះ។ class អាចប្រើឡើងវិញបាន ដូច្នេះគួរប្រើវាភាគច្រើន៖
+
+```css
+.intro {
+  font-weight: bold;
+}
+```
+
+element មួយអាចមាន class ច្រើន៖ `class="intro highlight"`។
+
+## ID selector
+
+ចាប់ផ្តើមដោយ `#` ហើយរចនា element តែមួយគត់ដែលមាន id នោះ៖
+
+```css
+#main-title {
+  color: navy;
+}
+```
+
+<Callout type="warn">
+  id ត្រូវតែមានតែមួយគត់នៅលើទំព័រ។ គួរប្រើ class សម្រាប់ការរចនា ហើយទុក id សម្រាប់ link និង JavaScript។
+</Callout>
+
+## Descendant selector
+
+ដកឃ្លា (space) រវាង selector មានន័យថា "នៅខាងក្នុង"។ rule នេះរចនាតែ link ដែលនៅក្នុង `<nav>` ប៉ុណ្ណោះ៖
+
+```css
+nav a {
+  text-decoration: none;
+}
+```
+
+## ការដាក់ selector ជាក្រុម (grouping)
+
+បំបែក selector ដោយសញ្ញាក្បៀស ដើម្បីផ្តល់ style ដូចគ្នាឱ្យពួកវា៖
+
+```css
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+}
+```
+
+## Pseudo-classes
+
+pseudo-class រចនា element នៅពេលវាស្ថិតក្នុង **ស្ថានភាព** ពិសេស។ វាចាប់ផ្តើមដោយសញ្ញា colon `:`៖
+
+```css
+a:hover {
+  color: orange;        /* កណ្ដុរកំពុងនៅលើ link */
+}
+
+button:focus {
+  outline: 2px solid blue;  /* ត្រូវបានជ្រើសដោយក្ដារចុច ឬការចុច */
+}
+
+li:first-child {
+  font-weight: bold;    /* item ទីមួយក្នុងបញ្ជី */
+}
+```
+
+## មូលដ្ឋានអំពី specificity
+
+នៅពេល rule ពីរសំដៅលើ element តែមួយ selector ដែល **ជាក់លាក់ជាង** (more specific) នឹងឈ្នះ៖
+
+| ប្រភេទ selector | ឧទាហរណ៍ | កម្លាំង |
+| --- | --- | --- |
+| Element | `p` | ទាប |
+| Class, pseudo-class | `.intro`, `:hover` | មធ្យម |
+| ID | `#main-title` | ខ្ពស់ |
+| Inline style | `style="..."` | ខ្ពស់បំផុត |
+
+```css
+p {
+  color: gray;
+}
+
+.intro {
+  color: green;   /* ឈ្នះ p៖ class មាន specificity ខ្ពស់ជាង */
+}
+```
+
+ប្រសិនបើ rule ពីរមាន specificity **ស្មើគ្នា** rule ដែលសរសេរ **ក្រោយគេ** ក្នុងឯកសារនឹងឈ្នះ។
+
+<Callout type="info">
+  រក្សា specificity ឱ្យទាប និងសាមញ្ញ៖ ប្រើ class ជាចម្បង។ ជៀសវាង `!important` ព្រោះវាជាន់លើអ្វីៗទាំងអស់ ហើយធ្វើឱ្យ CSS ពិបាកថែទាំ។
+</Callout>
+
+## លំហាត់
+
+<Quiz
+  question={"តើ selector មួយណាដែលរចនាគ្រប់ element ដែលមាន class=\"intro\"?"}
+  options={['#intro', 'intro', '.intro', 'p intro']}
+  answer={2}
+>
+  class selector ចាប់ផ្តើមដោយចំណុច `.`។ សញ្ញា `#` សម្រាប់ id ហើយឈ្មោះធម្មតាដូចជា `intro` នឹងស្វែងរក element `<intro>`។
+</Quiz>
+
+<Quiz
+  question={"paragraph ដែលមាន class=\"intro\" ត្រូវបានកំណត់ដោយទាំង p និង .intro។ តើ rule មួយណាឈ្នះ?"}
+  options={['rule p ព្រោះវាទូទៅជាង', 'rule .intro ព្រោះ class មាន specificity ខ្ពស់ជាង', 'rule ណាដែលសរសេរមុនគេ', 'គ្មានមួយណាឈ្នះទេ browser លាយពណ៌ទាំងពីរ']}
+  answer={1}
+>
+  selector ដែលមាន specificity ខ្ពស់ជាងនឹងឈ្នះ។ class (`.intro`) ខ្លាំងជាង element selector (`p`)។ មានតែនៅពេល specificity ស្មើគ្នាទេ ទើប rule ដែលសរសេរក្រោយគេឈ្នះ។
+</Quiz>
+
+បន្ទាប់៖ [ពណ៌ និងអក្សរ](/km/docs/css/colors-and-text)។

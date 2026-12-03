@@ -1,0 +1,240 @@
+---
+title: Python Requests Module
+description: Send HTTP requests to websites and web APIs with the requests library.
+icon: Send
+---
+
+The `requests` library lets your Python program talk to websites and web APIs. You can download data (GET), send data (POST), add headers, and handle errors. It is one of the most popular Python libraries.
+
+<Callout type="warn" title="Run these on your computer">
+  `requests` needs a real network connection, so the examples on this page do not run in the Try-it editor. Run them on your own computer. The output shown is an example: real APIs may return different data.
+</Callout>
+
+## Install requests
+
+`requests` is not part of standard Python. Install it with [pip](/en/docs/python/pip), ideally inside a [virtual environment](/en/docs/python/venv):
+
+```bash
+pip install requests
+```
+
+Then import it:
+
+```python
+import requests
+```
+
+## A simple GET request
+
+A **GET** request asks a server for data. `requests.get()` returns a **Response** object.
+
+```python
+import requests
+
+response = requests.get("https://api.github.com")
+
+print(response.status_code)
+print(response.headers["Content-Type"])
+```
+
+Example output:
+
+```text
+200
+application/json; charset=utf-8
+```
+
+## Status codes
+
+The status code tells you if the request worked.
+
+| Code | Meaning |
+|---|---|
+| `200` | OK: the request worked |
+| `201` | Created: new data was saved (common after POST) |
+| `400` | Bad Request: the data you sent is wrong |
+| `401` / `403` | Not allowed: you need to log in or lack permission |
+| `404` | Not Found: the address does not exist |
+| `500` | Server Error: something broke on the server |
+
+`response.ok` is `True` for any code below 400.
+
+## Reading the response
+
+| Attribute / method | Description |
+|---|---|
+| `response.status_code` | The status code as a number |
+| `response.ok` | `True` if the code is below 400 |
+| `response.text` | The body as a string |
+| `response.json()` | The body turned into Python lists and dicts |
+| `response.headers` | The response headers (like a dict) |
+| `response.url` | The final URL that was requested |
+
+Most APIs return [JSON](/en/docs/python/json). `response.json()` turns it into Python data:
+
+```python
+import requests
+
+response = requests.get("https://jsonplaceholder.typicode.com/todos/1")
+todo = response.json()
+
+print(type(todo))
+print(todo["title"])
+print(todo["completed"])
+```
+
+Example output:
+
+```text
+<class 'dict'>
+delectus aut autem
+False
+```
+
+## Query parameters
+
+Many APIs take options in the URL, like `?userId=1`. Pass them as a dict with `params` and `requests` builds the URL for you.
+
+```python
+import requests
+
+params = {"userId": 1, "completed": "true"}
+response = requests.get("https://jsonplaceholder.typicode.com/todos", params=params)
+
+print(response.url)
+todos = response.json()
+print(len(todos), "finished tasks")
+```
+
+Example output:
+
+```text
+https://jsonplaceholder.typicode.com/todos?userId=1&completed=true
+11 finished tasks
+```
+
+## POST JSON data
+
+A **POST** request sends data to the server. Use `json=` to send a dict as JSON.
+
+```python
+import requests
+
+new_post = {
+    "title": "Trip to Kampot",
+    "body": "Pepper farms and river views.",
+    "userId": 1,
+}
+
+response = requests.post("https://jsonplaceholder.typicode.com/posts", json=new_post)
+
+print(response.status_code)
+print(response.json())
+```
+
+Example output:
+
+```text
+201
+{'title': 'Trip to Kampot', 'body': 'Pepper farms and river views.', 'userId': 1, 'id': 101}
+```
+
+## Headers
+
+Headers send extra information, such as an API key or the kind of data you accept.
+
+```python
+import os
+import requests
+
+headers = {
+    "Accept": "application/json",
+    "Authorization": f"Bearer {os.environ.get('API_TOKEN')}",
+}
+
+response = requests.get("https://api.example.com/profile", headers=headers)
+print(response.status_code)
+```
+
+<Callout title="Tip">
+  Keep tokens in environment variables, not in your code. See the [OS Module](/en/docs/python/os-module) page.
+</Callout>
+
+## Timeouts
+
+Without a timeout, a slow server can make your program wait forever. Always pass `timeout` (in seconds).
+
+```python
+import requests
+
+response = requests.get("https://api.github.com", timeout=5)
+```
+
+## Error handling
+
+Network code can fail in many ways: no internet, a slow server, or a bad status code. Combine `raise_for_status()` with [try...except](/en/docs/python/try-except).
+
+```python
+import requests
+
+url = "https://jsonplaceholder.typicode.com/users/999"
+
+try:
+    response = requests.get(url, timeout=5)
+    response.raise_for_status()      # raises an error for 4xx and 5xx codes
+    user = response.json()
+    print(user["name"])
+except requests.exceptions.Timeout:
+    print("The server took too long to answer.")
+except requests.exceptions.ConnectionError:
+    print("Could not connect. Check your internet.")
+except requests.exceptions.HTTPError as err:
+    print("HTTP error:", err)
+```
+
+Example output:
+
+```text
+HTTP error: 404 Client Error: Not Found for url: https://jsonplaceholder.typicode.com/users/999
+```
+
+## Example: list users from an API
+
+```python
+import requests
+
+try:
+    response = requests.get("https://jsonplaceholder.typicode.com/users", timeout=5)
+    response.raise_for_status()
+except requests.exceptions.RequestException as err:
+    print("Request failed:", err)
+else:
+    for user in response.json()[:3]:
+        print(f"{user['name']:<20} {user['email']}")
+```
+
+Example output:
+
+```text
+Leanne Graham        Sincere@april.biz
+Ervin Howell         Shanna@melissa.tv
+Clementine Bauch     Nathan@yesenia.net
+```
+
+## Exercise
+
+<Quiz
+  question={"Which method turns a JSON response into Python data?"}
+  options={['response.text', 'response.json()', 'response.data()', 'json.response()']}
+  answer={1}
+>
+  `response.json()` parses the JSON body into lists and dicts.
+</Quiz>
+
+<Quiz
+  question={"Why should you pass timeout to requests.get()?"}
+  options={['To make the request faster', 'To retry the request', 'So the program does not wait forever on a slow server', 'To cache the response']}
+  answer={2}
+>
+  Without a timeout, the program can hang while waiting for a server that never answers.
+</Quiz>

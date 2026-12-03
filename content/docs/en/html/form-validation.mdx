@@ -1,0 +1,199 @@
+---
+title: HTML Form Validation
+description: Check user input in the browser with built-in validation, CSS, and JavaScript.
+icon: CircleCheck
+---
+
+**Form validation** checks that the user filled in a form correctly before it is sent: no empty required fields, a real email address, a number in the right range.
+Modern browsers can do most of this with HTML attributes alone, with no JavaScript.
+
+## Built-in validation
+
+When the user clicks submit, the browser checks the rules. If a rule fails, it shows a message and does not send the form.
+
+### required
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="name">Name:</label>
+  <input type="text" id="name" name="name" required>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+Click **Submit** with the field empty to see the browser's message.
+
+### The type attribute
+
+Types like `email`, `url`, and `number` check the format automatically.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="email">Email:</label>
+  <input type="email" id="email" name="email" value="sokha-at-mail">
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+### min and max
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="age">Age (18 to 60):</label>
+  <input type="number" id="age" name="age" min="18" max="60" value="15">
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+### minlength and maxlength
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="pwd">Password (8 to 20 characters):</label>
+  <input type="password" id="pwd" name="pwd" minlength="8" maxlength="20" required>
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+### pattern
+
+`pattern` uses a regular expression. Add a `title` so the user knows the rule.
+
+<TryIt lang="html">
+
+```html
+<form>
+  <label for="plate">Plate number (like 2A-1234):</label>
+  <input type="text" id="plate" name="plate" pattern="[0-9][A-Z]-[0-9]{4}" title="One digit, one capital letter, a dash, and 4 digits">
+  <input type="submit">
+</form>
+```
+
+</TryIt>
+
+| Attribute | Checks that... |
+|---|---|
+| `required` | the field is not empty |
+| `type` | the value has the right format (email, url, number...) |
+| `min` / `max` | the number or date is in range |
+| `minlength` / `maxlength` | the text has the right length |
+| `pattern` | the text matches a regular expression |
+| `step` | the number is a valid step |
+
+## Styling with :valid and :invalid
+
+The CSS pseudo-classes `:valid` and `:invalid` select fields that pass or fail their rules. Use them to give the user instant feedback.
+
+<TryIt lang="html">
+
+```html
+<style>
+  input { padding: 6px; border: 2px solid gray; border-radius: 4px; }
+  input:valid { border-color: green; }
+  input:invalid { border-color: red; }
+</style>
+
+<form>
+  <label for="mail">Email:</label>
+  <input type="email" id="mail" name="mail" required>
+</form>
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  A required field is red before the user has typed anything, which can feel unfriendly. `:user-invalid` only turns red after the user has interacted with the field, and modern browsers support it.
+</Callout>
+
+## Validation with JavaScript
+
+For rules that HTML can't express, use JavaScript. This example checks that the two passwords match.
+
+<TryIt lang="html">
+
+```html
+<form id="signup">
+  <label for="p1">Password:</label>
+  <input type="password" id="p1" required><br><br>
+  <label for="p2">Repeat password:</label>
+  <input type="password" id="p2" required><br><br>
+  <input type="submit" value="Sign up">
+  <p id="msg" style="color: red;"></p>
+</form>
+
+<script>
+  document.getElementById("signup").addEventListener("submit", function (event) {
+    const p1 = document.getElementById("p1").value;
+    const p2 = document.getElementById("p2").value;
+    const msg = document.getElementById("msg");
+
+    if (p1 !== p2) {
+      event.preventDefault(); // stop the form from being sent
+      msg.textContent = "The passwords do not match.";
+    } else {
+      event.preventDefault(); // only for this demo
+      msg.style.color = "green";
+      msg.textContent = "Welcome!";
+    }
+  });
+</script>
+```
+
+</TryIt>
+
+`event.preventDefault()` stops the form from being sent while there is an error.
+
+## Turning validation off
+
+The `novalidate` attribute on the `<form>` turns off the browser's checks. This is useful when JavaScript does all the validation. See [HTML Form Attributes](/en/docs/html/form-attributes).
+
+```html
+<form action="/action_page.php" novalidate>
+  ...
+</form>
+```
+
+## Server-side validation is still needed
+
+Browser validation is for the **user's comfort**: fast feedback, fewer mistakes. It is **not security**.
+
+- Anyone can turn off JavaScript or remove `required` with developer tools.
+- Programs can send data straight to your server without using your form at all.
+
+<Callout type="error" title="Important">
+  Always check the data again on the server before saving or using it. Never trust data just because the form validated it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which CSS pseudo-class selects a field whose value breaks its rules?"}
+  options={[':valid', ':error', ':invalid', ':wrong']}
+  answer={2}
+>
+  `:invalid` matches fields that fail their validation rules. `:valid` matches the ones that pass.
+</Quiz>
+
+<Quiz
+  question={"Why is server-side validation still needed?"}
+  options={['Users can bypass browser validation', 'Browsers do not support required', 'HTML validation only works on phones', 'It makes the page load faster']}
+  answer={0}
+>
+  Browser checks can be turned off or skipped. The server must always check the data again.
+</Quiz>

@@ -1,0 +1,213 @@
+---
+title: Try Except
+description: Handle errors with try, except, else and finally, raise your own errors and create custom exceptions.
+icon: Bug
+---
+
+When an error happens, Python normally stops and shows an error message. These errors are called **exceptions**. With `try` and `except` you can catch an exception and decide what to do, so your program keeps running.
+
+## try and except
+
+Put risky code in the `try` block. If an error happens, Python jumps to the `except` block.
+
+<TryIt lang="python">
+
+```python
+try:
+    print(total)
+except:
+    print("Something went wrong: total is not defined.")
+
+print("The program keeps running.")
+```
+
+</TryIt>
+
+Without `try`, the program would stop at `print(total)` with a `NameError`.
+
+## Catch specific exceptions
+
+It is better to name the exception you expect. You can have several `except` blocks for different errors.
+
+<TryIt lang="python">
+
+```python
+def share_bill(total, people):
+    try:
+        return total / people
+    except ZeroDivisionError:
+        print("Can't split a bill between 0 people.")
+    except TypeError:
+        print("Please give numbers only.")
+
+print(share_bill(40000, 4))
+share_bill(40000, 0)
+share_bill("40000", 4)
+```
+
+</TryIt>
+
+Use `as` to get the error message:
+
+<TryIt lang="python">
+
+```python
+try:
+    price = int("five thousand")
+except ValueError as e:
+    print("Error:", e)
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A bare `except:` catches **every** error, even typos in your own code. That can hide bugs. Catch specific exceptions whenever you can.
+</Callout>
+
+## else
+
+The `else` block runs only if **no** error happened.
+
+<TryIt lang="python">
+
+```python
+try:
+    age = int("17")
+except ValueError:
+    print("That is not a number.")
+else:
+    print(f"Next year you will be {age + 1}.")
+```
+
+</TryIt>
+
+## finally
+
+The `finally` block runs **always**, whether there was an error or not. It is used for clean-up, like closing a file.
+
+<TryIt lang="python">
+
+```python
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("Can't divide by zero.")
+finally:
+    print("Calculation finished.")
+```
+
+</TryIt>
+
+<TryIt lang="python">
+
+```python
+try:
+    f = open("notes.txt", "w")
+    f.write("Hello from Battambang")
+finally:
+    f.close()
+    print("File closed.")
+```
+
+</TryIt>
+
+## raise
+
+Use `raise` to throw an exception yourself when something is wrong.
+
+<TryIt lang="python">
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError("Age can't be negative.")
+    return age
+
+try:
+    set_age(-5)
+except ValueError as e:
+    print("Error:", e)
+```
+
+</TryIt>
+
+## Custom exceptions
+
+Create your own exception by making a class that inherits from `Exception`. See [Inheritance](/en/docs/python/inheritance).
+
+<TryIt lang="python">
+
+```python
+class NotEnoughMoneyError(Exception):
+    pass
+
+def buy(balance, price):
+    if price > balance:
+        raise NotEnoughMoneyError(f"Need {price - balance} more riel.")
+    return balance - price
+
+try:
+    left = buy(10000, 15000)
+except NotEnoughMoneyError as e:
+    print("Can't buy:", e)
+```
+
+</TryIt>
+
+## Common exception types
+
+| Exception | When it happens | Example |
+|---|---|---|
+| `NameError` | A variable doesn't exist | `print(totl)` |
+| `TypeError` | Wrong type for an operation | `"5" + 5` |
+| `ValueError` | Right type, wrong value | `int("abc")` |
+| `ZeroDivisionError` | Dividing by zero | `10 / 0` |
+| `IndexError` | List index out of range | `[1, 2][5]` |
+| `KeyError` | Dictionary key not found | `d["missing"]` |
+| `AttributeError` | Object has no such attribute | `"hi".push()` |
+| `FileNotFoundError` | File doesn't exist | `open("nofile.txt")` |
+| `ImportError` | A module can't be imported | `import nomodule` |
+
+## Full example
+
+<TryIt lang="python">
+
+```python
+prices = {"coffee": 5000, "tea": 3000}
+
+def get_price(item, qty):
+    try:
+        total = prices[item] * int(qty)
+    except KeyError:
+        print(f"Sorry, we don't sell {item}.")
+    except ValueError:
+        print("Quantity must be a number.")
+    else:
+        print(f"{qty} x {item} = {total} riel")
+    finally:
+        print("---")
+
+get_price("coffee", "2")
+get_price("juice", "1")
+get_price("tea", "two")
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which block runs only when no exception happens?"}
+  options={['except', 'finally', 'else', 'raise']}
+  answer={2}
+>
+  `else` runs only if the `try` block finished without an error. `finally` runs every time.
+</Quiz>
+
+<Quiz
+  question={"What exception does int(\"abc\") raise?"}
+  options={['ValueError', 'TypeError', 'NameError', 'KeyError']}
+  answer={0}
+>
+  The type (a string) is allowed, but the value can't be turned into a number, so it is a `ValueError`.
+</Quiz>
