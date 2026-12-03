@@ -1,0 +1,186 @@
+---
+title: TypeScript Functions
+description: Type function parameters and return values, and use optional, default and rest parameters.
+icon: SquareFunction
+---
+
+In TypeScript you add types to a function's **parameters** and its **return value**. Then every call is checked: the right number of arguments, of the right types. Review [JavaScript Functions](/en/docs/javascript/functions) if you need to.
+
+## Parameter and return types
+
+Put a type after each parameter, and the return type after the parentheses.
+
+<TryIt lang="ts">
+
+```ts
+function totalRiel(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+console.log(totalRiel(2500, 4)); // 10000
+```
+
+</TryIt>
+
+Calls with the wrong types or the wrong number of arguments are errors:
+
+```ts
+function totalRiel(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+totalRiel("2500", 4);
+totalRiel(2500);
+```
+
+```text
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+error TS2554: Expected 2 arguments, but got 1.
+```
+
+<Callout title="Always type your parameters">
+  TypeScript cannot guess parameter types. With `strict` on, a parameter without a type is an error: `Parameter 'price' implicitly has an 'any' type.` The return type can usually be inferred, but writing it helps readers.
+</Callout>
+
+## Functions that return nothing
+
+Use `void` when a function does not return a value.
+
+<TryIt lang="ts">
+
+```ts
+function welcome(name: string): void {
+  console.log(`Sousdey, ${name}!`);
+}
+
+welcome("Bopha");
+```
+
+</TryIt>
+
+## Optional parameters
+
+Add `?` after a parameter name to make it optional. Optional parameters must come after the required ones.
+
+<TryIt lang="ts">
+
+```ts
+function fullName(first: string, last?: string): string {
+  if (last) {
+    return `${first} ${last}`;
+  }
+  return first;
+}
+
+console.log(fullName("Sokha"));
+console.log(fullName("Sokha", "Chan"));
+```
+
+</TryIt>
+
+## Default parameters
+
+A default value makes a parameter optional, and TypeScript infers its type from the default.
+
+<TryIt lang="ts">
+
+```ts
+function withTax(price: number, rate = 0.1): number {
+  return price + price * rate;
+}
+
+console.log(withTax(100));       // 110
+console.log(withTax(100, 0.05)); // 105
+```
+
+</TryIt>
+
+## Rest parameters
+
+A rest parameter collects any number of arguments into an array. Its type is always an array type.
+
+<TryIt lang="ts">
+
+```ts
+function sum(...prices: number[]): number {
+  let total = 0;
+  for (const p of prices) total += p;
+  return total;
+}
+
+console.log(sum(1.5, 2, 3.25)); // 6.75
+console.log(sum());             // 0
+```
+
+</TryIt>
+
+## Arrow functions
+
+Arrow functions are typed the same way.
+
+<TryIt lang="ts">
+
+```ts
+const toDollars = (riel: number): number => riel / 4000;
+const isCheap = (price: number): boolean => price < 5;
+
+console.log(toDollars(20000)); // 5
+console.log(isCheap(3));       // true
+```
+
+</TryIt>
+
+## Function types
+
+A **function type** describes the shape of a function. It is useful for callbacks.
+
+<TryIt lang="ts">
+
+```ts
+type Discount = (price: number) => number;
+
+function applyAll(price: number, rules: Discount[]): number {
+  let result = price;
+  for (const rule of rules) result = rule(result);
+  return result;
+}
+
+const minusOne: Discount = (p) => p - 1;
+const halve: Discount = (p) => p / 2;
+
+console.log(applyAll(10, [minusOne, halve])); // 4.5
+```
+
+</TryIt>
+
+Notice that `p` needs no type annotation: TypeScript knows it from `Discount`.
+
+| Syntax | Meaning |
+|---|---|
+| `(a: number): string` | Parameter and return types |
+| `b?: string` | Optional parameter |
+| `rate = 0.1` | Default value (type inferred) |
+| `...items: string[]` | Rest parameter |
+| `(price: number) => number` | Function type |
+
+<Callout type="warn">
+  In a function type, `=>` separates the parameters from the return type. Don't confuse it with the arrow in an arrow function body.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Where does the return type go in function f(x: number): string?"}
+  options={['Before the function keyword', 'After the parentheses, after a colon', 'Inside the function body']}
+  answer={1}
+>
+  `function f(x: number): string` returns a string: the return type follows the parameter list.
+</Quiz>
+
+<Quiz
+  question={"Which parameter is optional?"}
+  options={['name: string', 'name: string | null', '...name: string[]', 'name?: string']}
+  answer={3}
+>
+  The `?` after the name makes it optional. Rest parameters can also be empty, but they collect many values into an array.
+</Quiz>

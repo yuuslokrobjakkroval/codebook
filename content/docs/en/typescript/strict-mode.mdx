@@ -1,0 +1,166 @@
+---
+title: TypeScript Strict Mode
+description: Understand the strict flag in tsconfig.json and each check it turns on, like strictNullChecks and noImplicitAny.
+icon: Lock
+---
+
+`"strict": true` in [tsconfig.json](/en/docs/typescript/tsconfig) turns on a whole **family** of stricter checks at once. Strict mode finds many more bugs, and it is the default for new projects created with `tsc --init`. All the examples in this course assume it is on.
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "strict": true
+  }
+}
+```
+
+<Callout type="warn">
+  TypeScript's strict mode is not the same as JavaScript's `"use strict"`. JavaScript [strict mode](/en/docs/javascript/strict-mode) changes how code runs; TypeScript's `strict` only changes how much the compiler checks.
+</Callout>
+
+## What strict turns on
+
+| Flag | What it checks |
+|---|---|
+| `noImplicitAny` | Parameters and variables whose type can't be inferred must be annotated |
+| `strictNullChecks` | `null` and `undefined` are separate types, not allowed everywhere |
+| `strictFunctionTypes` | Function parameters are checked more carefully when assigning functions |
+| `strictBindCallApply` | Arguments to `bind`, `call` and `apply` are checked |
+| `strictPropertyInitialization` | Class fields must be set in the constructor |
+| `noImplicitThis` | `this` with an unknown type is an error |
+| `useUnknownInCatchVariables` | `catch (err)` gives `err` the type `unknown` |
+| `alwaysStrict` | Emits `"use strict"` in every output file |
+| `strictBuiltinIteratorReturn` | Built-in iterators have precise result types |
+
+You can turn one off if you need to, for example `"strict": true, "noImplicitAny": false`. New strict checks added in future versions are switched on automatically.
+
+## noImplicitAny
+
+Without it, a parameter with no type silently becomes `any`, and nothing is checked.
+
+```ts
+function total(price, qty) { // error
+  return price * qty;
+}
+```
+
+```text
+error TS7006: Parameter 'price' implicitly has an 'any' type.
+```
+
+<TryIt lang="ts">
+
+```ts
+function total(price: number, qty: number): number {
+  return price * qty;
+}
+
+console.log(total(2.5, 4)); // 10
+```
+
+</TryIt>
+
+## strictNullChecks
+
+This is the most valuable check. Without it, every type silently includes `null` and `undefined`, and crashes like "Cannot read properties of undefined" slip through.
+
+```ts
+const students = ["Dara", "Sokha"];
+const found = students.find((s) => s.startsWith("V")); // string | undefined
+
+console.log(found.toUpperCase()); // error
+```
+
+```text
+error TS18048: 'found' is possibly 'undefined'.
+```
+
+Handle the missing case, and the error goes away:
+
+<TryIt lang="ts">
+
+```ts
+const students = ["Dara", "Sokha"];
+const found = students.find((s) => s.startsWith("V"));
+
+if (found !== undefined) {
+  console.log(found.toUpperCase());
+} else {
+  console.log("No student starting with V");
+}
+
+console.log(found?.length ?? 0); // 0
+```
+
+</TryIt>
+
+See [Null and Undefined](/en/docs/typescript/null-undefined) for all the tools to handle these values.
+
+## strictPropertyInitialization
+
+Every class field must get a value in its declaration or in the constructor:
+
+```ts
+class Order {
+  id: number; // error
+  customer = "Vanna";
+}
+```
+
+```text
+error TS2564: Property 'id' has no initializer and is not definitely assigned in the constructor.
+```
+
+If something else really sets the field (a framework, for example), use the definite assignment operator: `id!: number;`.
+
+## useUnknownInCatchVariables
+
+<TryIt lang="ts">
+
+```ts
+try {
+  throw new Error("Network is down");
+} catch (err) {
+  // err is unknown: check it before use
+  const message = err instanceof Error ? err.message : String(err);
+  console.log(message);
+}
+```
+
+</TryIt>
+
+More in [Error Handling](/en/docs/typescript/error-handling).
+
+## Extra checks beyond strict
+
+These are **not** part of `strict`, but many teams turn them on too:
+
+| Flag | Catches |
+|---|---|
+| `noUncheckedIndexedAccess` | Reading `arr[10]` might be `undefined` |
+| `noImplicitOverride` | Overriding a method without the `override` keyword |
+| `noImplicitReturns` | A path through a function that forgets `return` |
+| `exactOptionalPropertyTypes` | Setting an optional property to `undefined` explicitly |
+| `noFallthroughCasesInSwitch` | A non-empty `case` without `break` or `return` |
+
+<Callout title="Tip">
+  Moving an old project to strict mode? Turn the flags on one at a time, starting with `noImplicitAny`, then `strictNullChecks`. See [Migrating from JavaScript](/en/docs/typescript/migrating-from-js).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which strict flag makes null and undefined their own separate types?"}
+  options={['noImplicitAny', 'strictNullChecks', 'alwaysStrict', 'noImplicitThis']}
+  answer={1}
+>
+  With `strictNullChecks`, a `string` can't be `null` unless you write `string | null`.
+</Quiz>
+
+<Quiz
+  question={"Is noUncheckedIndexedAccess turned on by strict: true?"}
+  options={['Yes, always', 'Only for arrays', 'Only in TypeScript 5', 'No, you must enable it separately']}
+  answer={3}
+>
+  `noUncheckedIndexedAccess` is an extra option outside the strict family.
+</Quiz>

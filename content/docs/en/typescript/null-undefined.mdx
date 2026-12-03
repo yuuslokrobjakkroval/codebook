@@ -1,0 +1,169 @@
+---
+title: TypeScript Null and Undefined
+description: How strict null checks work, and how to handle values that may be null or undefined safely.
+icon: CircleCheck
+---
+
+Many bugs come from a value that is missing: `null` or `undefined`. With `strict` mode on (the setting `strictNullChecks`), TypeScript forces you to deal with missing values **before** you use them.
+
+## null and undefined are separate types
+
+With strict checks, `null` and `undefined` are not allowed in a normal type. You must say so with a union.
+
+```ts
+let nickname: string = undefined;
+```
+
+```text
+error TS2322: Type 'undefined' is not assignable to type 'string'.
+```
+
+<TryIt lang="ts">
+
+```ts
+let nickname: string | undefined = undefined;
+let manager: string | null = null;
+
+console.log(nickname, manager);
+```
+
+</TryIt>
+
+| Value | Usual meaning |
+|---|---|
+| `undefined` | Not set yet, or not given (missing property, missing argument) |
+| `null` | Set on purpose to "no value" |
+
+## Possibly null
+
+When a value might be missing, TypeScript stops you from using it directly:
+
+```ts
+function shout(name: string | null) {
+  console.log(name.toUpperCase());
+}
+```
+
+```text
+error TS18047: 'name' is possibly 'null'.
+```
+
+Check it first. After the check, TypeScript knows the value is a `string`:
+
+<TryIt lang="ts">
+
+```ts
+function shout(name: string | null): void {
+  if (name === null) {
+    console.log("No name given");
+    return;
+  }
+  console.log(name.toUpperCase());
+}
+
+shout("Dara");
+shout(null);
+```
+
+</TryIt>
+
+## Optional chaining ?.
+
+`?.` reads a property only if the value before it is not `null` or `undefined`. Otherwise the whole expression gives `undefined` instead of crashing.
+
+<TryIt lang="ts">
+
+```ts
+type Customer = {
+  name: string;
+  address?: { city: string };
+};
+
+const a: Customer = { name: "Sokha", address: { city: "Kampot" } };
+const b: Customer = { name: "Vanna" };
+
+console.log(a.address?.city); // Kampot
+console.log(b.address?.city); // undefined
+```
+
+</TryIt>
+
+## Nullish coalescing ??
+
+`??` gives a fallback value when the left side is `null` or `undefined`.
+
+<TryIt lang="ts">
+
+```ts
+type Customer = { name: string; phone?: string };
+
+const c: Customer = { name: "Bopha" };
+
+const phone = c.phone ?? "no phone";
+console.log(phone); // no phone
+
+const discount: number | null = 0;
+console.log(discount ?? 10); // 0 (only null or undefined use the fallback)
+console.log(discount || 10); // 10 (|| also replaces 0)
+```
+
+</TryIt>
+
+<Callout title="?? vs ||">
+  `||` replaces every "falsy" value, including `0` and `""`. `??` only replaces `null` and `undefined`. For numbers and strings, `??` is usually what you want.
+</Callout>
+
+## Non-null assertion !
+
+Writing `!` after a value tells TypeScript "this is definitely not null or undefined". The check is removed, so use it only when you are sure.
+
+<TryIt lang="ts">
+
+```ts
+const stock = new Map<string, number>([["rice", 50]]);
+
+const rice = stock.get("rice")!;
+console.log(rice + 10); // 60
+```
+
+</TryIt>
+
+<Callout type="warn">
+  If you are wrong, `!` leads to a crash at run time, the same bug TypeScript tried to prevent. Prefer a real check or `??` with a default.
+</Callout>
+
+## Optional parameters and properties
+
+Optional parameters (`x?: number`) and optional properties (`phone?: string`) automatically include `undefined` in their type.
+
+<TryIt lang="ts">
+
+```ts
+function greet(name: string, title?: string): string {
+  // title has type string | undefined
+  return title ? `${title} ${name}` : name;
+}
+
+console.log(greet("Dara"));
+console.log(greet("Dara", "Lok"));
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"With strict mode, which declaration is allowed?"}
+  options={['let a: string = null;', 'let a: string | null = null;', 'let a: number = undefined;']}
+  answer={1}
+>
+  `null` must be part of the type, here through the union `string | null`.
+</Quiz>
+
+<Quiz
+  question={"What does const x = count ?? 5 give when count is 0?"}
+  options={['5', 'undefined', 'null', '0']}
+  answer={3}
+>
+  `??` only uses the fallback for `null` or `undefined`. `0` is kept.
+</Quiz>

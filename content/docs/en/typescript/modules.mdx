@@ -1,0 +1,138 @@
+---
+title: TypeScript Modules
+description: Split TypeScript code into files with import and export, share types with import type, and understand module resolution.
+icon: Package
+---
+
+As a project grows, you split it into many files. Each file with an `import` or `export` is a **module**: its variables, functions and types are private to the file unless you export them. TypeScript uses the same `import`/`export` syntax as [JavaScript modules](/en/docs/javascript/modules), plus a few extras for types.
+
+<Callout title="Note">
+  The examples on this page span several files, so they are not runnable in the browser. The file name is shown above each block.
+</Callout>
+
+## Exporting
+
+Put `export` in front of anything you want other files to use, including types and interfaces.
+
+```ts title="money.ts"
+export const RIEL_PER_DOLLAR = 4100;
+
+export interface Price {
+  amount: number;
+  currency: "USD" | "KHR";
+}
+
+export function toRiel(price: Price): number {
+  return price.currency === "USD" ? price.amount * RIEL_PER_DOLLAR : price.amount;
+}
+```
+
+You can also export a list at the end of the file: `export { toRiel, RIEL_PER_DOLLAR };`.
+
+## Importing
+
+```ts title="main.ts"
+import { toRiel, type Price } from "./money.js";
+
+const coffee: Price = { amount: 1.5, currency: "USD" };
+console.log(toRiel(coffee)); // 6150
+```
+
+<Callout type="warn" title="Why .js and not .ts?">
+  With `"module": "nodenext"`, Node.js needs the **real** file extension, and after compiling, the file is `money.js`. TypeScript understands that `./money.js` means `money.ts`. With a bundler (Vite, Next.js) and `"moduleResolution": "bundler"`, you can leave the extension off.
+</Callout>
+
+## Default exports
+
+A module can have one **default** export. The importer chooses its name.
+
+```ts title="Student.ts"
+export default class Student {
+  constructor(public name: string, public grade: number) {}
+}
+```
+
+```ts title="app.ts"
+import Student from "./Student.js";
+
+const s = new Student("Dara", 11);
+```
+
+| Style | Export | Import |
+|---|---|---|
+| Named | `export function f()` | `import { f } from "./x.js"` |
+| Renamed | `export { f as format }` | `import { format as fmt } from "./x.js"` |
+| Default | `export default f` | `import anything from "./x.js"` |
+| Everything | (any named exports) | `import * as utils from "./x.js"` |
+| Re-export | `export { f } from "./x.js"` | (used to build an index file) |
+
+<Callout title="Tip">
+  Many teams prefer **named** exports: the name is the same everywhere, and editors can auto-import and rename them reliably.
+</Callout>
+
+## Type-only imports and exports
+
+Types disappear when TypeScript compiles to JavaScript. Mark imports that are only types with `import type`, so the compiler (and tools like esbuild) know they can drop the import completely.
+
+```ts title="orders.ts"
+import type { Price } from "./money.js";       // whole import is types only
+import { toRiel, type Price as P } from "./money.js"; // mixed: inline type marker
+
+export type { Price }; // re-export a type
+```
+
+With the `verbatimModuleSyntax` option on, TypeScript **requires** `import type` for type-only imports. This is the recommended setting for new projects.
+
+## Barrel files
+
+A "barrel" `index.ts` re-exports from several files so other code can import from one place:
+
+```ts title="models/index.ts"
+export * from "./student.js";
+export * from "./teacher.js";
+export { default as School } from "./school.js";
+```
+
+```ts title="app.ts"
+import { Student, Teacher, School } from "./models/index.js";
+```
+
+## Scripts vs modules
+
+A `.ts` file with **no** `import` or `export` is treated as a **script**: its top-level names are global and shared with all other scripts. That can cause surprising errors such as:
+
+```text
+error TS2451: Cannot redeclare block-scoped variable 'name'.
+```
+
+Add `export {};` to the file to make it a module, or turn on `"moduleDetection": "force"` in [tsconfig](/en/docs/typescript/tsconfig).
+
+## Module settings in tsconfig
+
+| Option | Common values | Meaning |
+|---|---|---|
+| `module` | `"nodenext"`, `"esnext"`, `"preserve"` | What kind of module code to output |
+| `moduleResolution` | `"nodenext"`, `"bundler"` | How import paths are found |
+| `esModuleInterop` | `true` | Smooth importing of CommonJS packages |
+| `verbatimModuleSyntax` | `true` | Keep imports exactly as written; require `import type` |
+| `resolveJsonModule` | `true` | Allow `import data from "./data.json"` |
+
+For node packages without built-in types, see [Definitely Typed](/en/docs/typescript/definitely-typed).
+
+## Exercise
+
+<Quiz
+  question={"What does import type { Price } from \"./money.js\" do?"}
+  options={['Imports Price as a runtime value', 'Imports only the type, and the import is removed from the JavaScript output', 'Creates a new type called Price', 'Imports the default export']}
+  answer={1}
+>
+  `import type` brings in types only, so nothing is left in the compiled JavaScript.
+</Quiz>
+
+<Quiz
+  question={"How many default exports can a module have?"}
+  options={['As many as you like', 'One per function', 'None in TypeScript', 'At most one']}
+  answer={3}
+>
+  A module has at most one `export default`, but any number of named exports.
+</Quiz>

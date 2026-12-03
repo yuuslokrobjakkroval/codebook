@@ -1,0 +1,156 @@
+---
+title: SQL CREATE TABLE
+description: Create new tables with columns and data types, or copy a table from an existing one.
+icon: Table
+---
+
+A **table** stores data in rows and columns. The `CREATE TABLE` statement makes a new, empty table. You give it a name and list its columns, each with a **data type** that says what kind of value it holds.
+
+## Syntax
+
+```sql
+CREATE TABLE table_name (
+  column1 datatype,
+  column2 datatype,
+  column3 datatype
+);
+```
+
+## Create a simple table
+
+This creates a `drivers` table for a delivery service, adds two rows, and shows them:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE drivers (
+  driver_id  INTEGER,
+  full_name  TEXT,
+  city       TEXT,
+  daily_rate REAL
+);
+
+INSERT INTO drivers VALUES (1, 'Dara Sok', 'Phnom Penh', 15.00);
+INSERT INTO drivers VALUES (2, 'Sokha Chan', 'Siem Reap', 12.50);
+
+SELECT * FROM drivers;
+```
+
+</TryIt>
+
+The editor starts from a fresh copy of the database every time, so feel free to create and change tables as much as you like.
+
+## Common data types
+
+Each database has its own list of types, but these are the ones you will see most often:
+
+| Type | Holds | Example value |
+|---|---|---|
+| `INTEGER` / `INT` | whole numbers | `42` |
+| `REAL` / `DECIMAL(10,2)` | numbers with decimals | `8.50` |
+| `TEXT` / `VARCHAR(100)` | text | `'Kampot'` |
+| `DATE` | a date | `'2025-03-04'` |
+| `BOOLEAN` | true or false | `TRUE` |
+
+The full lists for MySQL, SQL Server and PostgreSQL are on [SQL Data Types](/en/docs/sql/data-types).
+
+<Callout title="VARCHAR(n)">
+  `VARCHAR(100)` means "text up to 100 characters". MySQL, SQL Server and PostgreSQL enforce the limit. SQLite accepts the type name but does not check the length.
+</Callout>
+
+## Add rules to the columns
+
+Most real tables add **constraints**: rules such as "this column must have a value" or "this value must be unique". Here is a table with a primary key, a required name and a default value:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE promotions (
+  promo_id   INTEGER PRIMARY KEY,
+  promo_name TEXT NOT NULL,
+  discount   REAL DEFAULT 0.10,
+  start_date TEXT
+);
+
+INSERT INTO promotions (promo_id, promo_name, start_date)
+VALUES (1, 'Khmer New Year Sale', '2025-04-14');
+
+SELECT * FROM promotions;
+```
+
+</TryIt>
+
+The `discount` column was not given a value, so it got the default `0.1`. You will learn each rule on [SQL Constraints](/en/docs/sql/constraints).
+
+## Create a table only if it does not exist
+
+Creating a table that already exists gives an error. `IF NOT EXISTS` skips the statement instead:
+
+<TryIt lang="sql">
+
+```sql
+-- customers already exists, so nothing happens and there is no error
+CREATE TABLE IF NOT EXISTS customers (
+  id   INTEGER,
+  name TEXT
+);
+
+SELECT COUNT(*) AS customer_count FROM customers;
+```
+
+</TryIt>
+
+The original `customers` table is untouched: it still has 15 rows.
+
+## Create a table from another table
+
+`CREATE TABLE ... AS SELECT` makes a new table and fills it with the result of a query. The column names and data come from the `SELECT`:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE cambodian_customers AS
+SELECT customer_id, customer_name, city
+FROM customers
+WHERE country = 'Cambodia';
+
+SELECT * FROM cambodian_customers;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A table copied with `AS SELECT` gets the data, but **not** the primary key, `NOT NULL` or other constraints of the original table. SQL Server uses a different syntax for this: `SELECT ... INTO new_table FROM ...`.
+</Callout>
+
+## See the structure of a table
+
+In SQLite you can ask for the columns of a table with `PRAGMA table_info`:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA table_info(products);
+```
+
+</TryIt>
+
+Other databases use `DESCRIBE products;` (MySQL) or `\d products` (PostgreSQL's `psql` tool).
+
+## Exercise
+
+<Quiz
+  question={"What does CREATE TABLE new_table AS SELECT ... do?"}
+  options={['Renames a table', 'Creates a table and fills it with the query result', 'Creates an empty view', 'Deletes the old table']}
+  answer={1}
+>
+  The new table gets its columns and rows from the `SELECT` query.
+</Quiz>
+
+<Quiz
+  question={"Which clause avoids an error when the table already exists?"}
+  options={['IF NOT EXISTS', 'OR REPLACE', 'WHERE NOT EXISTS', 'SKIP DUPLICATE']}
+  answer={0}
+>
+  `CREATE TABLE IF NOT EXISTS name (...)` does nothing if the table is already there.
+</Quiz>

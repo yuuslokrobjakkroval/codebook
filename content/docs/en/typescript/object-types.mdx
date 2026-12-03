@@ -1,0 +1,166 @@
+---
+title: TypeScript Object Types
+description: Describe the shape of an object, with optional and read-only properties.
+icon: Box
+---
+
+An **object type** describes the shape of an object: which properties it has and the type of each one. TypeScript then checks that your objects match that shape. Review [JavaScript Objects](/en/docs/javascript/objects) if you need a refresher.
+
+## Writing an object type
+
+List each property name and its type between curly braces, separated by semicolons (commas also work).
+
+<TryIt lang="ts">
+
+```ts
+const student: { name: string; age: number; city: string } = {
+  name: "Sokha",
+  age: 20,
+  city: "Siem Reap",
+};
+
+console.log(`${student.name} (${student.age}) from ${student.city}`);
+```
+
+</TryIt>
+
+## Missing and extra properties
+
+Every required property must be there:
+
+```ts
+const student: { name: string; age: number } = { name: "Sokha" };
+```
+
+```text
+error TS2741: Property 'age' is missing in type '{ name: string; }' but required in type '{ name: string; age: number; }'.
+```
+
+And when you write an object directly, you cannot add properties that are not in the type:
+
+```ts
+const student: { name: string; age: number } = { name: "Sokha", age: 20, grade: 12 };
+```
+
+```text
+error TS2353: Object literal may only specify known properties, and 'grade' does not exist in type '{ name: string; age: number; }'.
+```
+
+## Inferred object types
+
+If you don't write a type, TypeScript infers one from the values. You still cannot add new properties later.
+
+<TryIt lang="ts">
+
+```ts
+const shop = { name: "Mekong Books", rating: 4.5 };
+// TypeScript infers the type { name: string; rating: number }
+
+shop.rating = 4.8; // OK: same type
+console.log(shop);
+```
+
+</TryIt>
+
+## Optional properties
+
+Put `?` after a property name to make it optional. Its type becomes "the type, or `undefined`".
+
+<TryIt lang="ts">
+
+```ts
+const guest: { name: string; phone?: string } = { name: "Dara" };
+
+console.log(guest.name);
+console.log(guest.phone ?? "No phone number");
+
+guest.phone = "012 999 888";
+console.log(guest.phone);
+```
+
+</TryIt>
+
+<Callout>
+  The `??` operator gives a default value when the left side is `null` or `undefined`. It is a good partner for optional properties.
+</Callout>
+
+## Read-only properties
+
+Put `readonly` before a property name so it cannot be changed after the object is made.
+
+```ts
+const order: { readonly id: number; total: number } = { id: 1001, total: 12 };
+
+order.total = 15; // OK
+order.id = 2002;  // not allowed
+```
+
+```text
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+```
+
+## Nested objects
+
+A property can itself be an object type.
+
+<TryIt lang="ts">
+
+```ts
+const hotel: {
+  name: string;
+  address: { street: string; city: string };
+  rooms: number;
+} = {
+  name: "Riverside Inn",
+  address: { street: "Sisowath Quay", city: "Phnom Penh" },
+  rooms: 40,
+};
+
+console.log(`${hotel.name}, ${hotel.address.city}`);
+```
+
+</TryIt>
+
+## Objects as function parameters
+
+Object types are very common for function parameters.
+
+<TryIt lang="ts">
+
+```ts
+function describe(product: { name: string; priceRiel: number }): string {
+  return `${product.name} costs ${product.priceRiel} riel`;
+}
+
+console.log(describe({ name: "Iced coffee", priceRiel: 6000 }));
+```
+
+</TryIt>
+
+<Callout type="warn" title="Reuse your shapes">
+  Writing the same long object type again and again is tiring and error-prone. Give it a name with a [type alias](/en/docs/typescript/type-aliases) or an [interface](/en/docs/typescript/interfaces).
+</Callout>
+
+| Syntax | Meaning |
+|---|---|
+| `name: string` | Required property |
+| `phone?: string` | Optional property |
+| `readonly id: number` | Property that cannot be reassigned |
+
+## Exercise
+
+<Quiz
+  question={"How do you make the property email optional in an object type?"}
+  options={['email: string?', 'optional email: string', 'email?: string', 'email: string | optional']}
+  answer={2}
+>
+  Put the question mark after the property name: `email?: string`.
+</Quiz>
+
+<Quiz
+  question={"What does readonly do on an object property?"}
+  options={['Hides the property from console.log', 'Stops the property from being reassigned', 'Makes the property optional']}
+  answer={1}
+>
+  A `readonly` property can be set when the object is created, but not changed later.
+</Quiz>

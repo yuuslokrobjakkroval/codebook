@@ -1,0 +1,182 @@
+---
+title: Node.js Util Module
+description: Handy helpers from the util module, such as format, inspect, promisify and types.
+icon: Wrench
+---
+
+The `util` module is a toolbox of small helpers that Node.js itself uses. You will use it to format strings, print deep objects, turn old callback functions into promise functions, and check what kind of value you have.
+
+```js
+const util = require("node:util");
+```
+
+## util.format
+
+`util.format()` builds a string from a template with placeholders, the same way `console.log` does.
+
+<TryIt lang="node">
+
+```js
+const util = require("node:util");
+
+const line = util.format("%s ordered %d bowls of noodles for $%d", "Dara", 3, 6);
+console.log(line);
+
+console.log(util.format("Order: %j", { item: "kuy teav", qty: 2 }));
+console.log(util.format("%o", [1, 2, 3]));
+```
+
+</TryIt>
+
+| Placeholder | Becomes |
+|---|---|
+| `%s` | A string |
+| `%d` or `%i` | A number / an integer |
+| `%f` | A decimal number |
+| `%j` | JSON |
+| `%o` / `%O` | An object, shown like `util.inspect` |
+| `%%` | A single `%` sign |
+
+## util.inspect
+
+`console.log` hides objects nested deeper than 2 levels and shows `[Object]` instead. `util.inspect()` gives you a string you control with options like `depth` and `compact`.
+
+<TryIt lang="node">
+
+```js
+const util = require("node:util");
+
+const school = {
+  name: "Code Book",
+  address: { city: "Phnom Penh", district: { name: "Daun Penh", zip: { code: "120211" } } },
+};
+
+console.log(school); // the deepest object is shown as [Object]
+console.log(util.inspect(school, { depth: null }));
+console.log(util.inspect(school, { depth: 0 }));
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `console.dir(obj, { depth: null })` does the same thing and prints directly.
+</Callout>
+
+## util.promisify
+
+Many old Node.js functions take a callback as their last argument: `(err, result) => ...`. `util.promisify()` wraps such a function so it returns a **promise** instead, and you can use `await`.
+
+<TryIt lang="node">
+
+```js
+const util = require("node:util");
+const fs = require("node:fs");
+
+const readFileAsync = util.promisify(fs.readFile);
+
+async function main() {
+  const text = await readFileAsync("notes.txt", "utf8");
+  console.log(text.split("\n")[0]);
+}
+
+main();
+```
+
+</TryIt>
+
+It works for your own callback functions too, as long as they follow the "error first" style:
+
+<TryIt lang="node">
+
+```js
+const util = require("node:util");
+
+// An old-style function: callback(err, result)
+function getPrice(item, callback) {
+  const prices = { coffee: 2.5, "mango shake": 1.75 };
+  setTimeout(() => {
+    if (item in prices) callback(null, prices[item]);
+    else callback(new Error(`No price for ${item}`));
+  }, 200);
+}
+
+const getPriceAsync = util.promisify(getPrice);
+
+async function main() {
+  console.log("Coffee: $" + (await getPriceAsync("coffee")));
+  try {
+    await getPriceAsync("pizza");
+  } catch (err) {
+    console.log("Error:", err.message);
+  }
+}
+
+main();
+```
+
+</TryIt>
+
+## util.types
+
+`util.types` has checks that `typeof` can't do. `typeof` says `"object"` for a date, a regular expression and a promise alike.
+
+<TryIt lang="node">
+
+```js
+const { types } = require("node:util");
+
+const values = [new Date(), /phnom/i, Promise.resolve(1), new Map(), { a: 1 }];
+
+for (const v of values) {
+  console.log(
+    typeof v,
+    "| date:", types.isDate(v),
+    "| regexp:", types.isRegExp(v),
+    "| promise:", types.isPromise(v),
+    "| map:", types.isMap(v)
+  );
+}
+```
+
+</TryIt>
+
+## Other helpers
+
+| Function | What it does |
+|---|---|
+| `util.isDeepStrictEqual(a, b)` | `true` if two values have the same content |
+| `util.deprecate(fn, msg)` | Wraps `fn` so it prints a warning when used |
+| `util.inherits` | Old way of class inheritance (use `class ... extends` now) |
+| `util.styleText(style, text)` | Adds terminal colors, like `"red"` or `"bold"` |
+
+<TryIt lang="node">
+
+```js
+const util = require("node:util");
+
+const a = { name: "Sokha", scores: [90, 85] };
+const b = { name: "Sokha", scores: [90, 85] };
+
+console.log(a === b);                      // false: two different objects
+console.log(util.isDeepStrictEqual(a, b)); // true: same content
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does util.promisify do?"}
+  options={['Makes a function run faster', 'Turns a callback-style function into one that returns a promise', 'Turns a promise into a callback', 'Checks whether a value is a promise']}
+  answer={1}
+>
+  `promisify` wraps an error-first callback function so you can `await` it.
+</Quiz>
+
+<Quiz
+  question={"Which call prints every level of a deeply nested object?"}
+  options={['util.format(obj)', 'util.types(obj)', 'JSON.parse(obj)', 'util.inspect(obj, { depth: null })']}
+  answer={3}
+>
+  `depth: null` tells `inspect` to show every level instead of stopping at 2.
+</Quiz>

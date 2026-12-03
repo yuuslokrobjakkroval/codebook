@@ -1,0 +1,184 @@
+---
+title: React JSX Attributes
+description: How attributes work in JSX, including className, htmlFor, style objects and boolean attributes.
+icon: Tag
+---
+
+JSX attributes look like HTML attributes, but they follow JavaScript rules. Names use camelCase, values can be strings or expressions, and a few names are different.
+
+## String and expression values
+
+Use quotes for fixed text. Use curly braces for anything computed.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const photo = 'https://picsum.photos/seed/angkor/240/140';
+  const width = 240;
+  return (
+    <img
+      src={photo}
+      alt="A photo for our Angkor Wat page"
+      width={width}
+    />
+  );
+}
+```
+
+</TryIt>
+
+## className
+
+`class` is a reserved word in JavaScript, so JSX uses `className`.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const isSale = true;
+  return (
+    <div>
+      <style>{`
+        .tag { padding: 4px 8px; border-radius: 6px; background: #eee; }
+        .sale { background: #ffd54f; }
+      `}</style>
+      <span className="tag">Silk scarf</span>{' '}
+      <span className={isSale ? 'tag sale' : 'tag'}>Krama (on sale)</span>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+A computed `className` like the second one is a very common pattern.
+
+## htmlFor
+
+`for` is also a reserved word, so a label's `for` becomes `htmlFor`. Clicking the label focuses the input.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <div>
+      <label htmlFor="city">City: </label>
+      <input id="city" defaultValue="Takeo" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## The style attribute
+
+In HTML, `style` is a string. In JSX, `style` takes a **JavaScript object**. Property names use camelCase: `background-color` becomes `backgroundColor`.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const boxStyle = {
+    backgroundColor: '#0b3d91',
+    color: 'white',
+    padding: 16,
+    borderRadius: 8,
+    fontSize: '1.2rem',
+  };
+
+  return <div style={boxStyle}>Royal Palace, Phnom Penh</div>;
+}
+```
+
+</TryIt>
+
+Notice the **double braces** when you write the object directly: the outer pair means "JavaScript here", the inner pair is the object.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return <p style={{ color: 'crimson', fontWeight: 'bold' }}>Hot pepper!</p>;
+}
+```
+
+</TryIt>
+
+<Callout>
+  A number like `padding: 16` means `16px`. For other units write a string: `'2rem'`, `'50%'`.
+</Callout>
+
+## Boolean attributes
+
+Write the name alone for `true`, or pass a boolean expression.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const soldOut = true;
+  return (
+    <div>
+      <input type="checkbox" defaultChecked /> Remember me
+      <br />
+      <button disabled={soldOut}>Buy Kampot pepper</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Common renamed attributes
+
+| HTML | JSX |
+|---|---|
+| `class` | `className` |
+| `for` | `htmlFor` |
+| `tabindex` | `tabIndex` |
+| `maxlength` | `maxLength` |
+| `readonly` | `readOnly` |
+| `onclick` | `onClick` |
+| `style="color: red"` | `style={{ color: 'red' }}` |
+
+`data-*` and `aria-*` attributes keep their dashes: `data-id="7"`, `aria-label="Close"`.
+
+## Spreading attributes
+
+You can pass all properties of an object as attributes with the spread syntax.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const inputProps = { type: 'email', placeholder: 'dara@example.com', required: true };
+  return <input {...inputProps} />;
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Don't put quotes around braces. `style="{{ color: 'red' }}"` is wrong; write `style={{ color: 'red' }}`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you write a red text color with an inline style in JSX?"}
+  options={['style=\"color: red\"', 'style={{ color: \'red\' }}', 'style={color: red}', 'css=\"color: red\"']}
+  answer={1}
+>
+  `style` takes an object. The outer braces start JavaScript and the inner braces make the object.
+</Quiz>
+
+<Quiz
+  question={"What does the HTML for attribute become in JSX?"}
+  options={['htmlFor', 'for', 'forId', 'labelFor']}
+  answer={0}
+>
+  `for` is a JavaScript keyword, so React uses `htmlFor`.
+</Quiz>

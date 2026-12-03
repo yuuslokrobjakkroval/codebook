@@ -1,0 +1,155 @@
+---
+title: TypeScript Casting
+description: Use type assertions with the as keyword to tell TypeScript a more specific type, and learn when that is unsafe.
+icon: ArrowRightLeft
+---
+
+Sometimes you know more about a value than TypeScript does. A **type assertion** (often called *casting*) tells the compiler: "trust me, this value has this type". You write it with the `as` keyword.
+
+## Using as
+
+<TryIt lang="ts">
+
+```ts
+let data: unknown = "Siem Reap";
+
+const city = data as string;
+console.log(city.toUpperCase()); // SIEM REAP
+console.log(city.length);        // 9
+```
+
+</TryIt>
+
+Without `as string`, TypeScript would not let you call `toUpperCase()` on an `unknown` value.
+
+<Callout type="warn" title="Casting does not change the value">
+  A type assertion only changes what the **compiler** believes. It does not convert anything at run time. If you are wrong, the program can crash.
+</Callout>
+
+## Casting is not converting
+
+This is the most common beginner mistake. `as number` does **not** turn a string into a number:
+
+<TryIt lang="ts">
+
+```ts
+const input: unknown = "25";
+
+const wrong = input as number;   // the compiler now thinks it is a number...
+console.log(typeof wrong);       // ...but it is still "string"
+console.log(wrong + 5);          // "255", not 30
+
+const right = Number(input);     // real conversion
+console.log(right + 5);          // 30
+```
+
+</TryIt>
+
+To really convert values, use `Number()`, `String()` or `parseInt()`. See [JavaScript Type Conversion](/en/docs/javascript/type-conversion).
+
+## Assertions TypeScript refuses
+
+TypeScript only allows an assertion if the two types could possibly overlap. Casting a string straight to a number is blocked:
+
+```ts
+const price = "5000" as number;
+```
+
+```text
+error TS2352: Conversion of type 'string' to type 'number' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+```
+
+The message says you could force it with a double cast through `unknown` (`"5000" as unknown as number`). Don't do that: it hides real bugs.
+
+## Casting JSON data
+
+`JSON.parse()` returns `any`. A common pattern is to assert the shape you expect.
+
+<TryIt lang="ts">
+
+```ts
+type Booking = {
+  guest: string;
+  nights: number;
+};
+
+const text = '{"guest":"Dara","nights":3}';
+const booking = JSON.parse(text) as Booking;
+
+console.log(`${booking.guest} stays ${booking.nights} nights`);
+```
+
+</TryIt>
+
+<Callout>
+  The assertion does not check the JSON. If the server sends different data, TypeScript cannot tell. For data you do not control, check it with [narrowing](/en/docs/typescript/narrowing) first.
+</Callout>
+
+## The angle-bracket syntax
+
+There is an older syntax that puts the type in angle brackets before the value: `<string>data`. It means the same as `data as string`.
+
+```ts
+let data: unknown = "Kampot";
+const town = <string>data;
+```
+
+It does not work in `.tsx` files (React), because it looks like a JSX tag. Use `as` everywhere.
+
+## Non-null assertion
+
+Putting `!` after a value tells TypeScript it is **not** `null` or `undefined`.
+
+<TryIt lang="ts">
+
+```ts
+const prices = new Map<string, number>();
+prices.set("coffee", 2);
+
+const coffee = prices.get("coffee")!; // number, not number | undefined
+console.log(coffee * 2); // 4
+```
+
+</TryIt>
+
+It is a promise from you to the compiler. If the value is actually missing, you get an error at run time. More in [TS Null and Undefined](/en/docs/typescript/null-undefined).
+
+## as const
+
+`as const` is a special assertion. It does not change the type to something else; it makes the type as narrow as possible and read-only.
+
+<TryIt lang="ts">
+
+```ts
+const shop = { name: "Kep Crab House", open: true } as const;
+// type: { readonly name: "Kep Crab House"; readonly open: true }
+
+console.log(shop.name);
+```
+
+</TryIt>
+
+| Syntax | Meaning |
+|---|---|
+| `value as Type` | Treat value as Type |
+| `<Type>value` | Same, old style (not in `.tsx`) |
+| `value!` | Value is not `null` or `undefined` |
+| `value as const` | Narrowest literal, read-only type |
+
+## Exercise
+
+<Quiz
+  question={"What does const n = input as number do when input is the string \"7\"?"}
+  options={['Converts it to the number 7', 'Throws an error at run time', 'Only tells the compiler it is a number; the value stays a string']}
+  answer={2}
+>
+  Type assertions change nothing at run time. Use `Number(input)` to really convert.
+</Quiz>
+
+<Quiz
+  question={"Which syntax is the recommended way to write a type assertion?"}
+  options={['value as Type', 'Type(value)', 'cast<Type>(value)', '(Type) value']}
+  answer={0}
+>
+  `value as Type` works everywhere, including `.tsx` files.
+</Quiz>

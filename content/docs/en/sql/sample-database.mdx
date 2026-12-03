@@ -1,0 +1,234 @@
+---
+title: SQL Sample Database
+description: The Mekong Market database used by every example on this site, with all 8 tables explained.
+icon: Database
+---
+
+Every "Try it Yourself" example in this SQL course runs on the same small database: **Mekong Market**, an imaginary shop in Cambodia that sells coffee, pepper, rice, seafood and handicrafts to customers across Southeast Asia.
+
+The database runs in your browser with SQLite. Each run starts from a **fresh copy**, so you can `INSERT`, `UPDATE`, `DELETE` and even `DROP` tables without breaking anything. Click Run again and the data is back.
+
+## The tables at a glance
+
+| Table | Rows | What it holds |
+|---|---|---|
+| `customers` | 15 | Shops and cafes that buy from Mekong Market |
+| `categories` | 6 | Product groups, such as Beverages and Spices |
+| `suppliers` | 6 | Farms and makers that supply the products |
+| `products` | 20 | Everything the shop sells, with prices |
+| `employees` | 8 | Staff, their salaries and their managers |
+| `shippers` | 3 | Delivery companies |
+| `orders` | 20 | One row per order: who, when, by whom, shipped how |
+| `order_details` | 45 | The lines of each order: which product, how many |
+
+## How the tables connect
+
+```text
+customers ─┐
+employees ─┼──> orders ──> order_details <── products <──┬── suppliers
+shippers  ─┘                                             └── categories
+
+employees.manager_id ──> employees.employee_id
+```
+
+- An **order** belongs to one customer, is handled by one employee and is sent by one shipper.
+- An order has one or more **order_details** lines, and each line is one product with a quantity.
+- Each **product** comes from one supplier and is in one category.
+- Each employee (except the boss) has a **manager** who is also an employee.
+
+The `_id` columns are the keys that link the tables. See [SQL PRIMARY KEY](/en/docs/sql/primary-key) and [SQL FOREIGN KEY](/en/docs/sql/foreign-key).
+
+## customers
+
+| Column | Meaning |
+|---|---|
+| `customer_id` | Primary key, 1 to 15 |
+| `customer_name` | Business name (required) |
+| `contact_name` | The person to talk to |
+| `address`, `city`, `postal_code`, `country` | Where the customer is |
+
+8 customers are in Cambodia (Phnom Penh, Siem Reap, Kampot, Battambang, Sihanoukville and more), 2 in Thailand, 2 in Vietnam, and 1 each in Laos, Singapore and Malaysia. `postal_code` is `NULL` for customers 6 and 14, and `address` is `NULL` for customer 14. Customer 14, Tonle Sap Traders, has **no orders**.
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM customers;
+```
+
+</TryIt>
+
+## categories
+
+| Column | Meaning |
+|---|---|
+| `category_id` | Primary key, 1 to 6 |
+| `category_name` | Beverages, Snacks, Rice and Noodles, Spices, Seafood, Handicrafts |
+| `description` | A short description |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM categories;
+```
+
+</TryIt>
+
+## suppliers
+
+| Column | Meaning |
+|---|---|
+| `supplier_id` | Primary key, 1 to 6 |
+| `supplier_name` | Name of the farm or maker |
+| `contact_name`, `city`, `country`, `phone` | Contact details |
+
+Five suppliers are in Cambodia and one (Siam Snack Factory) is in Thailand.
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM suppliers;
+```
+
+</TryIt>
+
+## products
+
+| Column | Meaning |
+|---|---|
+| `product_id` | Primary key, 1 to 20 |
+| `product_name` | Name of the product |
+| `supplier_id` | Which supplier makes it (links to `suppliers`) |
+| `category_id` | Which category it is in (links to `categories`) |
+| `unit` | How it is packed, such as `500 g bag` |
+| `price` | Price in US dollars, from 1.50 to 35.00 |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM products;
+```
+
+</TryIt>
+
+## employees
+
+| Column | Meaning |
+|---|---|
+| `employee_id` | Primary key, 1 to 8 |
+| `first_name`, `last_name` | The employee's name |
+| `birth_date`, `hire_date` | Dates as text `YYYY-MM-DD` |
+| `city` | Where they work |
+| `salary` | Monthly salary in dollars |
+| `manager_id` | The `employee_id` of their manager; `NULL` for employee 1, the boss |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM employees;
+```
+
+</TryIt>
+
+`manager_id` makes this table perfect for practising [SQL Self Join](/en/docs/sql/self-join).
+
+## shippers
+
+| Column | Meaning |
+|---|---|
+| `shipper_id` | Primary key, 1 to 3 |
+| `shipper_name` | Mekong Express, Angkor Logistics, Tuk Tuk Delivery |
+| `phone` | Phone number |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+## orders
+
+| Column | Meaning |
+|---|---|
+| `order_id` | Primary key, 1001 to 1020 |
+| `customer_id` | Who ordered (links to `customers`) |
+| `employee_id` | Who handled it (links to `employees`) |
+| `order_date` | Date as text, from `2025-01-06` to `2025-06-12` |
+| `shipper_id` | Who delivered it (links to `shippers`); `NULL` for order 1020, not shipped yet |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM orders;
+```
+
+</TryIt>
+
+## order_details
+
+| Column | Meaning |
+|---|---|
+| `order_detail_id` | Primary key, 1 to 45 |
+| `order_id` | Which order this line belongs to (links to `orders`) |
+| `product_id` | Which product (links to `products`) |
+| `quantity` | How many units |
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM order_details;
+```
+
+</TryIt>
+
+<Callout title="There is no total column">
+  Order totals are not stored. Work them out by joining `order_details` with `products` and multiplying `quantity` by `price`.
+</Callout>
+
+## Putting it together
+
+This query uses five of the tables to show what was in each order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id,
+       o.order_date,
+       c.customer_name,
+       p.product_name,
+       d.quantity,
+       ROUND(d.quantity * p.price, 2) AS line_total,
+       s.shipper_name
+FROM orders o
+JOIN customers c     ON c.customer_id = o.customer_id
+JOIN order_details d ON d.order_id = o.order_id
+JOIN products p      ON p.product_id = d.product_id
+LEFT JOIN shippers s ON s.shipper_id = o.shipper_id
+ORDER BY o.order_id
+LIMIT 10;
+```
+
+</TryIt>
+
+<Callout type="warn" title="About this SQLite copy">
+  The database runs on SQLite, which differs from MySQL, SQL Server and PostgreSQL in a few places (no `TOP`, no `CREATE DATABASE`, dates stored as text). Lessons point out these differences where they matter. Foreign keys are only checked after `PRAGMA foreign_keys = ON;`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which table tells you how many units of each product were in an order?"}
+  options={['orders', 'products', 'order_details', 'shippers']}
+  answer={2}
+>
+  `order_details` has one row per product in an order, with its `quantity`.
+</Quiz>
+
+<Quiz
+  question={"Which customer has no orders?"}
+  options={['Riverside Mart', 'Tonle Sap Traders', 'Angkor Coffee House', 'Bangkok Fresh']}
+  answer={1}
+>
+  Customer 14, Tonle Sap Traders, never placed an order: useful for `LEFT JOIN` and `NOT EXISTS` practice.
+</Quiz>

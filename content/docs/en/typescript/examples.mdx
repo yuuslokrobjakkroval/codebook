@@ -1,0 +1,422 @@
+---
+title: TypeScript Examples
+description: Short, runnable TypeScript examples grouped by topic, each linked to its full lesson.
+icon: Play
+---
+
+Learn by doing. Each example below is small and runnable: change the code, press **Run**, and see what happens. Every group links to the lesson that explains it in detail.
+
+<Callout title="Note">
+  The Try-it runner only runs your code; it does not show type errors. To see type errors, paste the code into an editor like VS Code or the TypeScript Playground.
+</Callout>
+
+## Basic types
+
+From [Simple Types](/en/docs/typescript/simple-types) and [Arrays](/en/docs/typescript/arrays).
+
+<TryIt lang="ts">
+
+```ts
+const name: string = "Dara";
+const age: number = 21;
+const isStudent: boolean = true;
+const scores: number[] = [88, 92, 75];
+
+console.log(`${name}, ${age}, student: ${isStudent}`);
+console.log("Best score:", Math.max(...scores));
+```
+
+</TryIt>
+
+A tuple has a fixed length and a type per position ([Tuples](/en/docs/typescript/tuples)):
+
+<TryIt lang="ts">
+
+```ts
+const spot: [string, number, number] = ["Angkor Wat", 13.41, 103.87];
+const [place, lat, lng] = spot;
+console.log(`${place} is at ${lat}, ${lng}`);
+```
+
+</TryIt>
+
+## Objects, interfaces and type aliases
+
+From [Object Types](/en/docs/typescript/object-types), [Interfaces](/en/docs/typescript/interfaces) and [Type Aliases](/en/docs/typescript/type-aliases).
+
+<TryIt lang="ts">
+
+```ts
+interface Product {
+  name: string;
+  price: number;
+  inStock?: boolean;
+}
+
+const items: Product[] = [
+  { name: "Kampot pepper", price: 8 },
+  { name: "Palm sugar", price: 3.5, inStock: false },
+];
+
+for (const p of items) {
+  console.log(`${p.name}: $${p.price} ${p.inStock === false ? "(sold out)" : ""}`);
+}
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+type Point = { x: number; y: number };
+type Labeled = Point & { label: string };
+
+const pin: Labeled = { x: 10, y: 20, label: "Central Market" };
+console.log(pin);
+```
+
+</TryIt>
+
+## Unions, literals and enums
+
+From [Union Types](/en/docs/typescript/union-types), [Literal Types](/en/docs/typescript/literal-types) and [Enums](/en/docs/typescript/enums).
+
+<TryIt lang="ts">
+
+```ts
+type Size = "S" | "M" | "L";
+
+function shirtPrice(size: Size): number {
+  return size === "L" ? 7 : 6;
+}
+
+console.log(shirtPrice("M"), shirtPrice("L")); // 6 7
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+enum OrderStatus {
+  Pending = "PENDING",
+  Shipped = "SHIPPED",
+  Delivered = "DELIVERED",
+}
+
+const status: OrderStatus = OrderStatus.Shipped;
+console.log(`Your order is ${status}`); // Your order is SHIPPED
+```
+
+</TryIt>
+
+## Functions
+
+From [Functions](/en/docs/typescript/functions).
+
+<TryIt lang="ts">
+
+```ts
+function greet(name: string, greeting: string = "Suosdei"): string {
+  return `${greeting}, ${name}!`;
+}
+
+const add = (a: number, b: number): number => a + b;
+
+function sum(...nums: number[]): number {
+  return nums.reduce((total, n) => total + n, 0);
+}
+
+console.log(greet("Sokha"));
+console.log(add(2, 3), sum(1, 2, 3, 4)); // 5 10
+```
+
+</TryIt>
+
+A function type describes a callback:
+
+<TryIt lang="ts">
+
+```ts
+type PriceRule = (price: number) => number;
+
+const rules: PriceRule[] = [
+  (p) => p * 0.9, // 10% off
+  (p) => p + 0.5, // delivery fee
+];
+
+const final = rules.reduce((price, rule) => rule(price), 20);
+console.log(`Final price: $${final}`); // Final price: $18.5
+```
+
+</TryIt>
+
+## Narrowing and null
+
+From [Narrowing](/en/docs/typescript/narrowing), [Null and Undefined](/en/docs/typescript/null-undefined) and [Type Guards](/en/docs/typescript/type-guards).
+
+<TryIt lang="ts">
+
+```ts
+function describe(value: string | number | null): string {
+  if (value === null) return "nothing";
+  if (typeof value === "number") return `number ${value.toFixed(1)}`;
+  return `text "${value.toUpperCase()}"`;
+}
+
+console.log(describe(3), describe("kep"), describe(null));
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+const phoneBook: Record<string, string> = { Dara: "012 111 222" };
+
+const phone = phoneBook["Vanna"] ?? "no number";
+console.log(phone); // no number
+```
+
+</TryIt>
+
+## Classes
+
+From [Classes](/en/docs/typescript/classes).
+
+<TryIt lang="ts">
+
+```ts
+class Account {
+  private balance = 0;
+  constructor(public readonly owner: string) {}
+
+  deposit(amount: number): this {
+    this.balance += amount;
+    return this;
+  }
+
+  get total(): number {
+    return this.balance;
+  }
+}
+
+const acc = new Account("Bopha").deposit(50).deposit(25);
+console.log(acc.owner, acc.total); // Bopha 75
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+interface Vehicle {
+  wheels: number;
+  describe(): string;
+}
+
+abstract class Base implements Vehicle {
+  abstract wheels: number;
+  abstract label: string;
+  describe(): string {
+    return `${this.label} with ${this.wheels} wheels`;
+  }
+}
+
+class Tuktuk extends Base {
+  wheels = 3;
+  label = "Tuk-tuk";
+}
+
+class Moto extends Base {
+  wheels = 2;
+  label = "Motodop";
+}
+
+const rides: Vehicle[] = [new Tuktuk(), new Moto()];
+rides.forEach((v) => console.log(v.describe()));
+```
+
+</TryIt>
+
+## Generics
+
+From [Generics](/en/docs/typescript/generics).
+
+<TryIt lang="ts">
+
+```ts
+function last<T>(items: T[]): T | undefined {
+  return items[items.length - 1];
+}
+
+console.log(last(["Kampot", "Kep", "Takeo"])); // Takeo
+console.log(last([1, 2, 3]));                  // 3
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+function groupBy<T, K extends string>(items: T[], key: (item: T) => K): Record<K, T[]> {
+  const result = {} as Record<K, T[]>;
+  for (const item of items) {
+    (result[key(item)] ??= []).push(item);
+  }
+  return result;
+}
+
+const people = [
+  { name: "Dara", city: "Phnom Penh" },
+  { name: "Sokha", city: "Siem Reap" },
+  { name: "Vanna", city: "Phnom Penh" },
+];
+
+console.log(groupBy(people, (p) => p.city));
+```
+
+</TryIt>
+
+## Utility types and keyof
+
+From [Utility Types](/en/docs/typescript/utility-types) and [keyof](/en/docs/typescript/keyof).
+
+<TryIt lang="ts">
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+const patch: Partial<User> = { email: "sokha@example.com" };
+const preview: Pick<User, "id" | "name"> = { id: 7, name: "Sokha" };
+
+function get<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+console.log(patch, preview, get(preview, "name"));
+```
+
+</TryIt>
+
+## Advanced types
+
+From [Discriminated Unions](/en/docs/typescript/discriminated-unions), [Mapped Types](/en/docs/typescript/mapped-types) and [Template Literal Types](/en/docs/typescript/template-literal-types).
+
+<TryIt lang="ts">
+
+```ts
+type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "rect"; w: number; h: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.r * s.r;
+    case "rect":
+      return s.w * s.h;
+  }
+}
+
+console.log(area({ kind: "rect", w: 3, h: 4 })); // 12
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+type Prefixed<T> = { [K in keyof T as `app_${string & K}`]: T[K] };
+
+const settings: Prefixed<{ lang: string; dark: boolean }> = {
+  app_lang: "km",
+  app_dark: true,
+};
+
+console.log(Object.keys(settings)); // [ 'app_lang', 'app_dark' ]
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+const config = {
+  currency: "KHR",
+  rate: 4100,
+} satisfies Record<string, string | number>;
+
+console.log(config.currency.toLowerCase(), config.rate * 2); // khr 8200
+```
+
+</TryIt>
+
+The last one uses [satisfies](/en/docs/typescript/satisfies).
+
+## Async and errors
+
+From [Async](/en/docs/typescript/async) and [Error Handling](/en/docs/typescript/error-handling).
+
+<TryIt lang="ts">
+
+```ts
+const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function fetchPrice(item: string): Promise<number> {
+  await delay(50);
+  if (item === "durian") throw new Error("Out of season");
+  return 2.5;
+}
+
+for (const item of ["mango", "durian"]) {
+  try {
+    console.log(item, await fetchPrice(item));
+  } catch (err) {
+    console.log(item, "failed:", err instanceof Error ? err.message : err);
+  }
+}
+```
+
+</TryIt>
+
+<TryIt lang="ts">
+
+```ts
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function divide(a: number, b: number): Result<number> {
+  return b === 0 ? { ok: false, error: "Cannot divide by zero" } : { ok: true, value: a / b };
+}
+
+const r = divide(10, 0);
+console.log(r.ok ? r.value : r.error); // Cannot divide by zero
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  For a quick reminder of all the syntax on one page, see the [TypeScript Cheat Sheet](/en/docs/typescript/cheat-sheet).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In the groupBy example, what does K extends string guarantee?"}
+  options={['K is a number', 'The key function returns a string-like value usable as an object key', 'T must be a string', 'The result is an array']}
+  answer={1}
+>
+  The constraint makes sure every key the function returns can be used as a property name in `Record<K, T[]>`.
+</Quiz>
+
+<Quiz
+  question={"What does the ?? operator do in phoneBook[\"Vanna\"] ?? \"no number\"?"}
+  options={['Throws if the value is missing', 'Compares two strings', 'Uses the right side when the left side is null or undefined', 'Converts the value to a boolean']}
+  answer={2}
+>
+  `??` (nullish coalescing) returns the right side only when the left side is `null` or `undefined`.
+</Quiz>

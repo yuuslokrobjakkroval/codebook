@@ -1,0 +1,183 @@
+---
+title: Express REST API
+description: Build a complete REST API for students with Express, with routes to create, read, update and delete.
+icon: Workflow
+---
+
+A **REST API** is a set of URLs that let other programs (a website, a phone app) work with your data. Each kind of data is a **resource** with its own URL, and the HTTP method says what to do with it. In this lesson you build a full API for students, step by step, using everything from the earlier Express lessons. It is the Express version of [Building a JSON API](/en/docs/nodejs/json-api).
+
+## The plan
+
+The four basic operations are called **CRUD**: Create, Read, Update, Delete. Each one maps to a method and URL:
+
+| Operation | Method and URL | Success status |
+|---|---|---|
+| List all students | `GET /api/students` | 200 |
+| Get one student | `GET /api/students/:id` | 200 (or 404) |
+| Create a student | `POST /api/students` | 201 |
+| Update a student | `PUT /api/students/:id` | 200 (or 404) |
+| Delete a student | `DELETE /api/students/:id` | 204 (or 404) |
+
+The data lives in an array in memory. A real app would use a database (see [Databases](/en/docs/nodejs/databases)), but the routes look the same.
+
+## Reading students
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const students = [
+  { id: 1, name: 'Dara', city: 'Phnom Penh' },
+  { id: 2, name: 'Sokha', city: 'Siem Reap' },
+];
+
+app.get('/api/students', (req, res) => {
+  res.json(students);
+});
+
+app.get('/api/students/:id', (req, res) => {
+  const student = students.find((s) => s.id === Number(req.params.id));
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+  res.json(student);
+});
+
+app.listen(3000);
+
+// request: GET /api/students
+// request: GET /api/students/2
+// request: GET /api/students/9
+```
+
+</TryIt>
+
+## The full CRUD API
+
+Now add create, update and delete. `express.json()` reads the request body, and each route checks its input before changing the array.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+let students = [
+  { id: 1, name: 'Dara', city: 'Phnom Penh' },
+  { id: 2, name: 'Sokha', city: 'Siem Reap' },
+];
+let nextId = 3;
+
+const findStudent = (id) => students.find((s) => s.id === Number(id));
+
+// READ all (with an optional ?city= filter)
+app.get('/api/students', (req, res) => {
+  const { city } = req.query;
+  res.json(city ? students.filter((s) => s.city === city) : students);
+});
+
+// READ one
+app.get('/api/students/:id', (req, res) => {
+  const student = findStudent(req.params.id);
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+  res.json(student);
+});
+
+// CREATE
+app.post('/api/students', (req, res) => {
+  const { name, city } = req.body;
+  if (!name || !city) {
+    return res.status(400).json({ error: 'name and city are required' });
+  }
+  const student = { id: nextId++, name, city };
+  students.push(student);
+  res.status(201).json(student);
+});
+
+// UPDATE
+app.put('/api/students/:id', (req, res) => {
+  const student = findStudent(req.params.id);
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+  const { name, city } = req.body;
+  if (name) student.name = name;
+  if (city) student.city = city;
+  res.json(student);
+});
+
+// DELETE
+app.delete('/api/students/:id', (req, res) => {
+  const student = findStudent(req.params.id);
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+  students = students.filter((s) => s !== student);
+  res.sendStatus(204);
+});
+
+app.listen(3000, () => console.log('Student API ready'));
+
+// request: POST /api/students {"name":"Vanna","city":"Battambang"}
+// request: POST /api/students {"name":"Bopha"}
+// request: PUT /api/students/1 {"city":"Kampot"}
+// request: DELETE /api/students/2
+// request: DELETE /api/students/2
+// request: GET /api/students
+```
+
+</TryIt>
+
+Read the output from top to bottom. Vanna is created with id 3, the request without a city gets a 400, Dara moves to Kampot, Sokha is deleted (204, no body), deleting her again gives 404, and the final list shows the result. Add your own `// request:` lines to experiment, for example `// request: GET /api/students?city=Battambang`.
+
+<Callout type="warn" title="Data in memory is lost">
+  The `students` array lives only while the server runs. Restart the server and all changes are gone. That is the reason real APIs store data in a database.
+</Callout>
+
+## PUT or PATCH?
+
+| Method | Meaning | Body |
+|---|---|---|
+| `PUT` | Replace the whole resource | All fields |
+| `PATCH` | Change only some fields | Only the changed fields |
+
+Many APIs are relaxed about this. The example above lets `PUT` change only the fields that are sent, which really behaves like `PATCH`. Whatever you choose, document it and be consistent.
+
+## Good API habits
+
+- Use **plural nouns** for resources: `/api/students`, not `/api/getStudent`. The method already says the action.
+- Always answer with JSON, also for errors: `{ "error": "Student not found" }`.
+- Return the right status code: 201 after creating, 204 after deleting, 400 for bad input, 404 for a missing id.
+- Validate every input. Never trust `req.body`; see [Node.js Security](/en/docs/nodejs/security).
+- Put the version in the URL when the API is public: `/api/v1/students`.
+
+## Testing the API on your computer
+
+The `// request:` lines only exist in Try it. On your computer you can test the API with `curl` in a terminal, or with tools like Postman or the VS Code REST Client extension:
+
+```bash
+curl http://localhost:3000/api/students
+curl -X POST http://localhost:3000/api/students -H "Content-Type: application/json" -d '{"name":"Vanna","city":"Battambang"}'
+curl -X DELETE http://localhost:3000/api/students/2
+```
+
+You can also call it from browser JavaScript with [fetch](/en/docs/nodejs/fetch). If that page is on another domain, you need [CORS](/en/docs/nodejs/cors).
+
+<Callout title="Tip">
+  When the routes file grows, move the student routes into their own file with [Express Router](/en/docs/nodejs/express-router).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method and URL should create a new student?"}
+  options={['GET /api/students/new', 'POST /api/students', 'PUT /api/createStudent', 'POST /api/students/:id']}
+  answer={1}
+>
+  `POST` to the collection URL creates a new item. The server chooses the new id and answers with 201.
+</Quiz>
+
+<Quiz
+  question={"What status code is usually sent after a successful DELETE with no body?"}
+  options={['200 OK', '201 Created', '204 No Content', '404 Not Found']}
+  answer={2}
+>
+  204 means the request worked and there is nothing to send back.
+</Quiz>

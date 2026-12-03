@@ -1,0 +1,179 @@
+---
+title: React Custom Hooks
+description: Extract reusable stateful logic into your own hooks, like useToggle, useLocalStorage and useWindowWidth.
+icon: Wrench
+---
+
+When two components need the same logic (a toggle, a timer, reading the window size), you can move that logic into a **custom hook**. A custom hook is just a JavaScript function whose name starts with `use` and that calls other hooks. Each component that uses it gets its **own** copy of the state.
+
+## Your first custom hook
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = () => setOn((v) => !v);
+  return [on, toggle];
+}
+
+function App() {
+  const [showMenu, toggleMenu] = useToggle();
+  const [darkMode, toggleDark] = useToggle(true);
+
+  return (
+    <div style={{ background: darkMode ? '#222' : '#eee', color: darkMode ? '#eee' : '#222', padding: 12 }}>
+      <button onClick={toggleMenu}>{showMenu ? 'Close' : 'Open'} menu</button>
+      <button onClick={toggleDark}>Dark mode: {darkMode ? 'on' : 'off'}</button>
+      {showMenu && <ul><li>Home</li><li>Tours</li><li>Contact</li></ul>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+`showMenu` and `darkMode` are separate pieces of state: calling the hook twice gives two independent toggles.
+
+## Rules for custom hooks
+
+| Rule | Why |
+|---|---|
+| The name starts with `use` | Tools and readers know the [hook rules](/en/docs/react/hooks) apply |
+| Call it at the top level of a component | Like any hook, the call order must stay the same |
+| It can return anything | A value, an array, an object, or functions |
+| It shares **logic**, not state | Each caller gets its own state |
+
+## A hook with an effect
+
+Custom hooks can use `useEffect` too, including cleanup.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function useWindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return width;
+}
+
+function App() {
+  const width = useWindowWidth();
+  return <p>{width < 500 ? 'Phone layout' : 'Desktop layout'} ({width}px)</p>;
+}
+```
+
+</TryIt>
+
+## useLocalStorage
+
+This hook works like `useState`, but also saves the value in [localStorage](/en/docs/javascript/local-storage) so it survives a page reload.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function useLocalStorage(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved !== null ? JSON.parse(saved) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // storage may be blocked; ignore
+    }
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
+function App() {
+  const [name, setName] = useLocalStorage('student-name', 'Dara');
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <p>Hello, {name}! Run the example again: your name is remembered.</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Lazy initial state">
+  `useState(() => ...)` with a function runs that function only on the first render. Use it when the initial value is expensive, like reading localStorage.
+</Callout>
+
+## A countdown hook
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function useCountdown(start) {
+  const [left, setLeft] = useState(start);
+
+  useEffect(() => {
+    if (left <= 0) return;
+    const id = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+
+  return [left, () => setLeft(start)];
+}
+
+function App() {
+  const [left, restart] = useCountdown(5);
+  return (
+    <div>
+      <p>{left > 0 ? `Bus to Siem Reap leaves in ${left}...` : 'The bus has left!'}</p>
+      <button onClick={restart}>Restart</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Each tick sets a single `setTimeout` and the cleanup clears it, so nothing keeps running after the count reaches 0 or the component disappears.
+
+<Callout type="warn" title="Common mistake">
+  Naming a function `getToggle` or `toggleHook` and calling hooks inside it. Without the `use` prefix, linters cannot check the hook rules and readers do not know it is a hook.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Two components both call useToggle(). What happens to their state?"}
+  options={['They share one state value', 'Each component gets its own independent state', 'The second call throws an error', 'Only the first component works']}
+  answer={1}
+>
+  Custom hooks share logic, not state. Each call creates its own state.
+</Quiz>
+
+<Quiz
+  question={"Which is a valid custom hook name?"}
+  options={['fetchUser', 'UserHook', 'useUser', 'hookUser']}
+  answer={2}
+>
+  Custom hook names must start with `use`, like `useUser`.
+</Quiz>

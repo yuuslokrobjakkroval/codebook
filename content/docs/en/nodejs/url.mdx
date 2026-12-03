@@ -1,0 +1,147 @@
+---
+title: Node.js URL Module
+description: Read and build web addresses with the URL class and URLSearchParams, plus the older url.parse and querystring.
+icon: Link
+---
+
+A **URL** is a web address, like `https://shop.example.com/products?city=Phnom+Penh&page=2`. When you write a web server, every request comes with a URL, and you need to read its parts: the path, the query string, maybe a port. Node.js has the same `URL` class that browsers have, so you don't need to cut strings by hand.
+
+## Parts of a URL
+
+<TryIt lang="node">
+
+```js
+const url = new URL("https://shop.example.com:8080/products/rice?city=Phnom+Penh&page=2#reviews");
+
+console.log("protocol:", url.protocol);  // https:
+console.log("host:", url.host);          // shop.example.com:8080
+console.log("hostname:", url.hostname);  // shop.example.com
+console.log("port:", url.port);          // 8080
+console.log("pathname:", url.pathname);  // /products/rice
+console.log("search:", url.search);      // ?city=Phnom+Penh&page=2
+console.log("hash:", url.hash);          // #reviews
+console.log("origin:", url.origin);
+```
+
+</TryIt>
+
+| Property | Example value |
+|---|---|
+| `href` | The whole URL |
+| `protocol` | `https:` |
+| `hostname` / `port` / `host` | `shop.example.com` / `8080` / both together |
+| `origin` | `https://shop.example.com:8080` |
+| `pathname` | `/products/rice` |
+| `search` | `?city=Phnom+Penh&page=2` |
+| `searchParams` | A `URLSearchParams` object for the query |
+| `hash` | `#reviews` |
+
+`URL` is global in Node.js. You can also write `const { URL } = require("node:url")`.
+
+## Relative URLs and a base
+
+A server gets only the path, like `/search?q=mango`. Give `new URL` a second argument, the **base**, to turn it into a full URL you can read.
+
+<TryIt lang="node">
+
+```js
+const reqUrl = "/search?q=mango&max=5000";
+const url = new URL(reqUrl, "http://localhost:3000");
+
+console.log(url.pathname);                  // /search
+console.log(url.searchParams.get("q"));     // mango
+console.log(Number(url.searchParams.get("max")) + 1000);
+```
+
+</TryIt>
+
+This is exactly what you will do in [HTTP routing](/en/docs/nodejs/http-routing) with `req.url`.
+
+## URLSearchParams
+
+`URLSearchParams` reads and builds the **query string**, the part after `?`. It decodes spaces and special characters for you.
+
+<TryIt lang="node">
+
+```js
+const params = new URLSearchParams("name=Sok+Dara&city=Siem%20Reap&tag=student&tag=khmer");
+
+console.log(params.get("name"));     // Sok Dara
+console.log(params.get("city"));     // Siem Reap
+console.log(params.getAll("tag"));   // [ 'student', 'khmer' ]
+console.log(params.has("age"));      // false
+console.log(params.get("age"));      // null
+
+for (const [key, value] of params) {
+  console.log(`${key} = ${value}`);
+}
+```
+
+</TryIt>
+
+You can also build a query string. `set`, `append` and `delete` change it, and `toString()` encodes it:
+
+<TryIt lang="node">
+
+```js
+const url = new URL("https://api.example.com/hotels");
+
+url.searchParams.set("city", "Siem Reap");
+url.searchParams.set("maxPrice", 40);
+url.searchParams.append("pool", "yes");
+
+console.log(url.href);
+
+url.searchParams.delete("pool");
+console.log(url.search);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Values are always strings">
+  `params.get("page")` returns `"2"`, not `2`. Convert with `Number()` before you do math. A missing key gives `null`.
+</Callout>
+
+## The legacy url.parse and querystring
+
+Older code uses `url.parse()` and the `querystring` module. They still work, but new code should use `URL` and `URLSearchParams`.
+
+<TryIt lang="node">
+
+```js
+const url = require("node:url");
+const querystring = require("node:querystring");
+
+const parsed = url.parse("/products?type=coffee&size=large", true);
+console.log(parsed.pathname); // /products
+console.log(parsed.query.type); // coffee
+
+console.log(querystring.parse("city=Kampot&nights=2"));
+console.log(querystring.stringify({ name: "Sokha", room: 12 }));
+```
+
+</TryIt>
+
+| Old way | Modern way |
+|---|---|
+| `url.parse(str, true).query` | `new URL(str, base).searchParams` |
+| `querystring.parse(str)` | `new URLSearchParams(str)` |
+| `querystring.stringify(obj)` | `new URLSearchParams(obj).toString()` |
+
+## Exercise
+
+<Quiz
+  question={"What does new URL('https://a.com/shop?item=tea').pathname return?"}
+  options={['https://a.com/shop', '/shop?item=tea', '/shop', 'shop']}
+  answer={2}
+>
+  `pathname` is only the path. The query is in `search` and `searchParams`.
+</Quiz>
+
+<Quiz
+  question={"What does params.get('page') return for the query page=3?"}
+  options={['The number 3', 'The string \'3\'', 'An array', 'undefined']}
+  answer={1}
+>
+  Query values are always strings. Use `Number()` to get a number.
+</Quiz>

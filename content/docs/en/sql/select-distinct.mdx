@@ -1,0 +1,131 @@
+---
+title: SQL SELECT DISTINCT
+description: Remove duplicate rows from a result with SELECT DISTINCT, and count different values.
+icon: Funnel
+---
+
+A column often holds the same value many times. For example, 8 of our 15 customers are in Cambodia. `SELECT DISTINCT` returns each different value only **once**.
+
+## Syntax
+
+```sql
+SELECT DISTINCT column1, column2, ...
+FROM table_name;
+```
+
+## Without DISTINCT
+
+First, look at the `country` column without `DISTINCT`. You get 15 rows, with many repeats:
+
+<TryIt lang="sql">
+
+```sql
+SELECT country FROM customers;
+```
+
+</TryIt>
+
+## With DISTINCT
+
+Add `DISTINCT` and each country appears only once. The result has 6 rows:
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT country FROM customers;
+```
+
+</TryIt>
+
+The same works on any column. Which cities do our employees live in?
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT city FROM employees;
+```
+
+</TryIt>
+
+Only 4 cities, even though there are 8 employees.
+
+## DISTINCT on more than one column
+
+When you list several columns, `DISTINCT` removes rows where **all** the listed columns are the same. The pair (city, country) must be repeated to be removed:
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT city, country
+FROM customers
+ORDER BY country;
+```
+
+</TryIt>
+
+Phnom Penh appears only once here, although two customers (Riverside Mart and Golden Lotus Cafe) are in Phnom Penh. The result has 14 rows.
+
+<Callout title="DISTINCT works on the whole row">
+  `DISTINCT` is not a function for one column. `SELECT DISTINCT city, country` means "distinct combinations of city and country", not "distinct cities, plus every country".
+</Callout>
+
+## Count the different values
+
+Put `DISTINCT` inside `COUNT()` to count how many different values a column has:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(DISTINCT country) FROM customers;
+```
+
+</TryIt>
+
+The answer is 6. Compare it with a normal count of the same column:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(country), COUNT(DISTINCT country)
+FROM customers;
+```
+
+</TryIt>
+
+You will learn more about `COUNT()` on the [SQL COUNT, SUM, AVG](/en/docs/sql/count-sum-avg) page.
+
+## A real use: which products were ordered?
+
+The `order_details` table lists each product in each order, so many products appear several times. `DISTINCT` gives the list of products that were ordered at least once:
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT product_id
+FROM order_details
+ORDER BY product_id;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `DISTINCT` treats all `NULL` values as equal, so at most one `NULL` row is kept. `COUNT(DISTINCT column)` doesn't count `NULL` at all.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"There are 8 employees living in 4 different cities. How many rows does SELECT DISTINCT city FROM employees; return?"}
+  options={['1', '4', '8', '12']}
+  answer={1}
+>
+  `DISTINCT` keeps one row for each different city, so 4 rows.
+</Quiz>
+
+<Quiz
+  question={"Which query counts how many different countries the customers come from?"}
+  options={['SELECT DISTINCT COUNT(*) FROM customers;', 'SELECT COUNT(country) FROM customers;', 'SELECT COUNT(DISTINCT country) FROM customers;', 'SELECT DISTINCT country FROM customers;']}
+  answer={2}
+>
+  `COUNT(DISTINCT country)` counts each different country once.
+</Quiz>

@@ -1,0 +1,186 @@
+---
+title: SQL Stored Procedures
+description: Save SQL code on the server and run it by name, with parameters, in SQL Server, MySQL and PostgreSQL.
+icon: SquareFunction
+---
+
+A **stored procedure** is a block of SQL code saved inside the database with a name. Instead of sending the same long query again and again, you call the procedure by name, and you can pass it **parameters**, just like a function in a programming language.
+
+Stored procedures are popular in SQL Server, MySQL, PostgreSQL and Oracle. They keep business rules in one place, reduce network traffic, and let you give users permission to run a procedure without giving them access to the tables.
+
+<Callout type="warn" title="Not in the Try-it editor">
+  The Try-it editor runs **SQLite**, which has no stored procedures. SQLite is built into apps, so the app's own code (Python, JavaScript...) plays that role. The examples below are shown as plain code; the end of the page shows SQLite alternatives you can run.
+</Callout>
+
+## SQL Server
+
+```sql
+-- SQL Server: create a procedure
+CREATE PROCEDURE CustomersByCountry
+  @Country NVARCHAR(50)
+AS
+BEGIN
+  SELECT customer_name, city
+  FROM customers
+  WHERE country = @Country;
+END;
+GO
+
+-- run it
+EXEC CustomersByCountry @Country = 'Cambodia';
+```
+
+Parameters in SQL Server start with `@`. A procedure can take several, separated by commas:
+
+```sql
+-- SQL Server
+CREATE PROCEDURE ProductsInRange
+  @MinPrice DECIMAL(10,2),
+  @MaxPrice DECIMAL(10,2)
+AS
+BEGIN
+  SELECT product_name, price
+  FROM products
+  WHERE price BETWEEN @MinPrice AND @MaxPrice
+  ORDER BY price;
+END;
+GO
+
+EXEC ProductsInRange @MinPrice = 5, @MaxPrice = 10;
+```
+
+## MySQL
+
+MySQL uses `IN` (and `OUT`) parameters and runs a procedure with `CALL`. The `DELIMITER` lines let the procedure body contain `;`:
+
+```sql
+-- MySQL
+DELIMITER //
+
+CREATE PROCEDURE CustomersByCountry(IN p_country VARCHAR(50))
+BEGIN
+  SELECT customer_name, city
+  FROM customers
+  WHERE country = p_country;
+END //
+
+DELIMITER ;
+
+CALL CustomersByCountry('Cambodia');
+```
+
+An `OUT` parameter sends a value back to the caller:
+
+```sql
+-- MySQL
+DELIMITER //
+CREATE PROCEDURE CountOrders(IN p_customer INT, OUT p_total INT)
+BEGIN
+  SELECT COUNT(*) INTO p_total FROM orders WHERE customer_id = p_customer;
+END //
+DELIMITER ;
+
+CALL CountOrders(2, @n);
+SELECT @n;
+```
+
+## PostgreSQL
+
+PostgreSQL has `CREATE PROCEDURE` (version 11+) for actions, and `CREATE FUNCTION` for code that returns rows:
+
+```sql
+-- PostgreSQL: a procedure that changes data
+CREATE PROCEDURE raise_prices(p_category INT, p_percent NUMERIC)
+LANGUAGE sql
+AS $$
+  UPDATE products
+  SET price = price * (1 + p_percent / 100)
+  WHERE category_id = p_category;
+$$;
+
+CALL raise_prices(4, 10);
+
+-- PostgreSQL: a function that returns rows
+CREATE FUNCTION customers_by_country(p_country TEXT)
+RETURNS TABLE (customer_name TEXT, city TEXT)
+LANGUAGE sql
+AS $$
+  SELECT customer_name, city FROM customers WHERE country = p_country;
+$$;
+
+SELECT * FROM customers_by_country('Cambodia');
+```
+
+## Calling and dropping
+
+| Database | Run | Remove |
+|---|---|---|
+| SQL Server | `EXEC name @p = value;` | `DROP PROCEDURE name;` |
+| MySQL | `CALL name(value);` | `DROP PROCEDURE name;` |
+| PostgreSQL | `CALL name(value);` | `DROP PROCEDURE name;` |
+| SQLite | not supported | not supported |
+
+<Callout title="Parameters protect you">
+  Values passed as procedure parameters are treated as data, not SQL code, which helps against [SQL Injection](/en/docs/sql/injection).
+</Callout>
+
+## SQLite alternative 1: a view
+
+When a procedure only returns rows with no parameters, a **view** does the same job, and it runs in the editor:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW customer_order_counts AS
+SELECT c.customer_name, c.country, COUNT(o.order_id) AS order_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id;
+
+-- "call" it by name, and filter as you like
+SELECT * FROM customer_order_counts
+WHERE country = 'Cambodia'
+ORDER BY order_count DESC;
+```
+
+</TryIt>
+
+The `WHERE` on the view acts like a parameter. See [SQL Views](/en/docs/sql/views).
+
+## SQLite alternative 2: a parameter table in a CTE
+
+You can also keep your "parameters" at the top of one reusable query with a `WITH` clause. Change the values in `params` and run again:
+
+<TryIt lang="sql">
+
+```sql
+WITH params AS (
+  SELECT 5 AS min_price, 10 AS max_price
+)
+SELECT p.product_name, p.price
+FROM products p, params
+WHERE p.price BETWEEN params.min_price AND params.max_price
+ORDER BY p.price;
+```
+
+</TryIt>
+
+This gives the same result as the `ProductsInRange` procedure above with 5 and 10. In a real app, the program would send the values with a parameterized query. Learn more about `WITH` on [SQL CTE](/en/docs/sql/cte).
+
+## Exercise
+
+<Quiz
+  question={"Which statement runs a stored procedure in SQL Server?"}
+  options={['RUN', 'CALL', 'EXEC', 'START']}
+  answer={2}
+>
+  SQL Server uses `EXEC` (or `EXECUTE`). MySQL and PostgreSQL use `CALL`.
+</Quiz>
+
+<Quiz
+  question={"What can you use in SQLite instead of a simple stored procedure that returns rows?"}
+  options={['A trigger on SELECT', 'A view', 'CREATE PROCEDURE', 'A primary key']}
+  answer={1}
+>
+  SQLite has no stored procedures, but a view saves a query under a name.
+</Quiz>

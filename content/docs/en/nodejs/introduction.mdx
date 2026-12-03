@@ -1,0 +1,134 @@
+---
+title: Node.js Introduction
+description: Learn what Node.js is, how the V8 engine and non-blocking I/O work, and what people build with it.
+icon: Info
+---
+
+Node.js is a **runtime**: a program that runs JavaScript code. It was created in 2009 so that developers could use JavaScript on servers, not only in web pages. Today it powers websites, APIs, chat apps and many of the tools web developers use every day.
+
+## What is Node.js?
+
+- Node.js is **free and open source**.
+- It runs on Windows, macOS and Linux.
+- It uses **JavaScript**, so front-end and back-end code can be written in the same language.
+- It comes with built-in **modules** for files, networking, paths, events and more.
+- It comes with **npm**, the largest library of free code packages in the world.
+
+<TryIt lang="node">
+
+```js
+const os = require("os");
+
+console.log("Hello from Node.js!");
+console.log("Platform:", process.platform);
+console.log("Current folder:", process.cwd());
+console.log("Home folder:", os.homedir());
+```
+
+</TryIt>
+
+## The V8 engine
+
+Node.js runs your code with **V8**, the same JavaScript engine that Google Chrome uses. V8 compiles JavaScript to fast machine code. Node.js wraps V8 and adds the things a server needs: reading files, opening network connections, and talking to the operating system.
+
+| Part | Job |
+|---|---|
+| V8 | Runs the JavaScript language itself (variables, functions, objects) |
+| libuv | Handles files, network and timers in the background |
+| Node.js core modules | Give your code access to those features (`fs`, `http`, `path`, ...) |
+
+## Non-blocking I/O
+
+**I/O** means input and output: reading a file, waiting for a database, sending a web page. These jobs are slow compared to running code.
+
+Node.js does not wait. It starts the slow job, moves on to other work, and runs your **callback** when the job is done. This is called **non-blocking** or **asynchronous** I/O.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+console.log("1. Ask Node.js to read the file");
+
+fs.readFile("notes.txt", "utf8", (err, text) => {
+  console.log("3. The file is ready:");
+  console.log(text);
+});
+
+console.log("2. Keep working while the file loads");
+```
+
+</TryIt>
+
+Look at the order: step 2 prints before step 3. Node.js did not stop and wait for the file.
+
+<Callout title="One thread, many users">
+  Node.js runs your JavaScript on a **single thread**. Because it never sits idle waiting for I/O, one Node.js server can serve thousands of visitors at the same time.
+</Callout>
+
+## Blocking vs non-blocking
+
+Most modules offer both styles. The `Sync` versions block: nothing else can happen until they finish.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+// Blocking: waits here until the file is read
+const data = fs.readFileSync("data.json", "utf8");
+const info = JSON.parse(data);
+console.log("School:", info.school);
+
+// Non-blocking: continues right away
+fs.readFile("students.csv", "utf8", (err, csv) => {
+  console.log("CSV lines:", csv.trim().split("\n").length);
+});
+console.log("This line prints before the CSV result.");
+```
+
+</TryIt>
+
+Sync functions are fine for small scripts and start-up code. In a web server, prefer the non-blocking versions.
+
+## What can you build with Node.js?
+
+| Project | Example |
+|---|---|
+| Web servers and APIs | A shop API for a store in Siem Reap |
+| Real-time apps | Chat rooms, live delivery tracking |
+| Command-line tools | Scripts that rename photos or convert files |
+| Build tools | Bundlers and test runners used by front-end developers |
+| Desktop apps | Apps built with Electron, such as VS Code |
+
+## Node.js vs the browser
+
+| | Browser | Node.js |
+|---|---|---|
+| `document`, `window` | Yes | No |
+| Read and write files | No | Yes (`fs`) |
+| Start a web server | No | Yes (`http`) |
+| Global object | `window` | `globalThis` (and `global`) |
+| Module system | ES modules | CommonJS and ES modules |
+
+<Callout type="warn" title="Common mistake">
+  Node.js is not a programming language and not a framework. The language is JavaScript; Node.js is the program that runs it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which JavaScript engine does Node.js use?"}
+  options={['SpiderMonkey', 'V8', 'Chakra', 'JavaScriptCore']}
+  answer={1}
+>
+  Node.js is built on V8, the engine from Google Chrome.
+</Quiz>
+
+<Quiz
+  question={"What does non-blocking I/O mean?"}
+  options={['Node.js keeps running other code while a slow task finishes', 'Node.js can only read one file per day', 'Node.js stops until every file is read', 'Node.js never uses files']}
+  answer={0}
+>
+  Node.js starts the slow job, continues with other work, and runs a callback when the job is done.
+</Quiz>

@@ -1,0 +1,183 @@
+---
+title: React JSX
+description: JSX lets you write HTML-like markup inside JavaScript. Learn its rules.
+icon: FileCode
+---
+
+**JSX** stands for JavaScript XML. It lets you write markup that looks like HTML directly in your JavaScript. React components return JSX to describe what should appear on the screen.
+
+## What JSX looks like
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const heading = <h1>Welcome to Battambang</h1>;
+  return heading;
+}
+```
+
+</TryIt>
+
+That `<h1>` is not a string and not real HTML. It is JSX, and a build tool turns it into normal JavaScript function calls.
+
+## JSX becomes JavaScript
+
+Behind the scenes, this JSX:
+
+```jsx
+const el = <p className="note">Hello, Dara</p>;
+```
+
+is turned into roughly this:
+
+```js
+import { jsx } from 'react/jsx-runtime';
+const el = jsx('p', { className: 'note', children: 'Hello, Dara' });
+```
+
+You could write those calls by hand, but JSX is much easier to read. That is why almost every React project uses it.
+
+## Multi-line JSX
+
+Wrap JSX that spans several lines in **parentheses**. This avoids a JavaScript gotcha where `return` on its own line returns nothing.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <ul>
+      <li>Phnom Penh</li>
+      <li>Siem Reap</li>
+      <li>Kampot</li>
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+## Rule 1: One top-level element
+
+JSX must return a **single** parent element. Two side-by-side elements cause an error. Wrap them in a `<div>` or in an empty Fragment `<>...</>`.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <>
+      <h2>Fish Amok</h2>
+      <p>A famous Khmer curry steamed in banana leaves.</p>
+    </>
+  );
+}
+```
+
+</TryIt>
+
+Learn more in [React Fragments](/en/docs/react/fragments).
+
+## Rule 2: Close every tag
+
+In HTML some tags don't need closing, like `<br>` and `<img>`. In JSX **every** tag must be closed. Empty tags close themselves with `/>`.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <div>
+      <p>Line one<br />Line two</p>
+      <input type="text" placeholder="Your name" />
+      <hr />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Rule 3: camelCase attributes
+
+JSX is JavaScript, so some attribute names change. `class` is a reserved word, so you write `className`. Most multi-word attributes use camelCase.
+
+| HTML | JSX |
+|---|---|
+| `class` | `className` |
+| `for` | `htmlFor` |
+| `onclick` | `onClick` |
+| `tabindex` | `tabIndex` |
+| `style="color: red"` | `style` with an object, see [JSX Attributes](/en/docs/react/jsx-attributes) |
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <div>
+      <style>{`.price { color: green; font-weight: bold; }`}</style>
+      <p className="price">Iced coffee: 4,000 riel</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## JavaScript inside JSX
+
+Curly braces let you put any JavaScript **expression** into JSX. This is so important it has its own page: [JSX Expressions](/en/docs/react/jsx-expressions).
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const city = 'Kep';
+  return <p>The best crab is in {city}.</p>;
+}
+```
+
+</TryIt>
+
+## Comments in JSX
+
+Inside JSX, comments go in curly braces: `{/* comment */}`.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <div>
+      {/* This comment is not shown on the page */}
+      <p>Comments are hidden from the user.</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  An HTML comment like `<!-- hello -->` does **not** work in JSX and causes an error.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which is correct JSX for an image?"}
+  options={['<img src="a.png">', '<img src="a.png" />', '<img src="a.png"></image>', '<image src="a.png">']}
+  answer={1}
+>
+  Every JSX tag must be closed. Empty elements close themselves with `/>`.
+</Quiz>
+
+<Quiz
+  question={"What do you write instead of class in JSX?"}
+  options={['class', 'cssClass', 'styleName', 'className']}
+  answer={3}
+>
+  `class` is a JavaScript keyword, so JSX uses `className`.
+</Quiz>

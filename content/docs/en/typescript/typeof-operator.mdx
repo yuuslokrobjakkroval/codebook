@@ -1,0 +1,144 @@
+---
+title: TypeScript typeof Operator
+description: Use typeof in a type position to copy the type of an existing variable, object or function.
+icon: Type
+---
+
+In JavaScript, `typeof` is a runtime operator that returns a string like `"number"`. TypeScript adds a second meaning: in a **type position**, `typeof value` gives you the TypeScript type of that value. This lets you write the data once and reuse its type, instead of writing the same shape twice.
+
+## Two kinds of typeof
+
+| Where | Example | Result |
+|---|---|---|
+| In normal code (runtime) | `typeof 42` | The string `"number"` |
+| In a type (compile time) | `let b: typeof a` | The type of variable `a` |
+
+<TryIt lang="ts">
+
+```ts
+const city = "Battambang";
+let price = 2.5;
+
+// runtime typeof: a string
+console.log(typeof price); // number
+
+// type typeof: copies the type
+let otherPrice: typeof price = 3;   // number
+let otherCity: typeof city = "Battambang"; // the literal type "Battambang"
+
+console.log(otherPrice, otherCity); // 3 Battambang
+```
+
+</TryIt>
+
+Notice that `city` is a `const`, so its type is the literal `"Battambang"`, not `string`. See [Literal Types](/en/docs/typescript/literal-types).
+
+## Types from objects
+
+A common pattern: write a default settings object, then take its type with `typeof`.
+
+<TryIt lang="ts">
+
+```ts
+const defaultSettings = {
+  language: "km",
+  darkMode: false,
+  fontSize: 16,
+};
+
+type Settings = typeof defaultSettings;
+// { language: string; darkMode: boolean; fontSize: number }
+
+function applySettings(s: Settings): string {
+  return `${s.language}, dark=${s.darkMode}, ${s.fontSize}px`;
+}
+
+console.log(applySettings({ ...defaultSettings, darkMode: true }));
+// km, dark=true, 16px
+```
+
+</TryIt>
+
+If you add a field to `defaultSettings` later, `Settings` updates automatically.
+
+## Types from functions
+
+`typeof` on a function gives its function type. Combine it with [utility types](/en/docs/typescript/utility-types) like `ReturnType` and `Parameters`:
+
+<TryIt lang="ts">
+
+```ts
+function makeStudent(name: string, grade: number) {
+  return { name, grade, passed: grade >= 50 };
+}
+
+type MakeStudent = typeof makeStudent;      // (name: string, grade: number) => {...}
+type Student = ReturnType<typeof makeStudent>;
+
+const create: MakeStudent = makeStudent;
+const s: Student = create("Sokha", 78);
+console.log(s); // { name: 'Sokha', grade: 78, passed: true }
+```
+
+</TryIt>
+
+## typeof with as const
+
+`as const` makes an array or object deeply read-only and keeps literal types. With `typeof` and an index, you can turn a list of values into a union type:
+
+<TryIt lang="ts">
+
+```ts
+const SIZES = ["small", "medium", "large"] as const;
+
+type Size = (typeof SIZES)[number]; // "small" | "medium" | "large"
+
+function orderCoffee(size: Size): string {
+  return `One ${size} iced coffee, please`;
+}
+
+console.log(orderCoffee("large"));
+console.log(SIZES.includes("medium")); // true
+```
+
+</TryIt>
+
+The list exists at runtime (you can loop over it), and the type stays in sync with it.
+
+## What typeof can't do
+
+`typeof` in a type works only on **identifiers and their properties**, not on any expression. You cannot write `typeof add(1, 2)`; use `ReturnType<typeof add>` instead.
+
+```ts
+function add(a: number, b: number) {
+  return a + b;
+}
+
+type Sum = typeof add(1, 2); // error
+```
+
+```text
+error TS1005: ';' expected.
+```
+
+<Callout title="Tip">
+  Use `typeof` when the **value is the source of truth** (config objects, lists of options). When the type is the source of truth, write an `interface` or `type` first and annotate the values with it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Given const rate = 4100, what is the type of let x: typeof rate?"}
+  options={['number', 'the literal type 4100', 'string', '\"number\"']}
+  answer={1}
+>
+  A `const` keeps its literal type, so `typeof rate` is `4100`.
+</Quiz>
+
+<Quiz
+  question={"Which line creates the union \"a\" | \"b\" from const L = [\"a\", \"b\"] as const?"}
+  options={['type T = typeof L', 'type T = keyof L', 'type T = (typeof L)[number]', 'type T = L[number]']}
+  answer={2}
+>
+  `typeof L` is the readonly tuple type, and indexing it with `number` gives the union of its elements.
+</Quiz>

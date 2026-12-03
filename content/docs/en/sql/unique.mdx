@@ -1,0 +1,149 @@
+---
+title: SQL UNIQUE
+description: Stop duplicate values in a column, or in a combination of columns, with the UNIQUE constraint.
+icon: Star
+---
+
+The `UNIQUE` constraint makes sure that **no two rows have the same value** in a column. Use it for things that must not repeat: a phone number, an email address, a product code. A table can have many `UNIQUE` columns.
+
+## UNIQUE on one column
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE accounts (
+  account_id INTEGER PRIMARY KEY,
+  email      TEXT UNIQUE,
+  full_name  TEXT
+);
+
+INSERT INTO accounts VALUES (1, 'dara@example.com', 'Dara Sok');
+INSERT INTO accounts VALUES (2, 'sokha@example.com', 'Sokha Chan');
+
+SELECT * FROM accounts;
+```
+
+</TryIt>
+
+Both emails are different, so both rows are saved.
+
+## A failing insert
+
+Now try to sign up a second account with an email that is already used:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE accounts (
+  account_id INTEGER PRIMARY KEY,
+  email      TEXT UNIQUE,
+  full_name  TEXT
+);
+
+INSERT INTO accounts VALUES (1, 'dara@example.com', 'Dara Sok');
+INSERT INTO accounts VALUES (2, 'dara@example.com', 'Another Dara');
+```
+
+</TryIt>
+
+The second insert fails with `UNIQUE constraint failed: accounts.email`.
+
+<Callout title="Case matters">
+  In SQLite and PostgreSQL, `'Dara@example.com'` and `'dara@example.com'` are different text, so both are allowed. MySQL and SQL Server usually compare text without case, so they would count as duplicates. To be safe, store emails in lowercase.
+</Callout>
+
+## UNIQUE over several columns
+
+A table constraint can make a **combination** of columns unique. Here one product may appear only once in each order, but the same product can appear in different orders:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE order_lines (
+  order_id   INTEGER,
+  product_id INTEGER,
+  quantity   INTEGER,
+  CONSTRAINT uq_order_product UNIQUE (order_id, product_id)
+);
+
+INSERT INTO order_lines VALUES (1001, 1, 10);
+INSERT INTO order_lines VALUES (1001, 8, 4);
+INSERT INTO order_lines VALUES (1002, 1, 20);
+
+SELECT * FROM order_lines;
+```
+
+</TryIt>
+
+Adding `(1001, 1, 5)` would fail, because order 1001 already has product 1.
+
+## UNIQUE and NULL
+
+`NULL` means "unknown", and two unknown values are not considered equal. So most databases (SQLite, PostgreSQL, MySQL) allow **many** `NULL`s in a `UNIQUE` column:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE accounts (
+  account_id INTEGER PRIMARY KEY,
+  phone      TEXT UNIQUE
+);
+
+INSERT INTO accounts VALUES (1, NULL);
+INSERT INTO accounts VALUES (2, NULL);
+INSERT INTO accounts VALUES (3, '012 345 678');
+
+SELECT * FROM accounts;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  SQL Server is different: a `UNIQUE` column there allows only **one** `NULL`. If a value is required as well as unique, add `NOT NULL` too.
+</Callout>
+
+## UNIQUE vs PRIMARY KEY
+
+| | `UNIQUE` | `PRIMARY KEY` |
+|---|---|---|
+| Blocks duplicates | yes | yes |
+| Allows `NULL` | yes | no |
+| How many per table | many | one |
+
+## Adding UNIQUE later
+
+On any database, including SQLite, you can enforce uniqueness on an existing table with a **unique index**:
+
+<TryIt lang="sql">
+
+```sql
+CREATE UNIQUE INDEX idx_products_name
+ON products (product_name);
+
+INSERT INTO products (product_id, product_name, price)
+VALUES (21, 'Mango Juice', 2.00);
+
+SELECT product_id, product_name FROM products WHERE product_id > 18;
+```
+
+</TryIt>
+
+MySQL, PostgreSQL and SQL Server can also use `ALTER TABLE products ADD CONSTRAINT uq_name UNIQUE (product_name);`. See [SQL Indexes](/en/docs/sql/indexes).
+
+## Exercise
+
+<Quiz
+  question={"A column is declared email TEXT UNIQUE. In SQLite, which insert fails if 'a@b.com' is already stored?"}
+  options={['NULL', '\'A@b.com\'', '\'a@b.com\'', '\'b@a.com\'']}
+  answer={2}
+>
+  Only an exact duplicate fails. SQLite compares text with case, and `NULL`s are allowed.
+</Quiz>
+
+<Quiz
+  question={"How many UNIQUE constraints can one table have?"}
+  options={['Only one', 'Exactly two', 'As many as you need', 'None if it has a primary key']}
+  answer={2}
+>
+  A table has one primary key but can have many `UNIQUE` constraints.
+</Quiz>

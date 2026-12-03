@@ -1,0 +1,145 @@
+---
+title: SQL DEFAULT
+description: Give a column a value automatically when an INSERT does not supply one.
+icon: Settings
+---
+
+The `DEFAULT` constraint gives a column a starting value. When an `INSERT` does not mention the column, the database fills in the default instead of `NULL`. It saves typing and makes data more consistent.
+
+## DEFAULT in CREATE TABLE
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE deliveries (
+  delivery_id INTEGER PRIMARY KEY,
+  city        TEXT DEFAULT 'Phnom Penh',
+  status      TEXT DEFAULT 'pending',
+  fee         REAL DEFAULT 1.50
+);
+
+INSERT INTO deliveries (delivery_id) VALUES (1);
+INSERT INTO deliveries (delivery_id, city, fee) VALUES (2, 'Siem Reap', 3.00);
+
+SELECT * FROM deliveries;
+```
+
+</TryIt>
+
+Row 1 got all three defaults. Row 2 gave its own `city` and `fee`, so only `status` used the default.
+
+<Callout title="A default is only a starting value">
+  If the `INSERT` names the column, its value wins, even when that value is `NULL`. `INSERT INTO deliveries (delivery_id, city) VALUES (3, NULL)` stores `NULL`, not `'Phnom Penh'`.
+</Callout>
+
+## Use the DEFAULT keyword
+
+You can ask for the default on purpose with the `DEFAULT VALUES` form, which inserts a row made only of defaults:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE visits (
+  visit_id INTEGER PRIMARY KEY,
+  page     TEXT DEFAULT 'home',
+  count    INTEGER DEFAULT 1
+);
+
+INSERT INTO visits DEFAULT VALUES;
+INSERT INTO visits DEFAULT VALUES;
+
+SELECT * FROM visits;
+```
+
+</TryIt>
+
+`visit_id` is an `INTEGER PRIMARY KEY`, so SQLite gave each row a new number. MySQL, PostgreSQL and SQL Server also let you write the word `DEFAULT` in a `VALUES` list: `VALUES (3, DEFAULT, 5)`.
+
+## Defaults from functions
+
+A default can be a function, most often the current date or time. The value is worked out when each row is inserted:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE notes (
+  note_id    INTEGER PRIMARY KEY,
+  body       TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO notes (body) VALUES ('Call Kampot Pepper Farm about prices');
+
+SELECT * FROM notes;
+```
+
+</TryIt>
+
+`created_at` shows today's date and time (in UTC), so your result is different from everyone else's.
+
+| Database | Current date/time default |
+|---|---|
+| SQLite | `DEFAULT CURRENT_TIMESTAMP`, `DEFAULT CURRENT_DATE` |
+| MySQL | `DEFAULT CURRENT_TIMESTAMP`, `DEFAULT (CURRENT_DATE)` |
+| PostgreSQL | `DEFAULT now()`, `DEFAULT CURRENT_DATE` |
+| SQL Server | `DEFAULT GETDATE()` |
+
+In SQLite, a default that is an expression other than these keywords needs brackets, for example `DEFAULT (date('now', '+7 days'))`.
+
+## DEFAULT with NOT NULL
+
+`DEFAULT` and `NOT NULL` work well together: the column is required, but you don't have to type it every time.
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE tickets (
+  ticket_id INTEGER PRIMARY KEY,
+  title     TEXT NOT NULL,
+  priority  TEXT NOT NULL DEFAULT 'normal'
+);
+
+INSERT INTO tickets (title) VALUES ('Printer in Battambang shop is broken');
+SELECT * FROM tickets;
+```
+
+</TryIt>
+
+## Adding a default later
+
+SQLite can add a new column with a default (`ALTER TABLE t ADD col TEXT DEFAULT 'x'`), but cannot change the default of an existing column. Other databases can:
+
+```sql
+-- MySQL
+ALTER TABLE deliveries ALTER city SET DEFAULT 'Battambang';
+
+-- PostgreSQL
+ALTER TABLE deliveries ALTER COLUMN city SET DEFAULT 'Battambang';
+ALTER TABLE deliveries ALTER COLUMN city DROP DEFAULT;
+
+-- SQL Server
+ALTER TABLE deliveries
+ADD CONSTRAINT df_city DEFAULT 'Battambang' FOR city;
+```
+
+<Callout type="warn">
+  Changing a default only affects **future** inserts. Rows that are already in the table keep their values.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"A column is declared status TEXT DEFAULT 'new'. What is stored by INSERT INTO t (status) VALUES (NULL)?"}
+  options={['\'new\'', 'An error', 'NULL', 'An empty string']}
+  answer={2}
+>
+  The `INSERT` named the column, so its value (`NULL`) wins over the default.
+</Quiz>
+
+<Quiz
+  question={"Which SQL Server function is often used as a default for the current date and time?"}
+  options={['GETDATE()', 'TODAY()', 'NOW_DATE()', 'DATE(\'now\')']}
+  answer={0}
+>
+  SQL Server uses `GETDATE()`. SQLite uses `CURRENT_TIMESTAMP`.
+</Quiz>

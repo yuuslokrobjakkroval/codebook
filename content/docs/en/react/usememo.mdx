@@ -1,0 +1,145 @@
+---
+title: React useMemo Hook
+description: Skip slow calculations on re-renders by caching their result with useMemo.
+icon: Zap
+---
+
+Each render runs all the code in your component again. If one calculation is slow (filtering thousands of items, heavy maths), it slows down **every** render, even renders caused by unrelated state. `useMemo` remembers the **result** of a calculation and only recalculates when its inputs change.
+
+## Syntax
+
+```jsx
+const result = useMemo(() => calculate(a, b), [a, b]);
+```
+
+| Part | Meaning |
+|---|---|
+| First argument | A function with no arguments that returns the value |
+| Dependencies | The values the calculation uses |
+| Return value | The cached result, or a new one if a dependency changed |
+
+## A slow calculation
+
+This example pretends that finding prime numbers is slow. Without `useMemo`, the toggle button would also wait for the calculation.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useMemo } from 'react';
+
+function countPrimes(limit) {
+  console.log('Counting primes up to', limit);
+  let count = 0;
+  for (let n = 2; n <= limit; n++) {
+    let isPrime = true;
+    for (let d = 2; d * d <= n; d++) {
+      if (n % d === 0) { isPrime = false; break; }
+    }
+    if (isPrime) count++;
+  }
+  return count;
+}
+
+function App() {
+  const [limit, setLimit] = useState(50000);
+  const [dark, setDark] = useState(false);
+
+  const primes = useMemo(() => countPrimes(limit), [limit]);
+
+  return (
+    <div style={{ background: dark ? '#222' : '#fff', color: dark ? '#fff' : '#222', padding: 12 }}>
+      <input type="number" value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
+      <p>There are {primes} primes up to {limit}.</p>
+      <button onClick={() => setDark(!dark)}>Toggle theme</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Click "Toggle theme": the console does **not** print "Counting primes" again, because `limit` did not change. Change the number and it does.
+
+## Filtering a list
+
+A common use is filtering or sorting a big list.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useMemo } from 'react';
+
+const products = [
+  { id: 1, name: 'Fish amok', price: 4.5 },
+  { id: 2, name: 'Lok lak', price: 5 },
+  { id: 3, name: 'Num banh chok', price: 2 },
+  { id: 4, name: 'Kuy teav', price: 2.5 },
+  { id: 5, name: 'Bai sach chrouk', price: 2 },
+];
+
+function App() {
+  const [query, setQuery] = useState('');
+  const [count, setCount] = useState(0);
+
+  const visible = useMemo(() => {
+    console.log('Filtering...');
+    return products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+  }, [query]);
+
+  return (
+    <div>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search food" />
+      <button onClick={() => setCount(count + 1)}>Clicked {count}</button>
+      <ul>
+        {visible.map((p) => (
+          <li key={p.id}>{p.name}: ${p.price}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Keeping an object the same
+
+Objects created during render are new every time. If you pass one to a `memo` child or use it as an effect dependency, `useMemo` keeps it stable.
+
+```jsx
+const options = useMemo(() => ({ city, currency: 'KHR' }), [city]);
+```
+
+## When to use useMemo
+
+| Use it when | Skip it when |
+|---|---|
+| The calculation is noticeably slow (measure it!) | The calculation is quick, like adding two numbers |
+| You pass the result to a `memo` child | The result is only used in simple JSX |
+| The result is an effect dependency | You have not seen a performance problem |
+
+<Callout type="warn" title="Not a guarantee">
+  `useMemo` is a performance hint. React may throw the cache away and recalculate. Your code must still work correctly without it.
+</Callout>
+
+<Callout title="Keep it pure">
+  The function inside `useMemo` should only calculate and return. Do not fetch data or change state there: use [useEffect](/en/docs/react/useeffect) for side effects.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does useMemo cache?"}
+  options={['A function', 'The result of a calculation', 'A DOM element', 'A whole component']}
+  answer={1}
+>
+  `useMemo` stores the value returned by your function. `useCallback` is the one that stores a function.
+</Quiz>
+
+<Quiz
+  question={"With useMemo(() => total(items), [items]), when is total called again?"}
+  options={['On every render', 'Never again', 'Every second', 'Only when items changes']}
+  answer={3}
+>
+  The calculation re-runs only when a value in the dependency array changes.
+</Quiz>

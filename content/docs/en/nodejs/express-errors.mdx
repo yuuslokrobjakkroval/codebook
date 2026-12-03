@@ -1,0 +1,218 @@
+---
+title: Express Error Handling
+description: Handle 404s, thrown errors and async errors in Express with error-handling middleware and next(err).
+icon: Bug
+---
+
+Things go wrong in every server: a visitor asks for a page that doesn't exist, a client sends bad data, a database is down. Good error handling means the server **keeps running** and answers with a clear message instead of crashing or hanging. Express has a simple system for this: a 404 handler and an error-handling middleware.
+
+## The default behaviour
+
+Without any error handling, Express already does two things for you:
+
+- When no route matches, it sends **404** with the text `Cannot GET /path`.
+- When a route throws an error, it catches it and sends **500**, and prints the error on the server.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/price/:item', (req, res) => {
+  const prices = { coffee: 1.5, tea: 1 };
+  const price = prices[req.params.item].toFixed(2); // crashes for unknown items
+  res.send(`$${price}`);
+});
+
+app.listen(3000);
+
+// request: GET /price/coffee
+// request: GET /price/juice
+// request: GET /menu
+```
+
+</TryIt>
+
+The second request throws a `TypeError`, which Try it shows as an error line, and the client gets a 500. The default answers are HTML, though, which is not what an API should send.
+
+## Your own 404 handler
+
+A 404 handler is a normal middleware added **after all routes**. It only runs when nothing before it answered:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/', (req, res) => res.send('Home'));
+
+// Last: nothing above matched
+app.use((req, res) => {
+  res.status(404).json({ error: `No route for ${req.method} ${req.path}` });
+});
+
+app.listen(3000);
+
+// request: GET /
+// request: GET /contact
+```
+
+</TryIt>
+
+## Error-handling middleware
+
+An error handler is a middleware with **four** arguments: `(err, req, res, next)`. Express recognises it by the number of arguments, so you must write all four even if you don't use `next`.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/stock/:item', (req, res) => {
+  if (req.params.item !== 'rice') {
+    const err = new Error(`We don't sell ${req.params.item}`);
+    err.status = 404;
+    throw err;
+  }
+  res.json({ item: 'rice', kg: 250 });
+});
+
+// The error handler: four arguments, added last
+app.use((err, req, res, next) => {
+  console.log('Error caught:', err.message);
+  res.status(err.status || 500).json({ error: err.message });
+});
+
+app.listen(3000);
+
+// request: GET /stock/rice
+// request: GET /stock/durian
+```
+
+</TryIt>
+
+| Argument | Meaning |
+|---|---|
+| `err` | The error that was thrown or passed to `next(err)` |
+| `req`, `res` | The usual request and response |
+| `next` | Passes the error to the next error handler, if you have more than one |
+
+## Passing errors with next(err)
+
+Inside a middleware you can also report an error by calling `next(err)`. Express then **skips** all normal routes and jumps to the error handler.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+function requireName(req, res, next) {
+  if (!req.body.name) {
+    const err = new Error('name is required');
+    err.status = 400;
+    return next(err);
+  }
+  next();
+}
+
+app.post('/api/students', requireName, (req, res) => {
+  res.status(201).json({ name: req.body.name });
+});
+
+app.use((err, req, res, next) => {
+  res.status(err.status || 500).json({ error: err.message });
+});
+
+app.listen(3000);
+
+// request: POST /api/students {"name":"Sokha"}
+// request: POST /api/students {"city":"Kampot"}
+```
+
+</TryIt>
+
+## Errors in async handlers
+
+Most real routes are `async` because they wait for a database. **Express 5** catches a rejected promise from an async handler and sends it to your error handler, so `throw` works the same as in normal functions.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+// Pretend database call that fails for id 0
+async function loadOrder(id) {
+  await new Promise((r) => setTimeout(r, 50));
+  if (id === 0) throw new Error('Database is not responding');
+  return { id, total: 45000, currency: 'riel' };
+}
+
+app.get('/orders/:id', async (req, res) => {
+  const order = await loadOrder(Number(req.params.id));
+  res.json(order);
+});
+
+app.use((err, req, res, next) => {
+  console.log('Server problem:', err.message);
+  res.status(500).json({ error: 'Something went wrong, please try later' });
+});
+
+app.listen(3000);
+
+// request: GET /orders/7
+// request: GET /orders/0
+```
+
+</TryIt>
+
+<Callout type="warn" title="Express 4 is different">
+  In **Express 4**, a rejected promise is *not* caught. You had to wrap the code in `try...catch` and call `next(err)` yourself, or the request hung. You will still see that pattern in older tutorials.
+</Callout>
+
+```js
+// The Express 4 way (still works in Express 5)
+app.get('/orders/:id', async (req, res, next) => {
+  try {
+    res.json(await loadOrder(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+});
+```
+
+## Don't show secrets to users
+
+The error message for the client should be short and safe. Detailed messages can reveal file paths, SQL queries or library versions. Log the details on the server and send a general message for 500 errors, as the async example does.
+
+| Status | Who made the mistake | Message to the client |
+|---|---|---|
+| 400–499 | The client (bad input, unknown id) | A clear, specific message |
+| 500–599 | The server (bug, database down) | A general message; details only in the log |
+
+<Callout title="Tip">
+  Order at the end of your file: routes, then the 404 handler, then the error handler. Learn more about errors in plain Node.js in [Node.js Error Handling](/en/docs/nodejs/error-handling).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How does Express know that a middleware is an error handler?"}
+  options={['Its name starts with error', 'It has four arguments: err, req, res, next', 'It is added with app.error()', 'It returns an Error object']}
+  answer={1}
+>
+  Express counts the function's parameters. A middleware with exactly four is treated as an error handler.
+</Quiz>
+
+<Quiz
+  question={"What happens when a middleware calls next(err)?"}
+  options={['Express skips the normal routes and runs the error handler', 'The server stops', 'The next route runs as usual', 'Express sends 404']}
+  answer={0}
+>
+  Passing anything (except the string `'route'`) to `next()` marks the request as failed, so only error-handling middleware runs after that.
+</Quiz>

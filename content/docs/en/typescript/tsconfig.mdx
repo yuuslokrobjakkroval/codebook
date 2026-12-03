@@ -1,0 +1,158 @@
+---
+title: TypeScript tsconfig.json
+description: Configure the TypeScript compiler with tsconfig.json, including target, module, strict, paths, include and outDir.
+icon: Settings
+---
+
+The `tsconfig.json` file sits at the root of a TypeScript project. It tells the compiler (`tsc`) and your editor **which files** belong to the project and **how** to check and compile them. Every serious TypeScript project has one.
+
+## Creating a tsconfig.json
+
+Run this in your project folder:
+
+```bash
+npx tsc --init
+```
+
+It writes a `tsconfig.json` with sensible defaults and many commented-out options. A small, modern config looks like this:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "sourceMap": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
+```
+
+When you run `npx tsc` with no file names, it finds `tsconfig.json`, compiles everything in `src`, and writes JavaScript to `dist`.
+
+## Top-level fields
+
+| Field | Purpose |
+|---|---|
+| `compilerOptions` | How to check and output code (most settings live here) |
+| `include` | Files or folders to include, for example `["src"]` |
+| `exclude` | Paths to skip (default: `node_modules` and `outDir`) |
+| `files` | An exact list of files (rarely used) |
+| `extends` | Inherit settings from another config file or package |
+| `references` | Link to other projects in a monorepo |
+
+## Output options
+
+| Option | What it does | Example |
+|---|---|---|
+| `target` | JavaScript version to output | `"ES2022"` |
+| `lib` | Built-in type libraries available | `["ES2022", "DOM"]` |
+| `outDir` | Folder for compiled `.js` files | `"dist"` |
+| `rootDir` | Root of your source files | `"src"` |
+| `sourceMap` | Write `.map` files for debugging | `true` |
+| `declaration` | Write `.d.ts` files | `true` |
+| `noEmit` | Only type-check, write nothing | `true` |
+
+<Callout title="Tip">
+  Many projects let a bundler (Vite, Next.js, esbuild) produce the JavaScript and use TypeScript only for checking. They set `"noEmit": true` and run `tsc --noEmit` in CI.
+</Callout>
+
+## Module options
+
+| Option | Common values | Use for |
+|---|---|---|
+| `module` | `"nodenext"` | Code that runs directly in Node.js |
+| `module` | `"preserve"` or `"esnext"` | Code that goes through a bundler |
+| `moduleResolution` | `"bundler"` | Bundler projects (imports without extensions) |
+| `esModuleInterop` | `true` | Importing CommonJS packages with `import x from` |
+| `resolveJsonModule` | `true` | Importing `.json` files |
+| `verbatimModuleSyntax` | `true` | Require `import type` for type-only imports |
+
+See [Modules](/en/docs/typescript/modules) for how these affect your imports.
+
+## Type-checking options
+
+| Option | What it catches |
+|---|---|
+| `strict` | Turns on the whole strict family (recommended) |
+| `noUncheckedIndexedAccess` | Adds `undefined` to `arr[i]` and `obj[key]` reads |
+| `noImplicitReturns` | Code paths that forget to return |
+| `noFallthroughCasesInSwitch` | A `case` that falls into the next one |
+| `noUnusedLocals` | Variables you declared but never used |
+| `noUnusedParameters` | Function parameters you never used |
+| `exactOptionalPropertyTypes` | Assigning `undefined` to `prop?:` explicitly |
+| `allowJs` / `checkJs` | Include and check `.js` files |
+
+The strict family is explained in [Strict Mode](/en/docs/typescript/strict-mode).
+
+## Path aliases
+
+Long relative imports like `../../../utils/money` are hard to read. `paths` lets you define shortcuts:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+```ts title="src/pages/checkout.ts"
+import { toRiel } from "@/utils/money";
+```
+
+<Callout type="warn">
+  `paths` only teaches **TypeScript** where to find files. Your bundler or runtime must understand the same alias. Next.js and Vite (with a plugin) read it from tsconfig; plain Node.js does not.
+</Callout>
+
+## Extending a base config
+
+Share settings with `extends`. Community bases exist for common setups:
+
+```bash
+npm install --save-dev @tsconfig/node22
+```
+
+```json title="tsconfig.json"
+{
+  "extends": "@tsconfig/node22/tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}
+```
+
+Options in your file override the ones from the base.
+
+## Useful commands
+
+```bash
+npx tsc                 # compile the project using tsconfig.json
+npx tsc --noEmit        # only type-check
+npx tsc --watch         # recompile when files change
+npx tsc --showConfig    # print the final config after extends
+```
+
+## Exercise
+
+<Quiz
+  question={"Which option chooses the JavaScript version that tsc outputs?"}
+  options={['lib', 'module', 'target', 'outDir']}
+  answer={2}
+>
+  `target` sets the output language level, like `ES2022`. `lib` only controls which built-in types exist.
+</Quiz>
+
+<Quiz
+  question={"What does \"noEmit\": true do?"}
+  options={['Type-checks without writing any output files', 'Turns off type checking', 'Deletes the dist folder', 'Hides error messages']}
+  answer={0}
+>
+  With `noEmit`, `tsc` only reports errors. Another tool can produce the JavaScript.
+</Quiz>

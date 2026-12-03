@@ -1,0 +1,123 @@
+---
+title: Node.js Home
+description: Start learning Node.js, the tool that runs JavaScript outside the browser, on servers and on your own computer.
+icon: Server
+---
+
+**Node.js** lets you run JavaScript outside the web browser. With it you can build web servers, APIs, command-line tools and scripts that read and write files. If you already know some [JavaScript](/en/docs/javascript/introduction), you already know the language Node.js speaks.
+
+## Your first Node.js program
+
+A Node.js program is just a JavaScript file. `console.log()` prints text to the terminal.
+
+<TryIt lang="node">
+
+```js
+const name = "Dara";
+const city = "Phnom Penh";
+
+console.log(`Hello, ${name} from ${city}!`);
+console.log("Node.js version:", process.version);
+```
+
+</TryIt>
+
+`process` is a global object that only Node.js has. It tells you about the running program, such as the Node.js version.
+
+## Working with data
+
+Node.js is plain JavaScript, so arrays, objects and functions all work as usual.
+
+<TryIt lang="node">
+
+```js
+const menu = [
+  { item: "Iced coffee", price: 6000 },
+  { item: "Num pang", price: 4000 },
+  { item: "Mango juice", price: 5000 },
+];
+
+const total = menu.reduce((sum, m) => sum + m.price, 0);
+console.table(menu);
+console.log(`Total: ${total} riel`);
+```
+
+</TryIt>
+
+## Your first web server
+
+This is where Node.js shines. A few lines create a real HTTP server that answers requests.
+
+<TryIt lang="node">
+
+```js
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Welcome to the Code Book cafe in Phnom Penh!");
+});
+
+server.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/");
+});
+```
+
+</TryIt>
+
+When you click Run, the Try-it sends the server a test request (`GET /`) and shows you the answer. On your own computer you would open `http://localhost:3000/` in a browser instead.
+
+## Reading a file
+
+Node.js can read and write files. The Try-it comes with a few sample files, such as `notes.txt`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+const text = fs.readFileSync("notes.txt", "utf8");
+console.log(text);
+```
+
+</TryIt>
+
+<Callout title="About Try it Yourself">
+  The **Try it Yourself** editor runs an imitation of Node.js inside your browser. It supports the core modules taught in this course, but it is not the real thing. Install real Node.js on your computer too (see [Get Started](/en/docs/nodejs/get-started)) and practice there as well.
+</Callout>
+
+## What you will learn
+
+| Part | Topics |
+|---|---|
+| Node.js Tutorial | Modules, npm, the event loop, events, async code, the file system, path, streams and more |
+| Node.js HTTP | Building servers, routing, serving files, JSON APIs, fetch and CORS |
+| Express | The most popular web framework: routing, middleware, REST APIs |
+| Databases | Connecting Node.js to MySQL and MongoDB |
+| Advanced | Child processes, worker threads, testing, TypeScript, security and deployment |
+
+## Before you start
+
+You should know basic JavaScript: variables, functions, arrays, objects and [promises](/en/docs/javascript/promises). If any of those feel new, review the JavaScript course first.
+
+<Callout type="warn" title="Node.js is not the browser">
+  There is no `document` or `window` in Node.js. You can't change a web page from Node.js code. Instead you get server tools such as files, networking and the `process` object.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does Node.js let you do?"}
+  options={['Style web pages with CSS', 'Run JavaScript outside the browser', 'Write Python code faster', 'Design databases visually']}
+  answer={1}
+>
+  Node.js runs JavaScript on servers and on your own computer, not only in the browser.
+</Quiz>
+
+<Quiz
+  question={"Which of these is NOT available in Node.js?"}
+  options={['console.log()', 'process', 'require()', 'document']}
+  answer={3}
+>
+  `document` belongs to the browser. Node.js has no web page, so there is no DOM.
+</Quiz>

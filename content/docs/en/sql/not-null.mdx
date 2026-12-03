@@ -1,0 +1,134 @@
+---
+title: SQL NOT NULL
+description: Make a column required, so every row must have a value in it.
+icon: CircleCheck
+---
+
+By default, any column can hold `NULL`, which means "no value". The `NOT NULL` constraint makes a column **required**: every row must have a real value there. Use it for data you can't do without, such as a customer's name or an order's date.
+
+## NOT NULL in CREATE TABLE
+
+Write `NOT NULL` after the column's data type:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE staff (
+  staff_id   INTEGER PRIMARY KEY,
+  first_name TEXT NOT NULL,
+  last_name  TEXT NOT NULL,
+  nickname   TEXT
+);
+
+INSERT INTO staff VALUES (1, 'Vanna', 'Kim', NULL);
+INSERT INTO staff VALUES (2, 'Pisey', 'Nhem', 'Pi');
+
+SELECT * FROM staff;
+```
+
+</TryIt>
+
+`nickname` has no constraint, so `NULL` is fine there. `first_name` and `last_name` always need a value.
+
+## A failing insert
+
+Leave out a required column, and the database refuses the row:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE staff (
+  staff_id   INTEGER PRIMARY KEY,
+  first_name TEXT NOT NULL,
+  last_name  TEXT NOT NULL
+);
+
+-- last_name is missing, so it would be NULL
+INSERT INTO staff (staff_id, first_name) VALUES (3, 'Rithy');
+```
+
+</TryIt>
+
+The error says `NOT NULL constraint failed: staff.last_name`, naming exactly which column was missing.
+
+## The sample database uses NOT NULL
+
+In Mekong Market, every customer must have a `customer_name`. Try to add one without it:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO customers (customer_id, city, country)
+VALUES (16, 'Kep', 'Cambodia');
+```
+
+</TryIt>
+
+You can see the rule by looking at the table's columns. The `notnull` column shows `1` for required columns:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA table_info(customers);
+```
+
+</TryIt>
+
+## UPDATE is checked too
+
+`NOT NULL` is not only checked on `INSERT`. Setting a required value to `NULL` with `UPDATE` fails as well:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE products
+SET product_name = NULL
+WHERE product_id = 1;
+```
+
+</TryIt>
+
+<Callout type="warn" title="An empty string is not NULL">
+  `''` (an empty string) and `0` are real values, so they pass a `NOT NULL` check. If you also want to block empty text, add a `CHECK`, for example `CHECK (first_name <> '')`. See [SQL CHECK](/en/docs/sql/check).
+</Callout>
+
+## NOT NULL on an existing table
+
+On big servers you can make an existing column required. All existing rows must already have a value, or the change fails.
+
+```sql
+-- MySQL
+ALTER TABLE customers MODIFY city VARCHAR(50) NOT NULL;
+
+-- SQL Server
+ALTER TABLE customers ALTER COLUMN city VARCHAR(50) NOT NULL;
+
+-- PostgreSQL
+ALTER TABLE customers ALTER COLUMN city SET NOT NULL;
+```
+
+SQLite does not support this. Rebuild the table instead (see [SQL ALTER TABLE](/en/docs/sql/alter-table)).
+
+<Callout title="Tip">
+  Combine `NOT NULL` with `DEFAULT`: if the `INSERT` leaves the column out, the default fills it, so the row still passes. See [SQL DEFAULT](/en/docs/sql/default).
+</Callout>
+
+To find rows with missing values, use `IS NULL`: see [SQL NULL Values](/en/docs/sql/null-values).
+
+## Exercise
+
+<Quiz
+  question={"A column is declared nickname TEXT NOT NULL. Which value is NOT allowed?"}
+  options={['\'\' (empty string)', 'NULL', '\'Pi\'', '\'0\'']}
+  answer={1}
+>
+  `NOT NULL` only blocks `NULL`. An empty string is still a value.
+</Quiz>
+
+<Quiz
+  question={"When is a NOT NULL constraint checked?"}
+  options={['Only on INSERT', 'Only on SELECT', 'On INSERT and UPDATE', 'Only when the table is created']}
+  answer={2}
+>
+  Both `INSERT` and `UPDATE` are checked, so a required value can't be set to `NULL` later.
+</Quiz>

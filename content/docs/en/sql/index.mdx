@@ -1,0 +1,115 @@
+---
+title: SQL Home
+description: Learn SQL, the language for storing, reading and changing data in databases, with examples you can run in your browser.
+icon: Database
+---
+
+**SQL** (say "S-Q-L" or "sequel") is the language we use to talk to a database. With SQL you can ask a question like "which customers live in Phnom Penh?" and get the answer back as a table.
+
+Almost every website, shop and mobile app keeps its data in a database, so SQL is one of the most useful skills a programmer can learn. It is also one of the easiest to start with: a useful query is often just one line.
+
+## Your first query
+
+Press **Run** to send this query to the database. It asks for every row and every column of the `customers` table.
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM customers;
+```
+
+</TryIt>
+
+You get 15 rows back: one row for each customer of our sample shop. Now change the query so it only asks for two columns:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city FROM customers;
+```
+
+</TryIt>
+
+<Callout title="Edit and run">
+  Every example on this site can be changed. Try your own ideas, then press **Run** again. Nothing breaks: each run starts with a fresh copy of the database.
+</Callout>
+
+## The sample database: Mekong Market
+
+All examples use a small sample database for a shop called **Mekong Market**. It sells coffee, pepper, rice, seafood and handicrafts to customers in Cambodia and nearby countries.
+
+| Table | What it holds |
+|---|---|
+| `customers` | 15 shops and cafes that buy from Mekong Market |
+| `products` | 20 products with their price and unit |
+| `categories` | 6 product groups, such as Beverages and Spices |
+| `suppliers` | 6 farms and makers that supply the products |
+| `employees` | 8 staff members and their salaries |
+| `orders` | 20 orders placed in 2025 |
+| `order_details` | which products, and how many, are in each order |
+| `shippers` | 3 delivery companies |
+
+See every column on the [Sample Database](/en/docs/sql/sample-database) page.
+
+## A taste of what SQL can do
+
+SQL can filter, sort and count data in one statement. This query finds the three most expensive products:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+LIMIT 3;
+```
+
+</TryIt>
+
+And this one counts the customers in each country:
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, COUNT(*) AS customers
+FROM customers
+GROUP BY country;
+```
+
+</TryIt>
+
+Don't worry if the second query looks new. You will learn every part of it in this course.
+
+## What you will learn
+
+| Section | Topics |
+|---|---|
+| SQL Tutorial | `SELECT`, `WHERE`, `ORDER BY`, `INSERT`, `UPDATE`, `DELETE`, `LIMIT`, aggregate functions, `LIKE`, `IN`, `BETWEEN`, aliases |
+| SQL Joins | combining rows from two or more tables |
+| Grouping and Subqueries | `GROUP BY`, `HAVING`, `CASE`, subqueries, CTEs, window functions |
+| SQL Database | creating tables, constraints, indexes, views, data types, transactions |
+| SQL Reference | keywords, functions and many examples |
+
+Start with the [SQL Introduction](/en/docs/sql/introduction).
+
+<Callout type="warn" title="Which database?">
+  The examples run on **SQLite**, a small database that works inside your browser. The SQL you learn here also works in MySQL, PostgreSQL and SQL Server. When a database uses different words, the lesson shows both.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is SQL used for?"}
+  options={['Styling web pages', 'Working with data in a database', 'Drawing pictures', 'Sending email']}
+  answer={1}
+>
+  SQL is the language for storing, reading and changing data in a database.
+</Quiz>
+
+<Quiz
+  question={"What does SELECT * FROM customers; return?"}
+  options={['Only the first customer', 'Only the customer names', 'Every column of every row in customers', 'The number of customers']}
+  answer={2}
+>
+  The `*` means "all columns", and with no `WHERE` you get every row.
+</Quiz>

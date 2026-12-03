@@ -1,0 +1,164 @@
+---
+title: SQL ALTER TABLE
+description: Change an existing table by adding, renaming or dropping columns, or renaming the table itself.
+icon: Wrench
+---
+
+Tables change as a project grows. Maybe the shop now needs an email for each customer, or a column name was badly chosen. `ALTER TABLE` changes the **structure** of an existing table without losing the rows already in it.
+
+## Add a column
+
+```sql
+ALTER TABLE table_name
+ADD column_name datatype;
+```
+
+This adds an `email` column to `customers`. Existing rows get `NULL` in the new column:
+
+<TryIt lang="sql">
+
+```sql
+ALTER TABLE customers
+ADD email TEXT;
+
+SELECT customer_id, customer_name, email
+FROM customers
+LIMIT 5;
+```
+
+</TryIt>
+
+You can give the new column a default value, so old rows are filled in straight away:
+
+<TryIt lang="sql">
+
+```sql
+ALTER TABLE products
+ADD in_stock INTEGER DEFAULT 1;
+
+SELECT product_name, price, in_stock
+FROM products
+LIMIT 5;
+```
+
+</TryIt>
+
+<Callout title="ADD or ADD COLUMN?">
+  Both spellings work in SQLite, MySQL and PostgreSQL: `ADD email TEXT` and `ADD COLUMN email TEXT`. SQL Server only accepts `ADD email ...`.
+</Callout>
+
+## Rename a column
+
+<TryIt lang="sql">
+
+```sql
+ALTER TABLE shippers
+RENAME COLUMN phone TO phone_number;
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+SQL Server uses a stored procedure for this instead:
+
+```sql
+-- SQL Server
+EXEC sp_rename 'shippers.phone', 'phone_number', 'COLUMN';
+```
+
+## Drop a column
+
+`DROP COLUMN` removes a column and all the values in it:
+
+<TryIt lang="sql">
+
+```sql
+ALTER TABLE suppliers
+DROP COLUMN phone;
+
+SELECT * FROM suppliers;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Dropping a column deletes its data for every row. SQLite also refuses to drop a column that is a primary key, is `UNIQUE`, or is used by an index or a view.
+</Callout>
+
+## Rename a table
+
+<TryIt lang="sql">
+
+```sql
+ALTER TABLE shippers
+RENAME TO delivery_companies;
+
+SELECT * FROM delivery_companies;
+```
+
+</TryIt>
+
+## Change the data type of a column
+
+Changing a column's type is common on big servers, but each one spells it differently:
+
+```sql
+-- MySQL
+ALTER TABLE products MODIFY COLUMN price DECIMAL(8,2);
+
+-- SQL Server
+ALTER TABLE products ALTER COLUMN price DECIMAL(8,2);
+
+-- PostgreSQL
+ALTER TABLE products ALTER COLUMN price TYPE NUMERIC(8,2);
+```
+
+SQLite has no `ALTER COLUMN` or `MODIFY`. To change a column there, you create a new table with the shape you want, copy the rows across, drop the old table and rename the new one:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE shippers_new (
+  shipper_id   INTEGER PRIMARY KEY,
+  shipper_name TEXT NOT NULL,
+  phone        TEXT NOT NULL DEFAULT 'unknown'
+);
+
+INSERT INTO shippers_new SELECT * FROM shippers;
+DROP TABLE shippers;
+ALTER TABLE shippers_new RENAME TO shippers;
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+## Summary
+
+| Task | Statement | SQLite |
+|---|---|---|
+| Add a column | `ALTER TABLE t ADD col type` | yes |
+| Rename a column | `ALTER TABLE t RENAME COLUMN a TO b` | yes |
+| Drop a column | `ALTER TABLE t DROP COLUMN col` | yes |
+| Rename a table | `ALTER TABLE t RENAME TO new_name` | yes |
+| Change a column type | `ALTER COLUMN` / `MODIFY` | no (rebuild the table) |
+| Add a constraint | `ALTER TABLE t ADD CONSTRAINT ...` | no (rebuild the table) |
+
+## Exercise
+
+<Quiz
+  question={"What value do existing rows get in a newly added column without a DEFAULT?"}
+  options={['0', 'An empty string', 'NULL', 'The value of the first row']}
+  answer={2}
+>
+  A new column is `NULL` for old rows unless you give it a `DEFAULT`.
+</Quiz>
+
+<Quiz
+  question={"Which statement renames the table shippers to couriers?"}
+  options={['RENAME shippers couriers;', 'ALTER TABLE shippers RENAME TO couriers;', 'UPDATE TABLE shippers SET name = couriers;', 'ALTER shippers AS couriers;']}
+  answer={1}
+>
+  `ALTER TABLE old RENAME TO new;` renames a table.
+</Quiz>

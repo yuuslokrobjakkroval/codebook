@@ -1,0 +1,110 @@
+---
+title: SQL Introduction
+description: What SQL is, what a relational database is, and what you can do with SQL.
+icon: Info
+---
+
+SQL stands for **Structured Query Language**. It is the standard language for working with **relational databases**: you use it to ask questions about data and to add, change or remove data.
+
+## What can SQL do?
+
+With SQL you can:
+
+- read data from a database (a **query**)
+- add new rows of data
+- change existing rows
+- delete rows
+- create new tables, and change or remove them
+- control who can see or change which data
+
+SQL is a standard of the ANSI and ISO organizations. Every big database supports it, but each one also adds some extra words of its own. The core you learn in this course works almost everywhere.
+
+## What is a relational database?
+
+A relational database keeps data in **tables**. A table looks like a spreadsheet:
+
+- each **column** has a name and holds one kind of value (a name, a price, a date)
+- each **row** is one record (one customer, one product, one order)
+
+Here are the products that cost more than $10 in our sample database:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_id, product_name, price
+FROM products
+WHERE price > 10;
+```
+
+</TryIt>
+
+The result has 3 columns and 5 rows. Each row is one product.
+
+## Tables are related
+
+"Relational" means tables are linked by shared values. Every product has a `category_id`, and the same number appears in the `categories` table. This lets you keep each fact in only one place.
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM categories;
+```
+
+</TryIt>
+
+Product 11, Kampot Black Pepper, has `category_id` 4. In the `categories` table, 4 is **Spices**. You will learn to combine both tables in one query on the [SQL Joins](/en/docs/sql/joins) page.
+
+## Popular database systems
+
+The program that stores the tables and runs your SQL is called a **DBMS** (database management system). Some popular ones:
+
+| Database | Often used for |
+|---|---|
+| MySQL / MariaDB | websites, WordPress, PHP apps |
+| PostgreSQL | web apps, data analysis, large systems |
+| SQL Server | companies that use Microsoft tools |
+| Oracle | banks and very large companies |
+| SQLite | mobile apps, small tools, and the examples on this site |
+
+<Callout title="Why SQLite here?">
+  SQLite is a whole database in one small file. It can even run inside a web page, which is how the **Run** button works without any server.
+</Callout>
+
+## SQL in a website
+
+A typical shop website uses SQL like this:
+
+1. A visitor opens the "Spices" page.
+2. The server-side code (PHP, Python, Node.js and so on) sends a SQL query to the database.
+3. The database returns the matching rows.
+4. The code turns the rows into an HTML page.
+
+The query in step 2 could look like this:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, unit, price
+FROM products
+WHERE category_id = 4;
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What does SQL stand for?"}
+  options={['Simple Question Language', 'Structured Query Language', 'Strong Query Logic', 'Server Query List']}
+  answer={1}
+>
+  SQL stands for Structured Query Language.
+</Quiz>
+
+<Quiz
+  question={"In a database table, what is one row?"}
+  options={['One column name', 'The whole database', 'One record, such as one customer', 'One SQL command']}
+  answer={2}
+>
+  Each row is one record. Each column holds one kind of value for every record.
+</Quiz>

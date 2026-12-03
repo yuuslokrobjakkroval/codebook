@@ -1,0 +1,166 @@
+---
+title: TypeScript Arrays
+description: Give arrays a type so every item has the same kind of value, and make read-only arrays.
+icon: Brackets
+---
+
+A typed array tells TypeScript what kind of items the array holds. Then TypeScript stops you from adding the wrong kind of item, and it knows the type of every item you read. If arrays are new to you, read [JavaScript Arrays](/en/docs/javascript/arrays) first.
+
+## Typing an array
+
+Write the item type followed by square brackets: `string[]` means "an array of strings".
+
+<TryIt lang="ts">
+
+```ts
+const cities: string[] = ["Phnom Penh", "Siem Reap", "Kampot"];
+const prices: number[] = [1500, 2000, 4500];
+
+cities.push("Battambang");
+prices.push(3000);
+
+console.log(cities);
+console.log(prices);
+```
+
+</TryIt>
+
+Adding the wrong type is an error:
+
+```ts
+const prices: number[] = [1500, 2000];
+prices.push("free");
+```
+
+```text
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+## The Array generic form
+
+There is a second way to write the same type: `Array<string>`. Both forms mean exactly the same thing.
+
+<TryIt lang="ts">
+
+```ts
+const students: Array<string> = ["Dara", "Sokha", "Vanna"];
+const scores: Array<number> = [88, 92, 75];
+
+console.log(students[1], scores[1]); // Sokha 92
+```
+
+</TryIt>
+
+| Short form | Generic form | Meaning |
+|---|---|---|
+| `string[]` | `Array<string>` | Array of strings |
+| `number[]` | `Array<number>` | Array of numbers |
+| `boolean[]` | `Array<boolean>` | Array of booleans |
+
+<Callout>
+  Most code uses the short form `string[]`. You will meet the generic form again in [TS Generics](/en/docs/typescript/generics).
+</Callout>
+
+## Type inference with arrays
+
+If you create an array with values, TypeScript infers the type for you.
+
+<TryIt lang="ts">
+
+```ts
+const fruits = ["mango", "durian", "rambutan"]; // string[]
+
+for (const fruit of fruits) {
+  console.log(fruit.toUpperCase()); // TypeScript knows fruit is a string
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Empty arrays">
+  An empty array has nothing to infer from. Always annotate it: `const orders: string[] = [];`
+</Callout>
+
+## Arrays with more than one type
+
+Use a [union type](/en/docs/typescript/union-types) in parentheses when items can be one of several types.
+
+<TryIt lang="ts">
+
+```ts
+const mixed: (string | number)[] = ["Room", 101, "Floor", 3];
+
+for (const item of mixed) {
+  console.log(typeof item, item);
+}
+```
+
+</TryIt>
+
+The parentheses matter: `string | number[]` would mean "a string, or an array of numbers".
+
+## Arrays of objects
+
+Arrays often hold objects. Describe the shape of one item, then add `[]`.
+
+<TryIt lang="ts">
+
+```ts
+const menu: { name: string; price: number }[] = [
+  { name: "Fish amok", price: 5 },
+  { name: "Lok lak", price: 6 },
+];
+
+let total = 0;
+for (const dish of menu) {
+  total += dish.price;
+}
+console.log(`Total: $${total}`); // Total: $11
+```
+
+</TryIt>
+
+## Read-only arrays
+
+Add `readonly` in front of the type to make an array that cannot be changed.
+
+```ts
+const provinces: readonly string[] = ["Kandal", "Takeo"];
+provinces.push("Kep");
+```
+
+```text
+error TS2339: Property 'push' does not exist on type 'readonly string[]'.
+```
+
+You can still read a read-only array and use methods that return a **new** array:
+
+<TryIt lang="ts">
+
+```ts
+const provinces: readonly string[] = ["Kandal", "Takeo", "Kep"];
+
+const loud = provinces.map((p) => p.toUpperCase());
+console.log(loud);
+console.log(provinces.length);
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which type describes an array of numbers?"}
+  options={['number', 'number[]', '[number]', 'Array(number)']}
+  answer={1}
+>
+  `number[]` (or `Array<number>`) is an array of numbers. `[number]` is a tuple with exactly one number.
+</Quiz>
+
+<Quiz
+  question={"What happens if you call push() on a readonly string[] array?"}
+  options={['It works normally', 'The item is ignored at run time', 'TypeScript reports an error']}
+  answer={2}
+>
+  A read-only array has no `push` method, so the compiler reports an error.
+</Quiz>

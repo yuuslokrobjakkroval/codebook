@@ -1,0 +1,181 @@
+---
+title: SQL CTE (WITH)
+description: Name a temporary result with WITH and use it like a table in the rest of the query.
+icon: Workflow
+---
+
+A **CTE** (Common Table Expression) is a named, temporary result that you define at the start of a query with the `WITH` keyword. You then use it like a table in the main query. CTEs make long queries easier to read, because you can build them step by step and give each step a clear name.
+
+```sql
+WITH cte_name AS (
+  SELECT ...
+)
+SELECT ...
+FROM cte_name;
+```
+
+The CTE only exists while this one query runs. It is not saved in the database.
+
+## A first CTE
+
+First compute the total value of each order, then use that result to find the big orders.
+
+<TryIt lang="sql">
+
+```sql
+WITH order_totals AS (
+  SELECT d.order_id, SUM(d.quantity * p.price) AS total
+  FROM order_details d
+  JOIN products p ON d.product_id = p.product_id
+  GROUP BY d.order_id
+)
+SELECT order_id, ROUND(total, 2) AS total
+FROM order_totals
+WHERE total > 250
+ORDER BY total DESC;
+```
+
+</TryIt>
+
+Four orders are worth more than 250 dollars: 1008 (459.50), 1003 (352.00), 1019 (297.50) and 1002 (263.75).
+
+## CTE or subquery?
+
+The same query can be written with a subquery in `FROM`. The CTE version reads from top to bottom, which is usually easier to follow.
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, ROUND(total, 2) AS total
+FROM (
+  SELECT d.order_id, SUM(d.quantity * p.price) AS total
+  FROM order_details d
+  JOIN products p ON d.product_id = p.product_id
+  GROUP BY d.order_id
+) AS order_totals
+WHERE total > 250
+ORDER BY total DESC;
+```
+
+</TryIt>
+
+## Join a CTE to other tables
+
+A CTE can be joined like any table. Add the customer name to each order total:
+
+<TryIt lang="sql">
+
+```sql
+WITH order_totals AS (
+  SELECT d.order_id, SUM(d.quantity * p.price) AS total
+  FROM order_details d
+  JOIN products p ON d.product_id = p.product_id
+  GROUP BY d.order_id
+)
+SELECT c.customer_name, COUNT(*) AS orders, ROUND(SUM(t.total), 2) AS spent
+FROM order_totals t
+JOIN orders o    ON t.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.customer_name
+ORDER BY spent DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+Angkor Coffee House is the best customer, with 3 orders worth 641.25 dollars.
+
+## Several CTEs
+
+Separate several CTEs with commas. A later CTE can use an earlier one.
+
+<TryIt lang="sql">
+
+```sql
+WITH order_totals AS (
+  SELECT d.order_id, SUM(d.quantity * p.price) AS total
+  FROM order_details d
+  JOIN products p ON d.product_id = p.product_id
+  GROUP BY d.order_id
+),
+average AS (
+  SELECT AVG(total) AS avg_total FROM order_totals
+)
+SELECT t.order_id, ROUND(t.total, 2) AS total, ROUND(a.avg_total, 2) AS average
+FROM order_totals t, average a
+WHERE t.total > a.avg_total
+ORDER BY t.total DESC;
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Write `WITH` only once, at the very start. Each extra CTE is just `, name AS (...)`.
+</Callout>
+
+## Recursive CTEs
+
+A **recursive** CTE refers to itself. It is the standard way to walk through a tree, like the chain of managers in `employees`. It has two parts joined by `UNION ALL`:
+
+1. A starting query (the boss, who has no manager).
+2. A recursive query that finds the next level by joining to the CTE itself.
+
+<TryIt lang="sql">
+
+```sql
+WITH RECURSIVE team AS (
+  SELECT employee_id, first_name, manager_id, 1 AS level
+  FROM employees
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  SELECT e.employee_id, e.first_name, e.manager_id, t.level + 1
+  FROM employees e
+  JOIN team t ON e.manager_id = t.employee_id
+)
+SELECT level, first_name
+FROM team
+ORDER BY level, first_name;
+```
+
+</TryIt>
+
+Sopheap is level 1. Kanha, Vibol and Visal are level 2. Kosal, Rotha and Sreyneang are level 3. Malis is level 4.
+
+Recursion can also generate numbers, with no table at all:
+
+<TryIt lang="sql">
+
+```sql
+WITH RECURSIVE numbers AS (
+  SELECT 1 AS n
+  UNION ALL
+  SELECT n + 1 FROM numbers WHERE n < 5
+)
+SELECT n FROM numbers;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A recursive CTE needs a stopping condition (like `WHERE n < 5`). Without one it runs forever. SQL Server writes just `WITH` instead of `WITH RECURSIVE`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword starts a CTE?"}
+  options={['CTE', 'WITH', 'TEMP', 'DEFINE']}
+  answer={1}
+>
+  A CTE starts with `WITH name AS (...)`, followed by the main query.
+</Quiz>
+
+<Quiz
+  question={"How long does a CTE exist?"}
+  options={['Until you DROP it', 'Until the database restarts', 'Forever, like a view', 'Only while its query runs']}
+  answer={3}
+>
+  A CTE is temporary and belongs to a single statement. To save a query permanently, use a view.
+</Quiz>

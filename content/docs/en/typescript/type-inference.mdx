@@ -1,0 +1,152 @@
+---
+title: TypeScript Type Inference
+description: How TypeScript works out types by itself, and when you should still write them.
+icon: Lightbulb
+---
+
+You do not have to write a type everywhere. When TypeScript can see the value, it works out the type by itself. This is called **type inference**. It keeps your code short while staying fully type-checked.
+
+## Inference from a value
+
+<TryIt lang="ts">
+
+```ts
+let city = "Battambang"; // string
+let rooms = 24;          // number
+let isOpen = true;       // boolean
+
+console.log(typeof city, typeof rooms, typeof isOpen);
+```
+
+</TryIt>
+
+The types are just as strict as if you had written them:
+
+```ts
+let rooms = 24;
+rooms = "twenty-four";
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+<Callout>
+  Hover over a variable in VS Code to see the type TypeScript inferred for it.
+</Callout>
+
+## Arrays and objects
+
+TypeScript infers the type of every item and every property.
+
+<TryIt lang="ts">
+
+```ts
+const prices = [1.5, 2, 3.25];               // number[]
+const mixed = ["Dara", 21];                  // (string | number)[]
+const hotel = { name: "Lotus Inn", stars: 3 }; // { name: string; stars: number }
+
+console.log(prices.map((p) => p * 2));
+console.log(mixed);
+console.log(hotel.name.toUpperCase());
+```
+
+</TryIt>
+
+## Return types
+
+TypeScript infers a function's return type from its `return` statements.
+
+<TryIt lang="ts">
+
+```ts
+function area(width: number, height: number) {
+  return width * height; // return type inferred as number
+}
+
+const size = area(4, 5);  // size is a number
+console.log(size.toFixed(1)); // 20.0
+```
+
+</TryIt>
+
+## Contextual typing
+
+Sometimes the type comes from **where** a value is used. In a callback, the parameters already have types from the array, so you do not annotate them.
+
+<TryIt lang="ts">
+
+```ts
+const students = ["Sokha", "Vanna", "Bopha"];
+
+students.forEach((name, index) => {
+  // name is string, index is number
+  console.log(index + 1, name.toUpperCase());
+});
+```
+
+</TryIt>
+
+## let vs const
+
+`const` values cannot change, so TypeScript infers the exact [literal type](/en/docs/typescript/literal-types). `let` gets the wider type.
+
+<TryIt lang="ts">
+
+```ts
+const size = "large"; // type "large"
+let drink = "tea";    // type string
+
+drink = "coffee";     // allowed: still a string
+console.log(size, drink);
+```
+
+</TryIt>
+
+## When inference is not enough
+
+Some places have no value to infer from. Add an annotation there.
+
+| Situation | What to do |
+|---|---|
+| Function parameters | Always annotate: `(price: number)` |
+| Empty arrays | `const items: string[] = []` |
+| Variables declared without a value | `let total: number;` |
+| Values that can be several types | A union: `let id: string \| number` |
+| Public functions in a library | Write the return type to document it |
+
+An empty array with no annotation can end up with a type you did not mean. Always say what it will hold:
+
+<TryIt lang="ts">
+
+```ts
+const orders: string[] = [];
+orders.push("Fish amok");
+orders.push("Num banh chok");
+
+console.log(orders);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Implicit any">
+  If TypeScript cannot infer a parameter's type, it would fall back to `any`. With `strict` on, that is an error instead: `Parameter 'x' implicitly has an 'any' type.` Add the type to fix it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What type does TypeScript infer for let price = 4.5?"}
+  options={['4.5', 'any', 'number', 'float']}
+  answer={2}
+>
+  A `let` variable gets the wider type, `number`.
+</Quiz>
+
+<Quiz
+  question={"Where must you almost always write a type yourself?"}
+  options={['On function parameters', 'On every const variable', 'On console.log calls']}
+  answer={0}
+>
+  Parameters have no value to infer from, so they need an annotation (except in callbacks with contextual typing).
+</Quiz>

@@ -1,0 +1,143 @@
+---
+title: Node.js OS Module
+description: Get information about the computer your program runs on, such as the system type, memory, CPUs and home folder.
+icon: Monitor
+---
+
+The `os` module tells your program about the **computer it is running on**: the operating system, the CPU, how much memory is free, who the user is, and where the home and temp folders are. This is useful for logs, health checks and tools that must behave differently on Windows and Linux.
+
+```js
+const os = require("node:os");
+```
+
+<Callout title="The values depend on the computer">
+  In the Try-it, Node.js runs inside your browser, so it pretends to be a small Linux machine called `codebook`. On your own computer you will see real values.
+</Callout>
+
+## System information
+
+<TryIt lang="node">
+
+```js
+const os = require("node:os");
+
+console.log("Type:", os.type());         // Linux, Darwin or Windows_NT
+console.log("Platform:", os.platform()); // linux, darwin or win32
+console.log("Architecture:", os.arch()); // x64, arm64...
+console.log("Release:", os.release());
+console.log("Host name:", os.hostname());
+```
+
+</TryIt>
+
+`os.platform()` is the value you will check most often, for example to choose a different command on Windows:
+
+<TryIt lang="node">
+
+```js
+const os = require("node:os");
+
+const clearCommand = os.platform() === "win32" ? "cls" : "clear";
+console.log("To clear the screen, type:", clearCommand);
+```
+
+</TryIt>
+
+## Memory and CPUs
+
+`os.totalmem()` and `os.freemem()` return bytes. Divide by 1024 three times to get gigabytes.
+
+<TryIt lang="node">
+
+```js
+const os = require("node:os");
+
+const toGB = (bytes) => (bytes / 1024 ** 3).toFixed(1) + " GB";
+
+const total = os.totalmem();
+const free = os.freemem();
+const usedPercent = ((total - free) / total) * 100;
+
+console.log("Total memory:", toGB(total));
+console.log("Free memory:", toGB(free));
+console.log("Used:", usedPercent.toFixed(0) + "%");
+console.log("CPU cores:", os.cpus().length);
+console.log("Up for", (os.uptime() / 3600).toFixed(1), "hours");
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  `os.cpus().length` is a common way to decide how many worker processes to start: one per CPU core.
+</Callout>
+
+## User and folders
+
+<TryIt lang="node">
+
+```js
+const os = require("node:os");
+const path = require("node:path");
+
+const user = os.userInfo();
+console.log("User name:", user.username);
+console.log("Home folder:", os.homedir());
+console.log("Temp folder:", os.tmpdir());
+
+// A typical place for an app to keep its settings
+console.log(path.join(os.homedir(), ".myapp", "config.json"));
+```
+
+</TryIt>
+
+## Line endings with os.EOL
+
+`os.EOL` is the end-of-line marker of the system: `\n` on Linux and macOS, `\r\n` on Windows. Use it when you write text files that people will open in a local editor.
+
+<TryIt lang="node">
+
+```js
+const os = require("node:os");
+const fs = require("node:fs");
+
+const cities = ["Phnom Penh", "Siem Reap", "Battambang"];
+fs.writeFileSync("cities.txt", cities.join(os.EOL));
+
+console.log(JSON.stringify(os.EOL));
+console.log(fs.readFileSync("cities.txt", "utf8"));
+```
+
+</TryIt>
+
+## Summary
+
+| Function | Returns |
+|---|---|
+| `os.type()` | Operating system name, like `Linux` or `Windows_NT` |
+| `os.platform()` | Short platform name: `linux`, `darwin`, `win32` |
+| `os.arch()` | CPU architecture, like `x64` or `arm64` |
+| `os.hostname()` | The computer's network name |
+| `os.totalmem()` / `os.freemem()` | Total and free memory in bytes |
+| `os.cpus()` | An array with one object per CPU core |
+| `os.uptime()` | Seconds since the computer started |
+| `os.userInfo()` | The current user (`username`, `homedir`, ...) |
+| `os.homedir()` / `os.tmpdir()` | The home folder / the temp folder |
+| `os.EOL` | The line ending: `\n` or `\r\n` |
+
+## Exercise
+
+<Quiz
+  question={"What does os.platform() return on Windows?"}
+  options={['windows', 'Windows_NT', 'win64', 'win32']}
+  answer={3}
+>
+  It returns `win32`, even on 64-bit Windows. `os.type()` returns `Windows_NT`.
+</Quiz>
+
+<Quiz
+  question={"In which unit does os.freemem() return the free memory?"}
+  options={['Bytes', 'Kilobytes', 'Megabytes', 'Gigabytes']}
+  answer={0}
+>
+  Memory values are in bytes. Divide by `1024 ** 3` for gigabytes.
+</Quiz>

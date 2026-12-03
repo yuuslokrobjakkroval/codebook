@@ -1,0 +1,151 @@
+---
+title: SQL DELETE
+description: Remove rows from a table with DELETE, choose them with WHERE, and learn how to empty a table.
+icon: Trash
+---
+
+The `DELETE` statement **removes rows** from a table. Like `UPDATE`, it uses `WHERE` to choose which rows to remove. Each example deletes some rows and then runs a `SELECT` to show what is left.
+
+## Syntax
+
+```sql
+DELETE FROM table_name
+WHERE condition;
+```
+
+<Callout type="error" title="Be careful">
+  If you leave out `WHERE`, **all rows** are deleted. In a real database there is no "undo" button, unless you use a [transaction](/en/docs/sql/transactions) or have a backup.
+</Callout>
+
+## Delete one row
+
+Remove the shipper Tuk Tuk Delivery:
+
+<TryIt lang="sql">
+
+```sql
+DELETE FROM shippers
+WHERE shipper_id = 3;
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+Two shippers are left.
+
+## Delete several rows
+
+Every row that matches `WHERE` is deleted. Remove all products that cost less than $2:
+
+<TryIt lang="sql">
+
+```sql
+DELETE FROM products
+WHERE price < 2;
+
+SELECT product_name, price
+FROM products
+ORDER BY price;
+```
+
+</TryIt>
+
+Banana Chips ($1.75) and Rice Crackers ($1.50) are gone, so 18 products remain.
+
+You can use any condition, including `AND` and `OR`:
+
+<TryIt lang="sql">
+
+```sql
+DELETE FROM customers
+WHERE country = 'Thailand' OR country = 'Laos';
+
+SELECT customer_name, country FROM customers;
+```
+
+</TryIt>
+
+## Count before you delete
+
+Run a `SELECT` with the same `WHERE` first, to see which rows would be deleted:
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM order_details
+WHERE order_id = 1020;
+```
+
+</TryIt>
+
+Order 1020 has 2 detail rows. Now delete them, and check:
+
+<TryIt lang="sql">
+
+```sql
+DELETE FROM order_details
+WHERE order_id = 1020;
+
+SELECT COUNT(*) FROM order_details;
+```
+
+</TryIt>
+
+The table had 45 rows; now it has 43.
+
+## Delete all rows
+
+`DELETE` without `WHERE` removes every row, but the table itself stays. Its columns are still there, ready for new data:
+
+<TryIt lang="sql">
+
+```sql
+DELETE FROM order_details;
+
+SELECT COUNT(*) FROM order_details;
+```
+
+</TryIt>
+
+The count is 0.
+
+## DELETE, TRUNCATE and DROP
+
+| Statement | What it removes |
+|---|---|
+| `DELETE FROM t WHERE ...` | the matching rows |
+| `DELETE FROM t` | all rows; the table stays |
+| `TRUNCATE TABLE t` | all rows, faster; the table stays |
+| `DROP TABLE t` | the whole table, with its rows and columns |
+
+`TRUNCATE TABLE` is used in MySQL, PostgreSQL, SQL Server and Oracle. SQLite doesn't have it; use `DELETE FROM` without `WHERE` instead.
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+TRUNCATE TABLE order_details;
+```
+
+To remove a whole table, see [SQL DROP TABLE](/en/docs/sql/drop-table).
+
+<Callout title="Rows that other rows depend on">
+  When foreign keys are switched on, a database can refuse to delete a customer who still has orders. You will learn about this on the [SQL FOREIGN KEY](/en/docs/sql/foreign-key) page.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does DELETE FROM customers; do?"}
+  options={['Deletes the customers table', 'Deletes all rows but keeps the table', 'Deletes only the first row', 'Gives an error because WHERE is missing']}
+  answer={1}
+>
+  Without `WHERE`, every row is removed. The empty table still exists.
+</Quiz>
+
+<Quiz
+  question={"Which statement removes only the products in category 6?"}
+  options={['DELETE products WHERE category_id = 6;', 'DROP FROM products WHERE category_id = 6;', 'REMOVE FROM products WHERE category_id = 6;', 'DELETE FROM products WHERE category_id = 6;']}
+  answer={3}
+>
+  The form is `DELETE FROM table WHERE condition;`.
+</Quiz>

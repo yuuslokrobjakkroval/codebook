@@ -1,0 +1,145 @@
+---
+title: SQL LEFT JOIN
+description: Return all rows from the left table, and the matching rows from the right table.
+icon: GitMerge
+---
+
+`LEFT JOIN` returns **every** row from the left table (the one after `FROM`), plus the matching rows from the right table. When a left row has no match, the right table's columns are filled with NULL. Some databases also call it `LEFT OUTER JOIN`; both names mean the same thing.
+
+```sql
+SELECT columns
+FROM table1
+LEFT JOIN table2
+  ON table1.column = table2.column;
+```
+
+## Keep customers without orders
+
+Customer 14, Tonle Sap Traders, has never ordered anything. An inner join would hide it. A left join keeps it.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_id, c.customer_name, o.order_id, o.order_date
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+ORDER BY c.customer_id;
+```
+
+</TryIt>
+
+The result has 21 rows: 20 orders, plus one row for Tonle Sap Traders with NULL in `order_id` and `order_date`.
+
+<Callout title="Left means the first table">
+  The left table is the one written first (after `FROM`). Swap the tables and you get a different result.
+</Callout>
+
+## Find rows with no match
+
+A very common trick: left join, then keep only the rows where the right side is NULL. This finds things that are "missing".
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, c.city
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;
+```
+
+</TryIt>
+
+Only Tonle Sap Traders (Kampong Chhnang) is returned. The same idea finds employees who have not taken any order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.employee_id, e.first_name, e.last_name
+FROM employees e
+LEFT JOIN orders o ON e.employee_id = o.employee_id
+WHERE o.order_id IS NULL;
+```
+
+</TryIt>
+
+Sopheap Meas, the manager, has no orders.
+
+## Count with a LEFT JOIN
+
+Combine `LEFT JOIN` with `GROUP BY` to count orders per customer, including customers with zero orders. Use `COUNT(o.order_id)`, not `COUNT(*)`: `COUNT` of a column skips NULLs.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, COUNT(o.order_id) AS order_count
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.customer_name
+ORDER BY order_count DESC;
+```
+
+</TryIt>
+
+Riverside Mart is at the top with 4 orders. Tonle Sap Traders is at the bottom with 0. With `COUNT(*)` it would wrongly show 1.
+
+## Keep orders without a shipper
+
+Order 1020 has no shipper yet. Left join `orders` to `shippers` to keep it, and use `IFNULL` to show a friendly text instead of NULL.
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id, IFNULL(s.shipper_name, 'Not shipped yet') AS shipper
+FROM orders o
+LEFT JOIN shippers s ON o.shipper_id = s.shipper_id
+ORDER BY o.order_id DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+See [SQL NULL Functions](/en/docs/sql/null-functions) for more about `IFNULL`.
+
+## ON versus WHERE in a LEFT JOIN
+
+With a left join, a condition on the right table behaves differently in `ON` and in `WHERE`:
+
+| Put the condition in | Effect |
+|---|---|
+| `ON` | Every left row is still kept. The condition only decides which right rows match. |
+| `WHERE` | Runs after the join. Rows with NULL on the right are removed, so it acts like an inner join. |
+
+<TryIt lang="sql">
+
+```sql
+-- All 15 customers; only orders from March 2025 are attached
+SELECT c.customer_name, o.order_id
+FROM customers c
+LEFT JOIN orders o
+  ON c.customer_id = o.customer_id
+ AND o.order_date LIKE '2025-03%';
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Moving `o.order_date LIKE '2025-03%'` into `WHERE` would return only the 4 March orders and lose every other customer.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"A LEFT JOIN from customers to orders returns a customer who has no orders. What is in that row's order_id column?"}
+  options={['0', 'An empty string', 'NULL', 'The row is not returned']}
+  answer={2}
+>
+  A left join keeps the customer and fills the right table's columns with NULL.
+</Quiz>
+
+<Quiz
+  question={"Which query pattern finds customers who have never placed an order?"}
+  options={['LEFT JOIN orders ... WHERE o.order_id IS NULL', 'INNER JOIN orders ... WHERE o.order_id IS NULL', 'LEFT JOIN orders ... WHERE o.order_id = 0', 'INNER JOIN orders ... WHERE o.order_id IS NOT NULL']}
+  answer={0}
+>
+  The left join keeps unmatched customers with NULL order columns, and `IS NULL` keeps only those.
+</Quiz>

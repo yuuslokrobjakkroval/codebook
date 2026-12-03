@@ -1,0 +1,137 @@
+---
+title: SQL Self Join
+description: Join a table to itself to compare rows in the same table.
+icon: RotateCw
+---
+
+A **self join** is a normal join where both sides are the same table. It is useful when rows in a table point to other rows in the **same** table, or when you want to compare rows with each other. There is no `SELF JOIN` keyword: you use `JOIN` (or `LEFT JOIN`) and give the table two different aliases.
+
+```sql
+SELECT a.column, b.column
+FROM table1 a
+JOIN table1 b ON a.some_column = b.other_column;
+```
+
+## Employees and their managers
+
+In the `employees` table, `manager_id` holds the `employee_id` of each person's manager. To show the manager's name, join `employees` to itself: one copy (`e`) for the employee, one copy (`m`) for the manager.
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name AS employee, m.first_name AS manager
+FROM employees e
+JOIN employees m ON e.manager_id = m.employee_id;
+```
+
+</TryIt>
+
+This returns 7 rows. Sopheap is missing, because her `manager_id` is NULL: she is the boss and has no manager.
+
+<Callout title="Aliases are required">
+  When a table appears twice in one query, each copy needs its own alias. Without them, SQL cannot tell which copy `first_name` belongs to.
+</Callout>
+
+## Keep the boss with a LEFT JOIN
+
+Use a left self join to keep everyone, including employees without a manager.
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name || ' ' || e.last_name AS employee,
+       IFNULL(m.first_name || ' ' || m.last_name, '(no manager)') AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id
+ORDER BY e.employee_id;
+```
+
+</TryIt>
+
+The team looks like this:
+
+```text
+Sopheap
+├── Visal
+│   ├── Rotha
+│   │   └── Malis
+│   └── Sreyneang
+├── Kanha
+│   └── Kosal
+└── Vibol
+```
+
+## Count each manager's team
+
+Group the self join by the manager to count direct reports.
+
+<TryIt lang="sql">
+
+```sql
+SELECT m.first_name AS manager, COUNT(e.employee_id) AS direct_reports
+FROM employees m
+LEFT JOIN employees e ON e.manager_id = m.employee_id
+GROUP BY m.employee_id, m.first_name
+ORDER BY direct_reports DESC;
+```
+
+</TryIt>
+
+Sopheap has 3 direct reports, Visal has 2, Kanha and Rotha have 1 each, and the other four have none.
+
+## Compare rows with each other
+
+A self join can also pair up rows that share a value. This finds customers that are in the same city.
+
+<TryIt lang="sql">
+
+```sql
+SELECT a.customer_name AS customer1, b.customer_name AS customer2, a.city
+FROM customers a
+JOIN customers b
+  ON a.city = b.city
+ AND a.customer_id < b.customer_id;
+```
+
+</TryIt>
+
+Only one pair comes back: Riverside Mart and Golden Lotus Cafe, both in Phnom Penh.
+
+<Callout type="warn">
+  The condition `a.customer_id < b.customer_id` is important. Without it, every customer is paired with itself, and each real pair shows up twice (A with B and B with A).
+</Callout>
+
+Here is the same idea for employees who work in the same city:
+
+<TryIt lang="sql">
+
+```sql
+SELECT a.first_name AS employee1, b.first_name AS employee2, a.city
+FROM employees a
+JOIN employees b
+  ON a.city = b.city
+ AND a.employee_id < b.employee_id
+ORDER BY a.city;
+```
+
+</TryIt>
+
+Phnom Penh has four employees, so it gives 6 pairs. Siem Reap gives 1 pair (Kanha and Kosal).
+
+## Exercise
+
+<Quiz
+  question={"What is required when you join a table to itself?"}
+  options={['The SELF JOIN keyword', 'Two different aliases for the table', 'A FULL JOIN', 'A primary key on every column']}
+  answer={1}
+>
+  Each copy of the table needs its own alias so SQL knows which copy each column comes from.
+</Quiz>
+
+<Quiz
+  question={"In the employees table, why does an inner self join on manager_id return 7 rows instead of 8?"}
+  options={['Two employees share a manager', 'One employee is listed twice', 'The table has only 7 rows', 'Employee 1 has a NULL manager_id']}
+  answer={3}
+>
+  Sopheap (employee 1) has no manager, so she has no match and the inner join drops her.
+</Quiz>

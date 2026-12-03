@@ -1,0 +1,211 @@
+---
+title: TypeScript Error Handling
+description: Handle errors safely in TypeScript with unknown in catch, instanceof checks, custom error classes and the Result pattern.
+icon: Bug
+---
+
+TypeScript uses the same `try`, `catch`, `finally` and `throw` as [JavaScript errors](/en/docs/javascript/errors). The difference is in the types: TypeScript can't know what was thrown, so it makes you **check** before using the error.
+
+## The catch variable is unknown
+
+In JavaScript you can `throw` anything: an `Error`, a string, even a number. So with `strict` on, the variable in `catch` has the type `unknown`.
+
+```ts
+try {
+  JSON.parse("not json");
+} catch (err) {
+  console.log(err.message); // error
+}
+```
+
+```text
+error TS18046: 'err' is of type 'unknown'.
+```
+
+Narrow it first with `instanceof`:
+
+<TryIt lang="ts">
+
+```ts
+try {
+  JSON.parse("{ name: Dara }");
+} catch (err) {
+  if (err instanceof Error) {
+    console.log("Could not read the data:", err.name); // SyntaxError
+  } else {
+    console.log("Something strange was thrown:", err);
+  }
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  The `useUnknownInCatchVariables` option (part of `strict`) makes catch variables `unknown`. Without it they are `any`, which is less safe.
+</Callout>
+
+## A helper to get a message
+
+Because you check errors so often, a small helper is handy:
+
+<TryIt lang="ts">
+
+```ts
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === "string") return err;
+  return "Unknown error";
+}
+
+try {
+  throw "Out of stock";
+} catch (err) {
+  console.log(errorMessage(err)); // Out of stock
+}
+
+try {
+  throw new RangeError("Quantity must be 1 to 99");
+} catch (err) {
+  console.log(errorMessage(err)); // Quantity must be 1 to 99
+}
+```
+
+</TryIt>
+
+## Custom error classes
+
+Make your own error types by extending `Error`. Add typed fields for extra information.
+
+<TryIt lang="ts">
+
+```ts
+class PaymentError extends Error {
+  constructor(message: string, public readonly amount: number) {
+    super(message);
+    this.name = "PaymentError";
+  }
+}
+
+function pay(balance: number, price: number): number {
+  if (price > balance) {
+    throw new PaymentError(`Not enough money for $${price}`, price - balance);
+  }
+  return balance - price;
+}
+
+try {
+  pay(10, 25);
+} catch (err) {
+  if (err instanceof PaymentError) {
+    console.log(err.name, err.message, "- missing $" + err.amount);
+  } else {
+    throw err; // not ours: pass it on
+  }
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Only re-throw or handle errors you understand. Catching everything and ignoring it hides bugs.
+</Callout>
+
+## Functions that never return
+
+A function that always throws has the return type `never`. TypeScript then knows the code after the call is unreachable, which helps narrowing.
+
+<TryIt lang="ts">
+
+```ts
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+function findCity(code: string): string {
+  const cities: Record<string, string> = { PP: "Phnom Penh", SR: "Siem Reap" };
+  const city = cities[code];
+  return city !== undefined ? city : fail(`Unknown code ${code}`);
+}
+
+console.log(findCity("SR")); // Siem Reap
+try {
+  findCity("XX");
+} catch (err) {
+  console.log((err as Error).message); // Unknown code XX
+}
+```
+
+</TryIt>
+
+## The Result pattern
+
+Exceptions are invisible in a function's type. An alternative is to **return** success or failure as a [discriminated union](/en/docs/typescript/discriminated-unions). Callers must then handle both cases.
+
+<TryIt lang="ts">
+
+```ts
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string };
+
+function parseAge(text: string): Result<number> {
+  const age = Number(text);
+  if (!Number.isInteger(age) || age < 0) {
+    return { ok: false, error: `"${text}" is not a valid age` };
+  }
+  return { ok: true, value: age };
+}
+
+for (const input of ["21", "abc"]) {
+  const r = parseAge(input);
+  console.log(r.ok ? `Age: ${r.value}` : `Error: ${r.error}`);
+}
+```
+
+</TryIt>
+
+## Errors in async code
+
+With `async`/`await`, use the same `try`/`catch`. A rejected promise is thrown at the `await`.
+
+<TryIt lang="ts">
+
+```ts
+async function loadProfile(id: number): Promise<string> {
+  if (id <= 0) throw new Error("Invalid id");
+  return "Vanna";
+}
+
+try {
+  console.log(await loadProfile(1));  // Vanna
+  console.log(await loadProfile(-1));
+} catch (err) {
+  console.log(err instanceof Error ? err.message : err); // Invalid id
+}
+```
+
+</TryIt>
+
+| Approach | Good for |
+|---|---|
+| `throw` and `try`/`catch` | Unexpected failures, bugs, broken connections |
+| Custom error classes | Errors callers want to tell apart |
+| Result union | Expected failures, such as invalid user input |
+
+## Exercise
+
+<Quiz
+  question={"In strict mode, what is the type of err in catch (err)?"}
+  options={['Error', 'any', 'unknown', 'string']}
+  answer={2}
+>
+  Anything can be thrown, so TypeScript uses `unknown` and makes you check it.
+</Quiz>
+
+<Quiz
+  question={"What return type should a function have if it always throws?"}
+  options={['never', 'void', 'undefined', 'Error']}
+  answer={0}
+>
+  `never` means the function never finishes normally.
+</Quiz>

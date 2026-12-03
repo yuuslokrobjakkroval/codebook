@@ -1,0 +1,187 @@
+---
+title: SQL Dates
+description: Store, filter, format and calculate with dates using date(), strftime() and julianday().
+icon: Calendar
+---
+
+Dates are everywhere in a database: when an order was placed, when an employee was hired, when a sale ends. Working with them is easy once you know two things: **how the date is stored**, and **which date functions** your database has.
+
+## How dates are stored
+
+The safest format is `YYYY-MM-DD` (year, month, day), for example `2025-03-04` for 4 March 2025. It is the international standard (ISO 8601), and every database understands it. With a time added it looks like `2025-03-04 14:30:00`.
+
+In Mekong Market, `orders.order_date`, `employees.hire_date` and `employees.birth_date` are stored this way:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date
+FROM orders
+ORDER BY order_date
+LIMIT 5;
+```
+
+</TryIt>
+
+<Callout title="Why YYYY-MM-DD?">
+  Written this way, dates sort correctly even as plain text: `'2025-01-21'` comes before `'2025-02-03'`. A format like `21/01/2025` sorts wrongly, and it means different days in different countries.
+</Callout>
+
+## Filter by date
+
+Compare dates with `=`, `<`, `>` and `BETWEEN`, always writing the date in quotes:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, customer_id, order_date
+FROM orders
+WHERE order_date BETWEEN '2025-03-01' AND '2025-03-31';
+```
+
+</TryIt>
+
+There were 4 orders in March 2025.
+
+<Callout type="warn" title="Watch out for times">
+  If a column holds a time as well, `'2025-03-31 15:00'` is **after** `'2025-03-31'`, so `BETWEEN ... AND '2025-03-31'` misses it. A safer filter is `order_date >= '2025-03-01' AND order_date < '2025-04-01'`.
+</Callout>
+
+## SQLite date functions
+
+The Try-it editor runs SQLite, which has these date functions:
+
+| Function | Returns | Example result |
+|---|---|---|
+| `date(value, modifiers...)` | a date `YYYY-MM-DD` | `date('2025-01-06', '+7 days')` gives `2025-01-13` |
+| `time(value, ...)` | a time `HH:MM:SS` | `time('2025-01-06 08:30:00')` gives `08:30:00` |
+| `datetime(value, ...)` | date and time | `datetime('2025-01-06', '+2 hours')` |
+| `strftime(format, value)` | the date formatted as text | `strftime('%Y', '2025-01-06')` gives `2025` |
+| `julianday(value)` | a day number, for subtracting | see below |
+
+## Add and subtract time
+
+Modifiers such as `'+7 days'`, `'-1 month'` or `'start of month'` change a date. This shows a delivery deadline one week after each order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id,
+       order_date,
+       date(order_date, '+7 days')       AS deliver_by,
+       date(order_date, 'start of month') AS month_start
+FROM orders
+WHERE order_id <= 1004;
+```
+
+</TryIt>
+
+Modifiers can be chained. The last day of a month is "start of month, plus one month, minus one day":
+
+<TryIt lang="sql">
+
+```sql
+SELECT date('2025-03-04', 'start of month', '+1 month', '-1 day') AS end_of_march;
+```
+
+</TryIt>
+
+## Pick out parts of a date
+
+`strftime()` formats a date using codes: `%Y` year, `%m` month, `%d` day, `%w` weekday (0 = Sunday), `%H` hour, `%M` minute. Use it to group orders by month:
+
+<TryIt lang="sql">
+
+```sql
+SELECT strftime('%m', order_date) AS month,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY month
+ORDER BY month;
+```
+
+</TryIt>
+
+January, February and March had 4 orders each. It also reformats dates for display:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name,
+       hire_date,
+       strftime('%d/%m/%Y', hire_date) AS hired_on
+FROM employees;
+```
+
+</TryIt>
+
+## Days between two dates
+
+`julianday()` turns a date into a day number. Subtract two of them to get the number of days in between:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id,
+       MIN(order_date) AS first_order,
+       MAX(order_date) AS last_order,
+       julianday(MAX(order_date)) - julianday(MIN(order_date)) AS days_between
+FROM orders
+GROUP BY customer_id
+HAVING COUNT(*) > 1;
+```
+
+</TryIt>
+
+Riverside Mart (customer 2) ordered over a span of 157 days. To get whole years, divide by 365.25. This shows how many full years each employee had worked on 1 January 2025:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name,
+       hire_date,
+       CAST((julianday('2025-01-01') - julianday(hire_date)) / 365.25 AS INTEGER) AS years_worked
+FROM employees
+ORDER BY hire_date;
+```
+
+</TryIt>
+
+## Today's date
+
+`date('now')` gives today's date (in UTC) in SQLite. The result changes every day, so it is not used in the examples above.
+
+```sql
+SELECT date('now'), datetime('now');
+```
+
+## Date functions in other databases
+
+| Task | MySQL | SQL Server | PostgreSQL |
+|---|---|---|---|
+| Today | `CURDATE()` | `CAST(GETDATE() AS DATE)` | `CURRENT_DATE` |
+| Now | `NOW()` | `GETDATE()` | `NOW()` |
+| Add 7 days | `DATE_ADD(d, INTERVAL 7 DAY)` | `DATEADD(day, 7, d)` | `d + INTERVAL '7 days'` |
+| Days between | `DATEDIFF(d2, d1)` | `DATEDIFF(day, d1, d2)` | `d2 - d1` |
+| Year part | `YEAR(d)` | `YEAR(d)` | `EXTRACT(YEAR FROM d)` |
+| Format | `DATE_FORMAT(d, '%d/%m/%Y')` | `FORMAT(d, 'dd/MM/yyyy')` | `TO_CHAR(d, 'DD/MM/YYYY')` |
+
+For the date and time data types (`DATE`, `DATETIME`, `TIMESTAMP`...), see [SQL Data Types](/en/docs/sql/data-types).
+
+## Exercise
+
+<Quiz
+  question={"In SQLite, what does date('2025-01-06', '+7 days') return?"}
+  options={['2025-01-07', '2025-01-13', '2025-07-06', '2025-01-06 07:00']}
+  answer={1}
+>
+  The `'+7 days'` modifier adds one week.
+</Quiz>
+
+<Quiz
+  question={"Which SQLite function helps count the days between two dates?"}
+  options={['julianday()', 'DATEDIFF()', 'strftime(\'%d\')', 'NOW()']}
+  answer={0}
+>
+  Subtract two `julianday()` values. `DATEDIFF()` exists in MySQL and SQL Server, not SQLite.
+</Quiz>

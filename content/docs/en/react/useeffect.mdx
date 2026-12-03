@@ -1,0 +1,192 @@
+---
+title: React useEffect Hook
+description: Run side effects after render with useEffect, control them with dependencies, and clean them up.
+icon: RotateCw
+---
+
+A component's main job is to return JSX. Sometimes it also needs to do something **outside** React: start a timer, change the page title, fetch data, or listen to the window. These are called **side effects**, and the `useEffect` hook is where they belong.
+
+## Syntax
+
+```jsx
+useEffect(() => {
+  // 1. the effect: runs after React updates the screen
+  return () => {
+    // 2. optional cleanup: runs before the next effect and when the component is removed
+  };
+}, [dependencies]); // 3. when to run again
+```
+
+## A first effect
+
+This effect changes the browser tab title after every render where `count` changed.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = `Orders: ${count}`;
+    console.log('Effect ran, count =', count);
+  }, [count]);
+
+  return <button onClick={() => setCount(count + 1)}>New order ({count})</button>;
+}
+```
+
+</TryIt>
+
+Open the console below the preview: the effect runs once at the start and again after each click.
+
+## The dependency array
+
+The second argument decides **when** the effect runs again.
+
+| Dependencies | The effect runs |
+|---|---|
+| none: `useEffect(fn)` | After **every** render |
+| empty: `useEffect(fn, [])` | Only once, after the first render |
+| `[a, b]` | After the first render, then whenever `a` or `b` changes |
+
+List **every** prop and state value the effect reads. If you leave one out, the effect keeps using an old value.
+
+<Callout type="warn" title="Infinite loop">
+  Setting state inside an effect that has no dependency array causes a loop: render, effect, set state, render, effect... Always add a dependency array.
+</Callout>
+
+## Cleanup: a timer
+
+An effect can return a **cleanup function**. React calls it before running the effect again, and when the component disappears. Use it to stop timers and remove listeners.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function Stopwatch() {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSeconds((s) => s + 1);
+    }, 1000);
+
+    return () => {
+      clearInterval(id); // stop the timer
+      console.log('Timer stopped');
+    };
+  }, []);
+
+  return <p>Running for {seconds} seconds</p>;
+}
+
+function App() {
+  const [show, setShow] = useState(true);
+  return (
+    <div>
+      <button onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'} stopwatch</button>
+      {show && <Stopwatch />}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Click "Hide": the `Stopwatch` is removed, the cleanup runs and the interval stops. Without the cleanup, the timer would keep running in the background forever.
+
+<Callout title="Why use an updater function?">
+  The effect runs only once, so the interval callback always sees the first `seconds` (0). The updater function reads the latest value instead.
+</Callout>
+
+## Cleanup: an event listener
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    function handleResize() {
+      setWidth(window.innerWidth);
+    }
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return <p>The preview is {width}px wide. Resize the window!</p>;
+}
+```
+
+</TryIt>
+
+## Effects that depend on a value
+
+When a dependency changes, React first runs the old cleanup, then the new effect.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [city, setCity] = useState('Phnom Penh');
+
+  useEffect(() => {
+    console.log('Start watching weather in', city);
+    return () => console.log('Stop watching weather in', city);
+  }, [city]);
+
+  return (
+    <select value={city} onChange={(e) => setCity(e.target.value)}>
+      <option>Phnom Penh</option>
+      <option>Kampot</option>
+      <option>Siem Reap</option>
+    </select>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Development runs effects twice">
+  In development, React's Strict Mode mounts each component, cleans up, and mounts again. If you see an effect run twice, that is a check that your cleanup works. It does not happen in production.
+</Callout>
+
+## When you do not need an effect
+
+Do not use an effect to compute values from props or state. Just calculate them during render:
+
+```jsx
+// Not needed
+const [total, setTotal] = useState(0);
+useEffect(() => setTotal(price * qty), [price, qty]);
+
+// Better
+const total = price * qty;
+```
+
+## Exercise
+
+<Quiz
+  question={"When does useEffect(fn, []) run?"}
+  options={['After every render', 'Only once, after the first render', 'Never', 'Before the first render']}
+  answer={1}
+>
+  An empty dependency array means "no values to watch", so the effect runs once after the component first appears.
+</Quiz>
+
+<Quiz
+  question={"What should the cleanup function of a setInterval effect do?"}
+  options={['Call setInterval again', 'Return the id', 'Call clearInterval with the id', 'Nothing, timers stop by themselves']}
+  answer={2}
+>
+  `clearInterval(id)` stops the timer when the component is removed or before the effect runs again.
+</Quiz>

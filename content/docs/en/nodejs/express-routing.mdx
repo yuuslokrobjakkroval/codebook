@@ -1,0 +1,204 @@
+---
+title: Express Routing
+description: Match HTTP methods and URLs with Express routes, route parameters, query strings and app.route.
+icon: Network
+---
+
+**Routing** decides which code runs for which request. In Express a route is a method (`GET`, `POST`, ...), a path (`/students`) and a handler function. Compare this with the hand-written routing in [Node.js HTTP Routing](/en/docs/nodejs/http-routing): Express does the matching for you.
+
+## Route methods
+
+There is one method on `app` for each HTTP method:
+
+| Method | Usually used to |
+|---|---|
+| `app.get(path, fn)` | Read data or show a page |
+| `app.post(path, fn)` | Create something new |
+| `app.put(path, fn)` | Replace something |
+| `app.patch(path, fn)` | Change part of something |
+| `app.delete(path, fn)` | Remove something |
+| `app.all(path, fn)` | Any method |
+
+The same path can have different handlers for different methods:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/orders', (req, res) => res.send('Here is the list of orders'));
+app.post('/orders', (req, res) => res.send('New order received'));
+app.delete('/orders', (req, res) => res.send('All orders cancelled'));
+app.all('/ping', (req, res) => res.send(`pong (${req.method})`));
+
+app.listen(3000);
+
+// request: GET /orders
+// request: POST /orders
+// request: DELETE /orders
+// request: PUT /ping
+```
+
+</TryIt>
+
+## Route parameters
+
+A part of the path that starts with `:` is a **route parameter**. It matches any value, and Express puts the value in `req.params`.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const provinces = {
+  kampot: 'Famous for pepper and the river',
+  siemreap: 'Home of Angkor Wat',
+  battambang: 'Known for the bamboo train',
+};
+
+app.get('/provinces/:name', (req, res) => {
+  const info = provinces[req.params.name];
+  if (!info) return res.status(404).send('Unknown province');
+  res.send(`${req.params.name}: ${info}`);
+});
+
+app.get('/users/:userId/orders/:orderId', (req, res) => {
+  res.json(req.params);
+});
+
+app.listen(3000);
+
+// request: GET /provinces/kampot
+// request: GET /provinces/paris
+// request: GET /users/7/orders/1001
+```
+
+</TryIt>
+
+<Callout type="warn" title="Parameters are strings">
+  `req.params.orderId` is the string `'1001'`, not a number. Use `Number(req.params.orderId)` before comparing it with numbers in your data.
+</Callout>
+
+## Query strings
+
+The part after `?` in a URL is the **query string**. It is used for optional things such as search words, filters and pages. Express parses it into `req.query`.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const products = [
+  { name: 'Kampot pepper', price: 6 },
+  { name: 'Palm sugar', price: 3 },
+  { name: 'Silk scarf', price: 15 },
+];
+
+app.get('/products', (req, res) => {
+  const max = Number(req.query.maxPrice) || Infinity;
+  const result = products.filter((p) => p.price <= max);
+  res.json({ maxPrice: req.query.maxPrice ?? 'none', count: result.length, result });
+});
+
+app.listen(3000);
+
+// request: GET /products
+// request: GET /products?maxPrice=5
+```
+
+</TryIt>
+
+| Use | For | Example |
+|---|---|---|
+| Route parameter | Which item you want | `/students/42` |
+| Query string | How you want it (filter, sort, page) | `/students?city=Kampot&sort=name` |
+
+## app.route()
+
+When several methods share one path, `app.route()` lets you write the path once and chain the handlers:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.route('/books')
+  .get((req, res) => res.send('List all books'))
+  .post((req, res) => res.send('Add a book'));
+
+app.route('/books/:id')
+  .get((req, res) => res.send(`Show book ${req.params.id}`))
+  .delete((req, res) => res.send(`Delete book ${req.params.id}`));
+
+app.listen(3000);
+
+// request: GET /books
+// request: POST /books
+// request: DELETE /books/3
+```
+
+</TryIt>
+
+## Status codes
+
+`res.status(code)` sets the status code and returns `res`, so you can chain `.send()` or `.json()` after it. `res.sendStatus(code)` sends the code with its standard text.
+
+| Code | Meaning | Express |
+|---|---|---|
+| 200 | OK (the default) | `res.send(...)` |
+| 201 | Created | `res.status(201).json(newItem)` |
+| 204 | No Content | `res.sendStatus(204)` |
+| 400 | Bad Request | `res.status(400).json({ error: '...' })` |
+| 404 | Not Found | `res.status(404).send('Not found')` |
+| 500 | Server Error | Sent when your code throws |
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/rooms/:number', (req, res) => {
+  const n = Number(req.params.number);
+  if (Number.isNaN(n)) return res.status(400).json({ error: 'Room number must be a number' });
+  if (n > 20) return res.status(404).json({ error: `Room ${n} does not exist` });
+  res.json({ room: n, hotel: 'Riverside Siem Reap', free: true });
+});
+
+app.get('/old-page', (req, res) => res.redirect(301, '/rooms/1'));
+
+app.listen(3000);
+
+// request: GET /rooms/5
+// request: GET /rooms/abc
+// request: GET /rooms/99
+// request: GET /old-page
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Write `return res.status(...)...` inside an `if`. The `return` stops the function, so the code below it does not try to send a second response.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"For the route /students/:id, where do you find the id from the URL /students/12?"}
+  options={['req.query.id', 'req.body.id', 'req.params.id', 'req.id']}
+  answer={2}
+>
+  Route parameters (the parts starting with `:`) are stored in `req.params`.
+</Quiz>
+
+<Quiz
+  question={"Which line sends a 201 status with a JSON body?"}
+  options={['res.status(201).json(item)', 'res.json(201, item)', 'res.send(item).status(201)', 'res.code(201).json(item)']}
+  answer={0}
+>
+  `res.status()` returns the response object, so you can chain `.json()` after it. The status must be set before the body is sent.
+</Quiz>

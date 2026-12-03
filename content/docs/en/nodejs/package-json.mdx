@@ -1,0 +1,155 @@
+---
+title: Node.js package.json
+description: Understand the package.json file, its main fields, npm scripts, and dependencies vs devDependencies.
+icon: FileCode
+---
+
+`package.json` is the ID card of a Node.js project. It stores the project's name and version, the packages it needs, and short commands called **scripts**. npm creates it with `npm init -y` and updates it every time you install a package.
+
+## A typical package.json
+
+```json
+{
+  "name": "angkor-tours",
+  "version": "1.2.0",
+  "description": "Booking API for temple tours in Siem Reap",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test"
+  },
+  "keywords": ["tours", "cambodia"],
+  "author": "Dara",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.20.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+```
+
+The file must be valid [JSON](/en/docs/javascript/json): double quotes everywhere and no trailing commas.
+
+## The main fields
+
+| Field | Meaning |
+|---|---|
+| `name` | The package name: lowercase, no spaces |
+| `version` | The current version, in MAJOR.MINOR.PATCH form |
+| `description` | A short sentence about the project |
+| `main` | The entry file other code loads |
+| `type` | `"module"` for ES modules, `"commonjs"` (the default) otherwise |
+| `scripts` | Named commands you run with `npm run` |
+| `dependencies` | Packages the app needs to run |
+| `devDependencies` | Packages needed only while developing |
+| `engines` | Which Node.js versions the project supports |
+| `private` | `true` stops it from being published to npm by accident |
+
+## Scripts
+
+Scripts are shortcuts for terminal commands. Run them with `npm run <name>`:
+
+```bash
+npm run dev
+npm start
+npm test
+```
+
+`start` and `test` are special: you can skip the word `run`. All other scripts need it.
+
+<Callout title="Why scripts?">
+  Teammates don't have to remember long commands. Everyone types `npm run dev`, and the right command runs on every computer.
+</Callout>
+
+## dependencies vs devDependencies
+
+| | dependencies | devDependencies |
+|---|---|---|
+| Install with | `npm install express` | `npm install -D eslint` |
+| Needed when | The app runs in production | Writing, testing or building code |
+| Examples | `express`, `dayjs`, `mongodb` | `eslint`, `nodemon`, `typescript` |
+| Installed by `npm install --omit=dev` | Yes | No |
+
+## Reading package.json from code
+
+`package.json` is just a JSON file, so a program can read it. The Try-it has a small `package.json` in `/app`:
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+
+console.log(pkg);
+console.log(`${pkg.name} version ${pkg.version}`);
+```
+
+</TryIt>
+
+## Using your own package.json
+
+With a `// file:` line you can create your own `package.json` and then read it. CommonJS can also `require()` a JSON file directly.
+
+<TryIt lang="node">
+
+```js
+// file: package.json
+{
+  "name": "angkor-tours",
+  "version": "1.2.0",
+  "scripts": { "start": "node index.js", "dev": "node --watch index.js" },
+  "dependencies": { "express": "^5.1.0", "dayjs": "^1.11.13" },
+  "devDependencies": { "eslint": "^9.20.0" }
+}
+
+// file: index.js
+const pkg = require("./package.json");
+
+console.log("Scripts:", Object.keys(pkg.scripts).join(", "));
+for (const [name, range] of Object.entries(pkg.dependencies)) {
+  console.log(`needs ${name} ${range}`);
+}
+console.log("Dev tools:", Object.keys(pkg.devDependencies));
+```
+
+</TryIt>
+
+## package-lock.json
+
+npm also writes `package-lock.json`. It records the **exact** version of every package, including the packages your packages depend on. Commit it to Git so every computer installs exactly the same versions. Don't edit it by hand.
+
+| File | Written by | Commit it? |
+|---|---|---|
+| `package.json` | You and npm | Yes |
+| `package-lock.json` | npm | Yes |
+| `node_modules/` | npm | No |
+
+<Callout type="warn" title="Common mistake">
+  Comments are not allowed in `package.json`. A `//` line or a trailing comma makes npm fail with a JSON parse error.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Where should a development tool like eslint usually be listed?"}
+  options={['dependencies', 'devDependencies', 'scripts', 'engines']}
+  answer={1}
+>
+  Tools needed only while developing belong in `devDependencies`. Install them with `npm install -D`.
+</Quiz>
+
+<Quiz
+  question={"Which script can you run without typing the word run?"}
+  options={['dev', 'build', 'lint', 'start']}
+  answer={3}
+>
+  `npm start` and `npm test` work without `run`. Other scripts need `npm run name`.
+</Quiz>

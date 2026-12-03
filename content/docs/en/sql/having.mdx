@@ -1,0 +1,154 @@
+---
+title: SQL HAVING
+description: Filter groups after GROUP BY, using conditions on aggregate values.
+icon: Funnel
+---
+
+The `HAVING` clause filters **groups**. It works like `WHERE`, but it runs **after** `GROUP BY`, so it can use aggregate functions such as `COUNT()` or `SUM()`. `WHERE` cannot do that, because the groups do not exist yet when `WHERE` runs.
+
+```sql
+SELECT column, AGGREGATE_FUNCTION(column)
+FROM table
+WHERE row_condition
+GROUP BY column
+HAVING group_condition
+ORDER BY ...;
+```
+
+## A first example
+
+Which countries have more than one customer?
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, COUNT(*) AS customer_count
+FROM customers
+GROUP BY country
+HAVING COUNT(*) > 1;
+```
+
+</TryIt>
+
+Three countries pass the test: Cambodia (8), Thailand (2) and Vietnam (2).
+
+## WHERE versus HAVING
+
+| | `WHERE` | `HAVING` |
+|---|---|---|
+| Filters | Single rows | Groups |
+| Runs | Before `GROUP BY` | After `GROUP BY` |
+| Can use `COUNT()`, `SUM()`, ... | No | Yes |
+
+Trying to use an aggregate in `WHERE` gives an error:
+
+```sql
+SELECT country, COUNT(*)
+FROM customers
+WHERE COUNT(*) > 1
+GROUP BY country;
+```
+
+```text
+Error: misuse of aggregate: COUNT()
+```
+
+<Callout type="error">
+  "misuse of aggregate" means you put an aggregate function in `WHERE`. Move that condition to `HAVING`.
+</Callout>
+
+## HAVING with a JOIN
+
+Which employees have taken at least 3 orders?
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name, e.last_name, COUNT(o.order_id) AS orders_taken
+FROM employees e
+JOIN orders o ON e.employee_id = o.employee_id
+GROUP BY e.employee_id, e.first_name, e.last_name
+HAVING COUNT(o.order_id) >= 3
+ORDER BY orders_taken DESC;
+```
+
+</TryIt>
+
+Visal (7), Rotha (3), Vibol (3) and Malis (3) are returned.
+
+Which categories have an average price above 10 dollars?
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.category_name, ROUND(AVG(p.price), 2) AS average_price
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+GROUP BY c.category_name
+HAVING AVG(p.price) > 10;
+```
+
+</TryIt>
+
+Only Seafood (11.52) and Handicrafts (18.17) are that expensive on average.
+
+## Using WHERE and HAVING together
+
+Use `WHERE` to choose which rows go into the groups, and `HAVING` to choose which groups come out. This finds Cambodian cities whose customers placed more than one order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.city, COUNT(o.order_id) AS orders
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE c.country = 'Cambodia'
+GROUP BY c.city
+HAVING COUNT(o.order_id) > 1
+ORDER BY orders DESC;
+```
+
+</TryIt>
+
+Phnom Penh has 6 orders and Siem Reap has 3.
+
+<Callout title="Tip">
+  If a condition does not need an aggregate (like `country = 'Cambodia'`), put it in `WHERE`. Filtering early means fewer rows to group, which is faster.
+</Callout>
+
+## HAVING with SUM
+
+Which products have sold 50 or more units in total, across all orders?
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name, SUM(d.quantity) AS units_sold
+FROM order_details d
+JOIN products p ON d.product_id = p.product_id
+GROUP BY p.product_id, p.product_name
+HAVING SUM(d.quantity) >= 50
+ORDER BY units_sold DESC;
+```
+
+</TryIt>
+
+Rice Noodles (100), Ratanakiri Coffee Beans (75) and Kampot Black Pepper (55) are the best sellers.
+
+## Exercise
+
+<Quiz
+  question={"Why can't you write WHERE COUNT(*) > 1?"}
+  options={['COUNT only works in ORDER BY', 'WHERE runs before the groups exist', 'COUNT(*) needs a column name', 'You can, it works fine']}
+  answer={1}
+>
+  `WHERE` filters single rows before grouping, so aggregates are not available yet. Use `HAVING`.
+</Quiz>
+
+<Quiz
+  question={"Which clause order is correct?"}
+  options={['SELECT, FROM, GROUP BY, WHERE, HAVING', 'SELECT, FROM, HAVING, GROUP BY', 'SELECT, FROM, WHERE, HAVING, GROUP BY', 'SELECT, FROM, WHERE, GROUP BY, HAVING']}
+  answer={3}
+>
+  `WHERE` comes before `GROUP BY`, and `HAVING` comes right after `GROUP BY`.
+</Quiz>

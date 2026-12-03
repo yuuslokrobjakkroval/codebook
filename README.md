@@ -1,7 +1,7 @@
 # Code Book — learn to code in English & ខ្មែរ
 
 A W3Schools-style learning site built with [Fumadocs](https://fumadocs.dev) + Next.js.
-Courses: **HTML, CSS, JavaScript, Python, Git**, each in English and Khmer, with
+Courses: **HTML, CSS, JavaScript, TypeScript, React, Python, Node.js, SQL, Git**, each in English and Khmer, with
 live "Try it Yourself" editors and end-of-lesson exercises.
 
 ## Run
@@ -33,7 +33,7 @@ content/docs/
 │   ├── html/              one folder per course
 │   │   ├── meta.json      "root": true makes it a course tab; "pages" sets lesson order
 │   │   └── *.mdx
-│   ├── css/  javascript/  python/  git/
+│   ├── css/  javascript/  typescript/  react/  python/  nodejs/  sql/  git/
 └── km/                    same structure and file names, in Khmer
 ```
 
@@ -47,7 +47,9 @@ If a Khmer page is missing, the English one is shown.
 
 ### Add a course
 
-Create `content/docs/{en,km}/<course>/` with `meta.json` (`"root": true`, `title`, `description`, `icon`, `pages`) and an `index.mdx`, add the folder name to both top-level `meta.json` files, and add it to the navbar links in `lib/layout.shared.tsx` and the home page in `app/[lang]/(home)/page.tsx`.
+Create `content/docs/{en,km}/<course>/` with `meta.json` (`"root": true`, `title`, `description`, `icon`, and `pages` with `---Section---` separators) and an `index.mdx`, add the folder name to both top-level `meta.json` files, and add the course to `lib/courses.ts`. That one list drives the course tab bar and the home page.
+
+Writing rules for lesson pages (page shape, Try-it, exercises, MDX pitfalls, allowed icons) are in [CONTENT-GUIDE.md](CONTENT-GUIDE.md).
 
 Link between pages with absolute URLs including the language: `/en/docs/css/flexbox`, `/km/docs/css/flexbox`.
 
@@ -55,7 +57,7 @@ Link between pages with absolute URLs including the language: `/en/docs/css/flex
 
 All of these work in any `.mdx` file without imports.
 
-**Try it Yourself**: wrap a code block. `lang` is `html` (live preview), `js` (console output) or `python` (runs in the browser with Pyodide).
+**Try it Yourself**: wrap a code block. `lang` is `html` (live preview), `js` (console output), `ts` (TypeScript, transpiled in the browser, then run like `js`), `react` (JSX rendered live with React 19), `node` (an imitation of Node.js in the browser, with in-memory files, simulated HTTP requests and a small Express; see CONTENT-GUIDE.md), `python` (runs in the browser with Pyodide) or `sql` (SQLite in the browser with sql.js, on the sample database in `lib/sample-db.ts`, shown as a table).
 
 ````mdx
 <TryIt lang="python">
@@ -86,12 +88,17 @@ Also available: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 | File | Purpose |
 |---|---|
 | `lib/i18n.ts` | Languages (`en`, `km`) |
-| `lib/layout.shared.tsx` | Navbar course links, Khmer translations of the UI |
+| `lib/courses.ts` | Course list: tab bar and home page |
+| `components/course-bar.tsx` | The course tab bar at the top |
+| `CONTENT-GUIDE.md` | Rules for writing lesson pages |
+| `lib/layout.shared.tsx` | Navbar, Khmer translations of the UI |
 | `lib/shared.ts` | Site name and GitHub link |
 | `app/[lang]/(home)/page.tsx` | Home page text for both languages |
 | `app/[lang]/layout.tsx` | Fonts (Inter + Noto Sans Khmer) |
 | `components/try-it.tsx` | Try it Yourself editor |
+| `public/tryit/node-runtime.js` | The in-browser Node.js imitation used by Node Try-it |
+| `lib/sample-db.ts` | The "Mekong Market" database used by SQL Try-it |
 | `components/quiz.tsx` | Exercise component |
 | `proxy.ts` | Language detection and redirects |
 
-Python in Try-it is loaded from the jsDelivr CDN the first time a visitor runs Python code, so it needs an internet connection.
+The Python, SQL and TypeScript runtimes for Try-it are loaded from the jsDelivr CDN, and React from esm.sh, the first time a visitor runs that kind of code, so they need an internet connection.

@@ -1,0 +1,154 @@
+---
+title: TypeScript Union Types
+description: A union type lets a value be one of several types, written with the | symbol.
+icon: GitMerge
+---
+
+A **union type** says a value can be one of several types. You write the types with a vertical bar `|` between them. Read `string | number` as "a string **or** a number".
+
+## Creating a union
+
+<TryIt lang="ts">
+
+```ts
+let studentId: string | number;
+
+studentId = 1024;
+console.log(studentId);
+
+studentId = "PP-1024";
+console.log(studentId);
+```
+
+</TryIt>
+
+Any type outside the union is still an error:
+
+```ts
+let studentId: string | number;
+studentId = true;
+```
+
+```text
+error TS2322: Type 'boolean' is not assignable to type 'string | number'.
+```
+
+## Using a union value
+
+With a union, you can only use what **all** members have in common. A number has no `toUpperCase` method, so this fails:
+
+```ts
+function show(id: string | number) {
+  console.log(id.toUpperCase());
+}
+```
+
+```text
+error TS2339: Property 'toUpperCase' does not exist on type 'string | number'.
+  Property 'toUpperCase' does not exist on type 'number'.
+```
+
+Check the type first with `typeof`. Inside each branch, TypeScript knows the exact type:
+
+<TryIt lang="ts">
+
+```ts
+function show(id: string | number): void {
+  if (typeof id === "string") {
+    console.log("Code:", id.toUpperCase());
+  } else {
+    console.log("Number:", id.toFixed(0));
+  }
+}
+
+show("pp-1024");
+show(1024);
+```
+
+</TryIt>
+
+This check is called **narrowing**. There is a whole page about it: [TS Narrowing](/en/docs/typescript/narrowing).
+
+<Callout>
+  Methods that every member shares work without a check. For example, both strings and numbers have `toString()`, so `id.toString()` is fine on `string | number`.
+</Callout>
+
+## Unions with null or undefined
+
+A very common union is "a value, or nothing".
+
+<TryIt lang="ts">
+
+```ts
+function findRoom(name: string): number | undefined {
+  const rooms: { [guest: string]: number } = { Dara: 101, Sokha: 204 };
+  return rooms[name];
+}
+
+const room = findRoom("Vanna");
+if (room === undefined) {
+  console.log("No booking found");
+} else {
+  console.log("Room", room);
+}
+```
+
+</TryIt>
+
+## Unions of object types
+
+A union can also combine object types. Use a shared property to tell them apart.
+
+<TryIt lang="ts">
+
+```ts
+type Cash = { method: "cash"; riel: number };
+type Card = { method: "card"; last4: string };
+type Payment = Cash | Card;
+
+function describe(p: Payment): string {
+  if (p.method === "cash") {
+    return `Paid ${p.riel} riel in cash`;
+  }
+  return `Paid by card ending ${p.last4}`;
+}
+
+console.log(describe({ method: "cash", riel: 20000 }));
+console.log(describe({ method: "card", last4: "4821" }));
+```
+
+</TryIt>
+
+This pattern is called a [discriminated union](/en/docs/typescript/discriminated-unions).
+
+## Arrays and unions
+
+Watch where the parentheses go.
+
+| Type | Meaning |
+|---|---|
+| `(string \| number)[]` | An array; each item is a string or a number |
+| `string[] \| number[]` | Either an array of only strings, or an array of only numbers |
+| `string \| number[]` | A single string, or an array of numbers |
+
+<Callout type="warn">
+  Unions are for **one of** several types. If you need a value that is **all** of several types at once, use an [intersection type](/en/docs/typescript/intersection-types) with `&`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which value is NOT allowed for the type string | number?"}
+  options={['"Kep"', '42', 'false', '3.5']}
+  answer={2}
+>
+  `false` is a boolean, which is not part of the union.
+</Quiz>
+
+<Quiz
+  question={"Why does id.toUpperCase() fail when id is string | number?"}
+  options={['toUpperCase only works in JavaScript', 'A number does not have toUpperCase, so it must be narrowed first', 'Union types cannot have methods']}
+  answer={1}
+>
+  On a union you can only use what every member has. Narrow with `typeof` first.
+</Quiz>

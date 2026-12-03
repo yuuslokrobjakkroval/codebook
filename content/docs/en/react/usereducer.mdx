@@ -1,0 +1,196 @@
+---
+title: React useReducer Hook
+description: Manage state with many related updates by moving the logic into a reducer function with useReducer.
+icon: Workflow
+---
+
+When a component has many state updates spread across many event handlers, the logic gets hard to follow. `useReducer` moves all the update rules into **one function** called a **reducer**. Event handlers then just describe *what happened* by sending an **action**.
+
+## Syntax
+
+```jsx
+const [state, dispatch] = useReducer(reducer, initialState);
+```
+
+| Part | Meaning |
+|---|---|
+| `reducer` | A function `(state, action) => newState` |
+| `initialState` | The starting state |
+| `state` | The current state |
+| `dispatch` | Call it with an action, e.g. `dispatch({ type: 'added' })` |
+
+## A first reducer
+
+<TryIt lang="react">
+
+```jsx
+import { useReducer } from 'react';
+
+function counterReducer(state, action) {
+  switch (action.type) {
+    case 'increment':
+      return { count: state.count + 1 };
+    case 'decrement':
+      return { count: state.count - 1 };
+    case 'reset':
+      return { count: 0 };
+    default:
+      throw new Error('Unknown action: ' + action.type);
+  }
+}
+
+function App() {
+  const [state, dispatch] = useReducer(counterReducer, { count: 0 });
+
+  return (
+    <div>
+      <p>Tuk-tuks waiting: {state.count}</p>
+      <button onClick={() => dispatch({ type: 'increment' })}>+</button>
+      <button onClick={() => dispatch({ type: 'decrement' })}>-</button>
+      <button onClick={() => dispatch({ type: 'reset' })}>Reset</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The reducer is a [switch statement](/en/docs/javascript/switch) that returns the next state for each action type.
+
+## Actions with data
+
+An action is a plain object. Besides `type`, it can carry any data the reducer needs.
+
+<TryIt lang="react">
+
+```jsx
+import { useReducer, useState } from 'react';
+
+let nextId = 3;
+
+function cartReducer(cart, action) {
+  switch (action.type) {
+    case 'added':
+      return [...cart, { id: action.id, name: action.name, price: action.price }];
+    case 'removed':
+      return cart.filter((item) => item.id !== action.id);
+    case 'cleared':
+      return [];
+    default:
+      return cart;
+  }
+}
+
+const initialCart = [
+  { id: 1, name: 'Kampot pepper', price: 6 },
+  { id: 2, name: 'Palm sugar', price: 3 },
+];
+
+function App() {
+  const [cart, dispatch] = useReducer(cartReducer, initialCart);
+  const [name, setName] = useState('');
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product" />
+      <button
+        onClick={() => {
+          if (name) dispatch({ type: 'added', id: nextId++, name, price: 5 });
+          setName('');
+        }}
+      >
+        Add ($5)
+      </button>
+      <ul>
+        {cart.map((item) => (
+          <li key={item.id}>
+            {item.name}: ${item.price}{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: item.id })}>Remove</button>
+          </li>
+        ))}
+      </ul>
+      <p>Total: ${total}</p>
+      <button onClick={() => dispatch({ type: 'cleared' })}>Clear cart</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Rules for reducers
+
+- A reducer must be **pure**: same inputs, same output. No timers, no fetching, no random numbers.
+- Never change `state` directly. Return a **new** object or array, just like with [useState](/en/docs/react/usestate).
+- Name actions after **what happened** (`'added'`, `'removed'`), not how to change the state.
+
+<Callout type="warn" title="Common mistake">
+  Forgetting to `return` in a `case`. The switch then falls through to the next case or returns `undefined`, and your state disappears.
+</Callout>
+
+## Several fields in one state
+
+Reducers shine when several values change together, like a form with a status.
+
+<TryIt lang="react">
+
+```jsx
+import { useReducer } from 'react';
+
+const initial = { status: 'idle', name: 'Sokha', message: '' };
+
+function formReducer(state, action) {
+  switch (action.type) {
+    case 'typed':
+      return { ...state, name: action.value, status: 'idle' };
+    case 'submitted':
+      return { ...state, status: 'done', message: `Thanks, ${state.name}!` };
+    default:
+      return state;
+  }
+}
+
+function App() {
+  const [state, dispatch] = useReducer(formReducer, initial);
+  return (
+    <div>
+      <input value={state.name} onChange={(e) => dispatch({ type: 'typed', value: e.target.value })} />
+      <button onClick={() => dispatch({ type: 'submitted' })}>Send</button>
+      {state.status === 'done' && <p>{state.message}</p>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## useState or useReducer?
+
+| Use `useState` when | Use `useReducer` when |
+|---|---|
+| State is a simple value | State has many fields that change together |
+| There are few updates | Many handlers update the state in different ways |
+| Logic is short | You want to test the update logic on its own |
+
+<Callout title="Tip">
+  A reducer is just a function, so you can test it without React: `cartReducer([], { type: 'cleared' })` should return `[]`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does dispatch do?"}
+  options={['Sends an action to the reducer', 'Deletes the state', 'Runs an effect', 'Creates a new component']}
+  answer={0}
+>
+  `dispatch(action)` passes the action to the reducer, which returns the next state.
+</Quiz>
+
+<Quiz
+  question={"Which line is NOT allowed inside a reducer?"}
+  options={['return { ...state, open: true };', 'return [];', 'state.items.push(action.item); return state;']}
+  answer={2}
+>
+  Reducers must not change the existing state. Return a new array instead: `[...state.items, action.item]`.
+</Quiz>

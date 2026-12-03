@@ -1,0 +1,123 @@
+---
+title: SQL DROP TABLE
+description: Delete a whole table with DROP TABLE, or only its rows with DELETE and TRUNCATE.
+icon: Trash
+---
+
+`DROP TABLE` deletes a table completely: its rows, its columns and its definition. After a `DROP`, the table no longer exists, and any query that uses it fails.
+
+## Syntax
+
+```sql
+DROP TABLE table_name;
+```
+
+## Drop a table
+
+This drops the `shippers` table, then lists the tables that are left:
+
+<TryIt lang="sql">
+
+```sql
+DROP TABLE shippers;
+
+SELECT name
+FROM sqlite_master
+WHERE type = 'table'
+ORDER BY name;
+```
+
+</TryIt>
+
+`shippers` is gone from the list. The editor starts from a fresh copy on every run, so you can run this as often as you like.
+
+If you try to use a dropped table, the database reports an error (shown in red):
+
+<TryIt lang="sql">
+
+```sql
+DROP TABLE shippers;
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+<Callout type="error" title="Be careful">
+  On a real database there is no undo for `DROP TABLE`. All the data is lost unless you have a backup. Always check the table name twice.
+</Callout>
+
+## DROP TABLE IF EXISTS
+
+Dropping a table that does not exist is an error. Add `IF EXISTS` to skip it quietly. This is common at the top of setup scripts:
+
+<TryIt lang="sql">
+
+```sql
+DROP TABLE IF EXISTS old_prices;
+
+CREATE TABLE old_prices AS
+SELECT product_name, price FROM products WHERE price > 10;
+
+SELECT * FROM old_prices;
+```
+
+</TryIt>
+
+`IF EXISTS` works in SQLite, MySQL, PostgreSQL and SQL Server 2016 or newer.
+
+## Delete only the rows
+
+Sometimes you want to keep the table but empty it. Compare the three statements:
+
+| Statement | What it does |
+|---|---|
+| `DELETE FROM t;` | Removes every row. Works everywhere, including SQLite. Can use `WHERE`. |
+| `TRUNCATE TABLE t;` | Removes every row very fast. MySQL, PostgreSQL and SQL Server only. No `WHERE`. |
+| `DROP TABLE t;` | Removes the rows **and** the table itself. |
+
+`TRUNCATE` is not available in SQLite. Use `DELETE` without a `WHERE` instead:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE cart AS SELECT * FROM order_details WHERE order_id = 1001;
+SELECT COUNT(*) AS rows_before FROM cart;
+
+DELETE FROM cart;
+SELECT COUNT(*) AS rows_after FROM cart;
+```
+
+</TryIt>
+
+The table still exists, but it now has 0 rows. Learn more on [SQL DELETE](/en/docs/sql/delete).
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+TRUNCATE TABLE cart;
+```
+
+## Tables that others depend on
+
+If another table points to a table with a foreign key, the database may refuse to drop it. Drop the "child" table first, then the "parent". In this database, `order_details` points to `orders`, so you would drop `order_details` first. See [SQL FOREIGN KEY](/en/docs/sql/foreign-key).
+
+<Callout title="Tip">
+  Views that read from a dropped table stop working too. Drop or change them as well: see [SQL Views](/en/docs/sql/views).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which statement removes all rows but keeps the table?"}
+  options={['DROP TABLE orders;', 'DELETE FROM orders;', 'DROP DATABASE orders;', 'REMOVE orders;']}
+  answer={1}
+>
+  `DELETE FROM orders;` without a `WHERE` empties the table. `DROP TABLE` removes the table too.
+</Quiz>
+
+<Quiz
+  question={"What does IF EXISTS add to DROP TABLE?"}
+  options={['It makes a backup first', 'It drops only empty tables', 'It asks for confirmation', 'It avoids an error when the table is missing']}
+  answer={3}
+>
+  `DROP TABLE IF EXISTS name;` does nothing when there is no such table.
+</Quiz>

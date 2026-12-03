@@ -1,0 +1,135 @@
+---
+title: SQL Syntax
+description: How SQL statements are written, the semicolon, keywords, case, and the most important SQL commands.
+icon: Code
+---
+
+A SQL **statement** is one complete instruction for the database. Statements are made of **keywords** (like `SELECT` and `FROM`), names of tables and columns, and values. This page shows the basic rules for writing them.
+
+## A SQL statement
+
+This statement reads two columns from the `employees` table:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, city FROM employees;
+```
+
+</TryIt>
+
+Read it like an English sentence: "select first name and city from employees".
+
+| Part | Meaning |
+|---|---|
+| `SELECT` | a keyword: "I want to read data" |
+| `first_name, city` | the columns you want, separated by commas |
+| `FROM employees` | the table to read from |
+| `;` | the end of the statement |
+
+## Keywords are not case sensitive
+
+`SELECT`, `select` and `Select` all mean the same. Most people write keywords in UPPER CASE so they stand out from table and column names.
+
+<TryIt lang="sql">
+
+```sql
+select first_name, city from employees;
+```
+
+</TryIt>
+
+<Callout title="Text values are different">
+  Keywords don't care about case, but the **data** can. `'Phnom Penh'` and `'phnom penh'` may be treated as different values, depending on the database and the operator.
+</Callout>
+
+## The semicolon
+
+A semicolon `;` marks the end of a statement. Many tools let you skip it when you run only one statement, but you need it to run several statements together. It is a good habit to always write it.
+
+<TryIt lang="sql">
+
+```sql
+SELECT shipper_name FROM shippers;
+SELECT category_name FROM categories;
+```
+
+</TryIt>
+
+Each `SELECT` gives its own result table.
+
+## Spaces and new lines
+
+SQL ignores extra spaces and line breaks. Long queries are easier to read when each part is on its own line:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name,
+       price
+FROM   products
+WHERE  price < 3
+ORDER BY price;
+```
+
+</TryIt>
+
+## Text and numbers
+
+Text values go inside **single quotes**. Numbers don't use quotes.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE country = 'Laos';
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Use single quotes `'...'` for text. In standard SQL, double quotes are for names of tables and columns, not for text values.
+</Callout>
+
+## The most important SQL commands
+
+| Command | What it does |
+|---|---|
+| `SELECT` | reads data from a table |
+| `INSERT INTO` | adds new rows |
+| `UPDATE` | changes existing rows |
+| `DELETE` | removes rows |
+| `CREATE TABLE` | makes a new table |
+| `ALTER TABLE` | changes a table, for example adds a column |
+| `DROP TABLE` | deletes a whole table |
+| `CREATE INDEX` | makes searches on a column faster |
+
+The general shape of a query is:
+
+```sql
+SELECT column1, column2
+FROM table_name
+WHERE condition
+ORDER BY column1;
+```
+
+The parts must come in this order. You will learn each of them in the next lessons, starting with [SQL SELECT](/en/docs/sql/select).
+
+## Exercise
+
+<Quiz
+  question={"Which is the correct way to write a text value in SQL?"}
+  options={['\"Kampot\"', 'Kampot', '(Kampot)', '\'Kampot\'']}
+  answer={3}
+>
+  Text values go inside single quotes, like `'Kampot'`.
+</Quiz>
+
+<Quiz
+  question={"Are SQL keywords like SELECT case sensitive?"}
+  options={['No, select and SELECT are the same', 'Yes, they must be upper case', 'Yes, they must be lower case', 'Only in SQLite']}
+  answer={0}
+>
+  Keywords are not case sensitive. Upper case is just a common style.
+</Quiz>

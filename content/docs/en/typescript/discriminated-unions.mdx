@@ -1,0 +1,185 @@
+---
+title: TypeScript Discriminated Unions
+description: Model data that comes in several shapes with a shared tag property, switch on it safely and check exhaustiveness with never.
+icon: GitFork
+---
+
+A **discriminated union** (also called a tagged union) is a union of object types that all share one property with a **literal** value, such as `kind: "circle"` or `status: "paid"`. Checking that property tells TypeScript exactly which shape you have. It is one of the most useful patterns in TypeScript.
+
+## The pattern
+
+Each member has the same property name (the **discriminant**) with a different literal type.
+
+<TryIt lang="ts">
+
+```ts
+interface Cash {
+  method: "cash";
+  amountGiven: number;
+}
+
+interface Card {
+  method: "card";
+  last4: string;
+}
+
+interface KHQR {
+  method: "khqr";
+  bank: string;
+}
+
+type Payment = Cash | Card | KHQR;
+
+function describe(p: Payment): string {
+  switch (p.method) {
+    case "cash":
+      return `Cash, customer gave $${p.amountGiven}`;
+    case "card":
+      return `Card ending in ${p.last4}`;
+    case "khqr":
+      return `KHQR scan from ${p.bank}`;
+  }
+}
+
+console.log(describe({ method: "cash", amountGiven: 20 }));
+console.log(describe({ method: "khqr", bank: "ABA" }));
+```
+
+</TryIt>
+
+Inside `case "card"`, TypeScript knows `p` is `Card`, so `p.last4` is allowed, and `p.amountGiven` would be an error.
+
+## Why not optional properties?
+
+Without a discriminated union you might write one type with many optional fields:
+
+```ts
+interface PaymentLoose {
+  method: string;
+  amountGiven?: number;
+  last4?: string;
+  bank?: string;
+}
+```
+
+This allows nonsense like a card payment with no `last4`, or a cash payment with a `bank`. The discriminated union makes those impossible to write.
+
+## Using if and the discriminant
+
+Any check on the discriminant narrows, not just `switch`:
+
+<TryIt lang="ts">
+
+```ts
+type Result =
+  | { ok: true; value: number }
+  | { ok: false; error: string };
+
+function parseQuantity(text: string): Result {
+  const n = Number(text);
+  if (Number.isInteger(n) && n > 0) return { ok: true, value: n };
+  return { ok: false, error: `"${text}" is not a valid quantity` };
+}
+
+for (const input of ["3", "two"]) {
+  const r = parseQuantity(input);
+  if (r.ok) {
+    console.log("Quantity:", r.value);
+  } else {
+    console.log("Error:", r.error);
+  }
+}
+```
+
+</TryIt>
+
+Here the discriminant is the boolean literal `ok`. This "Result" pattern is a popular alternative to throwing errors. See [Error Handling](/en/docs/typescript/error-handling).
+
+## Exhaustiveness checking with never
+
+What happens when you add a new member to the union later? You want TypeScript to tell you every `switch` that forgot it. Assign the value to `never` in the `default` branch:
+
+<TryIt lang="ts">
+
+```ts
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number }
+  | { kind: "rectangle"; width: number; height: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.radius ** 2;
+    case "square":
+      return s.side ** 2;
+    case "rectangle":
+      return s.width * s.height;
+    default: {
+      const unreachable: never = s;
+      throw new Error(`Unknown shape: ${JSON.stringify(unreachable)}`);
+    }
+  }
+}
+
+console.log(area({ kind: "square", side: 4 }).toFixed(0));   // 16
+console.log(area({ kind: "circle", radius: 1 }).toFixed(2)); // 3.14
+```
+
+</TryIt>
+
+If someone adds `{ kind: "triangle"; ... }` to `Shape` and forgets a `case`, the `default` branch no longer receives `never`:
+
+```text
+error TS2322: Type '{ kind: "triangle"; base: number; height: number; }' is not assignable to type 'never'.
+```
+
+<Callout title="Tip">
+  Turning on `noImplicitReturns` or giving the function an explicit return type also helps: a function that returns `number` but can fall through the `switch` is an error.
+</Callout>
+
+## Good discriminant names
+
+| Name | Typical values |
+|---|---|
+| `kind` | `"circle"`, `"square"` |
+| `type` | `"click"`, `"keypress"` (events, actions) |
+| `status` | `"loading"`, `"success"`, `"error"` |
+| `ok` | `true`, `false` |
+
+<TryIt lang="ts">
+
+```ts
+type FetchState =
+  | { status: "loading" }
+  | { status: "success"; data: string[] }
+  | { status: "error"; message: string };
+
+function render(r: FetchState): string {
+  if (r.status === "loading") return "Loading...";
+  if (r.status === "error") return `Error: ${r.message}`;
+  return `Found ${r.data.length} shops`;
+}
+
+console.log(render({ status: "success", data: ["Psar Thmei", "Aeon Mall"] }));
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"What makes a union a discriminated union?"}
+  options={['All members are classes', 'All members share a property with different literal types', 'It uses the any type', 'It has exactly two members']}
+  answer={1}
+>
+  The shared literal property (the discriminant) lets TypeScript tell the members apart.
+</Quiz>
+
+<Quiz
+  question={"Why assign the value to a variable of type never in the default branch?"}
+  options={['To get a compile error if a union member is not handled', 'To make the code faster', 'To convert the value to null', 'It is required by switch']}
+  answer={0}
+>
+  If every member is handled, the value is `never` there. A forgotten member makes the assignment an error.
+</Quiz>

@@ -1,0 +1,180 @@
+---
+title: TypeScript Get Started
+description: Install TypeScript with npm, compile a file with tsc, create a tsconfig.json and run the result with Node.js.
+icon: Terminal
+---
+
+You can try every example on this site with the **Run** button. To build real projects, you install TypeScript on your own computer. This page shows how.
+
+## What you need
+
+- **Node.js** (version 18 or newer). It includes **npm**, the package manager. Download it from the Node.js website.
+- A code editor. **VS Code** is a good choice: it understands TypeScript without any extra setup.
+
+Check that Node.js is installed:
+
+```bash
+node --version
+npm --version
+```
+
+```text
+v22.11.0
+10.9.0
+```
+
+Your numbers may be different. Any recent version is fine.
+
+## Install TypeScript
+
+Make a folder for your project and install TypeScript inside it:
+
+```bash
+mkdir hello-ts
+cd hello-ts
+npm init -y
+npm install --save-dev typescript
+```
+
+`--save-dev` means TypeScript is a tool for building, not part of the finished app. Check it works:
+
+```bash
+npx tsc --version
+```
+
+```text
+Version 5.7.2
+```
+
+<Callout>
+  `npx` runs a tool that is installed in your project. You can also install TypeScript for the whole computer with `npm install -g typescript`, but a per-project install keeps every project on the version it was built with.
+</Callout>
+
+## Your first .ts file
+
+Create a file called `hello.ts`:
+
+```ts
+const student: string = "Sokha";
+const score: number = 92;
+
+console.log(`${student} scored ${score} points`);
+```
+
+Compile it with `tsc`:
+
+```bash
+npx tsc hello.ts
+```
+
+This creates `hello.js` next to it. Run that file with Node.js:
+
+```bash
+node hello.js
+```
+
+```text
+Sokha scored 92 points
+```
+
+## When there is a type error
+
+Change `score` to a string and compile again:
+
+```ts
+const score: number = "ninety-two";
+```
+
+```bash
+npx tsc hello.ts
+```
+
+```text
+hello.ts:1:7 - error TS2322: Type 'string' is not assignable to type 'number'.
+
+1 const score: number = "ninety-two";
+        ~~~~~
+
+Found 1 error in hello.ts:1
+```
+
+The message shows the file, line and column, the error code, and points at the problem.
+
+<Callout type="warn">
+  By default `tsc` **still writes** the `.js` file even when there are errors. Always read the messages. You can stop this with the `noEmitOnError` option below.
+</Callout>
+
+## The tsconfig.json file
+
+Real projects have many files and settings. They go in a file called `tsconfig.json`. Create a starter one with:
+
+```bash
+npx tsc --init
+```
+
+A small, beginner-friendly version looks like this:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noEmitOnError": true
+  }
+}
+```
+
+| Option | What it does |
+|---|---|
+| `target` | Which JavaScript version to output |
+| `module` | Which module system the output uses |
+| `rootDir` | Folder with your `.ts` files |
+| `outDir` | Folder where the `.js` files are written |
+| `strict` | Turns on all the strict type checks (recommended) |
+| `noEmitOnError` | Do not write `.js` files if there are errors |
+
+Now put your files in `src/` and run `tsc` with no file name. It reads `tsconfig.json` and compiles the whole project:
+
+```bash
+npx tsc
+node dist/hello.js
+```
+
+Add `--watch` to recompile every time you save a file:
+
+```bash
+npx tsc --watch
+```
+
+All the lessons on this site assume `strict: true`. More options are explained in [TS tsconfig](/en/docs/typescript/tsconfig).
+
+## Running .ts files directly
+
+Newer versions of Node.js (22.18 and later) can run a `.ts` file directly by removing the types:
+
+```bash
+node src/hello.ts
+```
+
+This is handy for small scripts, but it does **not** check types. Run `npx tsc --noEmit` to check types without writing any files.
+
+## Exercise
+
+<Quiz
+  question={"Which command installs TypeScript as a development tool in a project?"}
+  options={['npm install --save-dev typescript', 'node install typescript', 'tsc --init', 'npx typescript']}
+  answer={0}
+>
+  `npm install --save-dev typescript` adds TypeScript to the project's dev dependencies.
+</Quiz>
+
+<Quiz
+  question={"Where do you put compiler settings such as strict and outDir?"}
+  options={['package.json', 'index.html', 'tsconfig.json', 'hello.ts']}
+  answer={2}
+>
+  `tsconfig.json` holds the compiler options. Running `tsc` with no file name reads it.
+</Quiz>

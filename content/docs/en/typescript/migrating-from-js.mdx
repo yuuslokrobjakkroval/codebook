@@ -1,0 +1,196 @@
+---
+title: Migrating from JavaScript to TypeScript
+description: Move an existing JavaScript project to TypeScript step by step with allowJs, checkJs, JSDoc types and gradual strictness.
+icon: ArrowRightLeft
+---
+
+You don't have to rewrite a JavaScript project all at once to use TypeScript. TypeScript can compile and check `.js` files next to `.ts` files, so you can **migrate gradually**: one file, one folder, one strict flag at a time, while the app keeps working.
+
+## The plan
+
+<Steps>
+<Step>
+Install TypeScript and add a `tsconfig.json` that accepts JavaScript.
+</Step>
+<Step>
+Optionally type-check `.js` files using JSDoc comments.
+</Step>
+<Step>
+Rename files from `.js` to `.ts` one by one and fix the errors.
+</Step>
+<Step>
+Turn on stricter options until `"strict": true` passes.
+</Step>
+</Steps>
+
+## Step 1: install and configure
+
+```bash
+npm install --save-dev typescript @types/node
+npx tsc --init
+```
+
+Edit `tsconfig.json` so it accepts JavaScript and is not strict yet:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "outDir": "dist",
+    "noEmit": false
+  },
+  "include": ["src"]
+}
+```
+
+`allowJs` lets `.ts` files import your existing `.js` files. Run `npx tsc` and make sure the project still builds.
+
+## Step 2: check JavaScript with JSDoc
+
+Turn on `checkJs` (or add `// @ts-check` at the top of a single file). TypeScript now reads **JSDoc** comments as types, without renaming anything:
+
+```js title="src/cart.js"
+// @ts-check
+
+/**
+ * @param {number} price - price in dollars
+ * @param {number} qty
+ * @returns {number}
+ */
+export function lineTotal(price, qty) {
+  return price * qty;
+}
+
+lineTotal("2.5", 4); // now reported as an error
+```
+
+```text
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+This is a great way to find bugs before changing any file names.
+
+## Step 3: rename files one at a time
+
+Start with small files that don't depend on much (utilities, constants), then work up to the bigger ones. Rename `money.js` to `money.ts` and add types where TypeScript asks for them.
+
+<Tabs items={['Before (money.js)', 'After (money.ts)']}>
+<Tab value="Before (money.js)">
+
+```js
+export const RATE = 4100;
+
+export function toRiel(dollars) {
+  return Math.round(dollars * RATE);
+}
+
+export function formatOrder(order) {
+  return `${order.customer}: ${toRiel(order.total)} riel`;
+}
+```
+
+</Tab>
+<Tab value="After (money.ts)">
+
+```ts
+export const RATE = 4100;
+
+export interface Order {
+  customer: string;
+  total: number;
+}
+
+export function toRiel(dollars: number): number {
+  return Math.round(dollars * RATE);
+}
+
+export function formatOrder(order: Order): string {
+  return `${order.customer}: ${toRiel(order.total)} riel`;
+}
+```
+
+</Tab>
+</Tabs>
+
+You can try the finished file:
+
+<TryIt lang="ts">
+
+```ts
+const RATE = 4100;
+
+interface Order {
+  customer: string;
+  total: number;
+}
+
+function toRiel(dollars: number): number {
+  return Math.round(dollars * RATE);
+}
+
+function formatOrder(order: Order): string {
+  return `${order.customer}: ${toRiel(order.total)} riel`;
+}
+
+console.log(formatOrder({ customer: "Dara", total: 7.25 })); // Dara: 29725 riel
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Don't change behavior while converting a file. Add types only. Mixing refactors with migration makes bugs hard to track down.
+</Callout>
+
+## Step 4: increase strictness
+
+Once all files are `.ts`, turn on strict options **one at a time**, fixing errors after each:
+
+| Order | Option | Typical fixes |
+|---|---|---|
+| 1 | `noImplicitAny` | Add types to parameters |
+| 2 | `strictNullChecks` | Handle `null` and `undefined` cases |
+| 3 | `strictPropertyInitialization` | Initialize class fields |
+| 4 | `strict` | Turn on the rest of the family |
+
+See [Strict Mode](/en/docs/typescript/strict-mode) for what each option checks.
+
+## Escape hatches (use sparingly)
+
+During a migration you sometimes need to move on and come back later:
+
+| Tool | Effect |
+|---|---|
+| `any` | Turns off checking for one value |
+| `// @ts-expect-error` | Ignores the error on the next line, and complains if there is no error |
+| `// @ts-ignore` | Ignores the error on the next line, always |
+| `// @ts-nocheck` | Skips checking for a whole file |
+
+<Callout type="warn">
+  Prefer `@ts-expect-error` over `@ts-ignore`: once you fix the real problem, TypeScript tells you to remove the comment. Search for `any` and these comments regularly and clean them up.
+</Callout>
+
+## Third-party packages
+
+For libraries without types, install them from [Definitely Typed](/en/docs/typescript/definitely-typed), for example `npm install --save-dev @types/express`, or write a small [declaration file](/en/docs/typescript/declaration-files).
+
+## Exercise
+
+<Quiz
+  question={"Which tsconfig option lets TypeScript compile .js files together with .ts files?"}
+  options={['checkJs', 'allowJs', 'strict', 'noEmit']}
+  answer={1}
+>
+  `allowJs` includes JavaScript files in the project. `checkJs` additionally type-checks them.
+</Quiz>
+
+<Quiz
+  question={"Why is // @ts-expect-error better than // @ts-ignore?"}
+  options={['It is faster', 'It works in JavaScript files only', 'It reports an error when there is no longer anything to ignore', 'It fixes the error automatically']}
+  answer={2}
+>
+  An unused `@ts-expect-error` is itself an error, so stale suppressions don't pile up.
+</Quiz>

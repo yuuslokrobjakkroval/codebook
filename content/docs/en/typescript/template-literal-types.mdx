@@ -1,0 +1,161 @@
+---
+title: TypeScript Template Literal Types
+description: Build string types from patterns with template literal types and the Uppercase, Lowercase, Capitalize and Uncapitalize helpers.
+icon: TextQuote
+---
+
+JavaScript has [template strings](/en/docs/javascript/strings) like `` `Hello ${name}` ``. TypeScript has the same syntax at the **type** level. A **template literal type** builds new string literal types from other types, so you can describe strings that follow a pattern.
+
+## Basic syntax
+
+<TryIt lang="ts">
+
+```ts
+type Greeting = `Hello, ${"Dara" | "Sokha"}!`;
+// "Hello, Dara!" | "Hello, Sokha!"
+
+const g: Greeting = "Hello, Sokha!";
+console.log(g);
+```
+
+</TryIt>
+
+When you put a union inside the placeholder, TypeScript makes **every combination**:
+
+<TryIt lang="ts">
+
+```ts
+type Size = "small" | "large";
+type Drink = "coffee" | "tea";
+
+type MenuItem = `${Size}-${Drink}`;
+// "small-coffee" | "small-tea" | "large-coffee" | "large-tea"
+
+const order: MenuItem[] = ["large-coffee", "small-tea"];
+console.log(order.join(", ")); // large-coffee, small-tea
+```
+
+</TryIt>
+
+A string that doesn't fit the pattern is rejected:
+
+```ts
+const wrong: MenuItem = "medium-coffee"; // error
+```
+
+```text
+error TS2322: Type '"medium-coffee"' is not assignable to type '"small-coffee" | "small-tea" | "large-coffee" | "large-tea"'.
+```
+
+## Patterns with string and number
+
+Placeholders can also be wide types like `string` or `number`. Then any matching string is allowed.
+
+<TryIt lang="ts">
+
+```ts
+type Phone = `0${number}`;
+type CssPixels = `${number}px`;
+type EventName = `on${string}`;
+
+const phone: Phone = "012345678";
+const width: CssPixels = "320px";
+const handler: EventName = "onClick";
+
+console.log(phone, width, handler); // 012345678 320px onClick
+```
+
+</TryIt>
+
+<Callout type="warn">
+  These checks happen only at compile time, on string literals in your code. A string typed by a user at runtime is just `string` until you validate it yourself.
+</Callout>
+
+## String helper types
+
+TypeScript has four built-in types that change letter case:
+
+| Type | Example | Result |
+|---|---|---|
+| `Uppercase<S>` | `Uppercase<"riel">` | `"RIEL"` |
+| `Lowercase<S>` | `Lowercase<"KHR">` | `"khr"` |
+| `Capitalize<S>` | `Capitalize<"dara">` | `"Dara"` |
+| `Uncapitalize<S>` | `Uncapitalize<"Name">` | `"name"` |
+
+<TryIt lang="ts">
+
+```ts
+type Field = "name" | "city";
+
+type Setter = `set${Capitalize<Field>}`; // "setName" | "setCity"
+type Constant = Uppercase<Field>;         // "NAME" | "CITY"
+
+const s: Setter = "setCity";
+const c: Constant = "NAME";
+console.log(s, c); // setCity NAME
+```
+
+</TryIt>
+
+## Event names from object keys
+
+A common pattern combines [keyof](/en/docs/typescript/keyof) with a template literal type to build event names from an object's keys.
+
+<TryIt lang="ts">
+
+```ts
+interface Cart {
+  items: number;
+  total: number;
+}
+
+type CartEvent = `${keyof Cart}Changed`; // "itemsChanged" | "totalChanged"
+
+function on(event: CartEvent, run: () => void): void {
+  console.log(`Listening for ${event}`);
+  run();
+}
+
+on("totalChanged", () => console.log("Update the price label"));
+```
+
+</TryIt>
+
+## Parsing strings with infer
+
+In a [conditional type](/en/docs/typescript/conditional-types), you can use `infer` inside a template literal to pull parts out of a string type.
+
+<TryIt lang="ts">
+
+```ts
+type Domain<E> = E extends `${string}@${infer D}` ? D : never;
+
+type D1 = Domain<"sokha@gmail.com">; // "gmail.com"
+
+const d: D1 = "gmail.com";
+console.log(d);
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Template literal types work great with [mapped types](/en/docs/typescript/mapped-types): use `as` with a template to rename keys, for example `get${Capitalize<K>}`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"A template literal type joins Left = \"a\" | \"b\" and Right = \"x\" | \"y\" | \"z\" as ${Left}-${Right}. How many members does it have?"}
+  options={['2', '5', '6', '1']}
+  answer={2}
+>
+  Every combination is made: 2 times 3 is 6 string literal types.
+</Quiz>
+
+<Quiz
+  question={"What is Capitalize<\"phnom penh\">?"}
+  options={['\"Phnom Penh\"', '\"Phnom penh\"', '\"PHNOM PENH\"', 'string']}
+  answer={1}
+>
+  `Capitalize` only changes the **first** character to upper case.
+</Quiz>

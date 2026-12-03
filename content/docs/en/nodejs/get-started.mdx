@@ -1,0 +1,165 @@
+---
+title: Node.js Get Started
+description: Install Node.js, check the version, run your first file and try the Node.js REPL.
+icon: Play
+---
+
+To use Node.js on your own computer you need to install it once. After that you can run any JavaScript file from the terminal. This page shows you how, step by step.
+
+## Install Node.js
+
+<Steps>
+<Step>
+
+Go to the official website **nodejs.org** and download the **LTS** version. LTS means "Long Term Support": it is stable and gets security fixes for years.
+
+</Step>
+<Step>
+
+Run the installer and accept the default options. On Windows, it also installs **npm**, the package manager.
+
+</Step>
+<Step>
+
+Open a new terminal (Command Prompt, PowerShell, or Terminal on macOS and Linux).
+
+</Step>
+</Steps>
+
+<Callout title="LTS or Current?">
+  Always choose **LTS** for learning and for real projects. The "Current" version has the newest features but changes more often.
+</Callout>
+
+## Check the version
+
+Type these commands in your terminal to check that Node.js and npm are installed:
+
+```bash
+node -v
+npm -v
+```
+
+You should see version numbers, for example:
+
+```text
+v24.11.0
+11.6.1
+```
+
+If you see "command not found", close the terminal, open a new one and try again. If it still fails, reinstall Node.js.
+
+## Run your first file
+
+Create a folder called `my-app`, and inside it a file called `app.js`:
+
+```js
+// app.js
+const student = "Sokha";
+console.log(`Hello, ${student}! Welcome to Node.js.`);
+```
+
+Open the terminal in that folder and run the file with `node` followed by the file name:
+
+```bash
+cd my-app
+node app.js
+```
+
+```text
+Hello, Sokha! Welcome to Node.js.
+```
+
+You can try the same program right here:
+
+<TryIt lang="node">
+
+```js
+const student = "Sokha";
+console.log(`Hello, ${student}! Welcome to Node.js.`);
+```
+
+</TryIt>
+
+## The REPL
+
+If you type `node` with no file name, Node.js starts the **REPL** (Read, Evaluate, Print, Loop). You type a line of JavaScript and see the result at once. It is great for quick tests.
+
+```text
+$ node
+Welcome to Node.js v24.11.0.
+Type ".help" for more information.
+> 2 + 3
+5
+> const price = 4000
+undefined
+> price * 3
+12000
+> "Phnom Penh".toUpperCase()
+'PHNOM PENH'
+> .exit
+```
+
+| REPL command | What it does |
+|---|---|
+| `.help` | Shows all REPL commands |
+| `.exit` | Leaves the REPL (or press Ctrl+C twice) |
+| `.clear` | Resets the REPL |
+| `_` | Holds the result of the last expression |
+
+## A slightly bigger program
+
+Programs usually do more than print one line. This one calculates a bill and uses a built-in module:
+
+<TryIt lang="node">
+
+```js
+const os = require("os");
+
+const order = [
+  { item: "Fried rice", qty: 2, price: 2.5 },
+  { item: "Sugarcane juice", qty: 3, price: 0.75 },
+];
+
+let total = 0;
+for (const line of order) {
+  const cost = line.qty * line.price;
+  total += cost;
+  console.log(`${line.item} x${line.qty} = $${cost.toFixed(2)}`);
+}
+console.log(`Total: $${total.toFixed(2)}`);
+console.log("Printed on:", os.platform());
+```
+
+</TryIt>
+
+## Watch mode
+
+While you are learning, it is handy to rerun the file every time you save it. Node.js has a built-in watch mode:
+
+```bash
+node --watch app.js
+```
+
+Press Ctrl+C to stop it.
+
+<Callout type="warn" title="Common mistake">
+  Typing `node app.js` inside the REPL does not work. The `node` command belongs in the normal terminal, not after the `>` prompt. Type `.exit` first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command runs a file named app.js?"}
+  options={['run app.js', 'npm app.js', 'node app.js', 'start app.js']}
+  answer={2}
+>
+  `node app.js` tells Node.js to run the code in `app.js`.
+</Quiz>
+
+<Quiz
+  question={"Which Node.js version should beginners install?"}
+  options={['The LTS version', 'The oldest version', 'Any beta version', 'The nightly build']}
+  answer={0}
+>
+  LTS (Long Term Support) versions are stable and supported for a long time.
+</Quiz>

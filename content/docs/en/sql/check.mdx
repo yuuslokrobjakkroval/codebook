@@ -1,0 +1,143 @@
+---
+title: SQL CHECK
+description: Allow only values that pass a condition, such as prices above zero or ratings from 1 to 5.
+icon: CircleCheck
+---
+
+The `CHECK` constraint lets you write your own rule. It holds a condition, just like a `WHERE` clause. Every new or changed row must make the condition true, or the database rejects it.
+
+Use `CHECK` for rules such as "a price must be more than 0", "a rating is from 1 to 5" or "a discount can't be more than 50%".
+
+## CHECK on one column
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE reviews (
+  review_id  INTEGER PRIMARY KEY,
+  product_id INTEGER,
+  rating     INTEGER CHECK (rating BETWEEN 1 AND 5),
+  comment    TEXT
+);
+
+INSERT INTO reviews VALUES (1, 1, 5, 'Great coffee from Ratanakiri!');
+INSERT INTO reviews VALUES (2, 11, 4, 'Strong pepper flavour');
+
+SELECT * FROM reviews;
+```
+
+</TryIt>
+
+## A failing insert
+
+A rating of 7 is outside 1 to 5, so the row is refused:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE reviews (
+  review_id  INTEGER PRIMARY KEY,
+  product_id INTEGER,
+  rating     INTEGER CHECK (rating BETWEEN 1 AND 5)
+);
+
+INSERT INTO reviews VALUES (1, 1, 7);
+```
+
+</TryIt>
+
+The error is `CHECK constraint failed: rating BETWEEN 1 AND 5`, so you can see which rule failed.
+
+## Conditions you can use
+
+Anything that works in a `WHERE` clause on the same row works in a `CHECK`:
+
+| Rule | CHECK condition |
+|---|---|
+| Positive price | `CHECK (price > 0)` |
+| Range | `CHECK (quantity BETWEEN 1 AND 1000)` |
+| Allowed values | `CHECK (size IN ('S', 'M', 'L'))` |
+| Text not empty | `CHECK (length(name) > 0)` |
+| Pattern | `CHECK (phone LIKE '0%')` |
+
+## CHECK on several columns
+
+A table-level `CHECK` can compare columns with each other. Here a sale must end on or after the day it starts:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE sales (
+  sale_id    INTEGER PRIMARY KEY,
+  name       TEXT,
+  start_date TEXT,
+  end_date   TEXT,
+  discount   REAL,
+  CONSTRAINT chk_dates CHECK (end_date >= start_date),
+  CONSTRAINT chk_discount CHECK (discount > 0 AND discount <= 0.5)
+);
+
+INSERT INTO sales VALUES (1, 'Water Festival', '2025-11-04', '2025-11-06', 0.2);
+
+SELECT * FROM sales;
+```
+
+</TryIt>
+
+Try changing the end date to `'2025-11-01'` or the discount to `0.8`, and run it again to see the error with the constraint's name.
+
+## UPDATE is checked too
+
+The rule also applies when you change a row:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE stock (
+  product_id INTEGER PRIMARY KEY,
+  quantity   INTEGER CHECK (quantity >= 0)
+);
+INSERT INTO stock VALUES (1, 10);
+
+-- selling 15 items would make the stock negative
+UPDATE stock SET quantity = quantity - 15 WHERE product_id = 1;
+```
+
+</TryIt>
+
+<Callout title="NULL passes a CHECK">
+  A `CHECK` only fails when its condition is **false**. With `NULL` the condition is "unknown", and unknown is allowed. So `rating INTEGER CHECK (rating BETWEEN 1 AND 5)` still accepts `NULL`. Add `NOT NULL` if the value is required.
+</Callout>
+
+## Adding a CHECK later
+
+```sql
+-- MySQL 8, PostgreSQL, SQL Server
+ALTER TABLE products
+ADD CONSTRAINT chk_price CHECK (price > 0);
+
+ALTER TABLE products
+DROP CONSTRAINT chk_price;   -- MySQL 8 also accepts DROP CHECK chk_price
+```
+
+<Callout type="warn">
+  Older MySQL versions (before 8.0.16) accepted the `CHECK` syntax but silently ignored it. SQLite cannot add a `CHECK` to an existing table: rebuild the table instead.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"A column has CHECK (quantity > 0). Which value is accepted?"}
+  options={['0', '-5', 'NULL', '-0.5']}
+  answer={2}
+>
+  `NULL > 0` is unknown, not false, so the check passes. Add `NOT NULL` to block it.
+</Quiz>
+
+<Quiz
+  question={"Which CHECK allows only the sizes S, M and L?"}
+  options={['CHECK (size = S, M, L)', 'CHECK (size BETWEEN \'S\' AND \'L\')', 'CHECK (size LIKE \'SML\')', 'CHECK (size IN (\'S\', \'M\', \'L\'))']}
+  answer={3}
+>
+  `IN` lists every allowed value.
+</Quiz>

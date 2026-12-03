@@ -1,0 +1,186 @@
+---
+title: Node.js File System
+description: Read, write, append, rename and delete files and folders with the built-in fs module.
+icon: Folder
+---
+
+The `fs` module (**f**ile **s**ystem) lets Node.js work with files and folders: read a text file, save a report, make a folder, list what is inside it, or delete old files. Browsers cannot do this, which is one of the big reasons people use Node.js.
+
+```js
+const fs = require("node:fs");
+```
+
+In the Try-it examples the files live in memory. Every run starts with `notes.txt`, `data.json`, `students.csv` and a `public` folder in the current folder.
+
+## Sync and callback versions
+
+Most `fs` functions come in two styles:
+
+| Style | Example | How it works |
+|---|---|---|
+| Synchronous | `fs.readFileSync(path, "utf8")` | Waits until the file is read, then returns the result. Simple, but blocks the program. |
+| Callback | `fs.readFile(path, "utf8", callback)` | Returns at once. Node.js calls `callback(err, data)` when the file is ready. |
+
+There is also a promise style, covered in [fs Promises](/en/docs/nodejs/fs-promises).
+
+## Reading a file
+
+Pass `"utf8"` as the encoding to get a string. Without it you get a [Buffer](/en/docs/nodejs/buffers) of raw bytes.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+// Synchronous: the result is returned
+const text = fs.readFileSync("notes.txt", "utf8");
+console.log("Sync:", text.split("\n")[0]);
+
+// Callback: the result arrives later
+fs.readFile("notes.txt", "utf8", (err, data) => {
+  if (err) {
+    console.log("Could not read the file:", err.message);
+    return;
+  }
+  console.log("Callback:", data.split("\n")[1]);
+});
+
+console.log("This line runs before the callback.");
+```
+
+</TryIt>
+
+In a callback the **first argument is always the error**. Check it before you use the data.
+
+## Writing and appending
+
+`writeFileSync` creates the file, or **replaces** everything in it. `appendFileSync` adds text to the end.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+fs.writeFileSync("shopping.txt", "rice\n");
+fs.appendFileSync("shopping.txt", "fish sauce\n");
+fs.appendFileSync("shopping.txt", "palm sugar\n");
+
+console.log(fs.readFileSync("shopping.txt", "utf8"));
+
+fs.writeFileSync("shopping.txt", "only noodles\n"); // replaces the old content
+console.log(fs.readFileSync("shopping.txt", "utf8"));
+```
+
+</TryIt>
+
+## Checking that a file exists
+
+`fs.existsSync(path)` returns `true` or `false`. Reading a missing file throws an error with the code `ENOENT` ("no such file"), so you can also use `try...catch`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+console.log(fs.existsSync("data.json"));   // true
+console.log(fs.existsSync("secret.txt"));  // false
+
+try {
+  fs.readFileSync("secret.txt", "utf8");
+} catch (err) {
+  console.log("Error code:", err.code);
+}
+```
+
+</TryIt>
+
+## Folders: mkdir and readdir
+
+`mkdirSync` makes a folder. With `{ recursive: true }` it also makes missing parent folders and does not fail if the folder exists. `readdirSync` lists the names inside a folder.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+fs.mkdirSync("reports/2025", { recursive: true });
+fs.writeFileSync("reports/2025/january.txt", "Sales: $1,200");
+
+console.log(fs.readdirSync("."));
+console.log(fs.readdirSync("reports/2025"));
+console.log(fs.readdirSync("public"));
+```
+
+</TryIt>
+
+## File information with stat
+
+`fs.statSync(path)` returns information about a file or folder: its size in bytes, when it changed, and whether it is a file or a directory.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+for (const name of fs.readdirSync(".")) {
+  const info = fs.statSync(name);
+  const kind = info.isDirectory() ? "folder" : `${info.size} bytes`;
+  console.log(`${name}: ${kind}`);
+}
+```
+
+</TryIt>
+
+## Rename and delete
+
+| Function | What it does |
+|---|---|
+| `fs.renameSync(oldPath, newPath)` | Renames or moves a file |
+| `fs.unlinkSync(path)` | Deletes one file |
+| `fs.rmSync(path, { recursive: true, force: true })` | Deletes a folder and everything in it |
+| `fs.copyFileSync(from, to)` | Copies a file |
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+fs.writeFileSync("draft.txt", "Trip to Kampot");
+fs.renameSync("draft.txt", "trip.txt");
+console.log("After rename:", fs.existsSync("draft.txt"), fs.existsSync("trip.txt"));
+
+fs.unlinkSync("trip.txt");
+console.log("After unlink:", fs.existsSync("trip.txt"));
+
+fs.mkdirSync("old/logs", { recursive: true });
+fs.rmSync("old", { recursive: true, force: true });
+console.log("Folder removed:", !fs.existsSync("old"));
+```
+
+</TryIt>
+
+<Callout type="warn" title="Deleting is permanent">
+  `unlinkSync` and `rmSync` do not move files to a recycle bin. Double-check the path before you delete, especially with `recursive: true`.
+</Callout>
+
+<Callout title="Sync or callback?">
+  Sync functions are fine for small scripts and for loading config when a program starts. In a web server, use the callback or promise versions so one slow file does not block every other visitor.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does fs.writeFileSync do if the file already exists?"}
+  options={['Adds the text to the end', 'Throws an error', 'Does nothing', 'Replaces the old content']}
+  answer={3}
+>
+  `writeFileSync` overwrites the file. Use `appendFileSync` to add to the end.
+</Quiz>
+
+<Quiz
+  question={"In fs.readFile(path, 'utf8', (err, data) => ...), what is the first argument of the callback?"}
+  options={['The error, or null if all went well', 'The file contents', 'The file name', 'The file size']}
+  answer={0}
+>
+  Node.js callbacks are "error-first": check `err` before you use `data`.
+</Quiz>

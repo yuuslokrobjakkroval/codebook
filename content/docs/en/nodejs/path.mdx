@@ -1,0 +1,145 @@
+---
+title: Node.js Path Module
+description: Build, split and resolve file paths safely with the path module, on any operating system.
+icon: MapPin
+---
+
+A **path** is the address of a file, like `/app/public/index.html`. Windows writes paths with `\` and Linux and macOS use `/`. The `path` module builds and takes apart paths for you, so your code works on every system and you don't have to glue strings together by hand.
+
+```js
+const path = require("node:path");
+```
+
+## Parts of a path
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+
+const file = "/home/dara/photos/angkor-wat.jpg";
+
+console.log(path.basename(file));          // angkor-wat.jpg
+console.log(path.basename(file, ".jpg"));  // angkor-wat
+console.log(path.dirname(file));           // /home/dara/photos
+console.log(path.extname(file));           // .jpg
+console.log(path.parse(file));
+```
+
+</TryIt>
+
+`path.parse` returns all the parts in one object: `root`, `dir`, `base`, `ext` and `name`.
+
+## Joining paths
+
+`path.join` puts pieces together with the right separator and cleans up extra slashes and `..` parts.
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+
+console.log(path.join("public", "images", "logo.png"));
+console.log(path.join("/app", "public/", "/style.css"));
+console.log(path.join("reports", "2025", "..", "2024", "sales.csv"));
+```
+
+</TryIt>
+
+```text
+public/images/logo.png
+/app/public/style.css
+reports/2024/sales.csv
+```
+
+<Callout type="warn" title="Don't build paths with +">
+  `"public" + "/" + name` breaks on Windows and makes double slashes easy. Use `path.join("public", name)` instead.
+</Callout>
+
+## Absolute paths with resolve
+
+`path.resolve` turns a path into an **absolute** path (one that starts from the root). It works from right to left and uses the current folder (`process.cwd()`) if needed.
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+
+console.log(process.cwd());                       // /app
+console.log(path.resolve("notes.txt"));           // /app/notes.txt
+console.log(path.resolve("public", "index.html"));
+console.log(path.resolve("/tmp", "upload.txt"));  // /tmp/upload.txt
+console.log(path.isAbsolute("notes.txt"));        // false
+```
+
+</TryIt>
+
+## `__dirname` and `__filename`
+
+In a CommonJS file, `__dirname` is the folder of the current file and `__filename` is the file itself. Use them to find files next to your script, no matter where you run `node` from.
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+const fs = require("node:fs");
+
+console.log(__filename);
+console.log(__dirname);
+
+const page = path.join(__dirname, "public", "index.html");
+console.log(fs.readFileSync(page, "utf8").split("\n")[4]);
+```
+
+</TryIt>
+
+In an ES module these two names don't exist. Use `import.meta.dirname` and `import.meta.filename` (Node.js 20.11 and later).
+
+## Other useful functions
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+
+console.log(path.relative("/app/public", "/app/data.json")); // ../data.json
+console.log(path.normalize("/app//public/./css/../style.css"));
+console.log(path.format({ dir: "/app/reports", name: "march", ext: ".txt" }));
+console.log(path.sep); // the separator on this system
+```
+
+</TryIt>
+
+| Function | Returns |
+|---|---|
+| `path.basename(p, ext)` | The last part (file name), optionally without `ext` |
+| `path.dirname(p)` | The folder part |
+| `path.extname(p)` | The extension, like `.html` |
+| `path.parse(p)` / `path.format(obj)` | Split into an object / build from an object |
+| `path.join(...parts)` | The parts joined and cleaned up |
+| `path.resolve(...parts)` | An absolute path |
+| `path.relative(from, to)` | How to get from one path to another |
+| `path.normalize(p)` | `p` with `.`, `..` and double slashes cleaned up |
+| `path.sep` | `/` on Linux and macOS, `\` on Windows |
+
+<Callout title="Tip">
+  The `path` module only works with strings. It never checks whether a file really exists: use [fs](/en/docs/nodejs/file-system) for that.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does path.extname('report.final.pdf') return?"}
+  options={['.final.pdf', '.pdf', 'pdf', 'report']}
+  answer={1}
+>
+  `extname` returns only the last extension, starting with the dot.
+</Quiz>
+
+<Quiz
+  question={"Which function gives you an absolute path?"}
+  options={['path.resolve()', 'path.basename()', 'path.extname()', 'path.sep']}
+  answer={0}
+>
+  `path.resolve()` builds an absolute path, using the current folder when the parts are relative.
+</Quiz>

@@ -1,0 +1,168 @@
+---
+title: SQL LIMIT, TOP and FETCH FIRST
+description: Return only the first few rows of a result with LIMIT and OFFSET, and the TOP and FETCH FIRST forms used by other databases.
+icon: Hash
+---
+
+Tables can have millions of rows, but often you only want a few: the 5 newest orders, or the 3 cheapest products. Every database can limit the number of rows, but they use different words:
+
+| Database | Keyword |
+|---|---|
+| MySQL, PostgreSQL, SQLite, MariaDB | `LIMIT` |
+| SQL Server, MS Access | `TOP` |
+| Oracle, PostgreSQL, SQL Server 2012+ (standard SQL) | `FETCH FIRST n ROWS ONLY` |
+
+The examples you can run here use `LIMIT`, because they run on SQLite.
+
+## LIMIT
+
+```sql
+SELECT column_names
+FROM table_name
+WHERE condition
+LIMIT number;
+```
+
+Show only the first 3 customers:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id, customer_name, city
+FROM customers
+LIMIT 3;
+```
+
+</TryIt>
+
+## LIMIT with ORDER BY
+
+`LIMIT` is most useful after `ORDER BY`. Then "the first rows" means "the top rows" of a sorted list. The 3 most expensive products:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+LIMIT 3;
+```
+
+</TryIt>
+
+The answer is the Wooden Apsara Statue ($35.00), Kep Crab ($18.00) and the Silk Scarf ($15.00).
+
+The 5 most recent orders:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date
+FROM orders
+ORDER BY order_date DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+<Callout type="warn" title="Always sort first">
+  Without `ORDER BY`, the database may return any rows it likes. If you want "the top 3", you must say what "top" means with `ORDER BY`.
+</Callout>
+
+## LIMIT with WHERE
+
+`WHERE` filters the rows first; then `LIMIT` cuts the result. The cheapest 2 products in the Spices category:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE category_id = 4
+ORDER BY price
+LIMIT 2;
+```
+
+</TryIt>
+
+## OFFSET: skip rows
+
+`OFFSET` skips a number of rows before the limit starts. This is how websites show results **page by page**. With 5 products on each page:
+
+<TryIt lang="sql">
+
+```sql
+-- Page 1: rows 1 to 5
+SELECT product_id, product_name FROM products
+ORDER BY product_id
+LIMIT 5 OFFSET 0;
+
+-- Page 2: rows 6 to 10
+SELECT product_id, product_name FROM products
+ORDER BY product_id
+LIMIT 5 OFFSET 5;
+```
+
+</TryIt>
+
+For page `n`, the offset is `(n - 1) × 5`.
+
+## SQL Server: TOP
+
+SQL Server and MS Access put `TOP` right after `SELECT`. This doesn't run on SQLite:
+
+```sql
+-- SQL Server
+SELECT TOP 3 product_name, price
+FROM products
+ORDER BY price DESC;
+```
+
+SQL Server can also return a percentage of the rows:
+
+```sql
+-- SQL Server
+SELECT TOP 50 PERCENT * FROM customers;
+```
+
+## Standard SQL: FETCH FIRST
+
+The SQL standard uses `FETCH FIRST`, which works in Oracle 12c+, PostgreSQL, and SQL Server (where it needs `ORDER BY` and `OFFSET`):
+
+```sql
+-- Oracle, PostgreSQL
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+FETCH FIRST 3 ROWS ONLY;
+
+-- SQL Server
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+OFFSET 0 ROWS FETCH NEXT 3 ROWS ONLY;
+```
+
+All three forms give the same 3 products as the `LIMIT` example above.
+
+<Callout title="Old Oracle: ROWNUM">
+  Before version 12c, Oracle had no `FETCH FIRST`. You may still see `WHERE ROWNUM <= 3` in old Oracle code.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query returns the 2 cheapest products in SQLite or MySQL?"}
+  options={['SELECT TOP 2 * FROM products ORDER BY price;', 'SELECT * FROM products ORDER BY price LIMIT 2;', 'SELECT * FROM products LIMIT 2 ORDER BY price;', 'SELECT * FROM products ORDER BY price DESC LIMIT 2;']}
+  answer={1}
+>
+  `LIMIT` comes last, after `ORDER BY`. Ascending order puts the cheapest first. `TOP` is SQL Server.
+</Quiz>
+
+<Quiz
+  question={"What does LIMIT 10 OFFSET 20 return?"}
+  options={['Rows 10 to 20', 'Rows 1 to 10', 'The first 30 rows', 'Rows 21 to 30']}
+  answer={3}
+>
+  It skips 20 rows, then returns the next 10.
+</Quiz>

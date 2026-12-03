@@ -1,0 +1,164 @@
+---
+title: SQL Views
+description: Save a query under a name with CREATE VIEW, then use it like a table.
+icon: Eye
+---
+
+A **view** is a saved `SELECT` query with a name. Once it exists, you can query the view as if it were a table. The view does not store its own copy of the data: each time you use it, the database runs the saved query again, so the results are always up to date.
+
+Views are useful to hide complicated joins, to give people only the columns they need, and to reuse the same query in many places.
+
+## CREATE VIEW
+
+```sql
+CREATE VIEW view_name AS
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition;
+```
+
+This view shows only Cambodian customers:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW cambodian_customers AS
+SELECT customer_id, customer_name, contact_name, city
+FROM customers
+WHERE country = 'Cambodia';
+
+SELECT * FROM cambodian_customers;
+```
+
+</TryIt>
+
+You can filter, sort and join a view just like a table:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW cambodian_customers AS
+SELECT customer_id, customer_name, contact_name, city
+FROM customers
+WHERE country = 'Cambodia';
+
+SELECT customer_name, city
+FROM cambodian_customers
+WHERE city <> 'Phnom Penh'
+ORDER BY customer_name;
+```
+
+</TryIt>
+
+## Hide a complicated join
+
+Views shine when a query is long. This view joins four tables to give one line per order item, with its value in dollars:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW order_lines AS
+SELECT o.order_id,
+       o.order_date,
+       c.customer_name,
+       p.product_name,
+       d.quantity,
+       ROUND(d.quantity * p.price, 2) AS line_total
+FROM orders o
+JOIN customers c     ON c.customer_id = o.customer_id
+JOIN order_details d ON d.order_id = o.order_id
+JOIN products p      ON p.product_id = d.product_id;
+
+-- now a short query answers "how much did each customer spend?"
+SELECT customer_name, SUM(line_total) AS total_spent
+FROM order_lines
+GROUP BY customer_name
+ORDER BY total_spent DESC;
+```
+
+</TryIt>
+
+Anyone using `order_lines` no longer needs to remember how the four tables join.
+
+## Views always show current data
+
+Because a view re-runs its query, changes to the tables show up immediately:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW expensive_products AS
+SELECT product_name, price
+FROM products
+WHERE price >= 15;
+
+SELECT * FROM expensive_products;
+
+UPDATE products SET price = 16.50 WHERE product_name = 'Dried Shrimp';
+
+SELECT * FROM expensive_products;
+```
+
+</TryIt>
+
+After the `UPDATE`, Dried Shrimp appears in the second result.
+
+## Change or drop a view
+
+To change a view in SQLite, drop it and create it again. `DROP VIEW` removes only the saved query, never the table data:
+
+<TryIt lang="sql">
+
+```sql
+CREATE VIEW expensive_products AS
+SELECT product_name, price FROM products WHERE price >= 15;
+
+DROP VIEW IF EXISTS expensive_products;
+
+CREATE VIEW expensive_products AS
+SELECT product_name, price FROM products WHERE price >= 10;
+
+SELECT * FROM expensive_products;
+```
+
+</TryIt>
+
+Other databases can replace a view in one step:
+
+```sql
+-- MySQL, PostgreSQL
+CREATE OR REPLACE VIEW expensive_products AS
+SELECT product_name, price FROM products WHERE price >= 10;
+
+-- SQL Server 2016+
+CREATE OR ALTER VIEW expensive_products AS
+SELECT product_name, price FROM products WHERE price >= 10;
+```
+
+<Callout type="warn" title="Can you INSERT into a view?">
+  In SQLite, views are **read-only**: `INSERT`, `UPDATE` and `DELETE` on a view fail. MySQL, PostgreSQL and SQL Server allow changes through simple views (one table, no `GROUP BY`), which then change the underlying table.
+</Callout>
+
+<Callout title="Views and security">
+  On a database server you can let a user read a view but not the table behind it. For example, a view of `employees` without the `salary` column lets staff see names and cities but not pay.
+</Callout>
+
+Views are also a good SQLite alternative to stored procedures for reusable queries: see [SQL Stored Procedures](/en/docs/sql/stored-procedures).
+
+## Exercise
+
+<Quiz
+  question={"What does a normal view store?"}
+  options={['A copy of all the rows', 'A saved SELECT query', 'An index on a table', 'A backup of the database']}
+  answer={1}
+>
+  A view stores only its query. The rows are read from the tables every time you use it.
+</Quiz>
+
+<Quiz
+  question={"A table changes after a view was created. What does the view show next time?"}
+  options={['The old data', 'An error', 'Nothing until it is rebuilt', 'The new data']}
+  answer={3}
+>
+  The view re-runs its query, so it always shows the current data.
+</Quiz>

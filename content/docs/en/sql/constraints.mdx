@@ -1,0 +1,137 @@
+---
+title: SQL Constraints
+description: Rules on table columns that stop bad data from getting into a table.
+icon: Shield
+---
+
+A **constraint** is a rule attached to a column or a table. The database checks the rule on every `INSERT` and `UPDATE`. If a row breaks the rule, the database **refuses** the change and reports an error. Constraints keep your data clean: no products without names, no two customers with the same ID, no negative prices.
+
+## Where constraints go
+
+You add constraints when you create a table, either right after a column (a **column constraint**) or on its own line at the end (a **table constraint**):
+
+```sql
+CREATE TABLE table_name (
+  column1 datatype constraint,
+  column2 datatype constraint,
+  ...
+  table_constraint
+);
+```
+
+## The common constraints
+
+| Constraint | Rule | Lesson |
+|---|---|---|
+| `NOT NULL` | The column must always have a value | [NOT NULL](/en/docs/sql/not-null) |
+| `UNIQUE` | No two rows may have the same value | [UNIQUE](/en/docs/sql/unique) |
+| `PRIMARY KEY` | Identifies each row: `NOT NULL` plus `UNIQUE` | [PRIMARY KEY](/en/docs/sql/primary-key) |
+| `FOREIGN KEY` | The value must exist in another table | [FOREIGN KEY](/en/docs/sql/foreign-key) |
+| `CHECK` | The value must pass a condition | [CHECK](/en/docs/sql/check) |
+| `DEFAULT` | Gives a value when none is supplied | [DEFAULT](/en/docs/sql/default) |
+
+Indexes are often listed next to constraints, because a `UNIQUE` constraint is built with an index. See [SQL Indexes](/en/docs/sql/indexes).
+
+## A table with several constraints
+
+This `members` table for a loyalty card uses five kinds of constraint. The insert follows every rule, so it works:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE members (
+  member_id   INTEGER PRIMARY KEY,
+  full_name   TEXT NOT NULL,
+  phone       TEXT UNIQUE,
+  points      INTEGER DEFAULT 0 CHECK (points >= 0),
+  customer_id INTEGER REFERENCES customers(customer_id)
+);
+
+INSERT INTO members (member_id, full_name, phone, customer_id)
+VALUES (1, 'Dara Sok', '012 111 222', 1);
+
+SELECT * FROM members;
+```
+
+</TryIt>
+
+`points` was not given, so the `DEFAULT` filled in `0`, and `0 >= 0` passes the `CHECK`.
+
+## When a rule is broken
+
+Now insert a row with negative points. The database stops it and shows an error in red:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE members (
+  member_id INTEGER PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  points    INTEGER DEFAULT 0 CHECK (points >= 0)
+);
+
+INSERT INTO members VALUES (1, 'Sokha Chan', -50);
+```
+
+</TryIt>
+
+The error message names the rule that failed, which helps you find the problem. Nothing is saved: the bad row never enters the table.
+
+<Callout title="Errors are good here">
+  It may feel annoying to get an error, but it is much better than silently storing wrong data. The constraint catches the mistake at the moment it happens.
+</Callout>
+
+## Naming a constraint
+
+You can give a table constraint a name with `CONSTRAINT name`. The name appears in error messages and makes it easy to drop the rule later on big servers:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE price_list (
+  product_id INTEGER,
+  price      REAL,
+  CONSTRAINT pk_price_list PRIMARY KEY (product_id),
+  CONSTRAINT chk_price_positive CHECK (price > 0)
+);
+
+INSERT INTO price_list VALUES (1, 8.50);
+SELECT * FROM price_list;
+```
+
+</TryIt>
+
+## Adding or removing constraints later
+
+On MySQL, PostgreSQL and SQL Server you can add and drop constraints with `ALTER TABLE`:
+
+```sql
+ALTER TABLE products
+ADD CONSTRAINT chk_price CHECK (price > 0);
+
+-- SQL Server, PostgreSQL
+ALTER TABLE products
+DROP CONSTRAINT chk_price;
+```
+
+<Callout type="warn">
+  SQLite cannot add or drop constraints on an existing table (except by adding a new column). Plan your constraints when you create the table, or rebuild the table as shown on [SQL ALTER TABLE](/en/docs/sql/alter-table).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What happens when an INSERT breaks a constraint?"}
+  options={['The row is saved with NULLs', 'The row is rejected with an error', 'The constraint is removed', 'The database fixes the value']}
+  answer={1}
+>
+  The database refuses the change and reports which rule failed.
+</Quiz>
+
+<Quiz
+  question={"Which constraint gives a column a value when the INSERT leaves it out?"}
+  options={['CHECK', 'UNIQUE', 'NOT NULL', 'DEFAULT']}
+  answer={3}
+>
+  `DEFAULT` supplies a value for columns that are not listed in the `INSERT`.
+</Quiz>

@@ -1,0 +1,230 @@
+---
+title: TypeScript Classes
+description: Add types to JavaScript classes with typed fields, access modifiers, readonly, parameter properties, implements and abstract classes.
+icon: Box
+---
+
+TypeScript classes are normal [JavaScript classes](/en/docs/javascript/classes) with types added. You declare the type of each field, and TypeScript adds extra tools: **access modifiers** (`public`, `private`, `protected`), `readonly`, **parameter properties**, `implements` and `abstract` classes.
+
+## Typed fields and methods
+
+In TypeScript you must declare every field in the class body, with its type. Method parameters and return values get types too.
+
+<TryIt lang="ts">
+
+```ts
+class Product {
+  name: string;
+  price: number;
+
+  constructor(name: string, price: number) {
+    this.name = name;
+    this.price = price;
+  }
+
+  priceInRiel(rate: number = 4100): number {
+    return this.price * rate;
+  }
+}
+
+const rice = new Product("Jasmine rice 5kg", 6);
+console.log(rice.name);            // Jasmine rice 5kg
+console.log(rice.priceInRiel());   // 24600
+```
+
+</TryIt>
+
+With `strict: true`, a field that is never given a value is an error:
+
+```ts
+class User {
+  name: string; // never assigned
+}
+```
+
+```text
+error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+```
+
+Fix it by assigning the field in the constructor, giving it a default (`name = ""`), or making it optional (`name?: string`).
+
+## Access modifiers
+
+Access modifiers control **who can use** a member.
+
+| Modifier | Who can use it |
+|---|---|
+| `public` | Everyone (this is the default) |
+| `protected` | The class and its subclasses |
+| `private` | Only the class itself |
+
+<TryIt lang="ts">
+
+```ts
+class BankAccount {
+  public owner: string;
+  private balance: number = 0;
+
+  constructor(owner: string) {
+    this.owner = owner;
+  }
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}
+
+const acc = new BankAccount("Sokha");
+acc.deposit(100);
+console.log(acc.owner, acc.getBalance()); // Sokha 100
+```
+
+</TryIt>
+
+Reading `acc.balance` from outside the class is a compile error:
+
+```ts
+console.log(acc.balance); // error
+```
+
+```text
+error TS2341: Property 'balance' is private and only accessible within class 'BankAccount'.
+```
+
+<Callout type="warn">
+  `private` is checked only by the compiler. In the JavaScript output the field is a normal property. If you need privacy at runtime too, use a JavaScript private field like `#balance`.
+</Callout>
+
+## readonly
+
+A `readonly` field can be set where it is declared or in the constructor, and never changed after that.
+
+```ts
+class Student {
+  readonly id: number;
+  constructor(id: number) {
+    this.id = id;
+  }
+}
+
+const s = new Student(1);
+s.id = 2; // error
+```
+
+```text
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+```
+
+## Parameter properties
+
+Writing a field, a constructor parameter and `this.x = x` for every value is repetitive. Put a modifier (`public`, `private`, `protected` or `readonly`) in front of a constructor parameter, and TypeScript creates and assigns the field for you.
+
+<TryIt lang="ts">
+
+```ts
+class Teacher {
+  constructor(
+    public readonly name: string,
+    private subject: string,
+  ) {}
+
+  introduce(): string {
+    return `${this.name} teaches ${this.subject}.`;
+  }
+}
+
+const t = new Teacher("Dara", "Math");
+console.log(t.introduce()); // Dara teaches Math.
+console.log(t.name);        // Dara
+```
+
+</TryIt>
+
+## implements
+
+A class can promise to follow an [interface](/en/docs/typescript/interfaces) with `implements`. If it is missing a member, you get an error.
+
+<TryIt lang="ts">
+
+```ts
+interface Shape {
+  name: string;
+  area(): number;
+}
+
+class Rectangle implements Shape {
+  name = "rectangle";
+  constructor(private width: number, private height: number) {}
+  area(): number {
+    return this.width * this.height;
+  }
+}
+
+const shapes: Shape[] = [new Rectangle(3, 4)];
+shapes.forEach((s) => console.log(s.name, s.area())); // rectangle 12
+```
+
+</TryIt>
+
+## Abstract classes
+
+An `abstract` class is a base class you cannot create directly with `new`. It can have `abstract` methods with no body; every subclass **must** write them.
+
+<TryIt lang="ts">
+
+```ts
+abstract class Payment {
+  constructor(protected amount: number) {}
+
+  abstract fee(): number;
+
+  total(): number {
+    return this.amount + this.fee();
+  }
+}
+
+class CardPayment extends Payment {
+  fee(): number {
+    return this.amount * 0.02;
+  }
+}
+
+class CashPayment extends Payment {
+  fee(): number {
+    return 0;
+  }
+}
+
+console.log(new CardPayment(50).total()); // 51
+console.log(new CashPayment(50).total()); // 50
+```
+
+</TryIt>
+
+Trying `new Payment(50)` gives `error TS2511: Cannot create an instance of an abstract class.`
+
+<Callout title="Tip">
+  Use an interface when you only need a shape. Use an abstract class when subclasses should also share real code, like `total()` above.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which modifier lets a member be used in the class and its subclasses, but not from outside?"}
+  options={['public', 'private', 'protected', 'readonly']}
+  answer={2}
+>
+  `protected` members are visible inside the class and in classes that extend it.
+</Quiz>
+
+<Quiz
+  question={"What does constructor(private name: string) do?"}
+  options={['Declares a private field name and assigns the argument to it', 'Makes the constructor private', 'Creates a local variable only', 'It is a syntax error']}
+  answer={0}
+>
+  This is a **parameter property**: TypeScript creates the field and assigns it for you.
+</Quiz>

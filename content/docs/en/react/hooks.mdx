@@ -1,0 +1,150 @@
+---
+title: React Hooks
+description: Learn what hooks are, which built-in hooks React gives you, and the two rules every hook must follow.
+icon: Puzzle
+---
+
+**Hooks** are special functions that let a function component "hook into" React features: remembering values, running code after render, reading shared data and more. Every hook name starts with `use`, for example `useState` and `useEffect`.
+
+Before hooks (React 16.8), you needed [class components](/en/docs/react/class-components) for state. Today almost all React code uses function components with hooks.
+
+## Your first hook
+
+`useState` gives a component a value that it remembers between renders. When you change the value, React draws the component again.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [likes, setLikes] = useState(0);
+
+  return (
+    <div style={{ fontFamily: 'sans-serif' }}>
+      <h2>Angkor Wat photo</h2>
+      <button onClick={() => setLikes(likes + 1)}>Like</button>
+      <p>{likes} people like this photo.</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Without the hook, a normal variable would reset to `0` every time the component runs.
+
+## The built-in hooks
+
+| Hook | What it does | Lesson |
+|---|---|---|
+| `useState` | Remembers a value and re-renders when it changes | [useState](/en/docs/react/usestate) |
+| `useEffect` | Runs code after render (timers, fetching, subscriptions) | [useEffect](/en/docs/react/useeffect) |
+| `useContext` | Reads a value shared by a parent far above | [useContext](/en/docs/react/usecontext) |
+| `useRef` | Keeps a value that does not cause re-renders; points at DOM elements | [useRef](/en/docs/react/useref) |
+| `useReducer` | Manages complex state with a reducer function | [useReducer](/en/docs/react/usereducer) |
+| `useCallback` | Remembers a function between renders | [useCallback](/en/docs/react/usecallback) |
+| `useMemo` | Remembers the result of a slow calculation | [useMemo](/en/docs/react/usememo) |
+| `useId` | Creates a unique id for accessibility attributes | [useId](/en/docs/react/useid) |
+| `useTransition` | Marks an update as "not urgent" | [Transitions](/en/docs/react/transitions) |
+| `useActionState` | Handles form actions and their result | [Actions](/en/docs/react/actions) |
+
+You can also write your own hooks: see [Custom Hooks](/en/docs/react/custom-hooks).
+
+## Rule 1: only call hooks at the top level
+
+Call hooks at the top of your component, **before** any `return`. Never call them inside `if` statements, loops or nested functions.
+
+```jsx
+function Profile({ isLoggedIn }) {
+  // Wrong: the hook is only called sometimes
+  if (isLoggedIn) {
+    const [name, setName] = useState('Dara');
+  }
+
+  // Right: always call the hook, then use an if
+  const [name, setName] = useState('Dara');
+  if (!isLoggedIn) return <p>Please log in.</p>;
+  return <p>Hello, {name}</p>;
+}
+```
+
+React remembers hooks **by their order**. If one render calls three hooks and the next render calls two, React mixes up which state belongs to which hook.
+
+## Rule 2: only call hooks from React functions
+
+Call hooks only from:
+
+- function components (names start with a capital letter, like `Profile`)
+- custom hooks (names start with `use`, like `useWindowWidth`)
+
+Do not call hooks from plain JavaScript functions, class components or event handlers.
+
+```jsx
+// Wrong: a normal function, not a component or hook
+function getTotal() {
+  const [total] = useState(0);
+  return total;
+}
+
+// Right: a custom hook
+function useTotal() {
+  const [total, setTotal] = useState(0);
+  return [total, setTotal];
+}
+```
+
+<Callout type="warn" title="Common mistake">
+  Putting a hook after an early `return`. If the component sometimes returns before reaching the hook, the hook order changes and React shows an error like "Rendered fewer hooks than expected".
+</Callout>
+
+## Several hooks in one component
+
+A component can use as many hooks as it needs. Each call is independent.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [name, setName] = useState('Sokha');
+  const [city, setCity] = useState('Siem Reap');
+
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <select value={city} onChange={(e) => setCity(e.target.value)}>
+        <option>Phnom Penh</option>
+        <option>Siem Reap</option>
+        <option>Battambang</option>
+      </select>
+      <p>{name} lives in {city}.</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Most code editors can warn you about broken hook rules. The `eslint-plugin-react-hooks` package (included in most React templates) checks both rules for you.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which of these is allowed?"}
+  options={['Calling useState inside an if statement', 'Calling useState at the top of a function component', 'Calling useState inside a for loop', 'Calling useState in a plain helper function']}
+  answer={1}
+>
+  Hooks must be called at the top level of a component or custom hook, in the same order on every render.
+</Quiz>
+
+<Quiz
+  question={"What must the name of a custom hook start with?"}
+  options={['get', 'hook', 'A capital letter', 'use']}
+  answer={3}
+>
+  Custom hook names start with `use`, like `useTotal`. This tells React and linters that the hook rules apply.
+</Quiz>

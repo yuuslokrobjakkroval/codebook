@@ -1,0 +1,155 @@
+---
+title: SQL INSERT INTO
+description: Add new rows to a table with INSERT INTO, with or without a column list, one row or many.
+icon: Upload
+---
+
+The `INSERT INTO` statement adds **new rows** to a table. Each example below adds a row and then runs a `SELECT`, so you can see the new data. Every run starts from a fresh database, so try as many inserts as you like.
+
+## Syntax
+
+There are two ways to write it. The first names the columns you fill:
+
+```sql
+INSERT INTO table_name (column1, column2, column3, ...)
+VALUES (value1, value2, value3, ...);
+```
+
+The second gives a value for **every** column, in the table's own order, so no column list is needed:
+
+```sql
+INSERT INTO table_name
+VALUES (value1, value2, value3, ...);
+```
+
+## Insert with a column list
+
+Add a new shipper. The values must be in the same order as the columns in the list:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO shippers (shipper_id, shipper_name, phone)
+VALUES (4, 'Kep Boat Cargo', '036 555 404');
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+The table now has 4 shippers instead of 3.
+
+## Insert without a column list
+
+If you give a value for every column, you can leave out the list. Here is a new category with all 3 columns:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO categories
+VALUES (7, 'Fruit', 'Fresh and dried tropical fruit');
+
+SELECT * FROM categories;
+```
+
+</TryIt>
+
+<Callout type="warn" title="Prefer the column list">
+  Without a column list, the values must match the table's column order exactly. If someone adds a column to the table later, the insert breaks. Naming the columns is safer and easier to read.
+</Callout>
+
+## Fill only some columns
+
+Columns you leave out get their default value, which is usually `NULL`. This new customer has no address or postal code yet:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO customers (customer_id, customer_name, city, country)
+VALUES (16, 'Kratie Dolphin Cafe', 'Kratie', 'Cambodia');
+
+SELECT * FROM customers WHERE customer_id = 16;
+```
+
+</TryIt>
+
+`contact_name`, `address` and `postal_code` are `NULL` for this row. See [SQL NULL Values](/en/docs/sql/null-values).
+
+## Let the database choose the ID
+
+In SQLite, a column declared `INTEGER PRIMARY KEY` gets the next number automatically when you leave it out. All the `_id` columns in our sample database work like this:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO products (product_name, supplier_id, category_id, unit, price)
+VALUES ('Coconut Candy', 5, 2, '250 g bag', 2.40);
+
+SELECT product_id, product_name, price
+FROM products
+ORDER BY product_id DESC;
+```
+
+</TryIt>
+
+The new product gets `product_id` 21. Other databases use `AUTO_INCREMENT` (MySQL) or `IDENTITY` (SQL Server) for this; see [SQL Auto Increment](/en/docs/sql/auto-increment).
+
+## Insert several rows at once
+
+Put several value lists after `VALUES`, separated by commas:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO employees (first_name, last_name, city, salary, manager_id)
+VALUES
+  ('Bopha', 'Kong', 'Siem Reap', 900, 3),
+  ('Rachana', 'Ouk', 'Kampot', 920, 6);
+
+SELECT employee_id, first_name, city, salary
+FROM employees;
+```
+
+</TryIt>
+
+## Common errors
+
+A column marked `NOT NULL` must get a value. `customer_name` is `NOT NULL`, so this insert fails:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO customers (customer_id, city)
+VALUES (17, 'Pursat');
+```
+
+</TryIt>
+
+| Problem | What happens |
+|---|---|
+| fewer values than columns | error: the counts don't match |
+| a `NOT NULL` column left empty | error: NOT NULL constraint failed |
+| an ID that already exists | error: UNIQUE constraint failed |
+| text without quotes | error: no such column |
+
+<Callout title="Copy rows from another table">
+  You can also insert the result of a `SELECT`. That is covered on the [SQL INSERT INTO SELECT](/en/docs/sql/insert-select) page.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which statement correctly adds a new shipper?"}
+  options={['ADD INTO shippers VALUES (4, \'Fast Moto\', \'012 000 000\');', 'INSERT shippers (4, \'Fast Moto\', \'012 000 000\');', 'INSERT INTO shippers (shipper_id, shipper_name, phone) VALUES (4, \'Fast Moto\', \'012 000 000\');', 'INSERT INTO shippers SET shipper_name = \'Fast Moto\';']}
+  answer={2}
+>
+  The standard form is `INSERT INTO table (columns) VALUES (values);`.
+</Quiz>
+
+<Quiz
+  question={"You insert a customer but leave out the address column. What is stored in address?"}
+  options={['NULL (no value)', 'An empty string', 'The number 0', 'The insert always fails']}
+  answer={0}
+>
+  Left-out columns get their default value. Without a default, that is `NULL`.
+</Quiz>

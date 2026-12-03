@@ -1,0 +1,199 @@
+---
+title: TypeScript Generics
+description: Write functions, interfaces and classes that work with many types while keeping full type safety.
+icon: Puzzle
+---
+
+**Generics** let you write code that works with many types without losing type information. A generic is like a function parameter, but for a type: you write a placeholder such as `T`, and TypeScript fills in the real type when the code is used.
+
+## Why generics?
+
+Here is a function that returns the first item of an array. With `any`, TypeScript forgets what the item is:
+
+```ts
+function firstAny(items: any[]): any {
+  return items[0];
+}
+
+const name = firstAny(["Dara", "Sokha"]); // type: any (no checking!)
+```
+
+With a **type parameter** `T`, the return type follows the input:
+
+<TryIt lang="ts">
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const name = first(["Dara", "Sokha"]);   // type: string | undefined
+const price = first([2.5, 4, 10]);        // type: number | undefined
+
+console.log(name?.toUpperCase()); // DARA
+console.log(price?.toFixed(2));   // 2.50
+```
+
+</TryIt>
+
+The `T` in angle brackets after the function name declares the type parameter. You can name it anything, but single capital letters (`T`, `U`, `K`, `V`) are the convention.
+
+## Explicit type arguments
+
+Usually TypeScript **infers** `T` from the arguments. You can also pass it yourself:
+
+<TryIt lang="ts">
+
+```ts
+function wrap<T>(value: T): T[] {
+  return [value];
+}
+
+const a = wrap("Phnom Penh");        // inferred: string[]
+const b = wrap<number>(4100);        // explicit: number[]
+
+console.log(a, b); // [ 'Phnom Penh' ] [ 4100 ]
+```
+
+</TryIt>
+
+## Multiple type parameters
+
+A function can have more than one type parameter.
+
+<TryIt lang="ts">
+
+```ts
+function pair<A, B>(left: A, right: B): [A, B] {
+  return [left, right];
+}
+
+const p = pair("Sokha", 21); // type: [string, number]
+console.log(`${p[0]} is ${p[1]}`); // Sokha is 21
+```
+
+</TryIt>
+
+## Generic interfaces and type aliases
+
+Interfaces and type aliases can take type parameters too. This is very common for API responses.
+
+<TryIt lang="ts">
+
+```ts
+interface ApiResponse<T> {
+  ok: boolean;
+  data: T;
+}
+
+type Product = { name: string; price: number };
+
+const res: ApiResponse<Product[]> = {
+  ok: true,
+  data: [
+    { name: "Coffee", price: 1.5 },
+    { name: "Num pang", price: 2 },
+  ],
+};
+
+console.log(res.data.map((p) => p.name).join(", ")); // Coffee, Num pang
+```
+
+</TryIt>
+
+## Generic classes
+
+<TryIt lang="ts">
+
+```ts
+class Queue<T> {
+  private items: T[] = [];
+
+  add(item: T): void {
+    this.items.push(item);
+  }
+
+  next(): T | undefined {
+    return this.items.shift();
+  }
+
+  get size(): number {
+    return this.items.length;
+  }
+}
+
+const line = new Queue<string>();
+line.add("Dara");
+line.add("Vanna");
+console.log(line.next(), line.size); // Dara 1
+```
+
+</TryIt>
+
+## Constraints with extends
+
+Sometimes `T` must have certain features. `T extends Something` says "T can be any type, **as long as** it fits Something".
+
+<TryIt lang="ts">
+
+```ts
+function longest<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
+}
+
+console.log(longest("Kampot", "Battambang")); // Battambang
+console.log(longest([1, 2, 3], [4]));        // [ 1, 2, 3 ]
+```
+
+</TryIt>
+
+Passing a value without `length` is an error:
+
+```ts
+longest(10, 20); // error
+```
+
+```text
+error TS2345: Argument of type 'number' is not assignable to parameter of type '{ length: number; }'.
+```
+
+## Default type parameters
+
+A type parameter can have a default, used when nothing else is given or inferred.
+
+<TryIt lang="ts">
+
+```ts
+interface Box<T = string> {
+  value: T;
+}
+
+const label: Box = { value: "Siem Reap" };  // T is string
+const count: Box<number> = { value: 3 };
+
+console.log(label.value, count.value); // Siem Reap 3
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Don't add generics just because you can. If a type parameter is used only once, a plain type is usually clearer. Generics shine when they **connect** types, for example an input type to an output type.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does T extends { length: number } mean in a generic function?"}
+  options={['T must be a number', 'T can be any type that has a numeric length property', 'T extends a class called length', 'T is optional']}
+  answer={1}
+>
+  `extends` adds a **constraint**: strings, arrays and any object with a `length` number are allowed.
+</Quiz>
+
+<Quiz
+  question={"Given function first<T>(items: T[]): T, what is the type of first([true, false])?"}
+  options={['any', 'T', 'boolean[]', 'boolean']}
+  answer={3}
+>
+  TypeScript infers `T` as `boolean` from the array, so the return type is `boolean`.
+</Quiz>

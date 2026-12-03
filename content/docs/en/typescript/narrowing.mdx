@@ -1,0 +1,190 @@
+---
+title: TypeScript Narrowing
+description: Use checks like typeof, equality, in and instanceof to narrow a wide type down to a specific one.
+icon: Funnel
+---
+
+**Narrowing** means turning a wide type into a more specific one with a check. Inside an `if` that tests `typeof value === "string"`, TypeScript knows `value` is a string. Narrowing is how you safely work with [union types](/en/docs/typescript/union-types), `unknown`, and values that may be `null`.
+
+## typeof
+
+`typeof` narrows to the simple types: `"string"`, `"number"`, `"boolean"`, `"bigint"`, `"symbol"`, `"undefined"`, `"object"` and `"function"`.
+
+<TryIt lang="ts">
+
+```ts
+function formatPrice(price: string | number): string {
+  if (typeof price === "number") {
+    return `$${price.toFixed(2)}`; // price is number here
+  }
+  return price.trim();             // price is string here
+}
+
+console.log(formatPrice(4.5));
+console.log(formatPrice("  Free  "));
+```
+
+</TryIt>
+
+## Truthiness
+
+An `if (value)` check removes `null`, `undefined` and other falsy values.
+
+<TryIt lang="ts">
+
+```ts
+function greet(name?: string): string {
+  if (name) {
+    return `Hello, ${name}`; // name is string
+  }
+  return "Hello, guest";
+}
+
+console.log(greet("Sokha"));
+console.log(greet());
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Truthiness also removes `0` and the empty string `""`. If those are valid values, check `value !== undefined` instead.
+</Callout>
+
+## Equality
+
+Comparing with `===` or `!==` narrows too, including to [literal types](/en/docs/typescript/literal-types).
+
+<TryIt lang="ts">
+
+```ts
+type Size = "small" | "large";
+
+function price(size: Size | null): number {
+  if (size === null) return 0;
+  if (size === "small") return 1.5; // size is "small"
+  return 2.5;                       // size is "large"
+}
+
+console.log(price("small"), price("large"), price(null));
+```
+
+</TryIt>
+
+## The in operator
+
+`"prop" in obj` checks if an object has a property, and narrows to the types that have it.
+
+<TryIt lang="ts">
+
+```ts
+type Boat = { name: string; seats: number };
+type Bus = { name: string; route: string };
+
+function describe(trip: Boat | Bus): string {
+  if ("seats" in trip) {
+    return `${trip.name}: boat with ${trip.seats} seats`;
+  }
+  return `${trip.name}: bus on route ${trip.route}`;
+}
+
+console.log(describe({ name: "Mekong Express", seats: 40 }));
+console.log(describe({ name: "Capitol", route: "Phnom Penh - Kampot" }));
+```
+
+</TryIt>
+
+## instanceof
+
+`instanceof` narrows to a class, such as `Date` or `Error`.
+
+<TryIt lang="ts">
+
+```ts
+function show(when: Date | string): string {
+  if (when instanceof Date) {
+    return when.toISOString().slice(0, 10); // when is Date
+  }
+  return when; // when is string
+}
+
+console.log(show(new Date(2025, 3, 14, 12)));
+console.log(show("Khmer New Year"));
+```
+
+</TryIt>
+
+## Narrowing unknown
+
+Values of type `unknown` must be narrowed before use. You can combine several checks.
+
+<TryIt lang="ts">
+
+```ts
+function lengthOf(value: unknown): number {
+  if (typeof value === "string") return value.length;
+  if (Array.isArray(value)) return value.length;
+  return 0;
+}
+
+console.log(lengthOf("Takeo"));     // 5
+console.log(lengthOf([1, 2, 3]));   // 3
+console.log(lengthOf(42));          // 0
+```
+
+</TryIt>
+
+## Checking every case with never
+
+After all cases are handled, the leftover type is `never`. Assigning it to a `never` variable makes TypeScript warn you if someone adds a new case later and forgets to handle it.
+
+<TryIt lang="ts">
+
+```ts
+type Weather = "sunny" | "rainy";
+
+function advice(w: Weather): string {
+  if (w === "sunny") return "Bring a hat";
+  if (w === "rainy") return "Bring an umbrella";
+  const unhandled: never = w;
+  return unhandled;
+}
+
+console.log(advice("rainy"));
+```
+
+</TryIt>
+
+If you add `"windy"` to `Weather` and forget to handle it, the compiler reports:
+
+```text
+error TS2322: Type '"windy"' is not assignable to type 'never'.
+```
+
+| Check | Narrows using |
+|---|---|
+| `typeof x === "string"` | Simple types |
+| `if (x)` | Removes `null`, `undefined` and falsy values |
+| `x === "small"` | Exact values |
+| `"seats" in x` | Object properties |
+| `x instanceof Date` | Classes |
+| `Array.isArray(x)` | Arrays |
+
+You can also write your own checks with [type guards](/en/docs/typescript/type-guards).
+
+## Exercise
+
+<Quiz
+  question={"Inside if (typeof x === \"number\"), what is the type of x?"}
+  options={['unknown', 'string | number', 'number', 'any']}
+  answer={2}
+>
+  The `typeof` check narrows `x` to `number` inside that block.
+</Quiz>
+
+<Quiz
+  question={"Which check narrows Boat | Bus using a property name?"}
+  options={['typeof trip === "Boat"', '"seats" in trip', 'trip instanceof seats']}
+  answer={1}
+>
+  The `in` operator checks for a property and narrows to the types that have it.
+</Quiz>

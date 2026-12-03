@@ -1,0 +1,203 @@
+---
+title: Express Middleware
+description: Use middleware functions with app.use and next to log requests, parse JSON and check requests before they reach your routes.
+icon: Layers
+---
+
+**Middleware** is a function that runs *between* the request arriving and your route sending the answer. Express is really a chain of middleware: each function can look at the request, change it, answer it, or pass it on to the next function. Logging, reading JSON bodies, checking logins and serving files are all done with middleware.
+
+## A middleware function
+
+A middleware function gets three arguments: `req`, `res` and `next`. Calling `next()` passes the request to the next function in the chain.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+function sayHi(req, res, next) {
+  console.log('Middleware: a request arrived for', req.url);
+  next(); // continue to the route
+}
+
+app.use(sayHi);
+
+app.get('/', (req, res) => {
+  console.log('Route: sending the answer');
+  res.send('Welcome to the Battambang library');
+});
+
+app.listen(3000);
+```
+
+</TryIt>
+
+`app.use(fn)` adds middleware that runs for **every** request. The route handlers you met in [Express Routing](/en/docs/nodejs/express-routing) are also middleware: they just usually end the chain by sending a response.
+
+| A middleware can... | How |
+|---|---|
+| Pass the request on | Call `next()` |
+| Answer and stop the chain | Call `res.send()`, `res.json()`, ... and do **not** call `next()` |
+| Add data for later functions | Set a property, e.g. `req.user = 'Dara'` |
+| Report an error | Call `next(err)` |
+
+<Callout type="warn" title="Forgetting next()">
+  If a middleware neither calls `next()` nor sends a response, the request hangs and the browser keeps loading until it times out.
+</Callout>
+
+## A logging middleware
+
+A classic first middleware prints every request with its status and how long it took. `res.on('finish')` runs after the response is sent.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const ms = Date.now() - start;
+    console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms} ms)`);
+  });
+  next();
+});
+
+app.get('/', (req, res) => res.send('Home'));
+app.get('/menu', (req, res) => res.json(['Amok', 'Lok lak']));
+
+app.listen(3000);
+
+// request: GET /
+// request: GET /menu
+// request: GET /missing
+```
+
+</TryIt>
+
+In real projects people often use the `morgan` package for this, but it is only a few lines when you write it yourself.
+
+## Built-in middleware
+
+Express comes with a few middleware functions. You create them by calling a function and pass the result to `app.use()`:
+
+| Middleware | What it does |
+|---|---|
+| `express.json()` | Reads a JSON request body into `req.body` |
+| `express.urlencoded()` | Reads an HTML form body into `req.body` |
+| `express.text()` | Reads a plain-text body into `req.body` |
+| `express.static('public')` | Serves files from a folder (see [Express Static Files](/en/docs/nodejs/express-static)) |
+
+Without `express.json()`, `req.body` is `undefined`:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+app.post('/api/students', (req, res) => {
+  const { name, city } = req.body;
+  res.status(201).json({ message: `Welcome, ${name} from ${city}!` });
+});
+
+app.listen(3000);
+
+// request: POST /api/students {"name":"Sokha","city":"Siem Reap"}
+```
+
+</TryIt>
+
+## Middleware for some paths only
+
+Give `app.use()` a path, or put middleware directly in a route before the handler, to run it only where you need it.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+// Runs only for URLs that start with /admin
+app.use('/admin', (req, res, next) => {
+  if (req.query.key !== 'secret123') {
+    return res.status(401).send('Admins only');
+  }
+  req.user = 'Vanna';
+  next();
+});
+
+app.get('/admin/report', (req, res) => {
+  res.send(`Sales report for ${req.user}: 1,200,000 riel today`);
+});
+
+// Middleware used in a single route
+const checkId = (req, res, next) =>
+  /^\d+$/.test(req.params.id) ? next() : res.status(400).send('Bad id');
+
+app.get('/orders/:id', checkId, (req, res) => res.send(`Order ${req.params.id}`));
+
+app.listen(3000);
+
+// request: GET /admin/report
+// request: GET /admin/report?key=secret123
+// request: GET /orders/15
+// request: GET /orders/abc
+```
+
+</TryIt>
+
+## Order matters
+
+Express runs middleware and routes **in the order you add them**. A middleware added after a route never runs for that route if the route sends a response.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/early', (req, res) => res.send('early route'));
+
+app.use((req, res, next) => {
+  console.log('Logger saw', req.url);
+  next();
+});
+
+app.get('/late', (req, res) => res.send('late route'));
+
+app.listen(3000);
+
+// request: GET /early
+// request: GET /late
+```
+
+</TryIt>
+
+Only `/late` is logged. That is why `express.json()` and loggers go at the **top** of the file, and the 404 handler goes at the **bottom**.
+
+<Callout title="Tip">
+  A good order: logging, then body parsers, then static files, then your routes, then the 404 handler, then the error handler. See [Express Error Handling](/en/docs/nodejs/express-errors) for the last two.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What must a middleware do if it does not send a response?"}
+  options={['Return true', 'Call next()', 'Throw an error', 'Nothing, Express continues automatically']}
+  answer={1}
+>
+  Calling `next()` passes the request to the next middleware or route. Without it the request hangs.
+</Quiz>
+
+<Quiz
+  question={"You add app.use(express.json()) after your POST route. What happens?"}
+  options={['It works the same', 'Express sorts middleware automatically', 'The route runs first, so req.body is not parsed yet', 'The server does not start']}
+  answer={2}
+>
+  Middleware runs in the order it was added. Body parsers must come before the routes that read `req.body`.
+</Quiz>

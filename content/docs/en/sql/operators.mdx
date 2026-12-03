@@ -1,0 +1,162 @@
+---
+title: SQL Operators
+description: Arithmetic, comparison, logical and string operators you can use in SQL expressions.
+icon: Calculator
+---
+
+An **operator** is a symbol or keyword that does something with values: adds them, compares them, or combines conditions. You use operators in `SELECT` to calculate new columns, and in `WHERE` to decide which rows to keep. This page is a quick reference, with a runnable example for each group.
+
+## Arithmetic operators
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | Add | `5 + 2` | 7 |
+| `-` | Subtract | `5 - 2` | 3 |
+| `*` | Multiply | `5 * 2` | 10 |
+| `/` | Divide | `5 / 2` | 2 (whole numbers) |
+| `%` | Modulo (remainder) | `5 % 2` | 1 |
+
+<TryIt lang="sql">
+
+```sql
+SELECT 5 + 2 AS add_, 5 - 2 AS subtract, 5 * 2 AS multiply,
+       5 / 2 AS int_divide, 5 / 2.0 AS real_divide, 5 % 2 AS remainder;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In SQLite, PostgreSQL and SQL Server, dividing two whole numbers gives a whole number: `5 / 2` is `2`. Write `5 / 2.0` to get `2.5`. MySQL gives `2.5` either way.
+</Callout>
+
+Arithmetic is most useful on columns. This works out the value of each line in order 1001:
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name, d.quantity, p.price,
+       d.quantity * p.price AS line_total
+FROM order_details d
+JOIN products p ON d.product_id = p.product_id
+WHERE d.order_id = 1001;
+```
+
+</TryIt>
+
+## Comparison operators
+
+| Operator | Meaning |
+|---|---|
+| `=` | Equal to |
+| `<>` or `!=` | Not equal to |
+| `>` | Greater than |
+| `<` | Less than |
+| `>=` | Greater than or equal to |
+| `<=` | Less than or equal to |
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price >= 10;
+```
+
+</TryIt>
+
+Five products cost 10 dollars or more. Comparisons also work on text and on dates stored as `YYYY-MM-DD` text:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date
+FROM orders
+WHERE order_date < '2025-02-01';
+```
+
+</TryIt>
+
+## Logical operators
+
+| Operator | True when |
+|---|---|
+| `AND` | Both conditions are true |
+| `OR` | At least one condition is true |
+| `NOT` | The condition is false |
+| `BETWEEN a AND b` | The value is in the range, ends included |
+| `IN (...)` | The value matches one in the list |
+| `LIKE` | The text matches a pattern |
+| `IS NULL` | The value is NULL |
+| `EXISTS` | A subquery returns at least one row |
+| `ANY`, `ALL` | The comparison is true for any / all values from a subquery (not in SQLite) |
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, category_id, price
+FROM products
+WHERE category_id IN (4, 5)
+  AND price BETWEEN 5 AND 12
+  AND product_name NOT LIKE 'Kampot%';
+```
+
+</TryIt>
+
+This returns Dried Shrimp and Smoked Fish. The two Kampot peppers are in the price range, but `NOT LIKE` removes them.
+
+Each of these has its own page: [AND, OR, NOT](/en/docs/sql/and-or-not), [BETWEEN](/en/docs/sql/between), [IN](/en/docs/sql/in), [LIKE](/en/docs/sql/like), [EXISTS](/en/docs/sql/exists) and [ANY and ALL](/en/docs/sql/any-all).
+
+## String concatenation
+
+`||` joins text together in standard SQL, SQLite, PostgreSQL and Oracle. SQL Server uses `+`, and MySQL uses the `CONCAT()` function.
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name || ' ' || last_name AS full_name,
+       city || ', Cambodia' AS location
+FROM employees;
+```
+
+</TryIt>
+
+## Operator precedence
+
+When an expression has several operators, some run first. Multiplication and division come before addition and subtraction, and `AND` comes before `OR`. Use parentheses to make your meaning clear.
+
+<TryIt lang="sql">
+
+```sql
+SELECT 2 + 3 * 4   AS without_parentheses,
+       (2 + 3) * 4 AS with_parentheses;
+
+-- AND runs first: Cambodian customers in Kampot, OR any Thai customer
+SELECT customer_name, country FROM customers
+WHERE country = 'Thailand' OR country = 'Cambodia' AND city = 'Kampot';
+```
+
+</TryIt>
+
+The first query gives 14 and 20. The second returns 3 customers: Kampot Pepper Shop and the two Thai customers.
+
+<Callout title="Tip">
+  When you mix `AND` and `OR`, always add parentheses, even if you know the rules. The next person to read the query will thank you.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In SQLite, what is the result of SELECT 7 / 2;?"}
+  options={['3.5', '4', '3', 'An error']}
+  answer={2}
+>
+  Both numbers are whole numbers, so the result is a whole number. Use `7 / 2.0` to get 3.5.
+</Quiz>
+
+<Quiz
+  question={"Which operator means \"not equal to\" in standard SQL?"}
+  options={['<>', '=!', '><', '=/=']}
+  answer={0}
+>
+  `<>` is the standard not-equal operator. Most databases also accept `!=`.
+</Quiz>

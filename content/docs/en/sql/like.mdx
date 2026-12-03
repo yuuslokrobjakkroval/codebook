@@ -1,0 +1,181 @@
+---
+title: SQL LIKE
+description: Search for text patterns in a WHERE clause with LIKE and the % and _ wildcards.
+icon: Search
+---
+
+The `LIKE` operator searches for a **pattern** in a text column. Use it when you don't know the exact value: names that start with "K", products that contain "Pepper", and so on.
+
+## Syntax
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE column LIKE pattern;
+```
+
+A pattern is text with two special characters, called **wildcards**:
+
+| Wildcard | Matches |
+|---|---|
+| `%` | any number of characters, even zero |
+| `_` | exactly one character |
+
+## Starts with
+
+`'K%'` means "K, then anything". Customers whose name starts with K:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name
+FROM customers
+WHERE customer_name LIKE 'K%';
+```
+
+</TryIt>
+
+Two customers match: Kampot Pepper Shop and KL Spice Traders.
+
+## Ends with
+
+`'%Scarf'` means "anything, then Scarf at the end":
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE product_name LIKE '%Scarf';
+```
+
+</TryIt>
+
+The Silk Scarf and the Krama Scarf.
+
+## Contains
+
+Put `%` on both sides to find a word anywhere in the text:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name
+FROM products
+WHERE product_name LIKE '%Rice%';
+```
+
+</TryIt>
+
+Four products match: Rice Crackers, Jasmine Rice, Rice Noodles and Red Rice.
+
+## The _ wildcard
+
+Each `_` stands for exactly one character. Five underscores find first names of exactly 5 letters. That is 6 of our 8 employees:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name
+FROM employees
+WHERE first_name LIKE '_____';
+```
+
+</TryIt>
+
+You can mix `_` and `%`. Cities whose **second** letter is "a":
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT city
+FROM customers
+WHERE city LIKE '_a%';
+```
+
+</TryIt>
+
+## More pattern examples
+
+| Pattern | Matches | Example match |
+|---|---|---|
+| `'S%'` | starts with S | Siem Reap |
+| `'%a'` | ends with a | Malaysia |
+| `'%ong%'` | contains "ong" | Kampong Chhnang |
+| `'_i%'` | i as the second letter | Siem Reap |
+| `'B%g'` | starts with B and ends with g | Battambang |
+| `'K____'` | K plus exactly 4 characters | Kanha |
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+WHERE city LIKE 'B%g';
+```
+
+</TryIt>
+
+## NOT LIKE
+
+`NOT LIKE` returns the rows that do **not** match. Products whose unit is not a bag:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, unit
+FROM products
+WHERE unit NOT LIKE '%bag';
+```
+
+</TryIt>
+
+## Several patterns
+
+Combine patterns with `OR`. Shops with "Mart" or "Market" in the name:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name
+FROM customers
+WHERE customer_name LIKE '%Mart%'
+   OR customer_name LIKE '%Market%';
+```
+
+</TryIt>
+
+The first pattern finds Riverside Mart and the second finds Vientiane Market. One pattern alone is not enough: "Market" does not contain "Mart".
+
+<Callout type="warn" title="Upper and lower case">
+  In SQLite and MySQL (by default), `LIKE` ignores case for English letters: `'%rice%'` also finds "Rice". In PostgreSQL, `LIKE` is case sensitive; use `ILIKE` there to ignore case.
+</Callout>
+
+```sql
+-- PostgreSQL only
+SELECT product_name FROM products WHERE product_name ILIKE '%rice%';
+```
+
+<Callout title="Without wildcards">
+  `LIKE 'Kampot'` with no wildcard works like `= 'Kampot'`. Use `=` when you know the exact value; it is clearer and often faster.
+</Callout>
+
+For more wildcards, including character lists, see [SQL Wildcards](/en/docs/sql/wildcards).
+
+## Exercise
+
+<Quiz
+  question={"Which pattern finds product names that end with \"Pepper\"?"}
+  options={['\'Pepper%\'', '\'%Pepper\'', '\'_Pepper\'', '\'Pepper_\'']}
+  answer={1}
+>
+  `%` at the start means "anything before", so `'%Pepper'` matches names that end in Pepper.
+</Quiz>
+
+<Quiz
+  question={"How many characters does the _ wildcard match?"}
+  options={['Zero or more', 'One or more', 'Exactly one', 'Exactly two']}
+  answer={2}
+>
+  `_` matches exactly one character. `%` matches any number, including zero.
+</Quiz>

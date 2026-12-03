@@ -1,0 +1,154 @@
+---
+title: Node.js Databases
+description: Learn how Node.js apps store data in SQL and NoSQL databases using drivers, connection strings and ORMs.
+icon: Database
+---
+
+Arrays and objects disappear when your server stops. To keep data (users, orders, students) you need a **database**: a separate program that stores data safely on disk and lets many users read and change it at the same time. Node.js talks to a database through a package called a **driver**. This page gives the big picture; the next pages use [MySQL](/en/docs/nodejs/mysql) and [MongoDB](/en/docs/nodejs/mongodb).
+
+## SQL and NoSQL
+
+There are two big families of databases:
+
+| | SQL (relational) | NoSQL (document) |
+|---|---|---|
+| Examples | MySQL, PostgreSQL, SQLite, SQL Server | MongoDB, Firestore, DynamoDB |
+| Data shape | Tables with rows and fixed columns | Collections of JSON-like documents |
+| Language | [SQL](/en/docs/sql) queries | Method calls with filter objects |
+| Relations | Strong: joins and foreign keys | Weaker: data is often nested in one document |
+| Good for | Shops, banks, school records, most apps | Flexible or fast-changing data, logs, content |
+
+The same student in each style:
+
+```sql
+-- SQL: a row in the students table
+SELECT id, name, city FROM students WHERE id = 1;
+-- id | name | city
+--  1 | Dara | Phnom Penh
+```
+
+```json
+{
+  "_id": "665f1c2a9b1e8a3d4c7f0a11",
+  "name": "Dara",
+  "city": "Phnom Penh",
+  "courses": ["HTML", "JavaScript"]
+}
+```
+
+<Callout title="Which one should I learn?">
+  Start with SQL. Most jobs use a relational database, and SQL skills work in MySQL, PostgreSQL and SQLite alike. The [SQL course](/en/docs/sql) on this site teaches the language with runnable examples.
+</Callout>
+
+## Drivers
+
+A driver is an npm package that knows how to talk to one kind of database:
+
+| Database | Driver package | Install |
+|---|---|---|
+| MySQL / MariaDB | `mysql2` | `npm install mysql2` |
+| PostgreSQL | `pg` | `npm install pg` |
+| SQLite | `node:sqlite` (built in, Node 22.5+) or `better-sqlite3` | nothing, or `npm install better-sqlite3` |
+| MongoDB | `mongodb` | `npm install mongodb` |
+| Redis | `redis` | `npm install redis` |
+
+Every driver follows the same pattern: **connect**, **send a query**, **await the result**, and **close** the connection when the program ends.
+
+```js
+// The general shape (pseudo-code)
+const db = await connect(connectionString);
+const rows = await db.query('SELECT * FROM students');
+console.log(rows);
+await db.close();
+```
+
+All database calls are asynchronous, because the database is another program, often on another computer. That is why you use `await` (see [Node.js Async Programming](/en/docs/nodejs/async)).
+
+## Connection strings
+
+A **connection string** (or URL) puts everything needed to connect in one line: the kind of database, user, password, host, port and database name.
+
+```text
+mysql://shop_user:s3cret@localhost:3306/mekong_market
+postgresql://shop_user:s3cret@db.example.com:5432/mekong_market
+mongodb://localhost:27017/school
+mongodb+srv://dara:s3cret@cluster0.abcde.mongodb.net/school
+```
+
+| Part | Example | Meaning |
+|---|---|---|
+| Protocol | `mysql://` | Which kind of database |
+| User and password | `shop_user:s3cret` | Login |
+| Host and port | `localhost:3306` | Where the database server runs |
+| Database | `/mekong_market` | Which database on that server |
+
+<Callout type="warn" title="Keep it secret">
+  A connection string contains a password. Never write it in your code or commit it to Git. Put it in an environment variable such as `DATABASE_URL` and read it with `process.env.DATABASE_URL`. See [Environment Variables](/en/docs/nodejs/env-variables).
+</Callout>
+
+```js
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL is not set');
+```
+
+## Connection pools
+
+Opening a connection is slow. A web server handles many requests at once, so drivers offer a **pool**: a small group of open connections that are reused. You create the pool once when the app starts and use it in every route.
+
+```js
+import mysql from 'mysql2/promise';
+
+const pool = mysql.createPool(process.env.DATABASE_URL);
+
+app.get('/api/products', async (req, res) => {
+  const [rows] = await pool.query('SELECT product_name, price FROM products');
+  res.json(rows);
+});
+```
+
+## ORMs and query builders
+
+Writing SQL strings by hand works fine, but many teams use a library on top of the driver:
+
+| Tool | Style | What it gives you |
+|---|---|---|
+| **Prisma** | ORM with its own schema file | Generated, fully typed client: `prisma.student.findMany()` |
+| **Drizzle** | Typed query builder close to SQL | Tables defined in TypeScript, queries like `db.select().from(students)` |
+| **Sequelize** | Classic ORM | Models with methods like `Student.findAll()` |
+| **Knex** | Query builder | Builds SQL with JavaScript methods |
+| **Mongoose** | ODM for MongoDB | Schemas and validation for MongoDB documents |
+
+An **ORM** (Object-Relational Mapper) lets you work with objects instead of SQL strings:
+
+```js
+// Prisma
+const students = await prisma.student.findMany({
+  where: { city: 'Siem Reap' },
+  orderBy: { name: 'asc' },
+});
+```
+
+```js
+// Drizzle
+const result = await db.select().from(students).where(eq(students.city, 'Siem Reap'));
+```
+
+ORMs save typing and help with TypeScript, but you still need to understand SQL to design tables and fix slow queries. Learn the plain driver first, then pick an ORM.
+
+## Exercise
+
+<Quiz
+  question={"Where should a database password be stored in a Node.js project?"}
+  options={['In index.js', 'In package.json', 'In an environment variable', 'In a comment']}
+  answer={2}
+>
+  Secrets belong in environment variables (for example from a `.env` file that is not committed to Git).
+</Quiz>
+
+<Quiz
+  question={"What is a driver?"}
+  options={['An npm package that lets Node.js talk to a specific database', 'A type of SQL table', 'A Node.js built-in module for files', 'A tool that draws database diagrams']}
+  answer={0}
+>
+  Drivers like `mysql2`, `pg` and `mongodb` send your queries to the database server and return the results.
+</Quiz>

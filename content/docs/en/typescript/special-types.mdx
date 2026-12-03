@@ -1,0 +1,160 @@
+---
+title: TypeScript Special Types
+description: The special types any, unknown, never, void, undefined and null, and when to use each one.
+icon: Sparkles
+---
+
+Besides `string`, `number` and `boolean`, TypeScript has a few **special types**. They describe "any value at all", "a value we don't know yet", "nothing" and "this can never happen".
+
+| Type | Meaning |
+|---|---|
+| `any` | Turns off type checking for this value |
+| `unknown` | Could be anything, but you must check it before use |
+| `never` | A value that can never exist |
+| `void` | A function returns nothing useful |
+| `undefined` | The value `undefined` |
+| `null` | The value `null` |
+
+## any
+
+`any` tells TypeScript to stop checking. You can do anything with an `any` value, even things that crash.
+
+<TryIt lang="ts">
+
+```ts
+let data: any = "Phnom Penh";
+data = 42;          // allowed
+data = true;        // allowed
+
+console.log(data);
+// data.toUpperCase(); // no error from TypeScript, but it would crash: true has no toUpperCase
+```
+
+</TryIt>
+
+<Callout type="warn" title="Avoid any">
+  `any` removes all the safety TypeScript gives you. Use it only as a short-term fix, for example while moving old JavaScript code to TypeScript.
+</Callout>
+
+## unknown
+
+`unknown` also accepts any value, but it is **safe**: you cannot use the value until you check what it is.
+
+```ts
+let input: unknown = "Sokha";
+
+console.log(input.toUpperCase()); // not allowed yet
+```
+
+```text
+error TS18046: 'input' is of type 'unknown'.
+```
+
+Check the type first with `typeof`. After the check, TypeScript knows it is a string:
+
+<TryIt lang="ts">
+
+```ts
+let input: unknown = "Sokha";
+
+if (typeof input === "string") {
+  console.log(input.toUpperCase()); // SOKHA
+} else {
+  console.log("Not a string");
+}
+```
+
+</TryIt>
+
+Use `unknown` for values from outside your program, such as JSON from a server or user input. This kind of checking is called [narrowing](/en/docs/typescript/narrowing).
+
+## void
+
+`void` is the return type of a function that does not return a value.
+
+<TryIt lang="ts">
+
+```ts
+function logVisit(city: string): void {
+  console.log(`Visited ${city}`);
+}
+
+logVisit("Siem Reap");
+```
+
+</TryIt>
+
+## undefined and null
+
+`undefined` and `null` are types with only one value each. They are most useful in a union, for a value that may be missing.
+
+<TryIt lang="ts">
+
+```ts
+let nickname: string | undefined = undefined;
+let manager: string | null = null;
+
+console.log(nickname, manager);
+
+nickname = "Dee";
+manager = "Vanna";
+console.log(nickname, manager);
+```
+
+</TryIt>
+
+With `strict` on, you cannot put `null` into a plain `string` variable:
+
+```ts
+let phone: string = null;
+```
+
+```text
+error TS2322: Type 'null' is not assignable to type 'string'.
+```
+
+More on this in [TS Null and Undefined](/en/docs/typescript/null-undefined).
+
+## never
+
+`never` means "this cannot happen". A function that always throws an error never returns, so its return type is `never`.
+
+<TryIt lang="ts">
+
+```ts
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+try {
+  fail("Out of stock");
+} catch (e) {
+  console.log("Caught:", (e as Error).message);
+}
+```
+
+</TryIt>
+
+You will also see `never` when TypeScript has ruled out every possible type, for example in the last `else` of a complete check.
+
+<Callout>
+  Quick rule: prefer `unknown` over `any`, use `void` for functions that return nothing, and let `never` appear on its own.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which type accepts any value but makes you check it before using it?"}
+  options={['any', 'never', 'void', 'unknown']}
+  answer={3}
+>
+  `unknown` is the safe version of `any`: you must narrow it (for example with `typeof`) first.
+</Quiz>
+
+<Quiz
+  question={"What is the usual return type of a function that only calls console.log?"}
+  options={['void', 'null', 'never']}
+  answer={0}
+>
+  A function that returns nothing has the return type `void`.
+</Quiz>

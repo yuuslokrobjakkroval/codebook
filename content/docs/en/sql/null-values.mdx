@@ -1,0 +1,165 @@
+---
+title: SQL NULL Values
+description: What NULL means in SQL, and how to find missing values with IS NULL and IS NOT NULL.
+icon: Circle
+---
+
+`NULL` means **"no value"** or "unknown". A field is `NULL` when nothing was stored in it. `NULL` is not the same as `0`, and not the same as an empty text `''`: it is the absence of any value.
+
+## NULLs in the sample database
+
+Some customers have missing data. Customer 6 has no postal code, and customer 14 has no address and no postal code:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id, customer_name, address, postal_code
+FROM customers
+WHERE customer_id IN (5, 6, 14);
+```
+
+</TryIt>
+
+The result shows `NULL` where a value is missing.
+
+## You can't use = with NULL
+
+This looks right, but it returns **no rows**:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, postal_code
+FROM customers
+WHERE postal_code = NULL;
+```
+
+</TryIt>
+
+`NULL` means "unknown", and comparing anything with an unknown value gives "unknown", never true. So `= NULL` and `<> NULL` never match any row.
+
+## IS NULL
+
+To test for a missing value, use `IS NULL`:
+
+```sql
+SELECT column_names
+FROM table_name
+WHERE column_name IS NULL;
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, postal_code
+FROM customers
+WHERE postal_code IS NULL;
+```
+
+</TryIt>
+
+Two customers are returned: Sihanoukville Seafood and Tonle Sap Traders.
+
+Order 1020 has no shipper yet:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date, shipper_id
+FROM orders
+WHERE shipper_id IS NULL;
+```
+
+</TryIt>
+
+## IS NOT NULL
+
+`IS NOT NULL` returns the rows that **have** a value:
+
+```sql
+SELECT column_names
+FROM table_name
+WHERE column_name IS NOT NULL;
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, address
+FROM customers
+WHERE address IS NOT NULL;
+```
+
+</TryIt>
+
+This returns 14 of the 15 customers. Only Tonle Sap Traders is missing.
+
+<Callout type="warn" title="Remember">
+  Always write `IS NULL` or `IS NOT NULL`. Never `= NULL` or `<> NULL`.
+</Callout>
+
+## NULL in calculations
+
+Any calculation with `NULL` gives `NULL`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT 5 + NULL, 'Phnom ' || NULL, NULL = NULL;
+```
+
+</TryIt>
+
+All three columns are `NULL`. Even `NULL = NULL` is not true!
+
+## NULL in aggregate functions
+
+Functions like `COUNT(column)`, `SUM()` and `AVG()` skip `NULL` values. `COUNT(*)` counts all rows:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*), COUNT(postal_code), COUNT(address)
+FROM customers;
+```
+
+</TryIt>
+
+The answers are 15, 13 and 14.
+
+## Insert a NULL
+
+You can store `NULL` on purpose by writing the word `NULL` (without quotes):
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO suppliers (supplier_id, supplier_name, city, country, phone)
+VALUES (7, 'Pursat Palm Sugar', 'Pursat', 'Cambodia', NULL);
+
+SELECT supplier_name, phone FROM suppliers WHERE phone IS NULL;
+```
+
+</TryIt>
+
+<Callout title="Replace NULL with a value">
+  To show a default instead of `NULL`, for example "no postal code", use `COALESCE()` or `IFNULL()`. See [SQL NULL Functions](/en/docs/sql/null-functions).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query finds the orders that have no shipper?"}
+  options={['SELECT * FROM orders WHERE shipper_id = NULL;', 'SELECT * FROM orders WHERE shipper_id IS NULL;', 'SELECT * FROM orders WHERE shipper_id = 0;', 'SELECT * FROM orders WHERE shipper_id = \'\';']}
+  answer={1}
+>
+  Missing values must be tested with `IS NULL`. `= NULL` never matches.
+</Quiz>
+
+<Quiz
+  question={"What is the result of SELECT 10 + NULL;?"}
+  options={['10', '0', 'An error', 'NULL']}
+  answer={3}
+>
+  Any arithmetic with `NULL` gives `NULL`.
+</Quiz>

@@ -1,0 +1,146 @@
+---
+title: Node.js Buffers
+description: Work with raw bytes using Buffer, convert between text, hex and Base64, and see why UTF-8 characters can take more than one byte.
+icon: Binary
+---
+
+Computers store everything as **bytes**: numbers from 0 to 255. A **Buffer** is a fixed-size list of bytes. Node.js uses buffers whenever it deals with raw data: files without an encoding, network packets, images and hashes. `Buffer` is global, so you don't need `require`.
+
+## Creating a buffer
+
+<TryIt lang="node">
+
+```js
+// From a string (UTF-8 by default)
+const hello = Buffer.from("Hello");
+console.log(hello);            // <Buffer 48 65 6c 6c 6f>
+console.log(hello.length);     // 5 bytes
+
+// From an array of byte values
+const bytes = Buffer.from([68, 97, 114, 97]);
+console.log(bytes.toString()); // Dara
+
+// An empty buffer of 4 bytes, all zero
+const empty = Buffer.alloc(4);
+console.log(empty);            // <Buffer 00 00 00 00>
+```
+
+</TryIt>
+
+Node.js prints each byte in **hexadecimal** (base 16): `48` is 72, the code for `H`.
+
+| Method | Creates |
+|---|---|
+| `Buffer.from(string, encoding)` | A buffer with the bytes of the string |
+| `Buffer.from(array)` | A buffer from byte values (0 to 255) |
+| `Buffer.alloc(size)` | A buffer of `size` bytes, filled with zeros |
+| `Buffer.concat([a, b])` | One buffer from several buffers |
+
+## Reading and changing bytes
+
+A buffer works like an array of numbers. You can read a byte by index and change it, but you cannot make the buffer longer.
+
+<TryIt lang="node">
+
+```js
+const word = Buffer.from("rice");
+
+console.log(word[0]);              // 114 (the letter r)
+word[0] = 110;                     // 110 is the letter n
+console.log(word.toString());      // nice
+
+for (const byte of word) {
+  console.log(byte, String.fromCharCode(byte));
+}
+```
+
+</TryIt>
+
+## Encodings: hex and Base64
+
+`buf.toString(encoding)` turns bytes into text in different ways. **Base64** is often used to put binary data inside JSON, e-mail or a URL.
+
+<TryIt lang="node">
+
+```js
+const buf = Buffer.from("Sokha:secret123");
+
+const base64 = buf.toString("base64");
+console.log("base64:", base64);
+console.log("hex:", buf.toString("hex"));
+
+// And back again
+console.log(Buffer.from(base64, "base64").toString("utf8"));
+```
+
+</TryIt>
+
+<Callout type="warn" title="Base64 is not encryption">
+  Anyone can decode Base64. It only changes how bytes are written. To protect data, see the [crypto module](/en/docs/nodejs/crypto).
+</Callout>
+
+## Khmer text and bytes
+
+In UTF-8, English letters take 1 byte, but Khmer letters take **3 bytes** each. So the length of a string (characters) and the length of its buffer (bytes) can be different.
+
+<TryIt lang="node">
+
+```js
+const english = "Cambodia";
+const khmer = "កម្ពុជា";
+
+console.log(english.length, Buffer.byteLength(english)); // 8 8
+console.log(khmer.length, Buffer.byteLength(khmer));     // 7 21
+console.log(Buffer.from("ក"));
+```
+
+</TryIt>
+
+Remember this when a database or API limits the size in **bytes**.
+
+## Buffers from files
+
+When you read a file **without** an encoding, you get a buffer. With `"utf8"` you get a string.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+const raw = fs.readFileSync("notes.txt");
+console.log(Buffer.isBuffer(raw), raw.length, "bytes");
+console.log(raw.subarray(0, 5));            // the first 5 bytes
+console.log(raw.subarray(0, 5).toString()); // Hello
+
+const joined = Buffer.concat([Buffer.from("Hi "), Buffer.from("Vanna")]);
+console.log(joined.toString());
+```
+
+</TryIt>
+
+| Method | What it does |
+|---|---|
+| `buf.toString(enc)` | Bytes to text (`utf8`, `hex`, `base64`) |
+| `buf.length` | Number of bytes |
+| `buf.subarray(start, end)` | A part of the buffer (shares the same memory) |
+| `Buffer.byteLength(str)` | How many bytes a string needs |
+| `Buffer.isBuffer(x)` | `true` if `x` is a buffer |
+| `buf.equals(other)` | `true` if both have the same bytes |
+
+## Exercise
+
+<Quiz
+  question={"What do you get from fs.readFileSync('notes.txt') with no encoding?"}
+  options={['A string', 'A Buffer', 'An array of lines', 'An error']}
+  answer={1}
+>
+  Without an encoding, `fs` returns raw bytes as a Buffer. Pass `"utf8"` to get a string.
+</Quiz>
+
+<Quiz
+  question={"How many bytes does one Khmer letter usually take in UTF-8?"}
+  options={['1', '2', '4', '3']}
+  answer={3}
+>
+  Khmer characters take 3 bytes each in UTF-8, so `Buffer.byteLength` is about 3 times the string length.
+</Quiz>

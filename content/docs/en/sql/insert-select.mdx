@@ -1,0 +1,191 @@
+---
+title: SQL INSERT INTO SELECT
+description: Copy rows from one table into another, or create a new table from a query.
+icon: Download
+---
+
+Sometimes you want to copy data from one table into another: to make a backup, to build a report table, or to move old rows into an archive. Instead of typing every value, you can let a `SELECT` produce the rows. This page shows two ways:
+
+| Statement | Use it when |
+|---|---|
+| `INSERT INTO ... SELECT` | The target table **already exists** |
+| `CREATE TABLE ... AS SELECT` | You want to **create a new table** from the result |
+
+## INSERT INTO SELECT
+
+`INSERT INTO ... SELECT` adds the rows returned by a `SELECT` to an existing table. There is no `VALUES` keyword.
+
+```sql
+INSERT INTO target_table (column1, column2, ...)
+SELECT column1, column2, ...
+FROM source_table
+WHERE condition;
+```
+
+Let's make a `contacts` table and fill it with every customer from Cambodia.
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE contacts (
+  name    TEXT,
+  person  TEXT,
+  city    TEXT
+);
+
+INSERT INTO contacts (name, person, city)
+SELECT customer_name, contact_name, city
+FROM customers
+WHERE country = 'Cambodia';
+
+SELECT * FROM contacts;
+```
+
+</TryIt>
+
+The 8 Cambodian customers are copied. The column names do not need to match, but the **number** and **order** of columns must.
+
+## Add rows from a second table
+
+Run another `INSERT INTO ... SELECT` to add suppliers to the same table. Now `contacts` holds customers and suppliers together.
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE contacts (name TEXT, person TEXT, city TEXT);
+
+INSERT INTO contacts (name, person, city)
+SELECT customer_name, contact_name, city FROM customers WHERE country = 'Cambodia';
+
+INSERT INTO contacts (name, person, city)
+SELECT supplier_name, contact_name, city FROM suppliers WHERE country = 'Cambodia';
+
+SELECT COUNT(*) AS total_contacts FROM contacts;
+```
+
+</TryIt>
+
+The result is 13: 8 customers and 5 suppliers.
+
+<Callout type="warn">
+  The existing rows in the target table are not touched. If you run the same `INSERT INTO ... SELECT` twice, you get every row twice.
+</Callout>
+
+## Copy only some columns
+
+Columns you leave out of the list get their default value, or NULL. Here we copy only names into a table that also has a `note` column.
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE vip_customers (
+  customer_id INTEGER,
+  name        TEXT,
+  note        TEXT DEFAULT 'Gold member'
+);
+
+INSERT INTO vip_customers (customer_id, name)
+SELECT c.customer_id, c.customer_name
+FROM customers c
+WHERE (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) >= 2;
+
+SELECT * FROM vip_customers;
+```
+
+</TryIt>
+
+Three customers have 2 or more orders: Angkor Coffee House, Riverside Mart and Golden Lotus Cafe.
+
+## CREATE TABLE AS SELECT
+
+`CREATE TABLE ... AS SELECT` creates a **new** table and fills it in one step. The columns and their names come from the `SELECT`.
+
+```sql
+CREATE TABLE new_table AS
+SELECT columns
+FROM source_table
+WHERE condition;
+```
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE spices_backup AS
+SELECT product_id, product_name, price
+FROM products
+WHERE category_id = 4;
+
+SELECT * FROM spices_backup;
+```
+
+</TryIt>
+
+It works with joins and grouping too. This saves a small sales summary per category:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE category_sales AS
+SELECT c.category_name, SUM(d.quantity) AS units_sold
+FROM order_details d
+JOIN products p   ON d.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+GROUP BY c.category_name;
+
+SELECT * FROM category_sales ORDER BY units_sold DESC;
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  To copy only the **structure** of a table with no rows, add a condition that is never true: `CREATE TABLE empty_copy AS SELECT * FROM products WHERE 1 = 0;`
+</Callout>
+
+## SELECT INTO (SQL Server)
+
+SQL Server and Microsoft Access use `SELECT ... INTO` to create a new table from a query. It does **not** run in SQLite, MySQL or our editor:
+
+```sql
+-- SQL Server
+SELECT customer_name, city
+INTO cambodia_customers
+FROM customers
+WHERE country = 'Cambodia';
+```
+
+In SQLite, MySQL, PostgreSQL and Oracle, write it as `CREATE TABLE ... AS SELECT` instead:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE cambodia_customers AS
+SELECT customer_name, city
+FROM customers
+WHERE country = 'Cambodia';
+
+SELECT * FROM cambodia_customers;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A table made with `CREATE TABLE ... AS SELECT` copies the data, but not the primary keys, constraints or indexes of the original table.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which statement adds rows from a query to a table that already exists?"}
+  options={['CREATE TABLE ... AS SELECT', 'INSERT INTO ... SELECT', 'INSERT INTO ... VALUES (SELECT ...)', 'COPY TABLE ...']}
+  answer={1}
+>
+  `INSERT INTO target (...) SELECT ...` copies the query result into an existing table.
+</Quiz>
+
+<Quiz
+  question={"SQL Server's SELECT ... INTO new_table does not work in SQLite. What do you use instead?"}
+  options={['INSERT INTO new_table VALUES', 'SELECT INTO TABLE new_table', 'COPY INTO new_table', 'CREATE TABLE new_table AS SELECT ...']}
+  answer={3}
+>
+  `CREATE TABLE ... AS SELECT` creates the new table and fills it in one statement.
+</Quiz>

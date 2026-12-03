@@ -1,0 +1,183 @@
+---
+title: TypeScript Async and Promises
+description: Type promises and async functions with Promise of T, Awaited, Promise.all and typed fetch results.
+icon: Hourglass
+---
+
+Asynchronous code (timers, network requests, file reading) uses **promises**. TypeScript gives every promise a type, `Promise<T>`, where `T` is the type of the value it resolves to. If you know [async/await in JavaScript](/en/docs/javascript/async-await), you already know the syntax; this page adds the types.
+
+## Promise of T
+
+An `async` function always returns a promise. If it returns a `number`, its return type is `Promise<number>`.
+
+<TryIt lang="ts">
+
+```ts
+async function getExchangeRate(): Promise<number> {
+  return 4100;
+}
+
+const rate = await getExchangeRate(); // rate: number
+console.log(`1 USD = ${rate} riel`);
+```
+
+</TryIt>
+
+Writing `number` as the return type of an `async` function is an error:
+
+```ts
+async function getRate(): number { // error
+  return 4100;
+}
+```
+
+```text
+error TS1064: The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<number>'?
+```
+
+## Creating a typed promise
+
+When you build a promise with `new Promise`, pass the type of the result in angle brackets.
+
+<TryIt lang="ts">
+
+```ts
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function cookNoodles(): Promise<string> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve("Kuy teav is ready"), 100);
+  });
+}
+
+console.log("Ordering...");
+await wait(50);
+console.log(await cookNoodles());
+```
+
+</TryIt>
+
+## Typing fetched data
+
+Data from the network is unknown until it arrives. `response.json()` returns `Promise<any>`, so **you** must say what shape you expect. Here a fake fetch function stands in for a real API:
+
+<TryIt lang="ts">
+
+```ts
+interface Weather {
+  city: string;
+  tempC: number;
+}
+
+async function fakeFetchJson(url: string): Promise<unknown> {
+  return { city: "Phnom Penh", tempC: 34 }; // pretend this came from url
+}
+
+async function getWeather(city: string): Promise<Weather> {
+  const data = await fakeFetchJson(`/api/weather?city=${city}`);
+  return data as Weather; // trust the API (or validate it, see below)
+}
+
+const w = await getWeather("Phnom Penh");
+console.log(`${w.city}: ${w.tempC}°C`);
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `as Weather` only tells TypeScript what to believe; it doesn't check anything at runtime. For data you don't control, validate it with a [type guard](/en/docs/typescript/type-guards) or a library such as Zod.
+</Callout>
+
+## Promise.all with tuples
+
+`Promise.all` keeps the type of each promise in its position.
+
+<TryIt lang="ts">
+
+```ts
+async function getUser(): Promise<{ name: string }> {
+  return { name: "Sokha" };
+}
+async function getOrderCount(): Promise<number> {
+  return 7;
+}
+
+const [user, count] = await Promise.all([getUser(), getOrderCount()]);
+// user: { name: string }, count: number
+
+console.log(`${user.name} has ${count} orders`); // Sokha has 7 orders
+```
+
+</TryIt>
+
+## Awaited
+
+`Awaited<T>` gives the type a promise resolves to. It is useful with `ReturnType` on async functions.
+
+<TryIt lang="ts">
+
+```ts
+async function loadMenu() {
+  return [
+    { dish: "Amok", price: 5 },
+    { dish: "Lok lak", price: 4.5 },
+  ];
+}
+
+type Menu = Awaited<ReturnType<typeof loadMenu>>; // { dish: string; price: number }[]
+
+const menu: Menu = await loadMenu();
+console.log(menu.map((m) => m.dish).join(" and ")); // Amok and Lok lak
+```
+
+</TryIt>
+
+## Forgetting await
+
+A very common bug is using a promise as if it were the value. TypeScript catches many of these:
+
+```ts
+async function getPrice(): Promise<number> {
+  return 2.5;
+}
+
+const total = getPrice() * 2; // error: forgot await
+```
+
+```text
+error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+```
+
+<Callout title="Tip">
+  The type-aware lint rule `@typescript-eslint/no-floating-promises` warns when you call an async function and never await or handle it.
+</Callout>
+
+## Summary
+
+| Type | Meaning |
+|---|---|
+| `Promise<T>` | A promise that resolves to `T` |
+| `Promise<void>` | A promise with no useful value |
+| `async (): Promise<T>` | Return type of an async function |
+| `Awaited<T>` | The resolved value type of `T` |
+| `Promise.all([a, b])` | Resolves to a tuple of both types |
+
+## Exercise
+
+<Quiz
+  question={"What is the return type of async function f() { return \"Dara\"; }?"}
+  options={['string', 'Promise<string>', 'Awaited<string>', 'void']}
+  answer={1}
+>
+  An `async` function always returns a promise, so the type is `Promise<string>`.
+</Quiz>
+
+<Quiz
+  question={"What is Awaited<Promise<number>>?"}
+  options={['Promise<number>', 'unknown', 'number', 'void']}
+  answer={2}
+>
+  `Awaited` unwraps the promise and gives the value type.
+</Quiz>

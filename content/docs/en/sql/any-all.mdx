@@ -1,0 +1,156 @@
+---
+title: SQL ANY and ALL
+description: Compare a value with every value returned by a subquery, and learn the SQLite equivalents.
+icon: Sigma
+---
+
+`ANY` and `ALL` let you compare one value with a **list of values** returned by a subquery.
+
+- `ANY` is true if the comparison is true for **at least one** value in the list.
+- `ALL` is true if the comparison is true for **every** value in the list.
+
+They work in MySQL, PostgreSQL, SQL Server and Oracle. **SQLite does not support them**, so the examples on this page that use `ANY` or `ALL` are shown as plain code. Each one is followed by a SQLite version that gives the same result and that you can run.
+
+## Syntax
+
+```sql
+SELECT columns
+FROM table
+WHERE column operator ANY (SELECT column FROM table WHERE condition);
+
+SELECT columns
+FROM table
+WHERE column operator ALL (SELECT column FROM table WHERE condition);
+```
+
+The operator can be `=`, `<>`, `>`, `>=`, `<` or `<=`.
+
+## `= ANY` is the same as `IN`
+
+Which products were ever ordered with a quantity of 30 or more in one line?
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+SELECT product_name
+FROM products
+WHERE product_id = ANY (SELECT product_id FROM order_details WHERE quantity >= 30);
+```
+
+In SQLite, use `IN`. It means exactly the same thing:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name
+FROM products
+WHERE product_id IN (SELECT product_id FROM order_details WHERE quantity >= 30);
+```
+
+</TryIt>
+
+Three products: Rice Crackers, Rice Noodles and Kampot Black Pepper.
+
+## `> ANY` is the same as `> MIN`
+
+"Greater than **any** value" means "greater than at least one", so it is enough to beat the **smallest** value. Which products cost more than at least one snack (category 2)?
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+SELECT product_name, price
+FROM products
+WHERE price > ANY (SELECT price FROM products WHERE category_id = 2);
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT MIN(price) FROM products WHERE category_id = 2);
+```
+
+</TryIt>
+
+The cheapest snack is Rice Crackers at 1.50, so 19 of the 20 products are returned (all except Rice Crackers itself).
+
+## `> ALL` is the same as `> MAX`
+
+"Greater than **all** values" means you must beat the **largest** one. Which products cost more than every seafood product (category 5)?
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+SELECT product_name, price
+FROM products
+WHERE price > ALL (SELECT price FROM products WHERE category_id = 5);
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT MAX(price) FROM products WHERE category_id = 5);
+```
+
+</TryIt>
+
+The most expensive seafood is Kep Crab at 18.00, so only the Wooden Apsara Statue (35.00) is returned.
+
+## `ALL` with `NOT EXISTS`
+
+You can also write `ALL` as "there is **no** value that breaks the rule". This version works for any operator. Which employees earn more than everyone in Siem Reap?
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+SELECT first_name, salary
+FROM employees
+WHERE salary > ALL (SELECT salary FROM employees WHERE city = 'Siem Reap');
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name, e.salary
+FROM employees e
+WHERE NOT EXISTS (
+  SELECT 1 FROM employees x
+  WHERE x.city = 'Siem Reap' AND x.salary >= e.salary
+);
+```
+
+</TryIt>
+
+The best-paid Siem Reap employee is Kanha (1100). Four people earn more: Sopheap, Visal, Rotha and Vibol.
+
+## Cheat sheet
+
+| `ANY` / `ALL` form | SQLite equivalent |
+|---|---|
+| `x = ANY (subquery)` | `x IN (subquery)` |
+| `x <> ALL (subquery)` | `x NOT IN (subquery)` |
+| `x > ANY (subquery)` | `x > (SELECT MIN(...) ...)` |
+| `x < ANY (subquery)` | `x < (SELECT MAX(...) ...)` |
+| `x > ALL (subquery)` | `x > (SELECT MAX(...) ...)` |
+| `x < ALL (subquery)` | `x < (SELECT MIN(...) ...)` |
+
+<Callout type="warn">
+  With an **empty** subquery, `x > ALL (...)` is true but `x > (SELECT MAX(...))` is NULL (so the row is dropped). The `NOT EXISTS` form behaves like `ALL` in that case. Also watch out for NULLs in the list: they can make `NOT IN` and `<> ALL` return no rows.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which SQLite condition means the same as price > ALL (SELECT price FROM products WHERE category_id = 5)?"}
+  options={['price > (SELECT MIN(price) FROM products WHERE category_id = 5)', 'price > (SELECT MAX(price) FROM products WHERE category_id = 5)', 'price IN (SELECT price FROM products WHERE category_id = 5)', 'price > (SELECT AVG(price) FROM products WHERE category_id = 5)']}
+  answer={1}
+>
+  To be greater than all values, a price must be greater than the largest one.
+</Quiz>
+
+<Quiz
+  question={"What does = ANY (subquery) do?"}
+  options={['Same as NOT IN', 'Same as = ALL', 'Same as EXISTS with no condition', 'Same as IN']}
+  answer={3}
+>
+  `x = ANY (list)` is true when `x` equals at least one item, which is exactly what `IN` checks.
+</Quiz>

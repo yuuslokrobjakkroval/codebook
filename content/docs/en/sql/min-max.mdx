@@ -1,0 +1,187 @@
+---
+title: SQL MIN and MAX
+description: Find the smallest and largest value in a column with MIN() and MAX(), for numbers, text and dates.
+icon: ArrowRightLeft
+---
+
+`MIN()` returns the **smallest** value in a column, and `MAX()` returns the **largest**. They work on numbers, text and dates.
+
+## Syntax
+
+```sql
+SELECT MIN(column_name)
+FROM table_name
+WHERE condition;
+
+SELECT MAX(column_name)
+FROM table_name
+WHERE condition;
+```
+
+## MIN
+
+The lowest price in the shop:
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(price) FROM products;
+```
+
+</TryIt>
+
+The answer is 1.5 (Rice Crackers).
+
+## MAX
+
+The highest salary:
+
+<TryIt lang="sql">
+
+```sql
+SELECT MAX(salary) FROM employees;
+```
+
+</TryIt>
+
+The answer is 2400, Sopheap's salary.
+
+## Both in one query
+
+Use an alias with `AS` to name each result column:
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(price) AS cheapest,
+       MAX(price) AS most_expensive,
+       MAX(price) - MIN(price) AS price_range
+FROM products;
+```
+
+</TryIt>
+
+## With WHERE
+
+`WHERE` chooses the rows first. The cheapest and most expensive product in Seafood (category 5):
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(price) AS lowest, MAX(price) AS highest
+FROM products
+WHERE category_id = 5;
+```
+
+</TryIt>
+
+The answers are 6.75 (Smoked Fish) and 18 (Kep Crab).
+
+## MIN and MAX with dates
+
+Dates in the form `YYYY-MM-DD` sort correctly, so `MIN()` finds the earliest date and `MAX()` the latest:
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(order_date) AS first_order,
+       MAX(order_date) AS last_order
+FROM orders;
+```
+
+</TryIt>
+
+The first order was on 2025-01-06 and the last on 2025-06-12.
+
+Who was hired first, and who most recently?
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(hire_date), MAX(hire_date)
+FROM employees;
+```
+
+</TryIt>
+
+## MIN and MAX with text
+
+For text, `MIN()` returns the first value in alphabetical order and `MAX()` the last:
+
+<TryIt lang="sql">
+
+```sql
+SELECT MIN(customer_name), MAX(customer_name)
+FROM customers;
+```
+
+</TryIt>
+
+The results are Angkor Coffee House and Vientiane Market.
+
+<Callout title="NULL is skipped">
+  `MIN()` and `MAX()` ignore `NULL` values. If every value is `NULL`, the result is `NULL`.
+</Callout>
+
+## Show the whole row
+
+`MAX(price)` gives only the number, not the product. To see which product has the highest price, sort and take one row:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+LIMIT 1;
+```
+
+</TryIt>
+
+Or use a subquery, which also returns every product if two share the top price:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price = (SELECT MAX(price) FROM products);
+```
+
+</TryIt>
+
+## MIN and MAX per group
+
+With `GROUP BY` you get the lowest and highest price in each category:
+
+<TryIt lang="sql">
+
+```sql
+SELECT category_id, MIN(price), MAX(price)
+FROM products
+GROUP BY category_id;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Numbers stored as text sort like text: `'9'` is greater than `'10'`, because `9` comes after `1`. Make sure number columns really hold numbers.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does SELECT MAX(order_date) FROM orders; return?"}
+  options={['The first order date', 'The number of orders', 'The most recent order date', 'An error, dates are not numbers']}
+  answer={2}
+>
+  `MAX()` works on dates too: it returns the latest one.
+</Quiz>
+
+<Quiz
+  question={"Which query finds the lowest salary?"}
+  options={['SELECT MIN(salary) FROM employees;', 'SELECT LOW(salary) FROM employees;', 'SELECT salary FROM employees MIN;', 'SELECT SMALLEST(salary) FROM employees;']}
+  answer={0}
+>
+  `MIN(column)` returns the smallest value.
+</Quiz>

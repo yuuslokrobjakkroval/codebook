@@ -1,0 +1,150 @@
+---
+title: SQL UNION
+description: Stack the results of two or more SELECT statements into one result.
+icon: Layers
+---
+
+The `UNION` operator combines the results of two or more `SELECT` statements into one list. A join puts tables **side by side** (more columns). A union puts results **on top of each other** (more rows).
+
+```sql
+SELECT column1, column2 FROM table1
+UNION
+SELECT column1, column2 FROM table2;
+```
+
+## The rules
+
+| Rule | Why |
+|---|---|
+| Each `SELECT` must have the **same number** of columns | The rows are stacked into one table |
+| The columns should have **similar types**, in the same order | Column 1 goes under column 1, and so on |
+| The column names come from the **first** `SELECT` | Use aliases in the first query to name them |
+
+## UNION removes duplicates
+
+Which countries do we do business with, as customers or suppliers?
+
+<TryIt lang="sql">
+
+```sql
+SELECT country FROM customers
+UNION
+SELECT country FROM suppliers
+ORDER BY country;
+```
+
+</TryIt>
+
+There are 15 customers and 6 suppliers, but the result has only 6 rows. `UNION` removes duplicate rows, so each country appears once.
+
+## UNION ALL keeps duplicates
+
+`UNION ALL` keeps every row, including duplicates. It is also faster, because the database does not have to look for duplicates.
+
+<TryIt lang="sql">
+
+```sql
+SELECT country FROM customers
+UNION ALL
+SELECT country FROM suppliers
+ORDER BY country;
+```
+
+</TryIt>
+
+Now you get all 21 rows (15 + 6).
+
+| Operator | Duplicates | Speed |
+|---|---|---|
+| `UNION` | Removed | Slower (needs to compare rows) |
+| `UNION ALL` | Kept | Faster |
+
+## Label where each row comes from
+
+Add a constant text column to show which query each row came from. This builds one contact list from two tables.
+
+<TryIt lang="sql">
+
+```sql
+SELECT 'Customer' AS type, customer_name AS name, contact_name, city
+FROM customers
+WHERE country = 'Cambodia'
+UNION
+SELECT 'Supplier', supplier_name, contact_name, city
+FROM suppliers
+WHERE country = 'Cambodia'
+ORDER BY city, type;
+```
+
+</TryIt>
+
+The column names `type` and `name` come from the first `SELECT`. The second `SELECT` does not need aliases.
+
+<Callout title="ORDER BY goes at the end">
+  You can only sort the final, combined result. Write one `ORDER BY` after the last `SELECT`, not one per query.
+</Callout>
+
+## UNION with WHERE
+
+Each `SELECT` can have its own `WHERE`. This lists all cities in Thailand from both tables.
+
+<TryIt lang="sql">
+
+```sql
+SELECT city FROM customers WHERE country = 'Thailand'
+UNION
+SELECT city FROM suppliers WHERE country = 'Thailand';
+```
+
+</TryIt>
+
+Bangkok appears in both tables, but only once in the result: Bangkok and Chiang Mai.
+
+## INTERSECT and EXCEPT
+
+Two related operators also work in SQLite, PostgreSQL and SQL Server:
+
+| Operator | Returns |
+|---|---|
+| `INTERSECT` | Rows that appear in **both** results |
+| `EXCEPT` | Rows in the first result that are **not** in the second |
+
+<TryIt lang="sql">
+
+```sql
+-- Cities that have both a customer and a supplier
+SELECT city FROM customers
+INTERSECT
+SELECT city FROM suppliers;
+
+-- Supplier cities with no customer
+SELECT city FROM suppliers
+EXCEPT
+SELECT city FROM customers;
+```
+
+</TryIt>
+
+The first query returns Bangkok and Kampot. The second returns Banlung, Kep, Prey Veng and Takeo.
+
+<Callout type="warn">
+  If the two `SELECT` statements have a different number of columns, the query fails with an error.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the difference between UNION and UNION ALL?"}
+  options={['UNION ALL removes duplicates', 'UNION removes duplicates, UNION ALL keeps them', 'UNION only works on two tables', 'There is no difference']}
+  answer={1}
+>
+  `UNION` returns each distinct row once. `UNION ALL` keeps every row, duplicates included.
+</Quiz>
+
+<Quiz
+  question={"Where do the column names of a UNION result come from?"}
+  options={['The last SELECT', 'The table with more rows', 'They are always col1, col2, ...', 'The first SELECT']}
+  answer={3}
+>
+  The first `SELECT` names the columns, so put your aliases there.
+</Quiz>

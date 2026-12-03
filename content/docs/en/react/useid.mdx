@@ -1,0 +1,140 @@
+---
+title: React useId Hook
+description: Generate unique, stable ids for labels and accessibility attributes with useId.
+icon: Hash
+---
+
+HTML often connects two elements by an `id`: a `<label>` points to an input with `htmlFor`, and `aria-describedby` points to a hint. If you hard-code `id="email"` in a component and render it twice, the page has **two** elements with the same id, which breaks the link. `useId` creates a unique id for each component instance.
+
+## Syntax
+
+```jsx
+const id = useId();
+```
+
+It takes no arguments and returns a string like `:r0:` or `«r1»`. The id stays the same across re-renders of that component.
+
+## Connecting a label and an input
+
+<TryIt lang="react">
+
+```jsx
+import { useId } from 'react';
+
+function TextField({ label }) {
+  const id = useId();
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <label htmlFor={id}>{label}: </label>
+      <input id={id} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <form>
+      <TextField label="Name" />
+      <TextField label="City" />
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+Click the word "City": the second input gets focus, because each `TextField` has its own id.
+
+## The problem with hard-coded ids
+
+```jsx
+function TextField({ label }) {
+  return (
+    <>
+      <label htmlFor="field">{label}</label>
+      <input id="field" /> {/* two fields = two elements with id="field" */}
+    </>
+  );
+}
+```
+
+Clicking either label now focuses the **first** input only.
+
+## Several ids from one call
+
+Need more than one id? Call `useId` once and add suffixes.
+
+<TryIt lang="react">
+
+```jsx
+import { useId } from 'react';
+
+function PasswordField() {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id + '-input'}>Password: </label>
+      <input id={id + '-input'} type="password" aria-describedby={id + '-hint'} />
+      <p id={id + '-hint'} style={{ fontSize: 12, color: '#666' }}>
+        At least 8 characters, for example Sokha2025!
+      </p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <PasswordField />
+      <PasswordField />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+`aria-describedby` tells screen readers to read the hint when the input gets focus.
+
+## Where ids are used
+
+| Attribute | Purpose |
+|---|---|
+| `htmlFor` + `id` | Connects a label to an input |
+| `aria-describedby` | Points to text that describes the element |
+| `aria-labelledby` | Points to the element that names this one |
+| `aria-controls` | Says which element a button opens or closes |
+
+<Callout type="warn" title="Not for list keys">
+  Do not use `useId` to make `key` values for a list. Keys must come from your data, like a product id. `useId` gives one id per component, not per item.
+</Callout>
+
+## Why not Math.random()?
+
+| | `Math.random()` | `useId()` |
+|---|---|---|
+| Unique on the page | Usually | Yes |
+| Same on every render | No: a new value each render | Yes |
+| Same on server and in browser | No: causes hydration errors | Yes |
+
+<Callout title="Tip">
+  `useId` works with server rendering. The server and the browser produce the same ids, so the HTML matches when React takes over the page.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is useId mainly for?"}
+  options={['Keys for list items', 'Database ids', 'Unique ids for accessibility attributes like htmlFor', 'Random numbers for games']}
+  answer={2}
+>
+  `useId` creates unique ids to connect labels, hints and ARIA attributes.
+</Quiz>
+
+<Quiz
+  question={"A component needs ids for an input and its hint. What is the best approach?"}
+  options={['Call useId once and add suffixes like -input and -hint', 'Use Math.random() twice', 'Hard-code id=\"input\" and id=\"hint\"', 'Use the array index']}
+  answer={0}
+>
+  One `useId` call plus suffixes gives several related, unique ids.
+</Quiz>

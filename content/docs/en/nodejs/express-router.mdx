@@ -1,0 +1,220 @@
+---
+title: Express Router
+description: Split an Express app into smaller files with express.Router and mount each router on a path.
+icon: GitFork
+---
+
+When an app has many routes, one big `index.js` becomes hard to read. **`express.Router()`** creates a mini-app that holds a group of related routes, such as everything about students. You then **mount** the router on a path in the main app. Most real Express projects have a `routes` folder with one router per resource.
+
+## Creating a router
+
+A router has the same methods as `app`: `get`, `post`, `put`, `delete`, `use` and `route`. The paths inside it are **relative** to where it is mounted.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const students = express.Router();
+
+students.get('/', (req, res) => res.send('All students'));
+students.get('/:id', (req, res) => res.send(`Student ${req.params.id}`));
+
+// Mount the router: its '/' becomes '/api/students'
+app.use('/api/students', students);
+
+app.listen(3000);
+
+// request: GET /api/students
+// request: GET /api/students/4
+```
+
+</TryIt>
+
+| Inside the router | Mounted at `/api/students` it answers |
+|---|---|
+| `router.get('/')` | `GET /api/students` |
+| `router.get('/:id')` | `GET /api/students/4` |
+| `router.post('/')` | `POST /api/students` |
+
+## Splitting into files
+
+The real power comes when each router lives in its own file. The router file **exports** the router, and `index.js` **requires** it. In Try it, each `// file:` line starts a new file; the last one is the one that runs.
+
+<TryIt lang="node">
+
+```js
+// file: routes/students.js
+const express = require('express');
+const router = express.Router();
+
+const students = [
+  { id: 1, name: 'Dara', city: 'Phnom Penh' },
+  { id: 2, name: 'Sokha', city: 'Siem Reap' },
+];
+
+router.get('/', (req, res) => {
+  res.json(students);
+});
+
+router.get('/:id', (req, res) => {
+  const student = students.find((s) => s.id === Number(req.params.id));
+  if (!student) return res.status(404).json({ error: 'Not found' });
+  res.json(student);
+});
+
+router.post('/', (req, res) => {
+  const student = { id: students.length + 1, ...req.body };
+  students.push(student);
+  res.status(201).json(student);
+});
+
+module.exports = router;
+
+// file: index.js
+const express = require('express');
+const studentRoutes = require('./routes/students');
+
+const app = express();
+app.use(express.json());
+
+app.get('/', (req, res) => res.send('School API'));
+app.use('/api/students', studentRoutes);
+
+app.listen(3000, () => console.log('Listening on port 3000'));
+
+// request: GET /api/students
+// request: POST /api/students {"name":"Vanna","city":"Battambang"}
+// request: GET /api/students/3
+```
+
+</TryIt>
+
+The resulting project looks like this:
+
+```text
+school-api/
+├── index.js            the app: middleware + mounting
+└── routes/
+    ├── students.js     everything under /api/students
+    └── teachers.js     everything under /api/teachers
+```
+
+## Several routers
+
+Each resource gets its own router. The main file stays short and shows the whole API at a glance:
+
+<TryIt lang="node">
+
+```js
+// file: routes/teachers.js
+const router = require('express').Router();
+router.get('/', (req, res) => res.json(['Mr. Vibol', 'Ms. Chantha']));
+module.exports = router;
+
+// file: routes/courses.js
+const router = require('express').Router();
+router.get('/', (req, res) => res.json(['HTML', 'JavaScript', 'Node.js']));
+router.get('/:name', (req, res) => res.send(`Course page for ${req.params.name}`));
+module.exports = router;
+
+// file: index.js
+const express = require('express');
+const app = express();
+
+app.use('/api/teachers', require('./routes/teachers'));
+app.use('/api/courses', require('./routes/courses'));
+
+app.listen(3000);
+
+// request: GET /api/teachers
+// request: GET /api/courses
+// request: GET /api/courses/nodejs
+```
+
+</TryIt>
+
+## Middleware in a router
+
+`router.use()` adds middleware that runs **only** for that router's routes. It is a good place for checks that belong to one area, such as an admin password.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const admin = express.Router();
+
+admin.use((req, res, next) => {
+  console.log(`Admin area: ${req.method} ${req.baseUrl}${req.path}`);
+  if (req.get('x-admin-key') !== 'kampot2025' && req.query.key !== 'kampot2025') {
+    return res.status(403).send('Forbidden');
+  }
+  next();
+});
+
+admin.get('/stats', (req, res) => res.json({ visitors: 1520, sales: 87 }));
+
+app.use('/admin', admin);
+app.get('/', (req, res) => res.send('Public home page'));
+
+app.listen(3000);
+
+// request: GET /
+// request: GET /admin/stats
+// request: GET /admin/stats?key=kampot2025
+```
+
+</TryIt>
+
+Notice that the public home page is not touched by the admin middleware. Inside the router, `req.baseUrl` is the mount path (`/admin`) and `req.path` is the rest (`/stats`).
+
+## Using ES modules
+
+With `"type": "module"` in `package.json` (see [ES Modules](/en/docs/nodejs/es-modules)), the same files use `import` and `export default`:
+
+```js
+// routes/students.js
+import { Router } from 'express';
+const router = Router();
+router.get('/', (req, res) => res.json([]));
+export default router;
+```
+
+```js
+// index.js
+import express from 'express';
+import studentRoutes from './routes/students.js';
+
+const app = express();
+app.use('/api/students', studentRoutes);
+app.listen(3000);
+```
+
+<Callout type="warn" title="Remember the .js extension">
+  In ES modules the import path must include the file extension: `'./routes/students.js'`, not `'./routes/students'`.
+</Callout>
+
+<Callout title="Tip">
+  A router can be mounted inside another router too. For example, a `v1` router can mount the students and teachers routers, and the app mounts `v1` at `/api/v1`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"A router has router.get('/:id', ...) and is mounted with app.use('/api/books', router). Which URL reaches it?"}
+  options={['/:id/api/books', '/api/books/:id', '/books/5', '/api/books/5']}
+  answer={3}
+>
+  The router's paths are added to the mount path, so `/api/books` + `/5` = `/api/books/5`.
+</Quiz>
+
+<Quiz
+  question={"What must routes/students.js do so index.js can use its router with require()?"}
+  options={['Call app.listen()', 'module.exports = router', 'Call router.mount()', 'Nothing, routers are global']}
+  answer={1}
+>
+  The file exports the router. Then `require('./routes/students')` returns it and `app.use()` mounts it.
+</Quiz>

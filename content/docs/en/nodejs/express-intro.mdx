@@ -1,0 +1,154 @@
+---
+title: Express Introduction
+description: Meet Express, the most popular web framework for Node.js, and build your first Express app.
+icon: Zap
+---
+
+**Express** is a small web framework for Node.js. It sits on top of the built-in [http module](/en/docs/nodejs/http-server) and takes care of the boring parts: matching URLs, reading request data and sending JSON. Most Node.js web servers and APIs you will meet in real jobs use Express or a framework that copies its style.
+
+## Why use Express?
+
+With plain `http` you write one big function and check `req.url` and `req.method` yourself with `if` statements. Express gives you a cleaner way:
+
+| Plain `http` | Express |
+|---|---|
+| One callback for every request | One small function per route |
+| You compare `req.url` by hand | `app.get('/about', ...)` matches the path for you |
+| You call `JSON.stringify` and set headers | `res.json(data)` does both |
+| You read the request body chunk by chunk | `express.json()` puts it in `req.body` |
+| You write your own 404 page | Express sends a 404 automatically |
+
+## Installing Express
+
+Express is an npm package, so on your computer you install it inside a project folder:
+
+```bash
+mkdir my-shop
+cd my-shop
+npm init -y
+npm install express
+```
+
+This adds `"express": "^5.1.0"` to the `dependencies` in your [package.json](/en/docs/nodejs/package-json) and downloads it into `node_modules`.
+
+<Callout title="About Try it Yourself">
+  The examples on these pages run in your browser with a **small built-in version of Express**. It supports routing, middleware, `express.json()`, `express.static()`, `express.Router()` and error handlers, which is everything the lessons need. On your own computer you use the real package from npm.
+</Callout>
+
+## Your first Express app
+
+Every Express app follows the same four steps: import Express, create an app, add routes, and start listening on a port.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/', (req, res) => {
+  res.send('Hello from Phnom Penh!');
+});
+
+app.listen(3000, () => {
+  console.log('Server running at http://localhost:3000');
+});
+```
+
+</TryIt>
+
+Try it sends a `GET /` request to the server and shows you the status, the headers and the body.
+
+| Line | What it does |
+|---|---|
+| `require('express')` | Loads the Express package. |
+| `express()` | Creates an application object, usually called `app`. |
+| `app.get(path, handler)` | Runs `handler` when a `GET` request for `path` arrives. |
+| `res.send(text)` | Sends a response and ends it. |
+| `app.listen(3000)` | Starts the server on port 3000. |
+
+On your computer, save the file as `index.js`, run `node index.js` and open `http://localhost:3000` in your browser. Press Ctrl+C to stop the server.
+
+## The request and response objects
+
+Each route handler gets two objects. `req` describes what the browser asked for, and `res` is how you answer.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/hello', (req, res) => {
+  const name = req.query.name || 'friend';
+  res.send(`Hello, ${name}! You asked for ${req.path} using ${req.method}.`);
+});
+
+app.listen(3000);
+
+// request: GET /hello
+// request: GET /hello?name=Sokha
+```
+
+</TryIt>
+
+The `// request:` lines tell Try it which requests to send. Change `Sokha` to your own name and run it again.
+
+## Sending JSON
+
+APIs usually answer with JSON instead of HTML. `res.json()` turns a JavaScript value into JSON and sets the `Content-Type` header.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+const menu = [
+  { dish: 'Amok', price: 4.5 },
+  { dish: 'Lok lak', price: 5 },
+  { dish: 'Num banh chok', price: 2 },
+];
+
+app.get('/', (req, res) => res.send('<h1>Mekong Kitchen</h1>'));
+app.get('/api/menu', (req, res) => res.json(menu));
+
+app.listen(3000, () => console.log('Kitchen is open on port 3000'));
+
+// request: GET /
+// request: GET /api/menu
+// request: GET /api/drinks
+```
+
+</TryIt>
+
+Look at the last request: there is no route for `/api/drinks`, so Express answers with **404 Not Found** for you.
+
+<Callout type="warn" title="Common mistake">
+  A handler must send exactly **one** response. If you call `res.send()` twice, the second call fails, and if you never call it, the browser waits forever.
+</Callout>
+
+## Restarting automatically
+
+Node.js does not reload your code when you save a file. While developing, start it in watch mode so it restarts on every change:
+
+```bash
+node --watch index.js
+```
+
+## Exercise
+
+<Quiz
+  question={"Which command adds Express to a Node.js project?"}
+  options={['node install express', 'npm install express', 'npm start express', 'express init']}
+  answer={1}
+>
+  `npm install express` downloads the package into `node_modules` and lists it in `package.json`.
+</Quiz>
+
+<Quiz
+  question={"What does res.json(data) do?"}
+  options={['Reads JSON from the request', 'Saves data to a JSON file', 'Sends data as JSON and sets the Content-Type header', 'Checks that data is valid JSON']}
+  answer={2}
+>
+  `res.json()` converts the value with `JSON.stringify`, sets `Content-Type: application/json` and ends the response.
+</Quiz>

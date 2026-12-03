@@ -1,0 +1,174 @@
+---
+title: TypeScript Decorators
+description: Add reusable behavior to classes, methods, fields and accessors with TypeScript 5 standard decorators.
+icon: Sparkles
+---
+
+A **decorator** is a function you attach to a class or class member with the `@` symbol. It can wrap, replace or observe what it decorates. Decorators let you add behavior like logging, timing or validation **without** changing the method's own code.
+
+TypeScript 5.0 supports the **standard** (ECMAScript) decorators, which need no special compiler flag. Older projects (like Angular) use the earlier "experimental" decorators, enabled with `experimentalDecorators`; they work differently.
+
+## A first method decorator
+
+A method decorator receives the original method and a **context** object. It may return a new function that replaces the method.
+
+<TryIt lang="ts">
+
+```ts
+function log(original: (...args: any[]) => any, context: ClassMethodDecoratorContext) {
+  const name = String(context.name);
+  return function (this: unknown, ...args: any[]) {
+    console.log(`Calling ${name} with`, args);
+    const result = original.apply(this, args);
+    console.log(`${name} returned`, result);
+    return result;
+  };
+}
+
+class Calculator {
+  @log
+  add(a: number, b: number): number {
+    return a + b;
+  }
+}
+
+new Calculator().add(2, 3);
+// Calling add with [ 2, 3 ]
+// add returned 5
+```
+
+</TryIt>
+
+## The context object
+
+Every decorator gets a context object as its second argument. Useful properties:
+
+| Property | Meaning |
+|---|---|
+| `kind` | `"class"`, `"method"`, `"getter"`, `"setter"`, `"field"` or `"accessor"` |
+| `name` | The name of the decorated member |
+| `static` | `true` if the member is static |
+| `private` | `true` for `#private` members |
+| `addInitializer(fn)` | Run `fn` when the class or instance is set up |
+
+## Decorator factories
+
+To pass options to a decorator, write a function that **returns** a decorator. This is a decorator factory.
+
+<TryIt lang="ts">
+
+```ts
+function discount(percent: number) {
+  return function (original: (this: Shop, ...args: number[]) => number, context: ClassMethodDecoratorContext) {
+    return function (this: Shop, ...args: number[]): number {
+      const price = original.apply(this, args);
+      return price * (1 - percent / 100);
+    };
+  };
+}
+
+class Shop {
+  @discount(10)
+  price(base: number): number {
+    return base;
+  }
+}
+
+console.log(new Shop().price(20)); // 18
+```
+
+</TryIt>
+
+## Field decorators
+
+A field decorator returns a function that receives the field's **initial value** and returns the value to use.
+
+<TryIt lang="ts">
+
+```ts
+function trimmed(_value: undefined, context: ClassFieldDecoratorContext) {
+  return function (initial: string): string {
+    return initial.trim();
+  };
+}
+
+class Customer {
+  @trimmed
+  name = "   Sokha   ";
+}
+
+console.log(`[${new Customer().name}]`); // [Sokha]
+```
+
+</TryIt>
+
+## Class decorators
+
+A class decorator receives the class itself. Here it uses `addInitializer` to count how many objects were created.
+
+<TryIt lang="ts">
+
+```ts
+const counts: Record<string, number> = {};
+
+function counted(target: new (...args: any[]) => object, context: ClassDecoratorContext) {
+  const name = String(context.name);
+  counts[name] = 0;
+  context.addInitializer(function () {
+    console.log(`Class ${name} is ready`);
+  });
+}
+
+@counted
+class Ticket {
+  constructor(public seat: string) {
+    counts["Ticket"]++;
+  }
+}
+
+new Ticket("A1");
+new Ticket("A2");
+console.log(counts); // { Ticket: 2 }
+```
+
+</TryIt>
+
+## Several decorators
+
+You can stack decorators. They are **applied bottom to top** (the one closest to the method runs first).
+
+```ts
+class Report {
+  @log          // applied second (outer wrapper)
+  @discount(5)  // applied first (inner wrapper)
+  total(base: number): number {
+    return base;
+  }
+}
+```
+
+<Callout type="warn" title="Standard vs experimental">
+  Don't mix the two systems. Code written for `experimentalDecorators` uses a different signature (`target, propertyKey, descriptor`) and does not work as standard decorators. Parameter decorators (on function parameters) exist only in the experimental system.
+</Callout>
+
+<Callout title="Tip">
+  Decorators are most common in frameworks such as Angular, NestJS and some ORMs. In your own small projects, a plain higher-order function is often simpler.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is a decorator factory?"}
+  options={['A function that returns a decorator, so you can pass options', 'A class that creates objects', 'A decorator applied to a constructor', 'The tsconfig option for decorators']}
+  answer={0}
+>
+  `@discount(10)` calls `discount(10)`, which returns the real decorator.
+</Quiz>
+
+<Quiz
+  question={"With TypeScript 5 standard decorators, which compiler flag is required?"}
+  options={['experimentalDecorators', 'emitDecoratorMetadata', 'None', 'strict']}
+  answer={2}
+>
+  Standard decorators work without any flag. `experimentalDecorators` turns on the **old** system instead.
+</Quiz>

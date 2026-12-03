@@ -1,0 +1,192 @@
+---
+title: Node.js Streams
+description: Handle data piece by piece with readable, writable and transform streams, pipe and pipeline.
+icon: Workflow
+---
+
+`fs.readFile` loads a whole file into memory at once. That is fine for small files, but not for a 4 GB video or a log with millions of lines. A **stream** handles data in small **chunks**, one after another, like water flowing through a pipe. Node.js uses streams for files, HTTP requests and responses, and much more.
+
+## Four kinds of streams
+
+| Kind | You... | Examples |
+|---|---|---|
+| Readable | read data from it | `fs.createReadStream`, an HTTP request |
+| Writable | write data to it | `fs.createWriteStream`, an HTTP response, `process.stdout` |
+| Duplex | both read and write | a network socket |
+| Transform | write data in, read changed data out | compression, a "make uppercase" step |
+
+## Reading a file with a stream
+
+A readable stream is an [event emitter](/en/docs/nodejs/events). It fires `data` for each chunk and `end` when there is nothing left.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+const stream = fs.createReadStream("students.csv", {
+  encoding: "utf8",
+  highWaterMark: 16, // tiny chunks of 16 bytes, just to see them
+});
+
+let chunks = 0;
+
+stream.on("data", (chunk) => {
+  chunks++;
+  console.log(`chunk ${chunks}:`, JSON.stringify(chunk));
+});
+
+stream.on("end", () => console.log(`Done after ${chunks} chunks.`));
+stream.on("error", (err) => console.log("Error:", err.message));
+```
+
+</TryIt>
+
+Normally chunks are 64 KB. We made them tiny so you can see that the file arrives in pieces.
+
+## Writing with a stream
+
+A writable stream has `write()` to send a chunk and `end()` to finish. The `finish` event tells you everything is saved.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+const out = fs.createWriteStream("sales.log");
+
+out.write("08:00 Dara sold 2 coffees\n");
+out.write("09:30 Sokha sold 1 mango shake\n");
+out.end("10:15 Vanna sold 3 iced teas\n");
+
+out.on("finish", () => {
+  console.log("Saved:");
+  console.log(fs.readFileSync("sales.log", "utf8"));
+});
+```
+
+</TryIt>
+
+## pipe: connect two streams
+
+`readable.pipe(writable)` sends every chunk from one stream into another. Here we copy a file without ever holding all of it in memory, then print a file straight to the terminal.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+
+const copy = fs.createReadStream("notes.txt").pipe(fs.createWriteStream("notes-copy.txt"));
+
+copy.on("finish", () => {
+  console.log("Copied! Here is the copy:");
+  fs.createReadStream("notes-copy.txt").pipe(process.stdout);
+});
+```
+
+</TryIt>
+
+## Readable.from
+
+`Readable.from()` turns an array (or any iterable) into a readable stream. Handy for tests and small examples. You can also read any readable stream with `for await`.
+
+<TryIt lang="node">
+
+```js
+const { Readable } = require("node:stream");
+
+const orders = Readable.from(["lok lak", "amok", "nom banh chok"]);
+
+async function main() {
+  for await (const dish of orders) {
+    console.log("Cooking:", dish);
+  }
+  console.log("All orders cooked.");
+}
+
+main();
+```
+
+</TryIt>
+
+## Transform streams
+
+A **Transform** stream changes each chunk as it passes through. You write a `transform(chunk, encoding, callback)` function and call `callback(null, newChunk)` with the result.
+
+<TryIt lang="node">
+
+```js
+const { Readable, Transform } = require("node:stream");
+
+const shout = new Transform({
+  transform(chunk, encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+
+Readable.from(["welcome ", "to ", "siem reap\n"])
+  .pipe(shout)
+  .pipe(process.stdout);
+```
+
+</TryIt>
+
+## pipeline: pipe with error handling
+
+`pipe` does not pass errors along the chain. `pipeline()` from `stream/promises` connects the streams, cleans them all up if one fails, and gives you a promise.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs");
+const { Transform } = require("node:stream");
+const { pipeline } = require("node:stream/promises");
+
+const toDollars = new Transform({
+  transform(chunk, encoding, callback) {
+    // students.csv -> add a fee column: $50 per student
+    const lines = chunk.toString().trim().split("\n");
+    const result = lines.map((line, i) => (i === 0 ? line + ",fee" : line + ",$50"));
+    callback(null, result.join("\n") + "\n");
+  },
+});
+
+async function main() {
+  await pipeline(
+    fs.createReadStream("students.csv"),
+    toDollars,
+    fs.createWriteStream("fees.csv")
+  );
+  console.log(fs.readFileSync("fees.csv", "utf8"));
+}
+
+main().catch((err) => console.log("Pipeline failed:", err.message));
+```
+
+</TryIt>
+
+<Callout type="warn" title="Chunks can split lines">
+  This example works because the file fits in one chunk. In a big file a chunk can end in the middle of a line. For line-by-line work on large files, use the [readline module](/en/docs/nodejs/readline).
+</Callout>
+
+<Callout title="Tip">
+  Prefer `pipeline()` over long `.pipe()` chains in real programs. It reports errors from any step in one place.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which event does a readable stream fire for each piece of data?"}
+  options={['data', 'chunk', 'read', 'finish']}
+  answer={0}
+>
+  `data` fires for every chunk, and `end` fires when there is no more data.
+</Quiz>
+
+<Quiz
+  question={"Why use a stream instead of fs.readFile for a very large file?"}
+  options={['Streams make the file smaller', 'Streams process the file in small chunks, so it never needs to fit in memory', 'readFile cannot read text files', 'Streams are the only way to read JSON']}
+  answer={1}
+>
+  A stream handles one chunk at a time, so memory use stays small no matter how big the file is.
+</Quiz>

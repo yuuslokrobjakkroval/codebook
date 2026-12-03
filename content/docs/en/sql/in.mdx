@@ -1,0 +1,176 @@
+---
+title: SQL IN
+description: Match a column against a list of values with IN and NOT IN, including a list made by a subquery.
+icon: List
+---
+
+The `IN` operator checks if a value is **in a list** of values. It is a short way to write many `OR` conditions on the same column.
+
+## Syntax
+
+```sql
+SELECT column_names
+FROM table_name
+WHERE column_name IN (value1, value2, ...);
+```
+
+## IN with a list of text values
+
+Customers from Thailand, Vietnam or Laos:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE country IN ('Thailand', 'Vietnam', 'Laos');
+```
+
+</TryIt>
+
+Five customers match. Without `IN`, you would need two `OR`s:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE country = 'Thailand'
+   OR country = 'Vietnam'
+   OR country = 'Laos';
+```
+
+</TryIt>
+
+The result is the same, but the `IN` version is shorter and easier to read.
+
+## IN with numbers
+
+Look up several products by ID:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_id, product_name, price
+FROM products
+WHERE product_id IN (1, 8, 11, 18);
+```
+
+</TryIt>
+
+The order of the values in the list doesn't matter, and the result is not sorted by it. Add `ORDER BY` if you need a fixed order.
+
+## NOT IN
+
+`NOT IN` returns the rows whose value is **not** in the list. Employees who don't live in Phnom Penh or Siem Reap:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, city
+FROM employees
+WHERE city NOT IN ('Phnom Penh', 'Siem Reap');
+```
+
+</TryIt>
+
+Only Sreyneang (Battambang) and Vibol (Kampot) are returned.
+
+## IN with a subquery
+
+The list can come from another query. This is called a **subquery**. Customers who have placed at least one order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id, customer_name
+FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders);
+```
+
+</TryIt>
+
+The inner query returns the `customer_id` of every order. The outer query keeps the customers whose ID is in that list. 14 of the 15 customers have ordered.
+
+Which one hasn't? Use `NOT IN`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id, customer_name
+FROM customers
+WHERE customer_id NOT IN (SELECT customer_id FROM orders);
+```
+
+</TryIt>
+
+Only Tonle Sap Traders, customer 14, has no orders.
+
+Another example: products that were sold in order 1013:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE product_id IN (SELECT product_id
+                     FROM order_details
+                     WHERE order_id = 1013);
+```
+
+</TryIt>
+
+Learn more on the [SQL Subqueries](/en/docs/sql/subqueries) page.
+
+<Callout type="error" title="NOT IN and NULL">
+  If the list contains a `NULL`, `NOT IN` returns **no rows at all**. For example, `shipper_id NOT IN (SELECT shipper_id FROM orders)` is never true, because order 1020 has a `NULL` shipper. Add `WHERE shipper_id IS NOT NULL` inside the subquery, or use `NOT EXISTS` (see [SQL EXISTS](/en/docs/sql/exists)).
+</Callout>
+
+<TryIt lang="sql">
+
+```sql
+-- Shippers that were never used: the NULL in the list breaks NOT IN
+SELECT shipper_name FROM shippers
+WHERE shipper_id NOT IN (SELECT shipper_id FROM orders);
+
+-- Fixed: remove the NULL from the list
+SELECT shipper_name FROM shippers
+WHERE shipper_id NOT IN (SELECT shipper_id FROM orders
+                         WHERE shipper_id IS NOT NULL);
+```
+
+</TryIt>
+
+Both queries return nothing here, because every shipper was used at least once. But only the second one is correct: the first would return nothing even if a shipper had never been used. Add a new shipper and try again:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO shippers VALUES (4, 'Kep Boat Cargo', '036 555 404');
+
+SELECT shipper_name FROM shippers
+WHERE shipper_id NOT IN (SELECT shipper_id FROM orders
+                         WHERE shipper_id IS NOT NULL);
+```
+
+</TryIt>
+
+Now the new, unused shipper is found.
+
+## Exercise
+
+<Quiz
+  question={"Which WHERE clause is the same as WHERE city = 'Kampot' OR city = 'Kep'?"}
+  options={['WHERE city IN (\'Kampot\', \'Kep\')', 'WHERE city BETWEEN \'Kampot\' AND \'Kep\'', 'WHERE city = (\'Kampot\', \'Kep\')', 'WHERE city LIKE \'Kampot, Kep\'']}
+  answer={0}
+>
+  `IN (...)` matches any value in the list, just like several `OR` conditions.
+</Quiz>
+
+<Quiz
+  question={"What does WHERE customer_id NOT IN (SELECT customer_id FROM orders) find?"}
+  options={['Customers with many orders', 'Orders without a customer', 'All customers', 'Customers who have no orders']}
+  answer={3}
+>
+  The subquery lists every customer who ordered; `NOT IN` keeps the customers missing from that list.
+</Quiz>

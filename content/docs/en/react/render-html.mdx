@@ -1,0 +1,157 @@
+---
+title: React Render HTML
+description: How React puts your components on the page with createRoot() and a root element.
+icon: Monitor
+---
+
+React needs a place on the page to show your app. You give it one HTML element, the **root**, and React controls everything inside it.
+
+## The root element
+
+A React project has one HTML file with an empty container. By convention it has `id="root"`:
+
+```html
+<!DOCTYPE html>
+<html>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+The div is empty in the HTML file. React fills it when the JavaScript runs.
+
+## createRoot() and render()
+
+Two steps put React on the page:
+
+1. `createRoot(element)` turns an HTML element into a React root.
+2. `root.render(...)` shows something inside it.
+
+<TryIt lang="react">
+
+```jsx
+import { createRoot } from 'react-dom/client';
+
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(<h1>Sousdey from Phnom Penh!</h1>);
+```
+
+</TryIt>
+
+<Callout>
+  In the other examples on this site you only write an `App` component, and the Try-it box calls `createRoot()` and `render()` for you. In your own project, `src/main.jsx` does it.
+</Callout>
+
+## Rendering a component
+
+Usually you render one top-level component, `App`, and it contains everything else.
+
+<TryIt lang="react">
+
+```jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return (
+    <main>
+      <h1>Angkor Wat</h1>
+      <p>Built in the 12th century in Siem Reap.</p>
+    </main>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
+```
+
+</TryIt>
+
+## Rendering HTML elements
+
+You can render any HTML you like, as long as it is one parent element (or a [Fragment](/en/docs/react/fragments)).
+
+<TryIt lang="react">
+
+```jsx
+import { createRoot } from 'react-dom/client';
+
+const table = (
+  <table border="1" cellPadding="6">
+    <thead>
+      <tr><th>City</th><th>Province</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Kampot</td><td>Kampot</td></tr>
+      <tr><td>Sihanoukville</td><td>Preah Sihanouk</td></tr>
+    </tbody>
+  </table>
+);
+
+createRoot(document.getElementById('root')).render(table);
+```
+
+</TryIt>
+
+## StrictMode
+
+Vite wraps `App` in `StrictMode`. It adds extra checks during development and warns about common mistakes. It renders nothing visible and is removed from production builds.
+
+<TryIt lang="react">
+
+```jsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <p>Running in strict mode.</p>;
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+```
+
+</TryIt>
+
+## The old way: ReactDOM.render
+
+Before React 18, apps started like this:
+
+```jsx
+// Old: removed in React 19
+ReactDOM.render(<App />, document.getElementById('root'));
+```
+
+`ReactDOM.render` was **removed in React 19**. If you find it in an old tutorial, use `createRoot` instead.
+
+| API | Status |
+|---|---|
+| `createRoot(el).render(...)` | Current way (React 18 and 19) |
+| `hydrateRoot(el, ...)` | For pages first rendered on a server |
+| `ReactDOM.render(...)` | Removed in React 19 |
+
+<Callout type="warn">
+  Call `createRoot()` only once for each root element. To update the screen, change state inside your components instead of calling `render()` again and again.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which function turns an HTML element into a React root?"}
+  options={['ReactDOM.render()', 'document.createRoot()', 'createRoot()']}
+  answer={2}
+>
+  `createRoot()` from `react-dom/client` creates the root. Then you call `render()` on it.
+</Quiz>
+
+<Quiz
+  question={"What is usually inside the root div in index.html before the app runs?"}
+  options={['Nothing: it is empty', 'All the HTML of the app', 'A script tag', 'The CSS file']}
+  answer={0}
+>
+  The root element starts empty. React fills it when `render()` runs.
+</Quiz>

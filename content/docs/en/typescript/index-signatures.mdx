@@ -1,0 +1,179 @@
+---
+title: TypeScript Index Signatures
+description: Type objects whose keys you don't know in advance, like dictionaries and lookup tables, with index signatures and Record.
+icon: Hash
+---
+
+Sometimes you don't know the property names of an object ahead of time: a price list, a score table, translations. An **index signature** describes "any key of this type maps to a value of that type".
+
+## Syntax
+
+An index signature is written in square brackets: a key name (just a label), the key type, then the value type.
+
+```ts
+interface PriceList {
+  [item: string]: number;
+}
+```
+
+This says: every string key has a number value.
+
+<TryIt lang="ts">
+
+```ts
+interface PriceList {
+  [item: string]: number;
+}
+
+const menu: PriceList = {
+  "fried rice": 2.5,
+  "lok lak": 4,
+  "iced coffee": 1.5,
+};
+
+menu["mango shake"] = 1.75; // new keys are fine
+
+let total = 0;
+for (const item in menu) {
+  total += menu[item];
+}
+console.log(`Items: ${Object.keys(menu).length}, total: $${total}`);
+// Items: 4, total: $9.75
+```
+
+</TryIt>
+
+Only `string`, `number`, `symbol`, template literal types and unions of these can be key types.
+
+## Wrong value types are caught
+
+```ts
+menu["water"] = "free"; // error
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+## Mixing fixed properties and an index signature
+
+You can have known properties alongside the signature, but each known property must fit the signature's value type.
+
+<TryIt lang="ts">
+
+```ts
+interface Scores {
+  student: string;
+  [subject: string]: string | number;
+}
+
+const report: Scores = {
+  student: "Dara",
+  math: 85,
+  khmer: 92,
+};
+
+console.log(report.student, report.math); // Dara 85
+```
+
+</TryIt>
+
+If the signature were `[subject: string]: number`, the `student: string` property would be an error, because `student` is also a string key.
+
+## Missing keys and noUncheckedIndexedAccess
+
+By default, TypeScript assumes every key exists. Reading a missing key gives `undefined` at runtime, but the type says `number`:
+
+<TryIt lang="ts">
+
+```ts
+const stock: { [product: string]: number } = { rice: 20 };
+
+const sugar = stock["sugar"]; // type: number, value: undefined
+console.log(sugar);           // undefined
+
+// a safe way: check first
+if ("sugar" in stock) {
+  console.log(stock["sugar"]);
+} else {
+  console.log("No sugar in stock");
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Turn on `noUncheckedIndexedAccess` in [tsconfig](/en/docs/typescript/tsconfig). Then `stock["sugar"]` has the type `number | undefined`, and TypeScript makes you handle the missing case.
+</Callout>
+
+## Record as a shortcut
+
+`Record<string, number>` means the same as `{ [key: string]: number }`, and many people find it easier to read. With a union of literal keys, `Record` requires every key instead.
+
+<TryIt lang="ts">
+
+```ts
+type Votes = Record<string, number>;
+const votes: Votes = {};
+
+for (const name of ["Sokha", "Dara", "Sokha", "Vanna", "Sokha"]) {
+  votes[name] = (votes[name] ?? 0) + 1;
+}
+
+console.log(votes); // { Sokha: 3, Dara: 1, Vanna: 1 }
+```
+
+</TryIt>
+
+## Template literal keys
+
+Key types can be patterns made with [template literal types](/en/docs/typescript/template-literal-types):
+
+<TryIt lang="ts">
+
+```ts
+interface Theme {
+  [key: `color-${string}`]: string;
+}
+
+const theme: Theme = {
+  "color-primary": "#0055a4",
+  "color-danger": "#e00025",
+};
+
+console.log(theme["color-primary"]); // #0055a4
+```
+
+</TryIt>
+
+A key like `"size-large"` would be rejected because it does not start with `color-`.
+
+## When to use what
+
+| You need | Use |
+|---|---|
+| Any number of string keys, same value type | `Record<string, V>` or an index signature |
+| A fixed set of known keys | An `interface` or `Record<"a" \| "b", V>` |
+| Keys added and removed often | A `Map<K, V>` |
+
+<Callout title="Tip">
+  If keys come and go a lot at runtime, a JavaScript [Map](/en/docs/javascript/maps) is often a better choice than an object with an index signature.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does { [name: string]: boolean } describe?"}
+  options={['An object with one key called name', 'An object where every string key has a boolean value', 'An array of booleans', 'A function from string to boolean']}
+  answer={1}
+>
+  The `name` label is just documentation; the signature allows any string key with a boolean value.
+</Quiz>
+
+<Quiz
+  question={"Which tsconfig option adds undefined to the type of index signature reads?"}
+  options={['strictNullChecks', 'noImplicitAny', 'exactOptionalPropertyTypes', 'noUncheckedIndexedAccess']}
+  answer={3}
+>
+  `noUncheckedIndexedAccess` makes `obj[key]` return `V | undefined`, so you must check before using it.
+</Quiz>

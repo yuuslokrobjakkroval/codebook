@@ -1,0 +1,188 @@
+---
+title: Node.js Readline
+description: Ask the user questions in the terminal with readline, using callbacks or promises, and read a file line by line.
+icon: Keyboard
+---
+
+Command-line programs often need to **ask the user something**: a name, a menu choice, a yes or no. The `readline` module reads what the user types in the terminal, one line at a time.
+
+<Callout title="Readline in the Try-it">
+  The Try-it has no terminal, so `question()` opens a **browser prompt** box. Type your answer there and press OK. The answer is printed after the question, as it would appear in a terminal. (When we check these examples automatically, the answer is always `Dara`.)
+</Callout>
+
+## Asking one question
+
+Create an interface that reads from `process.stdin` (the keyboard) and writes to `process.stdout` (the screen). Then call `question()`. When you are done, call `close()`, or the program keeps waiting for input.
+
+<TryIt lang="node">
+
+```js
+const readline = require("node:readline");
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+rl.question("What is your name? ", (name) => {
+  console.log(`Sousdey, ${name}! Welcome to Code Book.`);
+  rl.close();
+});
+```
+
+</TryIt>
+
+In a terminal it looks like this:
+
+```text
+What is your name? Dara
+Sousdey, Dara! Welcome to Code Book.
+```
+
+## Several questions with readline/promises
+
+Nested callbacks get messy when you ask many questions. `readline/promises` gives a `question()` that returns a promise, so you can use `await`.
+
+<TryIt lang="node">
+
+```js
+const readline = require("node:readline/promises");
+
+async function main() {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  const name = await rl.question("Your name: ");
+  const city = await rl.question("Your city: ");
+  rl.close();
+
+  console.log(`${name} from ${city}, thanks for signing up!`);
+}
+
+main();
+```
+
+</TryIt>
+
+## Checking the answer
+
+Everything the user types is a **string**. Trim it, and convert it with `Number()` when you need a number. Always handle empty or wrong input.
+
+<TryIt lang="node">
+
+```js
+const readline = require("node:readline/promises");
+
+async function main() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+
+  const answer = await rl.question("How many iced coffees? ");
+  rl.close();
+
+  const qty = Number(answer.trim());
+  if (!Number.isInteger(qty) || qty <= 0) {
+    console.log(`"${answer}" is not a valid number. Please try again.`);
+    return;
+  }
+
+  const total = qty * 6000;
+  console.log(`${qty} iced coffees = ${total.toLocaleString()} riel`);
+}
+
+main();
+```
+
+</TryIt>
+
+Type `3` to see the total, or a word to see the error message.
+
+## A small menu
+
+<TryIt lang="node">
+
+```js
+const readline = require("node:readline/promises");
+
+const menu = { 1: "Fish amok", 2: "Lok lak", 3: "Kuy teav" };
+
+async function main() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+
+  console.log("Today's menu:");
+  for (const [num, dish] of Object.entries(menu)) console.log(`  ${num}. ${dish}`);
+
+  const choice = await rl.question("Choose 1, 2 or 3: ");
+  rl.close();
+
+  console.log(menu[choice.trim()] ? `You chose ${menu[choice.trim()]}.` : "That is not on the menu.");
+}
+
+main();
+```
+
+</TryIt>
+
+## Reading a file line by line
+
+`readline` can also read any stream line by line. This is the right way to process a huge log or CSV file, because only one line is in memory at a time. This example needs a real file stream, so it doesn't run in the Try-it:
+
+```js
+const fs = require("node:fs");
+const readline = require("node:readline");
+
+async function countCities() {
+  const rl = readline.createInterface({
+    input: fs.createReadStream("students.csv"),
+    crlfDelay: Infinity, // treat \r\n as one line break
+  });
+
+  let lineNumber = 0;
+  for await (const line of rl) {
+    lineNumber++;
+    if (lineNumber === 1) continue; // skip the header
+    const [name, , city] = line.split(",");
+    console.log(`${name} -> ${city}`);
+  }
+}
+
+countCities();
+```
+
+```text
+Dara -> Phnom Penh
+Sokha -> Siem Reap
+Vanna -> Battambang
+```
+
+| Method or event | What it does |
+|---|---|
+| `readline.createInterface({ input, output })` | Creates the interface |
+| `rl.question(text, callback)` | Shows `text` and calls `callback(answer)` |
+| `rl.question(text)` (from `readline/promises`) | Returns a promise for the answer |
+| `rl.on("line", fn)` | Calls `fn` for every line typed or read |
+| `rl.close()` | Stops reading so the program can end |
+| `for await (const line of rl)` | Loops over the lines of a stream |
+
+<Callout type="warn" title="Don't forget close()">
+  If you never call `rl.close()`, a real Node.js program keeps waiting for more input and never exits.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What type is the answer you get from rl.question()?"}
+  options={['A number', 'A string', 'A Buffer', 'It depends on what the user types']}
+  answer={1}
+>
+  The answer is always a string, even if the user types digits. Use `Number()` to convert it.
+</Quiz>
+
+<Quiz
+  question={"Why should you call rl.close() when you are done asking?"}
+  options={['To clear the screen', 'To save the answers to a file', 'So the program stops waiting for input and can exit', 'It is not needed']}
+  answer={2}
+>
+  An open readline interface keeps listening to the keyboard, so Node.js keeps running.
+</Quiz>

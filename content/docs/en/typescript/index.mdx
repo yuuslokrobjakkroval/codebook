@@ -1,0 +1,104 @@
+---
+title: TypeScript Home
+description: Learn TypeScript, the language that adds types to JavaScript so you catch mistakes before your code runs.
+icon: BookOpen
+---
+
+**TypeScript** is JavaScript with types. You write normal JavaScript, then add small labels that say what kind of value each variable holds. A tool called the TypeScript compiler reads those labels and warns you about mistakes **before** you run the program.
+
+TypeScript was made by Microsoft and is free and open source. Big projects such as VS Code, Angular and many web apps are written in it.
+
+## Your first TypeScript program
+
+Here is a small program. The `: string` and `: number` parts are the types. Click **Run** to see the output.
+
+<TryIt lang="ts">
+
+```ts
+const shopName: string = "Dara's Coffee";
+const pricePerCup: number = 2.5;
+const cups: number = 4;
+
+const total: number = pricePerCup * cups;
+
+console.log(`Welcome to ${shopName}!`);
+console.log(`${cups} cups cost $${total}`);
+```
+
+</TryIt>
+
+Try changing a value and running it again. Everything you know from JavaScript still works here.
+
+## Why add types?
+
+In plain JavaScript, this mistake is only found when the code runs (or never):
+
+```js
+let price = 5000;
+price = "five thousand"; // JavaScript allows this
+console.log(price * 2);   // NaN
+```
+
+TypeScript stops it right away:
+
+```ts
+let price: number = 5000;
+price = "five thousand"; // error
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+The editor underlines the bad line in red while you type. You fix it before anyone uses your program.
+
+<Callout title="Try-it boxes and type errors">
+  The **Run** button on this site only converts TypeScript to JavaScript and runs it. It does **not** show type errors. When a lesson teaches a type error, it shows the code without a Run button and prints the compiler message below it.
+</Callout>
+
+## Before you start
+
+You should already know basic JavaScript: variables, functions, arrays, objects and loops. TypeScript is built on top of it, and this course does not teach JavaScript again.
+
+New to JavaScript? Start with the [JavaScript course](/en/docs/javascript) first.
+
+## What this course covers
+
+| Section | What you learn |
+|---|---|
+| TS Tutorial | Setup, basic types, arrays, tuples, objects, enums, aliases, interfaces, unions, functions, casting and narrowing |
+| TS Classes and Generics | Typed classes, generics, utility types, `keyof`, `typeof` and index signatures |
+| TS Advanced | Mapped and conditional types, type guards, modules, async code and errors |
+| TS Tooling | `tsconfig.json`, strict mode, type packages, and moving a JavaScript project to TypeScript |
+| TS Reference | Examples and a cheat sheet |
+
+Start with the [Introduction](/en/docs/typescript/introduction), then [Get Started](/en/docs/typescript/get-started) to install TypeScript on your computer.
+
+## How to learn with this course
+
+- Read each page from top to bottom.
+- Click **Run** on every example, then change it and run it again.
+- When a page shows a type error, guess the message before you read it.
+- Finish each page with the two quiz questions in the **Exercise**.
+
+<Callout type="warn" title="Types disappear at run time">
+  TypeScript types only exist while you write and check code. The compiler removes them, and the browser or Node.js runs plain JavaScript.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is TypeScript?"}
+  options={['A new language that replaces HTML', 'JavaScript with types added', 'A database for JavaScript apps', 'A faster browser']}
+  answer={1}
+>
+  TypeScript is JavaScript plus type labels. The compiler checks the types, then outputs plain JavaScript.
+</Quiz>
+
+<Quiz
+  question={"When does TypeScript report a type error?"}
+  options={['Only when a user clicks a button', 'Never, it only formats code', 'Before the program runs, while the code is checked']}
+  answer={2}
+>
+  The compiler (and your editor) checks the code before it runs, so mistakes are found early.
+</Quiz>

@@ -1,0 +1,116 @@
+---
+title: SQL RIGHT JOIN
+description: Return all rows from the right table, and the matching rows from the left table.
+icon: GitMerge
+---
+
+`RIGHT JOIN` is the mirror image of `LEFT JOIN`. It returns **every** row from the right table (the one after `RIGHT JOIN`), plus the matching rows from the left table. When a right row has no match, the left table's columns are NULL. It is also called `RIGHT OUTER JOIN`.
+
+```sql
+SELECT columns
+FROM table1
+RIGHT JOIN table2
+  ON table1.column = table2.column;
+```
+
+## Keep every customer
+
+Here `orders` is on the left and `customers` is on the right. Every customer is kept, even Tonle Sap Traders, who has no orders.
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id, c.customer_name
+FROM orders o
+RIGHT JOIN customers c ON o.customer_id = c.customer_id
+ORDER BY o.order_id;
+```
+
+</TryIt>
+
+The result has 21 rows. Tonle Sap Traders appears first, because NULL sorts before numbers in SQLite.
+
+## RIGHT JOIN or LEFT JOIN?
+
+Any right join can be written as a left join by swapping the two tables. These two queries return the same rows:
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name, o.order_id
+FROM orders o
+RIGHT JOIN employees e ON o.employee_id = e.employee_id;
+
+SELECT e.first_name, o.order_id
+FROM employees e
+LEFT JOIN orders o ON o.employee_id = e.employee_id;
+```
+
+</TryIt>
+
+Both show all 8 employees. Sopheap has no orders, so her `order_id` is NULL.
+
+<Callout title="Tip">
+  Most people use `LEFT JOIN` almost always, because reading "keep everything from the first table" is easier. Use `RIGHT JOIN` when it makes a long query read more naturally.
+</Callout>
+
+## Count with a RIGHT JOIN
+
+Count how many orders each shipper has delivered. Every shipper is kept, even one with no orders.
+
+<TryIt lang="sql">
+
+```sql
+SELECT s.shipper_name, COUNT(o.order_id) AS orders_shipped
+FROM orders o
+RIGHT JOIN shippers s ON o.shipper_id = s.shipper_id
+GROUP BY s.shipper_id, s.shipper_name;
+```
+
+</TryIt>
+
+Every shipper has orders: Mekong Express 8, Angkor Logistics 6 and Tuk Tuk Delivery 5. That is 19 orders. The 20th (order 1020) has no shipper, and the right join to `shippers` does not keep it.
+
+## Find unmatched rows on the right
+
+Just like with a left join, add `WHERE ... IS NULL` on the other table to find rows with no match.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name
+FROM orders o
+RIGHT JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+```
+
+</TryIt>
+
+## Database support
+
+| Database | `RIGHT JOIN` |
+|---|---|
+| MySQL, PostgreSQL, SQL Server, Oracle | Supported |
+| SQLite | Supported since version 3.39 (2022) |
+
+<Callout type="warn">
+  Older SQLite versions do not have `RIGHT JOIN`. If you get an error there, swap the tables and use `LEFT JOIN`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In FROM orders o RIGHT JOIN customers c ..., which table keeps all of its rows?"}
+  options={['orders', 'customers', 'Both tables', 'Neither table']}
+  answer={1}
+>
+  A right join keeps every row from the right table, which is `customers` here.
+</Quiz>
+
+<Quiz
+  question={"How can you rewrite A RIGHT JOIN B as a LEFT JOIN?"}
+  options={['A LEFT JOIN A', 'A LEFT JOIN B', 'It cannot be rewritten', 'B LEFT JOIN A']}
+  answer={3}
+>
+  Swap the tables: `B LEFT JOIN A` keeps all rows from `B`, just like `A RIGHT JOIN B`.
+</Quiz>

@@ -1,0 +1,201 @@
+---
+title: TypeScript Mapped Types
+description: Build new object types by looping over the keys of another type, with modifiers and key remapping.
+icon: Repeat
+---
+
+A **mapped type** creates a new object type by going through the keys of another type, one by one, like a `for` loop for types. Built-in [utility types](/en/docs/typescript/utility-types) such as `Partial` and `Readonly` are mapped types.
+
+## Basic syntax
+
+The syntax is `{ [K in Keys]: Type }`. `K` takes each key in turn.
+
+```ts
+type Flags = {
+  [K in "darkMode" | "notifications" | "autoSave"]: boolean;
+};
+// { darkMode: boolean; notifications: boolean; autoSave: boolean }
+```
+
+<TryIt lang="ts">
+
+```ts
+type Day = "mon" | "tue" | "wed";
+
+type Schedule = {
+  [D in Day]: string;
+};
+
+const classes: Schedule = {
+  mon: "Math",
+  tue: "Khmer literature",
+  wed: "English",
+};
+
+console.log(classes.tue); // Khmer literature
+```
+
+</TryIt>
+
+## Mapping over keyof
+
+The real power comes from combining a mapped type with [keyof](/en/docs/typescript/keyof) and generics. `T[K]` keeps each property's original type.
+
+<TryIt lang="ts">
+
+```ts
+type Nullable<T> = {
+  [K in keyof T]: T[K] | null;
+};
+
+interface Product {
+  name: string;
+  price: number;
+}
+
+const draft: Nullable<Product> = { name: "Palm sugar", price: null };
+console.log(draft); // { name: 'Palm sugar', price: null }
+```
+
+</TryIt>
+
+This is how `Partial` is written in TypeScript's own library:
+
+```ts
+type Partial<T> = {
+  [P in keyof T]?: T[P];
+};
+```
+
+## Changing the value type
+
+The value side can be any type you like, built from the key or the original value.
+
+<TryIt lang="ts">
+
+```ts
+interface SignupForm {
+  name: string;
+  phone: string;
+  age: number;
+}
+
+// one error message (or nothing) per field
+type FormErrors<T> = {
+  [K in keyof T]?: string;
+};
+
+const errors: FormErrors<SignupForm> = {
+  phone: "Phone number must start with 0",
+};
+
+console.log(Object.entries(errors)); // [ [ 'phone', 'Phone number must start with 0' ] ]
+```
+
+</TryIt>
+
+## Modifiers: readonly and ?
+
+Inside a mapped type you can add or remove `readonly` and `?` with `+` and `-`. A plain `readonly` or `?` means `+`.
+
+| Modifier | Effect |
+|---|---|
+| `readonly [K in keyof T]` | Add readonly |
+| `-readonly [K in keyof T]` | Remove readonly |
+| `[K in keyof T]?` | Make optional |
+| `[K in keyof T]-?` | Make required |
+
+<TryIt lang="ts">
+
+```ts
+type Mutable<T> = {
+  -readonly [K in keyof T]: T[K];
+};
+
+interface Config {
+  readonly apiUrl: string;
+  readonly retries: number;
+}
+
+const cfg: Mutable<Config> = { apiUrl: "https://api.example.com", retries: 3 };
+cfg.retries = 5; // allowed: readonly was removed
+console.log(cfg.retries); // 5
+```
+
+</TryIt>
+
+## Key remapping with as
+
+Since TypeScript 4.1, you can rename keys with `as`. Combine it with [template literal types](/en/docs/typescript/template-literal-types) to build names.
+
+<TryIt lang="ts">
+
+```ts
+type Getters<T> = {
+  [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K];
+};
+
+interface Person {
+  name: string;
+  city: string;
+}
+
+const dara: Getters<Person> = {
+  getName: () => "Dara",
+  getCity: () => "Phnom Penh",
+};
+
+console.log(dara.getName(), dara.getCity()); // Dara Phnom Penh
+```
+
+</TryIt>
+
+`string & K` keeps only string keys, because `Capitalize` needs a string.
+
+## Filtering keys
+
+If the `as` clause gives `never`, that key is dropped. This lets you keep only some properties:
+
+<TryIt lang="ts">
+
+```ts
+type OnlyStrings<T> = {
+  [K in keyof T as T[K] extends string ? K : never]: T[K];
+};
+
+interface Shop {
+  name: string;
+  city: string;
+  rating: number;
+  open: boolean;
+}
+
+const label: OnlyStrings<Shop> = { name: "Angkor Books", city: "Siem Reap" };
+console.log(label); // { name: 'Angkor Books', city: 'Siem Reap' }
+```
+
+</TryIt>
+
+The `? :` part is a [conditional type](/en/docs/typescript/conditional-types).
+
+<Callout title="Tip">
+  Before writing your own mapped type, check whether a built-in one already does the job: `Partial`, `Required`, `Readonly`, `Pick`, `Omit` and `Record` cover most needs.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which mapped type removes the optional ? from every property?"}
+  options={['{ [K in keyof T]?: T[K] }', '{ [K in keyof T]-?: T[K] }', '{ readonly [K in keyof T]: T[K] }', '{ [K in T]: K }']}
+  answer={1}
+>
+  `-?` removes the optional modifier. This is how `Required<T>` works.
+</Quiz>
+
+<Quiz
+  question={"In a key remapping clause, what happens to a key that is mapped to never?"}
+  options={['It becomes optional', 'It gets the type never', 'It causes an error', 'It is removed from the result']}
+  answer={3}
+>
+  Mapping a key to `never` with `as` filters it out of the new type.
+</Quiz>

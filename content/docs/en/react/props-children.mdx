@@ -1,0 +1,192 @@
+---
+title: React Props Children
+description: Use the special children prop to pass JSX between a component's opening and closing tags.
+icon: Box
+---
+
+Sometimes you want a component to wrap other content, like a card, a panel or a layout. Whatever you put between the opening and closing tags arrives in a special prop called `children`.
+
+## The children prop
+
+<TryIt lang="react">
+
+```jsx
+function Card({ children }) {
+  return (
+    <div style={{ border: '2px solid #1565c0', borderRadius: 8, padding: 12, margin: 8 }}>
+      {children}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Card>
+        <h3>Angkor Wat</h3>
+        <p>The largest religious monument in the world.</p>
+      </Card>
+      <Card>
+        <p>Just a short note from Sokha.</p>
+      </Card>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The `Card` doesn't know what is inside it. It only adds the frame. This makes it reusable for any content.
+
+## children with other props
+
+`children` works together with normal props.
+
+<TryIt lang="react">
+
+```jsx
+function Panel({ title, color = '#2e7d32', children }) {
+  return (
+    <section style={{ borderLeft: `6px solid ${color}`, padding: '4px 12px', margin: '8px 0' }}>
+      <h3 style={{ color }}>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Panel title="Opening hours">
+        <p>Mon–Sat: 7:00 to 21:00</p>
+      </Panel>
+      <Panel title="Address" color="#c62828">
+        <p>Street 178, Phnom Penh</p>
+      </Panel>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Children can be anything
+
+Text, elements, other components, or a mix.
+
+<TryIt lang="react">
+
+```jsx
+function Button({ children }) {
+  return (
+    <button style={{ padding: '8px 14px', margin: 4, borderRadius: 6 }}>
+      {children}
+    </button>
+  );
+}
+
+function Icon() {
+  return <span>🛒 </span>;
+}
+
+function App() {
+  return (
+    <div>
+      <Button>Buy now</Button>
+      <Button><Icon />Add to cart</Button>
+      <Button><strong>50%</strong> off</Button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Layout components
+
+A common use of `children` is a page layout that stays the same while the content changes.
+
+<TryIt lang="react">
+
+```jsx
+function Layout({ children }) {
+  return (
+    <div style={{ fontFamily: 'sans-serif' }}>
+      <header style={{ background: '#0d47a1', color: 'white', padding: 8 }}>
+        Kampot Travel
+      </header>
+      <main style={{ padding: 8 }}>{children}</main>
+      <footer style={{ borderTop: '1px solid #ccc', padding: 8, fontSize: 12 }}>
+        © 2025 Kampot Travel
+      </footer>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Layout>
+      <h2>Bokor Mountain</h2>
+      <p>Cool weather, old buildings and great views.</p>
+    </Layout>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  A component that only provides a frame around `children` is often called a **wrapper** or **container** component. They help you avoid repeating the same layout code.
+</Callout>
+
+## When children is empty
+
+If nothing is placed between the tags, `children` is `undefined` and renders nothing. You can show a fallback.
+
+<TryIt lang="react">
+
+```jsx
+function Message({ children }) {
+  return <p>{children ?? 'No message yet.'}</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Message>Meeting at 3 pm in Toul Kork.</Message>
+      <Message />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+| Written as | `children` is |
+|---|---|
+| `<Card>Hello</Card>` | the string `'Hello'` |
+| `<Card><p>Hi</p></Card>` | one element |
+| `<Card><h3 /><p /></Card>` | an array of two elements |
+| `<Card />` | `undefined` |
+
+<Callout type="warn">
+  Treat `children` as something to **render**, not to inspect. If you need structured data, pass a normal prop like an array instead.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In <Box><p>Hi</p></Box>, how does Box receive the paragraph?"}
+  options={['props.content', 'props.inner', 'props.children', 'It cannot receive it']}
+  answer={2}
+>
+  Anything between the opening and closing tags is passed as `props.children`.
+</Quiz>
+
+<Quiz
+  question={"What is a common use for the children prop?"}
+  options={['Wrapper and layout components like cards and panels', 'Changing state', 'Fetching data', 'Importing CSS']}
+  answer={0}
+>
+  `children` lets a component wrap any content, which is perfect for cards, panels and layouts.
+</Quiz>

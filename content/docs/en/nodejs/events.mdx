@@ -1,0 +1,195 @@
+---
+title: Node.js Events
+description: Use the EventEmitter class to emit and listen for your own events with on, once, emit and off.
+icon: Zap
+---
+
+Much of Node.js is built around **events**. A server emits a `request` event when someone visits, a stream emits `data` when a piece of a file arrives, and a process emits `exit` when it ends. You can create your own events with the **EventEmitter** class from the `events` module.
+
+## Your first EventEmitter
+
+An emitter has two sides: `on()` adds a **listener** (a function to call), and `emit()` fires the event.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+
+const shop = new EventEmitter();
+
+shop.on("order", (item, price) => {
+  console.log(`New order: ${item} for ${price} riel`);
+});
+
+shop.emit("order", "Iced coffee", 6000);
+shop.emit("order", "Num banh chok", 5000);
+```
+
+</TryIt>
+
+Every extra argument you give to `emit()` is passed to the listener.
+
+## EventEmitter methods
+
+| Method | What it does |
+|---|---|
+| `on(name, fn)` | Calls `fn` every time the event fires |
+| `once(name, fn)` | Calls `fn` only the first time, then removes it |
+| `emit(name, ...args)` | Fires the event; returns `true` if it had listeners |
+| `off(name, fn)` | Removes one listener (same as `removeListener`) |
+| `removeAllListeners(name)` | Removes every listener for that event |
+| `listenerCount(name)` | How many listeners the event has |
+
+## Many listeners and once
+
+One event can have many listeners. They run in the order they were added, **synchronously**.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+const school = new EventEmitter();
+
+school.on("enroll", (name) => console.log(`Welcome, ${name}!`));
+school.on("enroll", (name) => console.log(`Sending timetable to ${name}...`));
+school.once("enroll", (name) => console.log(`${name} is the first student!`));
+
+school.emit("enroll", "Dara");
+school.emit("enroll", "Sokha");
+
+console.log("Listeners now:", school.listenerCount("enroll"));
+```
+
+</TryIt>
+
+The `once` listener ran only for Dara.
+
+## Removing a listener with off
+
+To remove a listener, you need a reference to the **same** function, so give it a name.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+const bell = new EventEmitter();
+
+function ring() {
+  console.log("Ring ring!");
+}
+
+bell.on("ring", ring);
+bell.emit("ring");
+
+bell.off("ring", ring);
+const heard = bell.emit("ring");
+console.log("Anyone listening?", heard);
+```
+
+</TryIt>
+
+## Extending EventEmitter
+
+In real code you usually build a class that **extends** EventEmitter. The class emits events when something important happens.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+
+class BankAccount extends EventEmitter {
+  constructor(owner) {
+    super();
+    this.owner = owner;
+    this.balance = 0;
+  }
+  deposit(amount) {
+    this.balance += amount;
+    this.emit("deposit", amount, this.balance);
+  }
+  withdraw(amount) {
+    if (amount > this.balance) {
+      this.emit("declined", amount);
+      return;
+    }
+    this.balance -= amount;
+    this.emit("withdraw", amount, this.balance);
+  }
+}
+
+const acc = new BankAccount("Vanna");
+acc.on("deposit", (amt, bal) => console.log(`+$${amt}, balance $${bal}`));
+acc.on("withdraw", (amt, bal) => console.log(`-$${amt}, balance $${bal}`));
+acc.on("declined", (amt) => console.log(`Declined: $${amt} is too much`));
+
+acc.deposit(100);
+acc.withdraw(30);
+acc.withdraw(500);
+```
+
+</TryIt>
+
+## The 'error' event
+
+The event named `error` is special. If you emit `error` and **no listener** is attached, Node.js throws the error and the program crashes. Always listen for `error` on emitters that can fail.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+const payment = new EventEmitter();
+
+payment.on("error", (err) => {
+  console.log("Payment problem:", err.message);
+});
+
+payment.emit("error", new Error("Card declined for Sokha"));
+console.log("The program keeps running.");
+```
+
+</TryIt>
+
+<Callout type="error" title="No error listener = crash">
+  Delete the `payment.on("error", ...)` lines and run the example again. The emit throws the error and the last line never prints.
+</Callout>
+
+## Events are synchronous
+
+`emit()` calls all listeners immediately, before the next line runs. If a listener needs to wait, it should use async code itself.
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require("events");
+const e = new EventEmitter();
+
+e.on("ping", () => console.log("2. listener runs"));
+
+console.log("1. before emit");
+e.emit("ping");
+console.log("3. after emit");
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  You can also wait for an event with a promise: `const [value] = await once(emitter, "ready")`, using `once` imported from `events`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method adds a listener that runs only one time?"}
+  options={['on()', 'emit()', 'once()', 'off()']}
+  answer={2}
+>
+  `once()` removes the listener automatically after the first time the event fires.
+</Quiz>
+
+<Quiz
+  question={"What happens if you emit an error event with no error listener?"}
+  options={['Nothing happens', 'Node.js throws the error', 'The event is saved for later', 'Node.js prints a warning and continues']}
+  answer={1}
+>
+  An unhandled `error` event is thrown and crashes the program, so always add an `error` listener.
+</Quiz>

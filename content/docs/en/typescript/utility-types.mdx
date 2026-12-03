@@ -1,0 +1,191 @@
+---
+title: TypeScript Utility Types
+description: Use built-in helper types like Partial, Required, Readonly, Pick, Omit, Record, Exclude, Extract, NonNullable, ReturnType and Parameters.
+icon: Wrench
+---
+
+TypeScript ships with **utility types**: ready-made generic types that transform other types. Instead of writing a new type by hand, you build it from one you already have. They are available everywhere, with no import.
+
+All examples on this page use this type:
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  city: string;
+  email?: string;
+}
+```
+
+## Partial and Required
+
+`Partial<User>` makes every property optional. It is perfect for "update" functions where you change only some fields. `Required<User>` does the opposite: every property becomes required.
+
+<TryIt lang="ts">
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  city: string;
+  email?: string;
+}
+
+function updateUser(user: User, changes: Partial<User>): User {
+  return { ...user, ...changes };
+}
+
+const dara: User = { id: 1, name: "Dara", city: "Phnom Penh" };
+const moved = updateUser(dara, { city: "Siem Reap" });
+console.log(moved); // { id: 1, name: 'Dara', city: 'Siem Reap' }
+
+const full: Required<User> = { ...dara, email: "dara@example.com" };
+console.log(full.email.length); // 16 (email is no longer optional)
+```
+
+</TryIt>
+
+## Readonly
+
+`Readonly<User>` makes every property read-only.
+
+```ts
+const sokha: Readonly<User> = { id: 2, name: "Sokha", city: "Kampot" };
+sokha.city = "Kep"; // error
+```
+
+```text
+error TS2540: Cannot assign to 'city' because it is a read-only property.
+```
+
+## Pick and Omit
+
+`Pick<User, "id" | "name">` keeps only the listed keys. `Omit<User, "email">` keeps everything **except** the listed keys.
+
+<TryIt lang="ts">
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  city: string;
+  email?: string;
+}
+
+type UserPreview = Pick<User, "id" | "name">;
+type NewUser = Omit<User, "id">; // the server will create the id
+
+const preview: UserPreview = { id: 3, name: "Vanna" };
+const signup: NewUser = { name: "Bopha", city: "Battambang" };
+
+console.log(preview, signup);
+```
+
+</TryIt>
+
+## Record
+
+`Record<K, V>` builds an object type whose keys are `K` and whose values are `V`.
+
+<TryIt lang="ts">
+
+```ts
+type Province = "Phnom Penh" | "Siem Reap" | "Kampot";
+
+const population: Record<Province, number> = {
+  "Phnom Penh": 2_280_000,
+  "Siem Reap": 1_010_000,
+  "Kampot": 590_000,
+};
+
+const prices: Record<string, number> = { coffee: 1.5, tea: 1 };
+
+console.log(population["Kampot"], prices.coffee); // 590000 1.5
+```
+
+</TryIt>
+
+With a union of keys, `Record` forces you to include **every** key, so you can't forget a province.
+
+## Exclude, Extract and NonNullable
+
+These work on union types:
+
+<TryIt lang="ts">
+
+```ts
+type Status = "pending" | "paid" | "shipped" | "cancelled";
+
+type Active = Exclude<Status, "cancelled">;           // "pending" | "paid" | "shipped"
+type Done = Extract<Status, "shipped" | "cancelled">; // "shipped" | "cancelled"
+type Name = NonNullable<string | null | undefined>;   // string
+
+const a: Active = "paid";
+const d: Done = "shipped";
+const n: Name = "Dara";
+console.log(a, d, n); // paid shipped Dara
+```
+
+</TryIt>
+
+## ReturnType and Parameters
+
+These read types **from a function**.
+
+<TryIt lang="ts">
+
+```ts
+function createOrder(customer: string, total: number) {
+  return { customer, total, createdAt: new Date() };
+}
+
+type Order = ReturnType<typeof createOrder>;
+type OrderArgs = Parameters<typeof createOrder>; // [customer: string, total: number]
+
+const args: OrderArgs = ["Sokha", 12.5];
+const order: Order = createOrder(...args);
+console.log(order.customer, order.total); // Sokha 12.5
+```
+
+</TryIt>
+
+`typeof createOrder` turns the function value into its type. See [typeof](/en/docs/typescript/typeof-operator).
+
+## Utility types at a glance
+
+| Utility type | Result |
+|---|---|
+| `Partial<T>` | All properties optional |
+| `Required<T>` | All properties required |
+| `Readonly<T>` | All properties read-only |
+| `Pick<T, K>` | Only the keys `K` |
+| `Omit<T, K>` | All keys except `K` |
+| `Record<K, V>` | Object with keys `K` and values `V` |
+| `Exclude<U, X>` | Union `U` without members assignable to `X` |
+| `Extract<U, X>` | Only the members of `U` assignable to `X` |
+| `NonNullable<T>` | `T` without `null` and `undefined` |
+| `ReturnType<F>` | The return type of function type `F` |
+| `Parameters<F>` | The parameter types of `F` as a tuple |
+| `Awaited<T>` | The value inside a Promise |
+
+<Callout title="Tip">
+  Utility types can be combined: `Partial<Omit<User, "id">>` means "any fields except id, all optional". Learn how they are built in [Mapped Types](/en/docs/typescript/mapped-types).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which utility type makes every property of a type optional?"}
+  options={['Required', 'Partial', 'Optional', 'Omit']}
+  answer={1}
+>
+  `Partial<T>` adds `?` to every property of `T`.
+</Quiz>
+
+<Quiz
+  question={"What does Omit<User, \"email\"> produce?"}
+  options={['Only the email property', 'User with email made optional', 'User without the email property', 'An error']}
+  answer={2}
+>
+  `Omit` removes the listed keys and keeps the rest.
+</Quiz>

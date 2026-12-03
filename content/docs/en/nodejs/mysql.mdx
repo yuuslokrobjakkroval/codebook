@@ -1,0 +1,199 @@
+---
+title: Node.js MySQL
+description: Connect Node.js to a MySQL database with mysql2 and run SELECT, INSERT, UPDATE and DELETE queries safely.
+icon: Database
+---
+
+**MySQL** is one of the most used SQL databases in the world. Node.js connects to it with the **`mysql2`** package, which has a promise API that works nicely with `async`/`await`. This page shows how to connect and run the four basic queries. If SQL itself is new to you, learn it first in the [SQL course](/en/docs/sql).
+
+<Callout title="These examples run on your computer">
+  Try it Yourself has no MySQL server, so most examples on this page are plain code with the output you would see. You need MySQL installed (or a free cloud database) to run them. The last example imitates a database with an array so you can practise the pattern in the browser.
+</Callout>
+
+## Install the driver
+
+```bash
+npm install mysql2
+```
+
+Use the `mysql2/promise` entry so every method returns a promise.
+
+## Connect to the database
+
+Assume a database `school` with this table:
+
+```sql
+CREATE TABLE students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  city VARCHAR(50),
+  fee DECIMAL(8,2)
+);
+```
+
+```js
+// db.js
+import mysql from 'mysql2/promise';
+
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'school_app',
+  password: process.env.DB_PASSWORD,
+  database: 'school',
+  connectionLimit: 10,
+});
+
+export default pool;
+```
+
+| Option | Meaning |
+|---|---|
+| `host` | Where MySQL runs (`localhost` on your own computer) |
+| `user`, `password` | The MySQL account to log in with |
+| `database` | Which database to use |
+| `connectionLimit` | How many connections the pool keeps open |
+
+`mysql.createConnection()` opens a single connection, which is fine for a small script. A web server should use `createPool()`, as explained in [Databases](/en/docs/nodejs/databases#connection-pools).
+
+## SELECT: read rows
+
+`pool.query()` returns an array with two items: the **rows** and information about the columns. Destructure the first one.
+
+```js
+import pool from './db.js';
+
+const [rows] = await pool.query('SELECT id, name, city FROM students');
+console.log(rows);
+await pool.end();
+```
+
+```text
+[
+  { id: 1, name: 'Dara', city: 'Phnom Penh' },
+  { id: 2, name: 'Sokha', city: 'Siem Reap' },
+  { id: 3, name: 'Vanna', city: 'Battambang' }
+]
+```
+
+## Placeholders: the safe way to add values
+
+Never glue user input into the SQL string. Put a `?` placeholder where the value goes, and pass the values in an array. The driver escapes them for you, which stops [SQL injection](/en/docs/sql/injection).
+
+```js
+const city = req.query.city; // comes from the user
+
+// WRONG: a user can send  ' OR '1'='1  and read every row
+const [bad] = await pool.query(`SELECT * FROM students WHERE city = '${city}'`);
+
+// RIGHT: a placeholder
+const [rows] = await pool.execute('SELECT * FROM students WHERE city = ?', [city]);
+```
+
+`execute()` sends a **prepared statement**: the SQL and the values travel separately, and MySQL can reuse the plan for the next call.
+
+## INSERT: add a row
+
+For `INSERT`, `UPDATE` and `DELETE` the first item is a result object instead of rows.
+
+```js
+const [result] = await pool.execute(
+  'INSERT INTO students (name, city, fee) VALUES (?, ?, ?)',
+  ['Bopha', 'Kampot', 120.5]
+);
+console.log('New student id:', result.insertId);
+console.log('Rows added:', result.affectedRows);
+```
+
+```text
+New student id: 4
+Rows added: 1
+```
+
+## UPDATE and DELETE
+
+```js
+const [updated] = await pool.execute(
+  'UPDATE students SET city = ? WHERE id = ?',
+  ['Kep', 4]
+);
+console.log('Updated:', updated.affectedRows);
+
+const [deleted] = await pool.execute('DELETE FROM students WHERE id = ?', [99]);
+console.log('Deleted:', deleted.affectedRows);
+```
+
+```text
+Updated: 1
+Deleted: 0
+```
+
+`affectedRows` of `0` means no row matched, which is how an API knows to answer 404.
+
+| Result field | Meaning |
+|---|---|
+| `insertId` | The `AUTO_INCREMENT` id of the new row |
+| `affectedRows` | How many rows were inserted, changed or deleted |
+| `changedRows` | Rows whose values really changed (UPDATE only) |
+
+## Using MySQL in an Express route
+
+```js
+app.get('/api/students/:id', async (req, res) => {
+  const [rows] = await pool.execute('SELECT * FROM students WHERE id = ?', [req.params.id]);
+  if (rows.length === 0) return res.status(404).json({ error: 'Not found' });
+  res.json(rows[0]);
+});
+```
+
+## Practise the pattern in the browser
+
+This fake `pool` stores rows in an array but has the same `query` shape as `mysql2`, so the calling code looks just like the real thing:
+
+<TryIt lang="node">
+
+```js
+// A tiny stand-in for mysql2's pool (only understands these 3 queries)
+const table = [{ id: 1, name: 'Dara', city: 'Phnom Penh' }];
+const pool = {
+  async execute(sql, params = []) {
+    await new Promise((r) => setTimeout(r, 20)); // a database takes time
+    if (sql.startsWith('INSERT')) {
+      const row = { id: table.length + 1, name: params[0], city: params[1] };
+      table.push(row);
+      return [{ insertId: row.id, affectedRows: 1 }];
+    }
+    if (sql.includes('WHERE city')) return [table.filter((r) => r.city === params[0])];
+    return [table];
+  },
+};
+
+const [result] = await pool.execute('INSERT INTO students (name, city) VALUES (?, ?)', ['Sokha', 'Siem Reap']);
+console.log('New id:', result.insertId);
+
+const [rows] = await pool.execute('SELECT * FROM students WHERE city = ?', ['Siem Reap']);
+console.log(rows);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Close the pool in scripts">
+  A script that uses a pool keeps running until you call `await pool.end()`. A web server keeps the pool open for its whole life.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Why should you use ? placeholders instead of template strings in SQL?"}
+  options={['They make queries shorter', 'They protect against SQL injection', 'MySQL does not support template strings', 'They are required for SELECT']}
+  answer={1}
+>
+  The driver sends the values separately and escapes them, so user input can never change the SQL command.
+</Quiz>
+
+<Quiz
+  question={"After an INSERT with mysql2, where do you find the id of the new row?"}
+  options={['rows[0].id', 'result.affectedRows', 'result.lastId', 'result.insertId']}
+  answer={3}
+>
+  `result.insertId` holds the `AUTO_INCREMENT` value MySQL created.
+</Quiz>

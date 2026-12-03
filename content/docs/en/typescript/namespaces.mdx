@@ -1,0 +1,161 @@
+---
+title: TypeScript Namespaces
+description: Group related code under one name with TypeScript namespaces, and learn when to use modules instead.
+icon: Folder
+---
+
+A **namespace** groups related values and types under one name, like a folder for code. Namespaces come from the time before JavaScript had modules. Today, [modules](/en/docs/typescript/modules) are the recommended way to organize code, but you will still see namespaces in older projects and in [declaration files](/en/docs/typescript/declaration-files).
+
+## Declaring a namespace
+
+Use the `namespace` keyword. Only members marked `export` are visible outside.
+
+<TryIt lang="ts">
+
+```ts
+namespace Currency {
+  const RATE = 4100; // private to the namespace
+
+  export function toRiel(dollars: number): number {
+    return dollars * RATE;
+  }
+
+  export function toDollars(riel: number): number {
+    return Math.round((riel / RATE) * 100) / 100;
+  }
+}
+
+console.log(Currency.toRiel(5));      // 20500
+console.log(Currency.toDollars(10000)); // 2.44
+```
+
+</TryIt>
+
+Trying to read `Currency.RATE` is an error, because `RATE` was not exported:
+
+```text
+error TS2339: Property 'RATE' does not exist on type 'typeof Currency'.
+```
+
+## Types inside namespaces
+
+Namespaces can hold types and interfaces too. You reach them with a dot.
+
+<TryIt lang="ts">
+
+```ts
+namespace School {
+  export interface Student {
+    name: string;
+    grade: number;
+  }
+
+  export function honorRoll(list: Student[]): string[] {
+    return list.filter((s) => s.grade >= 90).map((s) => s.name);
+  }
+}
+
+const students: School.Student[] = [
+  { name: "Dara", grade: 92 },
+  { name: "Sokha", grade: 85 },
+  { name: "Vanna", grade: 97 },
+];
+
+console.log(School.honorRoll(students)); // [ 'Dara', 'Vanna' ]
+```
+
+</TryIt>
+
+## Nested namespaces
+
+Namespaces can be nested. You can also create a shorter **alias** with `import X = ...`.
+
+<TryIt lang="ts">
+
+```ts
+namespace Geo {
+  export namespace Cambodia {
+    export const capital = "Phnom Penh";
+    export const provinces = 25;
+  }
+}
+
+import KH = Geo.Cambodia;
+
+console.log(KH.capital, KH.provinces); // Phnom Penh 25
+```
+
+</TryIt>
+
+## What a namespace compiles to
+
+A namespace is not only a type: it becomes a real JavaScript object, built with a function that runs right away. Roughly:
+
+```js
+var Currency;
+(function (Currency) {
+  const RATE = 4100;
+  function toRiel(dollars) {
+    return dollars * RATE;
+  }
+  Currency.toRiel = toRiel;
+})(Currency || (Currency = {}));
+```
+
+<Callout type="warn">
+  Namespaces that contain values are **not** supported by every tool. With `isolatedModules` or `erasableSyntaxOnly` turned on (common with Vite, esbuild and Node's built-in type stripping), some namespace forms are errors. Prefer modules in new code.
+</Callout>
+
+## Declaration merging
+
+Two namespaces with the same name are merged into one. A namespace can also merge with a function or class to add static-like members:
+
+<TryIt lang="ts">
+
+```ts
+function greet(name: string): string {
+  return `${greet.prefix}, ${name}!`;
+}
+
+namespace greet {
+  export const prefix = "Suosdei";
+}
+
+console.log(greet("Sokha")); // Suosdei, Sokha!
+```
+
+</TryIt>
+
+You will mostly see this trick in declaration files that describe old JavaScript libraries.
+
+## Namespaces vs modules
+
+| | Namespace | Module |
+|---|---|---|
+| Unit | A block inside a file | A whole file |
+| Syntax | `namespace X` and `export` | `import` / `export` |
+| Supported by bundlers and Node | Partly | Fully |
+| Recommended for new code | No | Yes |
+| Typical use today | `.d.ts` files, global libraries | Everything else |
+
+<Callout title="Tip">
+  The `declare namespace` form (no code, only types) is still common and fully supported. It describes global objects provided by a script, such as `declare namespace google.maps`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which members of a namespace can be used from outside it?"}
+  options={['All members', 'Only members marked export', 'Only functions', 'Only types']}
+  answer={1}
+>
+  Members without `export` stay private to the namespace.
+</Quiz>
+
+<Quiz
+  question={"What is the recommended way to organize new TypeScript code?"}
+  options={['Global scripts', 'Nested namespaces', 'ES modules with import and export', 'One large file']}
+  answer={2}
+>
+  ES modules work with all modern tools. Namespaces are mainly kept for older code and declaration files.
+</Quiz>

@@ -1,0 +1,152 @@
+---
+title: TypeScript Simple Types
+description: The basic TypeScript types string, number, boolean, bigint and symbol, and how to add them to variables.
+icon: Type
+---
+
+The **simple types** (also called primitive types) are the building blocks of every other type. They match the primitive values you already know from [JavaScript data types](/en/docs/javascript/data-types).
+
+| Type | Values | Example |
+|---|---|---|
+| `string` | Text | `"Siem Reap"` |
+| `number` | Whole numbers and decimals | `42`, `2.5`, `-7` |
+| `boolean` | `true` or `false` | `true` |
+| `bigint` | Very large whole numbers | `9007199254740993n` |
+| `symbol` | Unique identifiers | `Symbol("id")` |
+
+## Type annotations
+
+You add a type with a colon after the variable name. This is called a **type annotation**.
+
+<TryIt lang="ts">
+
+```ts
+let firstName: string = "Dara";
+let age: number = 24;
+let isStudent: boolean = false;
+
+console.log(firstName, age, isStudent);
+```
+
+</TryIt>
+
+## string
+
+A `string` holds text. Single quotes, double quotes and template literals all make strings.
+
+<TryIt lang="ts">
+
+```ts
+const city: string = "Battambang";
+const province: string = 'Battambang Province';
+const message: string = `I live in ${city}`;
+
+console.log(message);
+console.log(province.toUpperCase());
+```
+
+</TryIt>
+
+## number
+
+There is only one `number` type for whole numbers and decimals.
+
+<TryIt lang="ts">
+
+```ts
+const priceRiel: number = 16000;
+const priceDollar: number = 4.0;
+const hex: number = 0xff;
+
+console.log(priceRiel / 4000); // 4
+console.log(priceDollar * 2);  // 8
+console.log(hex);              // 255
+```
+
+</TryIt>
+
+## boolean
+
+A `boolean` is either `true` or `false`. It is often the result of a comparison.
+
+<TryIt lang="ts">
+
+```ts
+const score: number = 78;
+const passed: boolean = score >= 50;
+
+console.log(`Passed: ${passed}`); // Passed: true
+```
+
+</TryIt>
+
+## bigint and symbol
+
+These two are used less often. `bigint` stores whole numbers larger than `number` can hold safely. Add `n` to the end of the number. `symbol` makes a value that is always unique.
+
+<TryIt lang="ts">
+
+```ts
+const bigValue: bigint = 9007199254740993n;
+console.log(bigValue + 2n);
+
+const id1: symbol = Symbol("id");
+const id2: symbol = Symbol("id");
+console.log(id1 === id2); // false: every symbol is unique
+```
+
+</TryIt>
+
+## Assigning the wrong type
+
+Once a variable has a type, you can only store values of that type in it.
+
+```ts
+let quantity: number = 3;
+quantity = "three"; // wrong type
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+<Callout type="warn" title="Lowercase, not uppercase">
+  Write `string`, `number` and `boolean` in lowercase. `String`, `Number` and `Boolean` (capital letter) are JavaScript wrapper objects. They are almost never what you want.
+</Callout>
+
+## Do you always need an annotation?
+
+No. When you give a value straight away, TypeScript works out the type by itself. This is called **type inference**.
+
+<TryIt lang="ts">
+
+```ts
+let town = "Kampot";   // TypeScript knows this is a string
+let rooms = 12;        // ...and this is a number
+
+console.log(town.length, rooms + 1);
+```
+
+</TryIt>
+
+<Callout>
+  Many developers only write annotations where TypeScript cannot guess, such as function parameters. See [TS Type Inference](/en/docs/typescript/type-inference).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which type would you use for the value 3.75?"}
+  options={['float', 'decimal', 'number', 'bigint']}
+  answer={2}
+>
+  TypeScript has one `number` type for whole numbers and decimals.
+</Quiz>
+
+<Quiz
+  question={"Which line is a correct type annotation?"}
+  options={['let name = string: "Sokha";', 'let name: string = "Sokha";', 'let string name = "Sokha";']}
+  answer={1}
+>
+  The type goes after the variable name and a colon: `let name: string = "Sokha";`.
+</Quiz>

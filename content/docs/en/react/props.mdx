@@ -1,0 +1,215 @@
+---
+title: React Props
+description: Pass data into components with props, like attributes on an HTML tag.
+icon: Settings
+---
+
+**Props** (short for properties) are how you pass data into a component. They work like HTML attributes: you write them on the tag, and the component receives them as an object.
+
+## Passing and reading props
+
+<TryIt lang="react">
+
+```jsx
+function Greeting(props) {
+  return <p>Hello, {props.name} from {props.city}!</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Greeting name="Dara" city="Phnom Penh" />
+      <Greeting name="Sokha" city="Battambang" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+React collects all attributes into one object, so `props` is `{ name: 'Dara', city: 'Phnom Penh' }` for the first greeting.
+
+## Destructuring props
+
+Most React code destructures props right in the parameter list. It is shorter and shows which props the component expects.
+
+<TryIt lang="react">
+
+```jsx
+function Product({ name, price }) {
+  return <p>{name}: {price.toLocaleString()} riel</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Product name="Sugarcane juice" price={2000} />
+      <Product name="Fried noodles" price={6000} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Passing different types
+
+Strings can use quotes. Everything else (numbers, booleans, arrays, objects, functions) goes in curly braces.
+
+<TryIt lang="react">
+
+```jsx
+function Student({ name, age, isActive, subjects, address }) {
+  return (
+    <div style={{ border: '1px solid #ccc', padding: 8, marginBottom: 8 }}>
+      <strong>{name}</strong> ({age}) {isActive ? '✅' : '❌'}
+      <p>Subjects: {subjects.join(', ')}</p>
+      <p>Lives in {address.city}</p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Student
+      name="Vanna"
+      age={19}
+      isActive={true}
+      subjects={['Math', 'Khmer', 'English']}
+      address={{ city: 'Siem Reap', country: 'Cambodia' }}
+    />
+  );
+}
+```
+
+</TryIt>
+
+| Type | Example |
+|---|---|
+| String | `name="Vanna"` |
+| Number | `age={19}` |
+| Boolean | `isActive={true}` or just `isActive` |
+| Array | `subjects={['Math', 'Khmer']}` |
+| Object | `address={{ city: 'Siem Reap' }}` |
+| Function | `onSelect={handleSelect}` |
+
+## Default values
+
+Give a default value in the destructuring. It is used when the prop is missing.
+
+<TryIt lang="react">
+
+```jsx
+function Price({ amount, currency = 'USD' }) {
+  return <p>{amount} {currency}</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Price amount={5} />
+      <Price amount={20000} currency="KHR" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Passing variables as props
+
+Props often come from variables or data in the parent component.
+
+<TryIt lang="react">
+
+```jsx
+function TempleCard({ temple }) {
+  return (
+    <div>
+      <h3>{temple.name}</h3>
+      <p>Province: {temple.province}</p>
+    </div>
+  );
+}
+
+function App() {
+  const angkor = { name: 'Angkor Wat', province: 'Siem Reap' };
+  const preahVihear = { name: 'Preah Vihear', province: 'Preah Vihear' };
+  return (
+    <div>
+      <TempleCard temple={angkor} />
+      <TempleCard temple={preahVihear} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Props are read-only
+
+A component must **never change its own props**. Props belong to the parent. If a value needs to change, the parent keeps it in state and passes the new value down.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Display({ count }) {
+  // count = count + 1;  // Don't do this!
+  return <p>Tickets sold: {count}</p>;
+}
+
+function App() {
+  const [count, setCount] = useState(0);
+  return (
+    <div>
+      <Display count={count} />
+      <button onClick={() => setCount(count + 1)}>Sell a ticket</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  Data flows **down** in React: from parent to child through props. To let a child send something back up, pass it a function as a prop. See [React Events](/en/docs/react/events).
+</Callout>
+
+## Spreading props
+
+If you already have an object with the right keys, spread it onto the component.
+
+<TryIt lang="react">
+
+```jsx
+function Contact({ name, phone }) {
+  return <p>{name}: {phone}</p>;
+}
+
+function App() {
+  const dara = { name: 'Dara', phone: '012 345 678' };
+  return <Contact {...dara} />;
+}
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"How do you pass the number 25 as a prop called age?"}
+  options={['age=\"25\"', 'age={25}', 'age=25', 'age:25']}
+  answer={1}
+>
+  Non-string values go in curly braces: `age={25}`. With quotes it would be the string `"25"`.
+</Quiz>
+
+<Quiz
+  question={"Can a component change its own props?"}
+  options={['Yes, any time', 'Only numbers', 'No, props are read-only']}
+  answer={2}
+>
+  Props are read-only. The parent owns them; use state for values that change.
+</Quiz>

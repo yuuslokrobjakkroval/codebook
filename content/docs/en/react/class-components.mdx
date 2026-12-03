@@ -1,0 +1,158 @@
+---
+title: React Class Components
+description: The older way to write components with JavaScript classes. Recognize them in legacy code.
+icon: Library
+---
+
+Before hooks arrived in React 16.8 (2019), components that needed state had to be **classes**. New code uses function components, but you will still meet class components in older projects and tutorials. This page teaches you to read them.
+
+<Callout>
+  For new code, use **function components** with hooks. Everything a class can do, a function component can do more simply.
+</Callout>
+
+## A basic class component
+
+A class component extends `React.Component` (or `Component`) and has a `render()` method that returns JSX.
+
+<TryIt lang="react">
+
+```jsx
+import { Component } from 'react';
+
+class Welcome extends Component {
+  render() {
+    return <h2>Welcome to Kampong Cham!</h2>;
+  }
+}
+
+function App() {
+  return <Welcome />;
+}
+```
+
+</TryIt>
+
+## Props in a class
+
+Props are available as `this.props`.
+
+<TryIt lang="react">
+
+```jsx
+import { Component } from 'react';
+
+class Greeting extends Component {
+  render() {
+    return <p>Hello, {this.props.name}!</p>;
+  }
+}
+
+function App() {
+  return (
+    <div>
+      <Greeting name="Dara" />
+      <Greeting name="Sreymom" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## State in a class
+
+State is one object stored in `this.state`. You change it with `this.setState()`.
+
+<TryIt lang="react">
+
+```jsx
+import { Component } from 'react';
+
+class Counter extends Component {
+  state = { count: 0 };
+
+  handleClick = () => {
+    this.setState({ count: this.state.count + 1 });
+  };
+
+  render() {
+    return (
+      <button onClick={this.handleClick}>
+        Clicked {this.state.count} times
+      </button>
+    );
+  }
+}
+
+function App() {
+  return <Counter />;
+}
+```
+
+</TryIt>
+
+The same component as a function is shorter:
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Clicked {count} times
+    </button>
+  );
+}
+
+function App() {
+  return <Counter />;
+}
+```
+
+</TryIt>
+
+## Lifecycle methods
+
+Classes use special methods that run at certain moments. In function components the `useEffect` hook replaces them.
+
+| Class method | Runs when | Function component equivalent |
+|---|---|---|
+| `componentDidMount()` | after the first render | `useEffect` with an empty dependency array |
+| `componentDidUpdate()` | after an update | `useEffect` with dependencies |
+| `componentWillUnmount()` | before removal | the cleanup function returned from `useEffect` |
+
+## Class vs. function at a glance
+
+| | Class component | Function component |
+|---|---|---|
+| Props | `this.props.name` | `props.name` or destructured `name` |
+| State | `this.state` and `this.setState()` | `useState()` |
+| Side effects | lifecycle methods | `useEffect()` |
+| Amount of code | more | less |
+
+<Callout type="warn">
+  Forgetting `this.` is the most common class component bug. Inside a class you must write `this.props` and `this.state`, never just `props` or `state`.
+</Callout>
+
+One thing still needs a class: **error boundaries**. You will see them in [React Error Boundaries](/en/docs/react/error-boundaries).
+
+## Exercise
+
+<Quiz
+  question={"Which method must every class component have?"}
+  options={['render()', 'constructor()', 'useState()', 'componentDidMount()']}
+  answer={0}
+>
+  `render()` returns the JSX for a class component. The others are optional, and `useState` doesn't work in classes.
+</Quiz>
+
+<Quiz
+  question={"How does a class component read a prop called city?"}
+  options={['props.city', 'city', 'this.state.city', 'this.props.city']}
+  answer={3}
+>
+  In a class, props live on `this.props`.
+</Quiz>

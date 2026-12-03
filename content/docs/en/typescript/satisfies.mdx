@@ -1,0 +1,151 @@
+---
+title: TypeScript satisfies
+description: Check that a value matches a type with the satisfies operator while keeping its precise inferred type.
+icon: CircleCheck
+---
+
+The `satisfies` operator (added in TypeScript 4.9) checks that a value **fits** a type, but **does not change** the type TypeScript infers for it. You get error checking and precise types at the same time.
+
+## The problem with annotations
+
+When you annotate a variable, its type becomes exactly the annotation. Useful details are lost:
+
+```ts
+type Colors = Record<string, string | number[]>;
+
+const palette: Colors = {
+  primary: "#0055a4",
+  accent: [224, 0, 37],
+};
+
+palette.primary.toUpperCase(); // error
+```
+
+```text
+error TS2339: Property 'toUpperCase' does not exist on type 'string | number[]'.
+  Property 'toUpperCase' does not exist on type 'number[]'.
+```
+
+TypeScript only remembers `string | number[]` for each key, even though you clearly wrote a string.
+
+## The satisfies solution
+
+Use `satisfies` instead of the annotation. The value is checked against `Colors`, but the variable keeps its own precise type.
+
+<TryIt lang="ts">
+
+```ts
+type Colors = Record<string, string | number[]>;
+
+const palette = {
+  primary: "#0055a4",
+  accent: [224, 0, 37],
+} satisfies Colors;
+
+console.log(palette.primary.toUpperCase()); // #0055A4  (primary is string)
+console.log(palette.accent.join(", "));     // 224, 0, 37 (accent is number[])
+```
+
+</TryIt>
+
+## Errors are still caught
+
+`satisfies` still reports mistakes, including wrong value types and misspelled keys.
+
+```ts
+type Province = "phnomPenh" | "siemReap" | "kampot";
+
+const offices = {
+  phnomPenh: "Street 271",
+  siemReap: "Sivatha Blvd",
+  kampott: "Riverside", // typo
+} satisfies Record<Province, string>;
+```
+
+```text
+error TS2561: Object literal may only specify known properties, but 'kampott' does not exist in type 'Record<Province, string>'. Did you mean to write 'kampot'?
+```
+
+## Annotation vs satisfies vs as
+
+| Syntax | Checks the value? | Resulting type |
+|---|---|---|
+| `const x: T = value` | Yes | `T` (details lost) |
+| `const x = value satisfies T` | Yes | The inferred type of `value` |
+| `const x = value as T` | Barely (only if types overlap) | `T` (you are trusting yourself) |
+
+<Callout type="warn">
+  `as` is a type assertion: it tells TypeScript "trust me" and can hide real mistakes. Prefer `satisfies` when you just want a value checked. See [Casting](/en/docs/typescript/casting).
+</Callout>
+
+## satisfies with as const
+
+Combine `as const` and `satisfies` to keep literal values **and** check the shape. This is great for configuration.
+
+<TryIt lang="ts">
+
+```ts
+interface Route {
+  path: string;
+  auth: boolean;
+}
+
+const routes = {
+  home: { path: "/", auth: false },
+  orders: { path: "/orders", auth: true },
+} as const satisfies Record<string, Route>;
+
+type RouteName = keyof typeof routes; // "home" | "orders"
+
+const name: RouteName = "orders";
+console.log(routes[name].path); // /orders
+console.log(routes.home.auth);  // false (literal type false)
+```
+
+</TryIt>
+
+Because the type was not widened to `Record<string, Route>`, `keyof typeof routes` still knows the exact route names.
+
+## Checking function objects
+
+`satisfies` also works well for objects of handlers, where each value must be a function of a certain shape:
+
+<TryIt lang="ts">
+
+```ts
+type Handler = (amount: number) => string;
+
+const formatters = {
+  usd: (n) => `$${n.toFixed(2)}`,
+  khr: (n) => `${(n * 4100).toLocaleString("en-US")} riel`,
+} satisfies Record<string, Handler>;
+
+console.log(formatters.usd(2.5)); // $2.50
+console.log(formatters.khr(2.5)); // 10,250 riel
+```
+
+</TryIt>
+
+The parameter `n` gets its type `number` from `Handler`, so you don't need to write it.
+
+<Callout title="Tip">
+  A simple rule: **annotate** when you want the variable to have exactly that type (for example, so you can assign other values later). Use **satisfies** when you want the value checked but its precise type kept.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does const x = value satisfies T do?"}
+  options={['Converts value to type T at runtime', 'Checks value against T but keeps the inferred type of value', 'Turns off type checking for value', 'Gives x exactly the type T']}
+  answer={1}
+>
+  `satisfies` only validates. The variable keeps its own, more precise type.
+</Quiz>
+
+<Quiz
+  question={"Which TypeScript version added the satisfies operator?"}
+  options={['3.0', '4.1', '5.5', '4.9']}
+  answer={3}
+>
+  `satisfies` arrived in TypeScript 4.9.
+</Quiz>

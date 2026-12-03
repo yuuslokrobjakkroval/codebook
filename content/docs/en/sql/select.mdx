@@ -1,0 +1,129 @@
+---
+title: SQL SELECT
+description: Read data from a table with SELECT, choosing all columns or only the ones you need.
+icon: Table
+---
+
+The `SELECT` statement reads data from a database. The answer comes back as a table of rows and columns, called the **result set**. `SELECT` is the SQL command you will use most often.
+
+## Syntax
+
+```sql
+SELECT column1, column2, ...
+FROM table_name;
+```
+
+`column1, column2` are the columns you want to see. `table_name` is the table that holds them.
+
+## Select some columns
+
+List the columns you want, separated by commas. This query shows the name and price of every product:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products;
+```
+
+</TryIt>
+
+The columns appear in the order you write them. Swap them and run again:
+
+<TryIt lang="sql">
+
+```sql
+SELECT price, product_name
+FROM products;
+```
+
+</TryIt>
+
+## Select all columns
+
+Use `*` (star) to get every column in the table:
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+<Callout title="When to use *">
+  `SELECT *` is handy for a quick look at a table. In real programs, list the columns you need: the query is clearer, and the database sends less data.
+</Callout>
+
+## Select from another table
+
+Change the table name to read a different table. Here are the staff of Mekong Market:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, last_name, city, salary
+FROM employees;
+```
+
+</TryIt>
+
+## Calculations in SELECT
+
+A column in `SELECT` can also be a calculation. This query shows each product price and the price with 10% tax added:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price, price * 1.1
+FROM products;
+```
+
+</TryIt>
+
+The calculation doesn't change the table. It only changes what you see in the result. To give the new column a nicer name, see [SQL Aliases](/en/docs/sql/aliases).
+
+You can also join text together with `||`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name || ' ' || last_name
+FROM employees;
+```
+
+</TryIt>
+
+## SELECT without a table
+
+`SELECT` can work without any table at all. This is a quick way to test a calculation:
+
+<TryIt lang="sql">
+
+```sql
+SELECT 12 * 4100;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  A column name must be spelled exactly as it is in the table. `SELECT productname FROM products;` fails with "no such column", because the real name is `product_name`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query shows only the city column of the customers table?"}
+  options={['SELECT customers FROM city;', 'SELECT city FROM customers;', 'SELECT * FROM customers;', 'GET city FROM customers;']}
+  answer={1}
+>
+  The column name comes after `SELECT` and the table name after `FROM`.
+</Quiz>
+
+<Quiz
+  question={"What does the * mean in SELECT * FROM products;?"}
+  options={['Multiply the columns', 'Only the first column', 'All columns', 'All tables']}
+  answer={2}
+>
+  `*` selects every column of the table.
+</Quiz>

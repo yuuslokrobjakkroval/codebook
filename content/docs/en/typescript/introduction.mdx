@@ -1,0 +1,139 @@
+---
+title: TypeScript Introduction
+description: What TypeScript is, how it relates to JavaScript, and how the compiler turns it into JavaScript.
+icon: Info
+---
+
+TypeScript is a **superset** of JavaScript. That means every JavaScript program is also a TypeScript program. TypeScript adds one big thing on top: **static types**.
+
+## What is a type?
+
+A type describes what kind of value something is: a number, a piece of text, a list, an object with certain properties. JavaScript has types too, but it only checks them while the program runs. TypeScript checks them **before** it runs.
+
+<TryIt lang="ts">
+
+```ts
+const city: string = "Phnom Penh";
+const population: number = 2_300_000;
+const isCapital: boolean = true;
+
+console.log(city, population, isCapital);
+console.log(typeof city, typeof population, typeof isCapital);
+```
+
+</TryIt>
+
+## Static vs dynamic checking
+
+| | JavaScript | TypeScript |
+|---|---|---|
+| When are types checked? | While the program runs | Before it runs, at compile time |
+| Where do you see mistakes? | In the console, or as wrong results | In your editor, as red underlines |
+| Do you write types? | No | Yes, or TypeScript works them out |
+| What runs in the browser? | Your code | The JavaScript the compiler outputs |
+
+Here is a bug that JavaScript would only find when the line runs. TypeScript finds it at once:
+
+```ts
+const student = { name: "Sokha", grade: 12 };
+
+console.log(student.nme); // typo in "name"
+```
+
+```text
+error TS2551: Property 'nme' does not exist on type '{ name: string; grade: number; }'. Did you mean 'name'?
+```
+
+TypeScript even suggests the right spelling.
+
+## How TypeScript runs
+
+Browsers and Node.js do not understand TypeScript types. So there is an extra step:
+
+<Steps>
+<Step>
+
+You write code in a `.ts` file.
+
+</Step>
+<Step>
+
+The TypeScript compiler, `tsc`, checks the types and reports errors.
+
+</Step>
+<Step>
+
+`tsc` removes the types and writes a `.js` file.
+
+</Step>
+<Step>
+
+The browser or Node.js runs that `.js` file.
+
+</Step>
+</Steps>
+
+For example, this TypeScript:
+
+```ts
+function greet(name: string): string {
+  return "Hello, " + name;
+}
+```
+
+becomes this JavaScript:
+
+```js
+function greet(name) {
+  return "Hello, " + name;
+}
+```
+
+The types are simply removed. They never slow down your program.
+
+<Callout>
+  Because the output is plain JavaScript, TypeScript works anywhere JavaScript works: in browsers, in Node.js, in React or Vue apps, and on servers.
+</Callout>
+
+## Why people use TypeScript
+
+- **Fewer bugs:** typos and wrong value types are caught early.
+- **Better editor help:** autocomplete knows which properties and methods exist.
+- **Easier teamwork:** types act like documentation that is always up to date.
+- **Safer changes:** rename a property and the compiler shows every place you must update.
+
+<TryIt lang="ts">
+
+```ts
+function totalPrice(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+console.log(totalPrice(4000, 3) + " riel"); // 12000 riel
+```
+
+</TryIt>
+
+If you called `totalPrice("4000", 3)`, TypeScript would refuse, because `"4000"` is a string, not a number.
+
+<Callout type="warn">
+  TypeScript is not a different language you must learn from zero. If you know JavaScript, you already know most of TypeScript. You only add types.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does it mean that TypeScript is a superset of JavaScript?"}
+  options={['Every JavaScript program is also valid TypeScript', 'TypeScript runs faster than JavaScript', 'TypeScript cannot use JavaScript code', 'TypeScript replaces the browser']}
+  answer={0}
+>
+  TypeScript keeps all of JavaScript and adds types on top.
+</Quiz>
+
+<Quiz
+  question={"What happens to the types when tsc compiles a .ts file?"}
+  options={['They are turned into runtime checks', 'They are removed from the output', 'They are saved in a database']}
+  answer={1}
+>
+  The compiler checks the types, then removes them. The output is plain JavaScript.
+</Quiz>

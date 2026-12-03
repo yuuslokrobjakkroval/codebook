@@ -1,0 +1,179 @@
+---
+title: React useContext Hook
+description: Share data with many components without passing props through every level, using createContext and useContext.
+icon: Network
+---
+
+Passing [props](/en/docs/react/props) works well for one or two levels. But when a value such as the current user, the language or the color theme is needed by many components deep in the tree, passing it through every level gets tiring. This is called **prop drilling**. **Context** solves it: a parent provides a value, and any child below can read it directly with `useContext`.
+
+## The problem: prop drilling
+
+```jsx
+function App() {
+  const user = 'Dara';
+  return <Page user={user} />;
+}
+function Page({ user }) {
+  return <Header user={user} />; // Page does not use user, it only passes it on
+}
+function Header({ user }) {
+  return <p>Hello, {user}</p>;
+}
+```
+
+## Three steps to use context
+
+| Step | Code | Where |
+|---|---|---|
+| 1. Create | `const UserContext = createContext('Guest')` | Outside components |
+| 2. Provide | `<UserContext value="Dara">...</UserContext>` | In a parent |
+| 3. Use | `const user = useContext(UserContext)` | In any child below |
+
+The argument to `createContext` is the **default value**, used when there is no provider above.
+
+## A complete example
+
+<TryIt lang="react">
+
+```jsx
+import { createContext, useContext } from 'react';
+
+const UserContext = createContext('Guest');
+
+function Header() {
+  const user = useContext(UserContext);
+  return <h2>Welcome back, {user}!</h2>;
+}
+
+function Page() {
+  return (
+    <div>
+      <Header />
+      <p>Your orders from Phnom Penh Market are below.</p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <UserContext value="Sokha">
+      <Page />
+    </UserContext>
+  );
+}
+```
+
+</TryIt>
+
+`Page` no longer passes anything. `Header` reads the user straight from the context.
+
+<Callout title="React 19 syntax">
+  In React 19 you render the context itself as the provider: `<UserContext value=...>`. Older code writes `<UserContext.Provider value=...>`, which still works.
+</Callout>
+
+## Context with state
+
+Put state in the provider component and pass both the value and the setter. Every consumer re-renders when the value changes.
+
+<TryIt lang="react">
+
+```jsx
+import { createContext, useContext, useState } from 'react';
+
+const ThemeContext = createContext(null);
+
+function ThemeButton() {
+  const { theme, setTheme } = useContext(ThemeContext);
+  return (
+    <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+      Switch to {theme === 'light' ? 'dark' : 'light'}
+    </button>
+  );
+}
+
+function Card() {
+  const { theme } = useContext(ThemeContext);
+  const style = {
+    padding: 16,
+    background: theme === 'light' ? '#fff' : '#222',
+    color: theme === 'light' ? '#222' : '#fff',
+  };
+  return (
+    <div style={style}>
+      <p>Angkor Wat opens at 5:00 AM.</p>
+      <ThemeButton />
+    </div>
+  );
+}
+
+function App() {
+  const [theme, setTheme] = useState('light');
+  return (
+    <ThemeContext value={{ theme, setTheme }}>
+      <Card />
+    </ThemeContext>
+  );
+}
+```
+
+</TryIt>
+
+## Overriding a value
+
+The nearest provider above a component wins. You can nest providers to give one part of the tree a different value.
+
+<TryIt lang="react">
+
+```jsx
+import { createContext, useContext } from 'react';
+
+const LangContext = createContext('en');
+
+function Greeting() {
+  const lang = useContext(LangContext);
+  return <p>{lang === 'km' ? 'Suostei!' : 'Hello!'}</p>;
+}
+
+function App() {
+  return (
+    <LangContext value="en">
+      <Greeting />
+      <LangContext value="km">
+        <Greeting />
+      </LangContext>
+    </LangContext>
+  );
+}
+```
+
+</TryIt>
+
+## When to use context
+
+| Good for | Not needed for |
+|---|---|
+| Current user, login status | Data used by one child only |
+| Theme (light or dark) | Values passed down one or two levels |
+| Language | Every piece of state in the app |
+
+<Callout type="warn" title="Common mistake">
+  Calling `useContext` in a component that is **not** inside the provider. It quietly returns the default value from `createContext`, which is often `null`, and your code crashes on `null.theme`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does useContext return when there is no provider above the component?"}
+  options={['undefined always', 'An error', 'The default value given to createContext', 'An empty object']}
+  answer={2}
+>
+  Without a provider, `useContext` returns the default value passed to `createContext`.
+</Quiz>
+
+<Quiz
+  question={"What problem does context mainly solve?"}
+  options={['Prop drilling through many levels', 'Slow rendering', 'Fetching data', 'Styling components']}
+  answer={0}
+>
+  Context lets a deep child read a value without every component in between passing it as a prop.
+</Quiz>

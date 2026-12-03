@@ -1,0 +1,133 @@
+---
+title: SQL FULL JOIN
+description: Return all rows from both tables, matched where possible and NULL where not.
+icon: GitMerge
+---
+
+`FULL JOIN` (also written `FULL OUTER JOIN`) returns **all** rows from **both** tables. Where rows match, they are combined into one row. Where a row has no partner on the other side, the missing columns are NULL. It is like a left join and a right join at the same time.
+
+```sql
+SELECT columns
+FROM table1
+FULL OUTER JOIN table2
+  ON table1.column = table2.column;
+```
+
+## Compare customer and supplier cities
+
+Do we have customers in the same cities as our suppliers? A full join on `city` shows matches **and** the cities that only one side has.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, c.city AS customer_city,
+       s.supplier_name, s.city AS supplier_city
+FROM customers c
+FULL OUTER JOIN suppliers s ON c.city = s.city;
+```
+
+</TryIt>
+
+The result has 19 rows:
+
+| Kind of row | Count | Example |
+|---|---|---|
+| Customer and supplier in the same city | 2 | Kampot, Bangkok |
+| Customer only (supplier columns are NULL) | 13 | Angkor Coffee House, Siem Reap |
+| Supplier only (customer columns are NULL) | 4 | Kep Crab Market, Kep |
+
+## FULL JOIN and FULL OUTER JOIN
+
+The word `OUTER` is optional. `FULL JOIN` and `FULL OUTER JOIN` mean exactly the same thing.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, o.order_id
+FROM customers c
+FULL JOIN orders o ON c.customer_id = o.customer_id
+ORDER BY o.order_id;
+```
+
+</TryIt>
+
+Here every order has a customer, so the only unmatched row is Tonle Sap Traders with a NULL `order_id`. The result has 21 rows, like a left join.
+
+## Show only the unmatched rows
+
+Keep the rows where either side is NULL. This shows everything that did **not** match.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.city AS customer_city, s.city AS supplier_city
+FROM customers c
+FULL JOIN suppliers s ON c.city = s.city
+WHERE c.customer_id IS NULL OR s.supplier_id IS NULL;
+```
+
+</TryIt>
+
+This returns 17 rows: the 19 from before minus the 2 matched cities.
+
+## Find gaps in a chain of tables
+
+Full joins are handy for checking data. This query finds orders without a customer, customers without orders, and orders without a shipper, all at once.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, o.order_id, s.shipper_name
+FROM customers c
+FULL JOIN orders o   ON c.customer_id = o.customer_id
+FULL JOIN shippers s ON o.shipper_id  = s.shipper_id
+WHERE c.customer_id IS NULL
+   OR o.order_id IS NULL
+   OR s.shipper_id IS NULL;
+```
+
+</TryIt>
+
+Two rows come back: Riverside Mart's order 1020 (no shipper) and Tonle Sap Traders (no order).
+
+<Callout type="warn">
+  A full join can return a lot of rows on big tables. Add a `WHERE` or `LIMIT` while you are exploring.
+</Callout>
+
+## Database support
+
+| Database | `FULL OUTER JOIN` |
+|---|---|
+| PostgreSQL, SQL Server, Oracle | Supported |
+| SQLite | Supported since version 3.39 (2022) |
+| MySQL | **Not supported** |
+
+In MySQL you can get the same result by combining a left join and a right join with `UNION`:
+
+```sql
+SELECT c.customer_name, s.supplier_name
+FROM customers c LEFT JOIN suppliers s ON c.city = s.city
+UNION
+SELECT c.customer_name, s.supplier_name
+FROM customers c RIGHT JOIN suppliers s ON c.city = s.city;
+```
+
+See [SQL UNION](/en/docs/sql/union) for how `UNION` works.
+
+## Exercise
+
+<Quiz
+  question={"Which rows does a FULL JOIN return?"}
+  options={['Only matching rows', 'All rows from the left table only', 'All rows from both tables', 'Only rows with no match']}
+  answer={2}
+>
+  A full join keeps every row from both tables and fills missing sides with NULL.
+</Quiz>
+
+<Quiz
+  question={"Which popular database does NOT support FULL OUTER JOIN?"}
+  options={['MySQL', 'PostgreSQL', 'SQL Server', 'Oracle']}
+  answer={0}
+>
+  MySQL has no `FULL OUTER JOIN`. Use a `LEFT JOIN` and a `RIGHT JOIN` combined with `UNION`.
+</Quiz>

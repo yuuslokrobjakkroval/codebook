@@ -1,0 +1,170 @@
+---
+title: React JSX If Statements
+description: Show different JSX depending on a condition, using if outside JSX, the ternary operator, and &&.
+icon: Shuffle
+---
+
+JSX doesn't allow `if` statements inside curly braces. You still have three easy ways to show different things based on a condition.
+
+## Option 1: if outside the JSX
+
+Do the decision in normal JavaScript before the `return`, and store the result in a variable.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const hour = 14;
+  let greeting;
+
+  if (hour < 12) {
+    greeting = 'Good morning';
+  } else if (hour < 18) {
+    greeting = 'Good afternoon';
+  } else {
+    greeting = 'Good evening';
+  }
+
+  return <h2>{greeting}, Dara!</h2>;
+}
+```
+
+</TryIt>
+
+You can also `return` early with different JSX:
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const isRaining = true;
+
+  if (isRaining) {
+    return <p>Take an umbrella to the Russian Market.</p>;
+  }
+  return <p>Enjoy the sunshine!</p>;
+}
+```
+
+</TryIt>
+
+## Option 2: the ternary operator
+
+`condition ? valueIfTrue : valueIfFalse` is an expression, so it works right inside JSX.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  return (
+    <div>
+      <p>{loggedIn ? 'Welcome back, Sokha!' : 'Please log in.'}</p>
+      <button onClick={() => setLoggedIn(!loggedIn)}>
+        {loggedIn ? 'Log out' : 'Log in'}
+      </button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+A ternary can return whole elements too:
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const stock = 0;
+  return (
+    <div>
+      <h3>Palm sugar</h3>
+      {stock > 0
+        ? <p style={{ color: 'green' }}>{stock} in stock</p>
+        : <p style={{ color: 'red' }}>Sold out</p>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Option 3: the && operator
+
+When you want to show something **or nothing**, use `&&`. If the left side is true, React shows the right side. If it is false, nothing is shown.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const messages = ['Hi from Kampot', 'See you tomorrow'];
+  const isAdmin = false;
+
+  return (
+    <div>
+      <h3>Inbox</h3>
+      {messages.length > 0 && <p>You have {messages.length} new messages.</p>}
+      {isAdmin && <button>Delete all</button>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Watch out for 0">
+  `{count && <p>...</p>}` shows a **0** on the page when `count` is `0`, because `0` is a number React can render. Write `{count > 0 && ...}` instead.
+</Callout>
+
+## Which one to use?
+
+| Need | Use |
+|---|---|
+| Complex logic or many branches | `if` / `else` before the `return` |
+| Choose between two things | Ternary `a ? b : c` |
+| Show something or nothing | `condition && element` |
+
+## Conditional attributes and styles
+
+Conditions are useful for attributes as well.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const score = 72;
+  const passed = score >= 50;
+
+  return (
+    <p style={{ color: passed ? 'green' : 'red' }}>
+      Vanna scored {score}: {passed ? 'Pass' : 'Fail'}
+    </p>
+  );
+}
+```
+
+</TryIt>
+
+The [Conditional Rendering](/en/docs/react/conditional-rendering) page shows these ideas with components and props.
+
+## Exercise
+
+<Quiz
+  question={"What does React show for {isOpen && <p>Open</p>} when isOpen is false?"}
+  options={['The text false', 'Nothing', 'An error', 'The text Open']}
+  answer={1}
+>
+  When the left side of `&&` is `false`, React renders nothing.
+</Quiz>
+
+<Quiz
+  question={"Why can't you write an if statement inside JSX curly braces?"}
+  options={['if is too slow', 'React removed if', 'Only expressions are allowed, and if is a statement']}
+  answer={2}
+>
+  Curly braces in JSX take expressions only. Use a ternary, `&&`, or put the `if` before the `return`.
+</Quiz>

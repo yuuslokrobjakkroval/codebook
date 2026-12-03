@@ -1,0 +1,159 @@
+---
+title: SQL NULL Functions
+description: Replace NULL with a default value using IFNULL, COALESCE and NULLIF, and their versions in other databases.
+icon: Wrench
+---
+
+NULL means "no value". When a NULL takes part in a calculation or a text join, the whole result usually becomes NULL. **NULL functions** let you swap a NULL for a sensible default, such as 0 or "unknown". Different databases have different names for them, but `COALESCE` works everywhere.
+
+In Mekong Market, customers 6 and 14 have no `postal_code`, customer 14 has no `address`, and order 1020 has no `shipper_id`.
+
+## The problem
+
+Joining text with `||` gives NULL if any part is NULL:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name,
+       address || ', ' || city AS full_address
+FROM customers
+WHERE customer_id IN (13, 14, 15);
+```
+
+</TryIt>
+
+Tonle Sap Traders (14) has a NULL `full_address`, even though its city is known.
+
+## IFNULL()
+
+`IFNULL(value, replacement)` returns `value`, or `replacement` if `value` is NULL. It works in SQLite and MySQL.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name,
+       IFNULL(address, 'No address') || ', ' || city AS full_address,
+       IFNULL(postal_code, '-') AS postal_code
+FROM customers
+WHERE customer_id IN (6, 13, 14);
+```
+
+</TryIt>
+
+## COALESCE()
+
+`COALESCE(a, b, c, ...)` returns the **first** value in the list that is not NULL. It is part of standard SQL, so it works in every major database. It can take more than two values.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name,
+       COALESCE(postal_code, address, city) AS best_location_info
+FROM customers
+WHERE customer_id IN (5, 6, 14);
+```
+
+</TryIt>
+
+- Golden Lotus Cafe (5) has a postal code, so that is returned.
+- Sihanoukville Seafood (6) has no postal code, so its address is returned.
+- Tonle Sap Traders (14) has neither, so its city is returned.
+
+`COALESCE` is also handy after a left join:
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id, COALESCE(s.shipper_name, 'Waiting for shipper') AS shipper
+FROM orders o
+LEFT JOIN shippers s ON o.shipper_id = s.shipper_id
+WHERE o.order_id >= 1018;
+```
+
+</TryIt>
+
+## NULLIF()
+
+`NULLIF(a, b)` does the opposite: it returns NULL if `a` equals `b`, otherwise it returns `a`. A classic use is avoiding division by zero.
+
+<TryIt lang="sql">
+
+```sql
+SELECT NULLIF(5, 5)    AS same_values,
+       NULLIF(5, 3)    AS different_values,
+       100 / NULLIF(0, 0) AS safe_division;
+```
+
+</TryIt>
+
+`100 / 0` would be a problem in many databases. `100 / NULLIF(0, 0)` becomes `100 / NULL`, which is just NULL.
+
+## Calculations with NULL
+
+Arithmetic with NULL gives NULL. Here each employee would get a bonus of 10% of their manager's salary, but Sopheap has no manager. Use `COALESCE` to treat the missing number as 0.
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name,
+       m.salary * 0.1              AS bonus,
+       COALESCE(m.salary, 0) * 0.1 AS bonus_or_zero
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id
+WHERE e.employee_id IN (1, 2, 3);
+```
+
+</TryIt>
+
+Sopheap's `bonus` is NULL, but her `bonus_or_zero` is 0.
+
+<Callout type="warn">
+  Aggregate functions like `SUM()` and `AVG()` simply skip NULL values. `COUNT(column)` also skips them: `COUNT(shipper_id)` on `orders` returns 19, while `COUNT(*)` returns 20.
+</Callout>
+
+## Other databases
+
+Each database has its own function too. These do **not** run in SQLite, so they are shown as plain code:
+
+```sql
+-- SQL Server: ISNULL(value, replacement)
+SELECT customer_name, ISNULL(postal_code, '-') AS postal_code
+FROM customers;
+
+-- Oracle: NVL(value, replacement)
+SELECT customer_name, NVL(postal_code, '-') AS postal_code
+FROM customers;
+```
+
+| Function | Works in | Arguments |
+|---|---|---|
+| `COALESCE(a, b, ...)` | All major databases, including SQLite | Two or more |
+| `IFNULL(a, b)` | SQLite, MySQL | Exactly two |
+| `ISNULL(a, b)` | SQL Server | Exactly two |
+| `NVL(a, b)` | Oracle | Exactly two |
+| `NULLIF(a, b)` | All major databases, including SQLite | Exactly two |
+
+<Callout title="Tip">
+  In MySQL, `ISNULL(x)` with one argument is something else: it returns 1 if `x` is NULL and 0 if not. When in doubt, use `COALESCE`.
+</Callout>
+
+To find NULL values instead of replacing them, use `IS NULL` and `IS NOT NULL`. See [SQL NULL Values](/en/docs/sql/null-values).
+
+## Exercise
+
+<Quiz
+  question={"What does COALESCE(NULL, NULL, 'Kampot', 'Kep') return?"}
+  options={['NULL', 'Kep', 'Kampot', 'An error']}
+  answer={2}
+>
+  `COALESCE` returns the first value that is not NULL.
+</Quiz>
+
+<Quiz
+  question={"Which NULL function works in every major database?"}
+  options={['COALESCE', 'IFNULL', 'ISNULL', 'NVL']}
+  answer={0}
+>
+  `COALESCE` is standard SQL. The others are specific to some databases.
+</Quiz>

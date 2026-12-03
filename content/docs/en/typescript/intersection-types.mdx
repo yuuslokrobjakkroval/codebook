@@ -1,0 +1,165 @@
+---
+title: TypeScript Intersection Types
+description: Combine several types into one with the & symbol, so a value has all their properties.
+icon: Layers
+---
+
+An **intersection type** combines several types into one. The new type has **all** the properties of each part. You write it with `&`. Read `A & B` as "A **and** B".
+
+## Combining two types
+
+<TryIt lang="ts">
+
+```ts
+type Person = {
+  name: string;
+  phone: string;
+};
+
+type Driver = {
+  licenseNo: string;
+  vehicle: string;
+};
+
+type TukTukDriver = Person & Driver;
+
+const driver: TukTukDriver = {
+  name: "Vanna",
+  phone: "012 555 777",
+  licenseNo: "KH-88213",
+  vehicle: "tuk-tuk",
+};
+
+console.log(`${driver.name} drives a ${driver.vehicle}`);
+```
+
+</TryIt>
+
+The object must have every property from both types. Leaving one out is an error:
+
+```ts
+type Person = { name: string };
+type Driver = { licenseNo: string };
+
+const d: Person & Driver = { name: "Vanna" };
+```
+
+```text
+error TS2322: Type '{ name: string; }' is not assignable to type 'Person & Driver'.
+  Property 'licenseNo' is missing in type '{ name: string; }' but required in type 'Driver'.
+```
+
+## Union vs intersection
+
+| | Union `A \| B` | Intersection `A & B` |
+|---|---|---|
+| Meaning | A **or** B | A **and** B |
+| An object needs | The properties of one member | The properties of all parts |
+| You can safely use | Only what all members share | Everything from every part |
+
+## Adding properties to an existing type
+
+Intersections are handy for adding a few extra properties to a type you already have.
+
+<TryIt lang="ts">
+
+```ts
+type Product = {
+  name: string;
+  price: number;
+};
+
+type CartItem = Product & { quantity: number };
+
+const item: CartItem = { name: "Kampot pepper", price: 8, quantity: 3 };
+
+console.log(`${item.quantity} x ${item.name} = $${item.price * item.quantity}`);
+```
+
+</TryIt>
+
+## Reusable pieces
+
+You can build small types that describe one idea each, then combine them.
+
+<TryIt lang="ts">
+
+```ts
+type HasId = { id: number };
+type Timestamps = { createdAt: string; updatedAt: string };
+type Post = { title: string; body: string };
+
+type SavedPost = HasId & Timestamps & Post;
+
+const post: SavedPost = {
+  id: 7,
+  title: "Best noodles in Battambang",
+  body: "Try the night market...",
+  createdAt: "2025-03-01",
+  updatedAt: "2025-03-04",
+};
+
+console.log(post.id, post.title, post.updatedAt);
+```
+
+</TryIt>
+
+<Callout>
+  For interfaces, `extends` does a similar job. `interface Employee extends Person` and `type Employee = Person & ...` give almost the same result. See [TS Interfaces](/en/docs/typescript/interfaces).
+</Callout>
+
+## Functions with intersection types
+
+A function can ask for a value that has several sets of properties at once.
+
+<TryIt lang="ts">
+
+```ts
+type Named = { name: string };
+type Located = { city: string };
+
+function label(place: Named & Located): string {
+  return `${place.name} (${place.city})`;
+}
+
+console.log(label({ name: "Central Market", city: "Phnom Penh" }));
+```
+
+</TryIt>
+
+## Conflicting properties
+
+If two parts have the **same** property with types that cannot both be true, that property becomes `never`, and no value can fit.
+
+```ts
+type A = { code: string };
+type B = { code: number };
+
+const x: A & B = { code: "K1" };
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'never'.
+```
+
+<Callout type="warn">
+  A property cannot be a string and a number at the same time. When parts disagree, check your types: you probably wanted a union instead.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which symbol creates an intersection type?"}
+  options={['|', '&', '+', '&&']}
+  answer={1}
+>
+  `A & B` is an intersection: a value must have everything from both `A` and `B`.
+</Quiz>
+
+<Quiz
+  question={"type A = { x: number } and type B = { y: number }. Which object fits A & B?"}
+  options={['{ x: 1 }', '{ y: 2 }', '{ x: 1, y: 2 }']}
+  answer={2}
+>
+  An intersection needs every property from every part, so both `x` and `y` are required.
+</Quiz>

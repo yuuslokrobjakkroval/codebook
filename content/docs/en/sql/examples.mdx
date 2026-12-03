@@ -1,0 +1,317 @@
+---
+title: SQL Examples
+description: Twenty short, runnable SQL examples on the Mekong Market database, grouped by topic.
+icon: Lightbulb
+---
+
+Learning SQL is mostly practice. This page collects short examples from across the course. Run each one, read the result, then change something and run it again. Every example has a link to the lesson that explains it.
+
+All examples use the [sample database](/en/docs/sql/sample-database), and every run starts from a fresh copy, so nothing you do can break it.
+
+## Selecting data
+
+**1. All columns from a table** ([SELECT](/en/docs/sql/select))
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+**2. Different values only** ([SELECT DISTINCT](/en/docs/sql/select-distinct))
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT country FROM customers ORDER BY country;
+```
+
+</TryIt>
+
+**3. The five most expensive products** ([ORDER BY](/en/docs/sql/order-by), [LIMIT](/en/docs/sql/limit))
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+ORDER BY price DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+## Filtering
+
+**4. Two conditions** ([WHERE](/en/docs/sql/where), [AND, OR, NOT](/en/docs/sql/and-or-not))
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+WHERE country = 'Cambodia' AND city <> 'Phnom Penh';
+```
+
+</TryIt>
+
+**5. Text patterns** ([LIKE](/en/docs/sql/like))
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name FROM products WHERE product_name LIKE 'Kampot%';
+```
+
+</TryIt>
+
+**6. A list of values and a range** ([IN](/en/docs/sql/in), [BETWEEN](/en/docs/sql/between))
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, category_id, price
+FROM products
+WHERE category_id IN (1, 4)
+  AND price BETWEEN 3 AND 8;
+```
+
+</TryIt>
+
+**7. Missing values** ([NULL Values](/en/docs/sql/null-values))
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, address, postal_code
+FROM customers
+WHERE postal_code IS NULL;
+```
+
+</TryIt>
+
+## Summarising
+
+**8. Count, total and average** ([COUNT, SUM, AVG](/en/docs/sql/count-sum-avg))
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*) AS products,
+       SUM(price) AS total_price,
+       ROUND(AVG(price), 2) AS average_price
+FROM products;
+```
+
+</TryIt>
+
+**9. Customers per country, busiest first** ([GROUP BY](/en/docs/sql/group-by))
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, COUNT(*) AS customers
+FROM customers
+GROUP BY country
+ORDER BY customers DESC;
+```
+
+</TryIt>
+
+**10. Employees who handled more than two orders** ([HAVING](/en/docs/sql/having))
+
+<TryIt lang="sql">
+
+```sql
+SELECT employee_id, COUNT(*) AS orders_handled
+FROM orders
+GROUP BY employee_id
+HAVING COUNT(*) > 2;
+```
+
+</TryIt>
+
+## Joining tables
+
+**11. Products with their category** ([INNER JOIN](/en/docs/sql/inner-join))
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name, c.category_name
+FROM products p
+JOIN categories c ON c.category_id = p.category_id
+LIMIT 8;
+```
+
+</TryIt>
+
+**12. Every customer, even those without orders** ([LEFT JOIN](/en/docs/sql/left-join))
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_name, COUNT(o.order_id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id
+ORDER BY orders;
+```
+
+</TryIt>
+
+**13. Employees and their managers** ([Self Join](/en/docs/sql/self-join))
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name AS employee, m.first_name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.employee_id = e.manager_id;
+```
+
+</TryIt>
+
+**14. The value of each order** ([Joins](/en/docs/sql/joins))
+
+<TryIt lang="sql">
+
+```sql
+SELECT d.order_id, ROUND(SUM(d.quantity * p.price), 2) AS order_total
+FROM order_details d
+JOIN products p ON p.product_id = d.product_id
+GROUP BY d.order_id
+ORDER BY order_total DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+## Subqueries and more
+
+**15. Products above the average price** ([Subqueries](/en/docs/sql/subqueries))
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+```
+
+</TryIt>
+
+**16. Customers with no orders** ([EXISTS](/en/docs/sql/exists))
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name
+FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);
+```
+
+</TryIt>
+
+**17. Price labels** ([CASE](/en/docs/sql/case))
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price,
+       CASE
+         WHEN price < 3  THEN 'budget'
+         WHEN price < 10 THEN 'standard'
+         ELSE 'premium'
+       END AS price_band
+FROM products;
+```
+
+</TryIt>
+
+**18. Rank employees by salary** ([Window Functions](/en/docs/sql/window-functions))
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, city, salary,
+       RANK() OVER (ORDER BY salary DESC) AS salary_rank
+FROM employees;
+```
+
+</TryIt>
+
+## Changing data and tables
+
+**19. Insert, update, delete, then check** ([INSERT INTO](/en/docs/sql/insert-into), [UPDATE](/en/docs/sql/update), [DELETE](/en/docs/sql/delete))
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO shippers (shipper_name, phone) VALUES ('Kampot Couriers', '033 555 404');
+UPDATE shippers SET phone = '012 555 999' WHERE shipper_name = 'Tuk Tuk Delivery';
+DELETE FROM shippers WHERE shipper_id = 2;
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+**20. Create a table with constraints and a view** ([CREATE TABLE](/en/docs/sql/create-table), [Views](/en/docs/sql/views))
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE reviews (
+  review_id  INTEGER PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(product_id),
+  rating     INTEGER CHECK (rating BETWEEN 1 AND 5)
+);
+INSERT INTO reviews (product_id, rating) VALUES (1, 5), (1, 4), (11, 5);
+
+CREATE VIEW product_ratings AS
+SELECT p.product_name, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(*) AS reviews
+FROM reviews r
+JOIN products p ON p.product_id = r.product_id
+GROUP BY p.product_name;
+
+SELECT * FROM product_ratings;
+```
+
+</TryIt>
+
+**21. Orders per month** ([Dates](/en/docs/sql/dates))
+
+<TryIt lang="sql">
+
+```sql
+SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders
+FROM orders
+GROUP BY month;
+```
+
+</TryIt>
+
+<Callout title="Practise with your own questions">
+  Make up a question about the shop, such as "Which supplier's products sold the most units?", and try to answer it with one query. Start small, run often, and add one clause at a time.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query finds customers that have no orders?"}
+  options={['SELECT * FROM orders WHERE customer_id IS NULL', 'A query using NOT EXISTS on orders', 'SELECT DISTINCT customer_id FROM orders', 'An INNER JOIN between customers and orders']}
+  answer={1}
+>
+  `NOT EXISTS` keeps customers for whom no matching order exists. An `INNER JOIN` would drop them.
+</Quiz>
+
+<Quiz
+  question={"Which clause keeps only the groups where COUNT(*) > 2?"}
+  options={['WHERE', 'ORDER BY', 'LIMIT', 'HAVING']}
+  answer={3}
+>
+  `HAVING` filters groups after `GROUP BY` has made them.
+</Quiz>

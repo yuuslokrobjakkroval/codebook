@@ -1,0 +1,158 @@
+---
+title: React Introduction
+description: What React is, why people use it, and the main ideas behind it.
+icon: Info
+---
+
+React is a free, open-source JavaScript library for building user interfaces. It was created at Facebook (now Meta) and is used by millions of websites and apps.
+
+## What does React do?
+
+A web page is made of HTML elements. When data changes, the page must change too: a new message arrives, a price goes up, an item is added to a cart.
+
+With plain JavaScript you find the right elements and update them yourself. With React you describe **what the page should look like** for the current data, and React works out the changes.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [cart, setCart] = useState(0);
+
+  return (
+    <div>
+      <h2>Kampot Pepper Shop</h2>
+      <p>Items in cart: {cart}</p>
+      <p>Total: ${cart * 4}</p>
+      <button onClick={() => setCart(cart + 1)}>Add pepper ($4)</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+You never told React "change the text of the second paragraph". You only changed `cart`, and both lines updated.
+
+## The main ideas
+
+| Idea | Meaning |
+|---|---|
+| Components | The page is built from small, reusable functions that return UI. |
+| JSX | An HTML-like syntax you write inside JavaScript. |
+| Props | Data you pass into a component, like attributes on an HTML tag. |
+| State | Data that belongs to a component and can change over time. |
+| Declarative | You describe the result, not the step-by-step changes. |
+
+## Declarative vs. imperative
+
+Plain DOM code is **imperative**: you give step-by-step instructions.
+
+```js
+const p = document.createElement("p");
+p.textContent = "Hello, Sokha";
+document.body.appendChild(p);
+```
+
+React code is **declarative**: you say what you want to see.
+
+```jsx
+function Greeting() {
+  return <p>Hello, Sokha</p>;
+}
+```
+
+As apps grow, declarative code is much easier to read and fix.
+
+## Components everywhere
+
+A React app is a tree of components. A shop page could have a `Header`, a `ProductList` with many `Product` items, and a `Footer`.
+
+<TryIt lang="react">
+
+```jsx
+function Header() {
+  return <h2>Phsar Thmei Online</h2>;
+}
+
+function Product({ name, price }) {
+  return <p>{name}: {price} riel</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Product name="Iced coffee" price={4000} />
+      <Product name="Num pang" price={3500} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## The virtual DOM
+
+Changing the real page (the DOM) is slow compared to plain JavaScript. React keeps a lightweight copy of the page in memory. When data changes, React compares the new copy with the old one and updates only the parts that are different.
+
+<Callout>
+  You don't need to manage the virtual DOM yourself. Just change your data and React decides what to update.
+</Callout>
+
+## React 19
+
+This course uses **React 19**, released in December 2024. Modern React uses **function components** and **hooks** like `useState`. Older code may use class components; you will see them briefly in [React Class Components](/en/docs/react/class-components).
+
+## A quick taste of state
+
+Each component can remember its own values. Two counters below each keep their own number.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Counter({ label }) {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {label}: {count}
+    </button>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Counter label="Dara" />
+      <Counter label="Sokha" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="React is not a full framework">
+  React only handles the user interface. For page routing, data loading and servers you add other tools, or use a framework built on React such as Next.js.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does \"declarative\" mean in React?"}
+  options={['You write step-by-step DOM changes', 'You describe what the UI should look like and React updates it', 'You must write CSS first', 'You only use class components']}
+  answer={1}
+>
+  In declarative code you describe the result for the current data. React figures out the DOM changes.
+</Quiz>
+
+<Quiz
+  question={"Which word means data that belongs to a component and can change over time?"}
+  options={['Props', 'JSX', 'Fragment', 'State']}
+  answer={3}
+>
+  **State** is a component's own changing data. **Props** are passed in from outside.
+</Quiz>

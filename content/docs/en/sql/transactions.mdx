@@ -1,0 +1,176 @@
+---
+title: SQL Transactions
+description: Group several changes into one all-or-nothing unit with BEGIN, COMMIT and ROLLBACK.
+icon: ArrowRightLeft
+---
+
+A **transaction** groups several SQL statements into one unit of work. Either **all** of them are saved, or **none** of them are. This protects your data when a task needs more than one change.
+
+Think of moving stock between two shops, or moving money between two bank accounts: you take from one and add to the other. If the computer crashes halfway, you don't want the money to vanish. A transaction makes the two steps succeed or fail together.
+
+## BEGIN, COMMIT and ROLLBACK
+
+| Statement | What it does |
+|---|---|
+| `BEGIN TRANSACTION` (or `BEGIN`) | Starts a transaction |
+| `COMMIT` | Saves every change made since `BEGIN` |
+| `ROLLBACK` | Undoes every change made since `BEGIN` |
+
+## Commit a transaction
+
+A customer places a new order with two items. The order and its lines belong together, so they go in one transaction:
+
+<TryIt lang="sql">
+
+```sql
+BEGIN TRANSACTION;
+
+INSERT INTO orders (order_id, customer_id, employee_id, order_date, shipper_id)
+VALUES (1021, 4, 5, '2025-06-20', 2);
+
+INSERT INTO order_details (order_id, product_id, quantity)
+VALUES (1021, 8, 3), (1021, 19, 2);
+
+COMMIT;
+
+SELECT o.order_id, o.order_date, d.product_id, d.quantity
+FROM orders o
+JOIN order_details d ON d.order_id = o.order_id
+WHERE o.order_id = 1021;
+```
+
+</TryIt>
+
+After `COMMIT`, the new order and both lines are saved.
+
+## Roll back a transaction
+
+`ROLLBACK` cancels the changes. Here someone sets every price to zero by mistake (they forgot the `WHERE`), notices, and rolls back:
+
+<TryIt lang="sql">
+
+```sql
+BEGIN TRANSACTION;
+
+UPDATE products SET price = 0;
+SELECT COUNT(*) AS free_products FROM products WHERE price = 0;
+
+ROLLBACK;
+
+SELECT COUNT(*) AS free_products FROM products WHERE price = 0;
+SELECT product_name, price FROM products LIMIT 3;
+```
+
+</TryIt>
+
+Inside the transaction, all 20 products were free. After `ROLLBACK`, there are 0 free products and the prices are back.
+
+<Callout title="Practise safely">
+  When you run an `UPDATE` or `DELETE` on a real database, start with `BEGIN`, check the result with a `SELECT`, and only then `COMMIT`. If anything looks wrong, `ROLLBACK`.
+</Callout>
+
+## Move stock between two shops
+
+Both changes must happen, or neither. In application code, you would `ROLLBACK` if any step failed:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE stock (
+  shop     TEXT,
+  product  TEXT,
+  quantity INTEGER CHECK (quantity >= 0)
+);
+INSERT INTO stock VALUES
+  ('Phnom Penh', 'Silk Scarf', 10),
+  ('Siem Reap',  'Silk Scarf', 2);
+
+BEGIN;
+UPDATE stock SET quantity = quantity - 5 WHERE shop = 'Phnom Penh' AND product = 'Silk Scarf';
+UPDATE stock SET quantity = quantity + 5 WHERE shop = 'Siem Reap'  AND product = 'Silk Scarf';
+COMMIT;
+
+SELECT * FROM stock;
+```
+
+</TryIt>
+
+The total is still 12 scarves: 5 moved from Phnom Penh to Siem Reap.
+
+## SAVEPOINT
+
+A **savepoint** is a marker inside a transaction. You can roll back to it without cancelling everything:
+
+<TryIt lang="sql">
+
+```sql
+BEGIN;
+
+UPDATE products SET price = price + 1 WHERE category_id = 1;   -- keep this
+
+SAVEPOINT before_snacks;
+UPDATE products SET price = 0 WHERE category_id = 2;           -- oops
+ROLLBACK TO before_snacks;
+
+COMMIT;
+
+SELECT product_name, category_id, price
+FROM products
+WHERE category_id IN (1, 2);
+```
+
+</TryIt>
+
+The beverages are $1 more expensive, while the snack prices were restored.
+
+## ACID
+
+Transactions give databases four promises, known as **ACID**:
+
+| Letter | Property | Meaning |
+|---|---|---|
+| A | Atomicity | All statements succeed, or none do |
+| C | Consistency | Constraints still hold after the transaction |
+| I | Isolation | Other users don't see half-finished changes |
+| D | Durability | Once committed, changes survive a crash or power cut |
+
+## Syntax in other databases
+
+```sql
+-- SQL Server
+BEGIN TRANSACTION;
+  UPDATE products SET price = price * 1.1;
+COMMIT TRANSACTION;
+
+-- MySQL
+START TRANSACTION;
+  UPDATE products SET price = price * 1.1;
+COMMIT;
+
+-- PostgreSQL
+BEGIN;
+  UPDATE products SET price = price * 1.1;
+ROLLBACK;
+```
+
+<Callout type="warn" title="Autocommit">
+  Without `BEGIN`, most databases run in **autocommit** mode: each statement is its own transaction and is saved at once. There is then nothing to roll back. Also, in MySQL, statements like `CREATE TABLE` and `DROP TABLE` commit automatically, even inside a transaction.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which statement undoes all changes since BEGIN?"}
+  options={['COMMIT', 'UNDO', 'ROLLBACK', 'DELETE']}
+  answer={2}
+>
+  `ROLLBACK` cancels the transaction. `COMMIT` saves it.
+</Quiz>
+
+<Quiz
+  question={"What does the A in ACID stand for?"}
+  options={['Atomicity: all or nothing', 'Accuracy: no typos', 'Availability: always online', 'Authorization: only admins']}
+  answer={0}
+>
+  Atomicity means a transaction is one unit: every statement succeeds, or none do.
+</Quiz>

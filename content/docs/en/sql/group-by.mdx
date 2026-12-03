@@ -1,0 +1,158 @@
+---
+title: SQL GROUP BY
+description: Put rows with the same value into groups and calculate a summary for each group.
+icon: LayoutGrid
+---
+
+The `GROUP BY` statement puts rows that have the same value into **groups**, and gives you **one row per group**. It is almost always used with an aggregate function like `COUNT()`, `SUM()`, `AVG()`, `MIN()` or `MAX()`, to answer questions like "how many customers are in each country?".
+
+```sql
+SELECT column, AGGREGATE_FUNCTION(column)
+FROM table
+WHERE condition
+GROUP BY column
+ORDER BY ...;
+```
+
+## Count rows per group
+
+How many customers do we have in each country?
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, COUNT(*) AS customer_count
+FROM customers
+GROUP BY country;
+```
+
+</TryIt>
+
+The 15 customers become 6 rows, one per country. Cambodia has 8, Thailand and Vietnam have 2 each, and Laos, Malaysia and Singapore have 1 each.
+
+## Sort the groups
+
+Add `ORDER BY` to sort the summary. You can sort by the aggregate's alias.
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, COUNT(*) AS customer_count
+FROM customers
+GROUP BY country
+ORDER BY customer_count DESC, country;
+```
+
+</TryIt>
+
+## Other aggregate functions
+
+Any aggregate function works per group. Here are the cheapest, most expensive and average prices in each category:
+
+<TryIt lang="sql">
+
+```sql
+SELECT category_id,
+       COUNT(*)            AS products,
+       MIN(price)          AS cheapest,
+       MAX(price)          AS most_expensive,
+       ROUND(AVG(price), 2) AS average_price
+FROM products
+GROUP BY category_id;
+```
+
+</TryIt>
+
+See [SQL Aggregate Functions](/en/docs/sql/aggregate-functions) for the full list.
+
+## GROUP BY with a JOIN
+
+Category numbers are not very friendly. Join to `categories` to group by the name instead.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.category_name, COUNT(p.product_id) AS products, ROUND(AVG(p.price), 2) AS average_price
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+GROUP BY c.category_name
+ORDER BY average_price DESC;
+```
+
+</TryIt>
+
+Handicrafts has the highest average price (18.17), because of the 35.00 Wooden Apsara Statue.
+
+This one counts how many orders each employee has taken:
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name, e.last_name, COUNT(o.order_id) AS orders_taken
+FROM employees e
+LEFT JOIN orders o ON e.employee_id = o.employee_id
+GROUP BY e.employee_id, e.first_name, e.last_name
+ORDER BY orders_taken DESC;
+```
+
+</TryIt>
+
+Visal took the most orders (7). Sopheap took none, and the `LEFT JOIN` keeps her with 0.
+
+## Group by more than one column
+
+List several columns to make smaller groups. Each unique **combination** becomes one row.
+
+<TryIt lang="sql">
+
+```sql
+SELECT country, city, COUNT(*) AS customer_count
+FROM customers
+GROUP BY country, city
+ORDER BY country, city;
+```
+
+</TryIt>
+
+Only Phnom Penh has 2 customers. Every other city has 1.
+
+## WHERE runs before GROUP BY
+
+`WHERE` removes rows **before** they are grouped. Here, only Cambodian customers' orders are counted, per city.
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.city, COUNT(o.order_id) AS orders
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE c.country = 'Cambodia'
+GROUP BY c.city
+ORDER BY orders DESC;
+```
+
+</TryIt>
+
+To filter the groups **after** they are made (for example "only cities with more than 2 orders"), use [HAVING](/en/docs/sql/having).
+
+<Callout type="warn" title="Every selected column must be grouped or aggregated">
+  In standard SQL, each column in `SELECT` must either be in `GROUP BY` or be inside an aggregate function. `SELECT country, city, COUNT(*) ... GROUP BY country` is an error in PostgreSQL and SQL Server. SQLite allows it but shows the `city` of any one row in each group, which is rarely what you want.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"SELECT country, COUNT(*) FROM customers GROUP BY country; returns how many rows for Mekong Market?"}
+  options={['15', '6', '8', '1']}
+  answer={1}
+>
+  The customers come from 6 different countries, so there are 6 groups.
+</Quiz>
+
+<Quiz
+  question={"Which clause filters rows before they are grouped?"}
+  options={['HAVING', 'ORDER BY', 'WHERE', 'LIMIT']}
+  answer={2}
+>
+  `WHERE` filters individual rows first. `HAVING` filters the groups afterwards.
+</Quiz>

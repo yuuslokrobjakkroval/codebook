@@ -1,0 +1,154 @@
+---
+title: SQL Indexes
+description: Speed up searches on large tables with CREATE INDEX, and learn when an index helps.
+icon: Zap
+---
+
+An **index** helps the database find rows quickly, like the index at the back of a book. Without one, the database reads **every row** to find matches (a "full table scan"). With an index on the right column, it can jump straight to the rows it needs.
+
+You never see an index in your query results. It works in the background, and the database decides when to use it.
+
+## CREATE INDEX
+
+```sql
+CREATE INDEX index_name
+ON table_name (column1, column2, ...);
+```
+
+This creates an index on the `city` column of `customers`, then lists all indexes in the database:
+
+<TryIt lang="sql">
+
+```sql
+CREATE INDEX idx_customers_city
+ON customers (city);
+
+SELECT name, tbl_name
+FROM sqlite_master
+WHERE type = 'index';
+```
+
+</TryIt>
+
+A common naming style is `idx_table_column`, so you can tell what each index is for.
+
+## See whether an index is used
+
+SQLite's `EXPLAIN QUERY PLAN` shows how a query will run. Compare the plan before and after creating the index:
+
+<TryIt lang="sql">
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM customers WHERE city = 'Phnom Penh';
+
+CREATE INDEX idx_customers_city ON customers (city);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM customers WHERE city = 'Phnom Penh';
+```
+
+</TryIt>
+
+The first plan says `SCAN customers` (read every row). The second says `SEARCH customers USING INDEX idx_customers_city`, which is much faster on a big table. MySQL and PostgreSQL use `EXPLAIN SELECT ...` for the same job.
+
+<Callout title="Why our examples don't feel faster">
+  The sample tables are tiny (20 products, 15 customers), so every query is instant. Indexes matter when a table has thousands or millions of rows.
+</Callout>
+
+## Unique indexes
+
+`CREATE UNIQUE INDEX` speeds up searches **and** blocks duplicate values, just like a `UNIQUE` constraint:
+
+<TryIt lang="sql">
+
+```sql
+CREATE UNIQUE INDEX idx_shippers_phone
+ON shippers (phone);
+
+INSERT INTO shippers (shipper_name, phone)
+VALUES ('Kampot Couriers', '033 555 404');
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+Inserting a shipper with phone `'023 555 101'` (Mekong Express's number) would now fail. See [SQL UNIQUE](/en/docs/sql/unique).
+
+## Indexes on several columns
+
+An index can cover more than one column. It helps queries that filter on the **first** column, or on the first and second together:
+
+<TryIt lang="sql">
+
+```sql
+CREATE INDEX idx_orders_customer_date
+ON orders (customer_id, order_date);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM orders
+WHERE customer_id = 2 AND order_date >= '2025-04-01';
+```
+
+</TryIt>
+
+This index helps `WHERE customer_id = 2`, but not `WHERE order_date = '2025-04-02'` alone, because `order_date` is the second column.
+
+## Drop an index
+
+```sql
+-- SQLite, PostgreSQL
+DROP INDEX idx_customers_city;
+
+-- MySQL
+ALTER TABLE customers DROP INDEX idx_customers_city;
+
+-- SQL Server
+DROP INDEX customers.idx_customers_city;
+```
+
+<TryIt lang="sql">
+
+```sql
+CREATE INDEX idx_customers_city ON customers (city);
+DROP INDEX IF EXISTS idx_customers_city;
+
+SELECT COUNT(*) AS index_count
+FROM sqlite_master
+WHERE type = 'index' AND name = 'idx_customers_city';
+```
+
+</TryIt>
+
+## When to add an index
+
+| Good candidates | Poor candidates |
+|---|---|
+| Columns in `WHERE` filters on big tables | Small tables (a scan is already fast) |
+| Columns used to `JOIN` tables (foreign keys) | Columns that are rarely searched |
+| Columns in `ORDER BY` on big result sets | Columns with few different values, like yes/no |
+
+<Callout type="warn" title="Indexes are not free">
+  Every index takes disk space, and the database must update it on every `INSERT`, `UPDATE` and `DELETE`. Too many indexes make writes slower. Add them for the searches you really run.
+</Callout>
+
+Primary keys get an index automatically, so searching by `customer_id` is already fast. See [SQL PRIMARY KEY](/en/docs/sql/primary-key).
+
+## Exercise
+
+<Quiz
+  question={"What is the main purpose of an index?"}
+  options={['To sort the table on disk forever', 'To find rows faster', 'To store a backup copy', 'To hide columns from users']}
+  answer={1}
+>
+  An index lets the database jump to matching rows instead of reading every row.
+</Quiz>
+
+<Quiz
+  question={"What is a downside of adding many indexes?"}
+  options={['SELECT queries stop working', 'Tables can hold fewer rows', 'INSERT, UPDATE and DELETE get slower', 'Primary keys are removed']}
+  answer={2}
+>
+  Every index must be updated when the data changes, which slows down writes.
+</Quiz>

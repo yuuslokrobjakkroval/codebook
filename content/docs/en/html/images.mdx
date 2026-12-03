@@ -16,7 +16,7 @@ Images make a web page more interesting and easier to understand. In HTML, you a
 <TryIt lang="html">
 
 ```html
-<img src="images/angkor.jpg" alt="Angkor Wat temple at sunrise">
+<img src="https://picsum.photos/seed/angkor/600/400" alt="Angkor Wat temple at sunrise">
 ```
 
 </TryIt>
@@ -35,10 +35,10 @@ The `alt` text matters for three reasons:
 
 ```html
 <!-- Good: describes the image -->
-<img src="market.jpg" alt="Fruit stalls at the Central Market in Phnom Penh">
+<img src="https://picsum.photos/seed/market/600/400" alt="Fruit stalls at the Central Market in Phnom Penh">
 
 <!-- Decorative image: empty alt, so screen readers skip it -->
-<img src="divider.png" alt="">
+<img src="https://placehold.co/600x20/059669/ffffff/png?text=Divider" alt="">
 ```
 
 </TryIt>
@@ -54,9 +54,9 @@ You can set the size with the `width` and `height` attributes (in pixels, no uni
 <TryIt lang="html">
 
 ```html
-<img src="logo.png" alt="Shop logo" width="200" height="100">
+<img src="https://placehold.co/160x80/059669/ffffff/png?text=Logo" alt="Shop logo" width="200" height="100">
 
-<img src="logo.png" alt="Shop logo" style="width:200px; height:100px;">
+<img src="https://placehold.co/160x80/059669/ffffff/png?text=Logo" alt="Shop logo" style="width:200px; height:100px;">
 ```
 
 </TryIt>
@@ -74,7 +74,7 @@ If the image is in a sub-folder, include the folder in `src`. You can also load 
 <TryIt lang="html">
 
 ```html
-<img src="/images/html5.gif" alt="HTML5 icon" width="128" height="128">
+<img src="https://placehold.co/160x80/059669/ffffff/png?text=HTML5" alt="HTML5 icon" width="128" height="128">
 
 <img src="https://www.w3.org/assets/logos/w3c/w3c-no-bars.svg" alt="W3C logo" width="100">
 ```
@@ -93,11 +93,11 @@ Put an image inside `<a>` to make it a link. Use the CSS `float` property to let
 
 ```html
 <a href="index.html">
-  <img src="logo.png" alt="Home page" width="60" height="60">
+  <img src="https://placehold.co/160x80/059669/ffffff/png?text=Logo" alt="Home page" width="60" height="60">
 </a>
 
 <p>
-  <img src="lotus.jpg" alt="A pink lotus flower" style="float:right; width:80px; height:80px;">
+  <img src="https://picsum.photos/seed/lotus/600/400" alt="A pink lotus flower" style="float:right; width:80px; height:80px;">
   The lotus is a flower you will see in ponds all over Cambodia.
   The image floats to the right of this text.
 </p>
@@ -112,7 +112,7 @@ An image map adds clickable areas to one image. Use `<map>` with `<area>` elemen
 <TryIt lang="html">
 
 ```html
-<img src="workplace.jpg" alt="A desk with a computer and a phone" usemap="#desk" width="400" height="300">
+<img src="https://picsum.photos/seed/workplace/600/400" alt="A desk with a computer and a phone" usemap="#desk" width="400" height="300">
 
 <map name="desk">
   <area shape="rect" coords="34,44,270,350" alt="Computer" href="computer.html">
@@ -151,7 +151,7 @@ Learn more in [CSS Backgrounds](/en/docs/css/backgrounds).
 <picture>
   <source media="(min-width: 650px)" srcset="temple-large.jpg">
   <source srcset="temple.webp" type="image/webp">
-  <img src="temple-small.jpg" alt="Bayon temple faces" style="width:auto;">
+  <img src="https://picsum.photos/seed/temple-small/600/400" alt="Bayon temple faces" style="width:auto;">
 </picture>
 ```
 

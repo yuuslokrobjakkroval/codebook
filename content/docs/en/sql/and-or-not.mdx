@@ -1,0 +1,155 @@
+---
+title: SQL AND, OR, NOT
+description: Combine several conditions in a WHERE clause with AND, OR and NOT, and use parentheses to control the order.
+icon: Workflow
+---
+
+One condition is often not enough. With `AND`, `OR` and `NOT` you can combine conditions in a `WHERE` clause:
+
+- `AND`: a row is returned if **all** conditions are true
+- `OR`: a row is returned if **at least one** condition is true
+- `NOT`: reverses a condition: true becomes false
+
+## Syntax
+
+```sql
+SELECT column1, column2 FROM table_name
+WHERE condition1 AND condition2;
+
+SELECT column1, column2 FROM table_name
+WHERE condition1 OR condition2;
+
+SELECT column1, column2 FROM table_name
+WHERE NOT condition;
+```
+
+## AND
+
+Find the employees who live in Phnom Penh **and** earn more than $1,000:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, city, salary
+FROM employees
+WHERE city = 'Phnom Penh' AND salary > 1000;
+```
+
+</TryIt>
+
+Three employees match: Sopheap, Visal and Rotha. Malis also lives in Phnom Penh, but her salary is $850, so the second condition is false.
+
+You can join more than two conditions:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, category_id, price
+FROM products
+WHERE category_id = 4 AND price > 3 AND price < 10;
+```
+
+</TryIt>
+
+## OR
+
+Find the customers in Laos **or** Singapore:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE country = 'Laos' OR country = 'Singapore';
+```
+
+</TryIt>
+
+A row matches if either condition is true. For a long list of `OR`s on the same column, [SQL IN](/en/docs/sql/in) is shorter.
+
+## NOT
+
+`NOT` returns the rows where the condition is **false**. All customers that are not in Cambodia:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE NOT country = 'Cambodia';
+```
+
+</TryIt>
+
+`NOT` also works with other operators, like `NOT LIKE`, `NOT IN` and `NOT BETWEEN`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price NOT BETWEEN 2 AND 15;
+```
+
+</TryIt>
+
+## AND and OR together
+
+`AND` is done before `OR`, just like `×` is done before `+` in maths. This can give surprising results. Compare these two queries:
+
+<TryIt lang="sql">
+
+```sql
+-- Without parentheses: AND is done first
+SELECT first_name, city, salary
+FROM employees
+WHERE city = 'Siem Reap' OR city = 'Kampot' AND salary > 1200;
+```
+
+</TryIt>
+
+This returns Kanha and Kosal (any salary, because they live in Siem Reap) plus Vibol (Kampot and over $1,200). It is read as `Siem Reap OR (Kampot AND salary > 1200)`.
+
+<TryIt lang="sql">
+
+```sql
+-- With parentheses: OR is done first
+SELECT first_name, city, salary
+FROM employees
+WHERE (city = 'Siem Reap' OR city = 'Kampot') AND salary > 1200;
+```
+
+</TryIt>
+
+Now only Vibol is returned, because both Siem Reap employees earn less than $1,200.
+
+<Callout type="warn" title="Use parentheses">
+  When you mix `AND` and `OR`, always add parentheses. They make your meaning clear to the database and to the next person who reads the query.
+</Callout>
+
+## Truth table
+
+| A | B | A AND B | A OR B | NOT A |
+|---|---|---|---|---|
+| true | true | true | true | false |
+| true | false | false | true | false |
+| false | true | false | true | true |
+| false | false | false | false | true |
+
+## Exercise
+
+<Quiz
+  question={"Which rows does WHERE country = 'Thailand' AND country = 'Vietnam' return?"}
+  options={['Customers from Thailand or Vietnam', 'Only Thai customers', 'No rows at all', 'All customers']}
+  answer={2}
+>
+  One country value can't be both Thailand and Vietnam, so `AND` is never true. You need `OR` here.
+</Quiz>
+
+<Quiz
+  question={"In WHERE a OR b AND c, which part is done first?"}
+  options={['a OR b', 'b AND c', 'Both at the same time', 'It depends on the table']}
+  answer={1}
+>
+  `AND` has higher priority than `OR`, so it is read as `a OR (b AND c)`.
+</Quiz>

@@ -1,0 +1,155 @@
+---
+title: SQL Injection
+description: How attackers sneak their own SQL into your queries, and how parameterized queries stop them.
+icon: Lock
+---
+
+**SQL injection** is one of the most common and dangerous security holes on the web. It happens when a program builds an SQL query by gluing user input into a string. An attacker types SQL code instead of normal input, and the database runs it. They may read data they should not see, log in without a password, or even delete tables.
+
+The good news: it is easy to prevent once you know how.
+
+## How it happens
+
+Imagine a shop website where a customer types their name into a search box. The code builds the query by joining strings:
+
+```js
+// JavaScript (Node.js) – UNSAFE
+const name = request.query.name;   // whatever the visitor typed
+const sql = "SELECT * FROM customers WHERE customer_name = '" + name + "'";
+db.all(sql);
+```
+
+The same mistake in Python:
+
+```python
+# Python – UNSAFE
+name = input("Customer name: ")
+sql = f"SELECT * FROM customers WHERE customer_name = '{name}'"
+cursor.execute(sql)
+```
+
+If the visitor types `Riverside Mart`, the query is fine:
+
+```sql
+SELECT * FROM customers WHERE customer_name = 'Riverside Mart'
+```
+
+## The attack: ' OR '1'='1
+
+Now the visitor types this instead:
+
+```text
+x' OR '1'='1
+```
+
+Glued into the string, the input closes the quote early and adds its own condition:
+
+```sql
+SELECT * FROM customers WHERE customer_name = 'x' OR '1'='1'
+```
+
+`'1'='1'` is always true, so the `WHERE` matches **every row**. Run the query that the website would build:
+
+<TryIt lang="sql">
+
+```sql
+-- what the code built after the visitor typed:  x' OR '1'='1
+SELECT * FROM customers WHERE customer_name = 'x' OR '1'='1';
+```
+
+</TryIt>
+
+Instead of one customer (or none), the attacker sees all 15 customers, with their addresses.
+
+## Worse attacks
+
+The same trick works on a login form. With the input `' OR 1=1 --` for the user name, the `--` turns the rest of the query, including the password check, into a comment:
+
+```sql
+SELECT * FROM users
+WHERE username = '' OR 1=1 --' AND password = 'anything'
+```
+
+Attackers can also use `UNION` to read other tables. Here the input `x' UNION SELECT employee_id, first_name, last_name, salary, city, NULL, NULL FROM employees --` turns a customer search into a salary leak:
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM customers WHERE customer_name = 'x'
+UNION
+SELECT employee_id, first_name, last_name, salary, city, NULL, NULL FROM employees --';
+```
+
+</TryIt>
+
+<Callout type="error" title="Real damage">
+  Some databases let one call run several statements, so input like `'; DROP TABLE orders; --` could delete a whole table. SQL injection has caused many real data leaks of millions of user records.
+</Callout>
+
+## The fix: parameterized queries
+
+Never build SQL by joining strings with user input. Instead use a **parameterized query** (also called a prepared statement). You write the SQL with a placeholder such as `?`, and pass the value separately. The database treats the value only as data, never as code.
+
+```js
+// JavaScript (Node.js, sqlite3 / mysql2 style) – SAFE
+const name = request.query.name;
+db.all("SELECT * FROM customers WHERE customer_name = ?", [name]);
+```
+
+```python
+# Python (sqlite3) – SAFE
+name = input("Customer name: ")
+cursor.execute("SELECT * FROM customers WHERE customer_name = ?", (name,))
+```
+
+Now the input `x' OR '1'='1` is searched for as a name, literally. No customer has that strange name, so the result is empty, exactly as it should be. You can see the same effect in SQL: the attack text is just a value that matches nothing:
+
+<TryIt lang="sql">
+
+```sql
+-- this is what a parameterized query compares against: the whole input as one value
+SELECT * FROM customers WHERE customer_name = 'x'' OR ''1''=''1';
+```
+
+</TryIt>
+
+(Inside an SQL string, `''` stands for one quote character, so the value here is exactly what the attacker typed.)
+
+Placeholders look a little different between libraries:
+
+| Library / database | Placeholder |
+|---|---|
+| Python `sqlite3`, Node `sqlite3`, `mysql2` | `?` |
+| Python `psycopg` (PostgreSQL), `mysql-connector` | `%s` |
+| Node `pg` (PostgreSQL) | `$1`, `$2` |
+| Java JDBC `PreparedStatement` | `?` |
+| PHP PDO | `?` or `:name` |
+
+## More ways to stay safe
+
+- **Validate input.** If you expect a number (an ID, a quantity), check that it really is a number.
+- **Use least privilege.** The account your website uses should not be allowed to `DROP` tables or read tables it doesn't need.
+- **Don't show raw database errors** to visitors: they give attackers clues about your tables.
+- **ORMs and query builders** (such as Prisma, SQLAlchemy, Django ORM) use parameters for you, but raw SQL inside them can still be unsafe.
+
+<Callout title="Escaping is not enough">
+  Trying to "clean" input by replacing quotes is easy to get wrong. Parameterized queries are the real fix. Table and column names can't be parameters, so if users choose a column to sort by, check it against a fixed list of allowed names.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the best way to prevent SQL injection?"}
+  options={['Use parameterized queries', 'Remove all spaces from input', 'Use uppercase SQL keywords', 'Hide the database password']}
+  answer={0}
+>
+  Parameterized queries send the value separately, so it is never treated as SQL code.
+</Quiz>
+
+<Quiz
+  question={"Why does the input x' OR '1'='1 return every customer from an unsafe query?"}
+  options={['It deletes the WHERE clause', 'It adds a condition that is always true', 'It logs in as an admin', 'It turns off the primary key']}
+  answer={1}
+>
+  The `'1'='1'` part is true for every row, so the `WHERE` filter no longer filters anything.
+</Quiz>

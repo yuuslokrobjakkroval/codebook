@@ -1,0 +1,197 @@
+---
+title: Node.js Error Handling
+description: Catch and handle errors in Node.js with try/catch, error-first callbacks, rejected promises and custom error classes.
+icon: Bug
+---
+
+Things go wrong: a file is missing, a user types letters instead of a number, a server is offline. A good Node.js program **expects** errors and handles them, instead of crashing. Where you catch an error depends on whether the code is synchronous, uses callbacks, or uses promises.
+
+## try...catch for synchronous code
+
+Wrap code that might fail in `try`. If it throws, the `catch` block runs and the program continues.
+
+<TryIt lang="node">
+
+```js
+const input = '{ "name": "Dara", "age": 20 '; // missing }
+
+try {
+  const student = JSON.parse(input);
+  console.log(student.name);
+} catch (err) {
+  console.log("Bad JSON:", err.name);
+} finally {
+  console.log("Done checking the input.");
+}
+```
+
+</TryIt>
+
+## The Error object
+
+| Property | Meaning |
+|---|---|
+| `message` | A human-readable description |
+| `name` | The error type, e.g. `TypeError` |
+| `stack` | Where the error happened (file and line) |
+| `code` | Node.js errors often have a code, e.g. `ENOENT` (file not found) |
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+try {
+  fs.readFileSync("report-2025.txt", "utf8");
+} catch (err) {
+  console.log("name:", err.name);
+  console.log("code:", err.code);
+  console.log("message:", err.message);
+}
+```
+
+</TryIt>
+
+## Errors in callbacks
+
+`try...catch` can't catch an error that arrives later in a callback. With error-first callbacks, check the `err` argument instead.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+fs.readFile("prices.txt", "utf8", (err, text) => {
+  if (err) {
+    if (err.code === "ENOENT") {
+      console.log("prices.txt does not exist yet. Using default prices.");
+    } else {
+      console.log("Unexpected error:", err.message);
+    }
+    return; // stop here
+  }
+  console.log(text);
+});
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  Forgetting `return` after handling `err`. Without it, the code below keeps running with `text` set to `undefined`.
+</Callout>
+
+## Rejected promises
+
+With async/await, `try...catch` works again. With `.then()` chains, use `.catch()`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs/promises");
+
+async function loadConfig() {
+  try {
+    const text = await fs.readFile("config.json", "utf8");
+    return JSON.parse(text);
+  } catch (err) {
+    console.log("No config, using defaults:", err.code);
+    return { city: "Phnom Penh", currency: "KHR" };
+  }
+}
+
+loadConfig().then((config) => console.log(config));
+
+fs.readFile("missing.csv", "utf8")
+  .then((text) => console.log(text))
+  .catch((err) => console.log("Promise rejected:", err.code));
+```
+
+</TryIt>
+
+An unhandled rejected promise (no `catch`) stops a Node.js program with an error, just like an uncaught `throw`.
+
+## Custom errors
+
+Create your own error types by extending `Error`. Then you can check the type with `instanceof` and react differently.
+
+<TryIt lang="node">
+
+```js
+class ValidationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = "ValidationError";
+    this.field = field;
+  }
+}
+
+function registerStudent(student) {
+  if (!student.name) throw new ValidationError("name", "Name is required");
+  if (student.age < 15) throw new ValidationError("age", "Must be 15 or older");
+  return `${student.name} is registered`;
+}
+
+const tests = [{ name: "Sokha", age: 22 }, { name: "", age: 18 }, { name: "Vanna", age: 12 }];
+
+for (const s of tests) {
+  try {
+    console.log(registerStudent(s));
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      console.log(`Invalid ${err.field}: ${err.message}`);
+    } else {
+      throw err; // not ours: pass it on
+    }
+  }
+}
+```
+
+</TryIt>
+
+## Uncaught errors
+
+An error that nobody catches stops the whole program. The last line here never runs:
+
+<TryIt lang="node">
+
+```js
+console.log("Starting...");
+
+const order = null;
+console.log(order.total); // TypeError
+
+console.log("This line never runs");
+```
+
+</TryIt>
+
+As a last safety net, you can listen for `uncaughtException` on `process` to log the error before the program ends:
+
+```js
+process.on("uncaughtException", (err) => {
+  console.error("Fatal error:", err.message);
+  process.exit(1); // exit: the program may be in a broken state
+});
+```
+
+<Callout type="error" title="Not a replacement for try...catch">
+  After an uncaught exception, your program may be in a broken state. Use `uncaughtException` only to log and exit, then let a tool like a process manager restart the app. Handle expected errors where they happen.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which error code means a file was not found?"}
+  options={['EACCES', 'ENOENT', 'EEXIST', 'E404']}
+  answer={1}
+>
+  `ENOENT` means "Error: NO ENTry": the file or folder does not exist.
+</Quiz>
+
+<Quiz
+  question={"How do you catch an error from an awaited promise?"}
+  options={['With if (err)', 'It can not be caught', 'With process.exit()', 'With try...catch around the await']}
+  answer={3}
+>
+  Inside an `async` function, a rejected `await` throws, so a normal `try...catch` catches it.
+</Quiz>

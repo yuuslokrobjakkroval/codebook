@@ -1,0 +1,160 @@
+---
+title: SQL FOREIGN KEY
+description: Link tables together and stop rows that point to records that do not exist.
+icon: Link
+---
+
+A **foreign key** is a column that points to the primary key of another table. It links the two tables and protects the link: you can't create an order for a customer who does not exist.
+
+In Mekong Market, `orders.customer_id` points to `customers.customer_id`. The table with the foreign key (`orders`) is the **child** table, and the table it points to (`customers`) is the **parent** table.
+
+## Declare a foreign key
+
+Use `REFERENCES parent_table(column)` after the column, or a `FOREIGN KEY` table constraint at the end:
+
+```sql
+CREATE TABLE orders (
+  order_id    INTEGER PRIMARY KEY,
+  customer_id INTEGER REFERENCES customers(customer_id),
+  order_date  TEXT
+);
+
+-- the same rule as a named table constraint
+CREATE TABLE orders (
+  order_id    INTEGER PRIMARY KEY,
+  customer_id INTEGER,
+  order_date  TEXT,
+  CONSTRAINT fk_orders_customers
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+```
+
+## Turn on foreign key checks in SQLite
+
+<Callout type="warn" title="SQLite needs a switch">
+  For backward compatibility, SQLite does **not** check foreign keys unless you run `PRAGMA foreign_keys = ON;` first. MySQL (InnoDB), PostgreSQL and SQL Server always check them.
+</Callout>
+
+## A successful insert
+
+Customer 5 exists, so this new order is accepted:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA foreign_keys = ON;
+
+INSERT INTO orders (order_id, customer_id, employee_id, order_date, shipper_id)
+VALUES (1021, 5, 2, '2025-06-20', 1);
+
+SELECT * FROM orders WHERE order_id = 1021;
+```
+
+</TryIt>
+
+## A failing insert
+
+There is no customer 99, so the foreign key blocks the order:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA foreign_keys = ON;
+
+INSERT INTO orders (order_id, customer_id, employee_id, order_date, shipper_id)
+VALUES (1022, 99, 2, '2025-06-20', 1);
+```
+
+</TryIt>
+
+The error is `FOREIGN KEY constraint failed`. Remove the `PRAGMA` line and run it again: without it, SQLite saves the broken order.
+
+## Deleting a parent row
+
+The rule also works the other way: you can't delete a customer who still has orders, because those orders would point to nothing. Customer 2 (Riverside Mart) has orders:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA foreign_keys = ON;
+
+DELETE FROM customers WHERE customer_id = 2;
+```
+
+</TryIt>
+
+Customer 14 (Tonle Sap Traders) has no orders, so deleting it works:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA foreign_keys = ON;
+
+DELETE FROM customers WHERE customer_id = 14;
+SELECT COUNT(*) AS customers_left FROM customers;
+```
+
+</TryIt>
+
+## ON DELETE actions
+
+You can tell the database what to do with child rows when a parent row is deleted:
+
+| Action | What happens to the child rows |
+|---|---|
+| `NO ACTION` / `RESTRICT` | The delete is blocked (the default) |
+| `CASCADE` | The child rows are deleted too |
+| `SET NULL` | The foreign key in the child rows becomes `NULL` |
+| `SET DEFAULT` | The foreign key gets its default value |
+
+Here, deleting a playlist also deletes its songs:
+
+<TryIt lang="sql">
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE playlists (
+  playlist_id INTEGER PRIMARY KEY,
+  name        TEXT
+);
+CREATE TABLE songs (
+  song_id     INTEGER PRIMARY KEY,
+  title       TEXT,
+  playlist_id INTEGER REFERENCES playlists(playlist_id) ON DELETE CASCADE
+);
+
+INSERT INTO playlists VALUES (1, 'Khmer Classics'), (2, 'Road Trip');
+INSERT INTO songs VALUES (1, 'Song A', 1), (2, 'Song B', 1), (3, 'Song C', 2);
+
+DELETE FROM playlists WHERE playlist_id = 1;
+SELECT * FROM songs;
+```
+
+</TryIt>
+
+Only song C is left. `ON UPDATE CASCADE` works the same way when a parent key changes.
+
+<Callout type="error" title="Use CASCADE with care">
+  One `DELETE` with `CASCADE` can remove many rows in other tables. It is handy for parts that can't live alone (lines of an order), but dangerous for important data like orders of a customer.
+</Callout>
+
+Foreign keys describe how tables relate, which is exactly what joins use: see [SQL Joins](/en/docs/sql/joins).
+
+## Exercise
+
+<Quiz
+  question={"In SQLite, what must you run before foreign keys are enforced?"}
+  options={['ENABLE FOREIGN KEYS;', 'PRAGMA foreign_keys = ON;', 'SET CHECKS = 1;', 'Nothing, they always work']}
+  answer={1}
+>
+  SQLite only checks foreign keys after `PRAGMA foreign_keys = ON;`.
+</Quiz>
+
+<Quiz
+  question={"With ON DELETE CASCADE, what happens to child rows when their parent row is deleted?"}
+  options={['They are deleted too', 'They become NULL', 'The delete is blocked', 'Nothing changes']}
+  answer={0}
+>
+  `CASCADE` passes the delete on to the child rows.
+</Quiz>

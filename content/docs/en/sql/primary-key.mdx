@@ -1,0 +1,133 @@
+---
+title: SQL PRIMARY KEY
+description: Give every row a unique identifier with a PRIMARY KEY on one or more columns.
+icon: Key
+---
+
+A **primary key** is the column (or set of columns) that identifies each row. Think of it as the ID card number of a row: two rows can never share it, and it can never be empty. Every table in Mekong Market has one, such as `customer_id` in `customers` and `order_id` in `orders`.
+
+A primary key is `UNIQUE` and `NOT NULL` at the same time, and a table can have **only one**.
+
+## PRIMARY KEY on one column
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE stores (
+  store_id   INTEGER PRIMARY KEY,
+  store_name TEXT NOT NULL,
+  city       TEXT
+);
+
+INSERT INTO stores VALUES (1, 'Mekong Market Riverside', 'Phnom Penh');
+INSERT INTO stores VALUES (2, 'Mekong Market Pub Street', 'Siem Reap');
+
+SELECT * FROM stores;
+```
+
+</TryIt>
+
+## A failing insert
+
+Two rows with the same key are not allowed. This tries to reuse `customer_id` 1, which belongs to Angkor Coffee House:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO customers (customer_id, customer_name, city, country)
+VALUES (1, 'Kep Crab Shack', 'Kep', 'Cambodia');
+```
+
+</TryIt>
+
+The error is `UNIQUE constraint failed: customers.customer_id`. Use a new ID, or leave the ID out and let the database choose one (see below).
+
+## Primary key on several columns
+
+Sometimes no single column is unique, but a pair is. A key made of two or more columns is called a **composite key**. Write it as a table constraint:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE shifts (
+  employee_id INTEGER,
+  work_date   TEXT,
+  hours       REAL,
+  PRIMARY KEY (employee_id, work_date)
+);
+
+INSERT INTO shifts VALUES (2, '2025-03-01', 8);
+INSERT INTO shifts VALUES (2, '2025-03-02', 6);
+INSERT INTO shifts VALUES (3, '2025-03-01', 8);
+
+SELECT * FROM shifts;
+```
+
+</TryIt>
+
+Employee 2 appears twice and the date `2025-03-01` appears twice, but each **pair** is different. A second row for `(2, '2025-03-01')` would fail.
+
+You can name the key with `CONSTRAINT pk_shifts PRIMARY KEY (employee_id, work_date)`.
+
+## Let the database pick the ID
+
+In SQLite, a column declared exactly `INTEGER PRIMARY KEY` gets a value automatically when you leave it out. It takes the largest existing ID plus one:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO shippers (shipper_name, phone)
+VALUES ('Kampot Couriers', '033 555 404');
+
+SELECT * FROM shippers;
+```
+
+</TryIt>
+
+The new shipper got `shipper_id` 4. Other databases do this with `AUTO_INCREMENT`, `IDENTITY` or `SERIAL`: see [SQL Auto Increment](/en/docs/sql/auto-increment).
+
+## Adding a primary key later
+
+On big servers you can add or drop a primary key on an existing table:
+
+```sql
+-- MySQL, PostgreSQL, SQL Server
+ALTER TABLE stores
+ADD CONSTRAINT pk_stores PRIMARY KEY (store_id);
+
+-- MySQL
+ALTER TABLE stores DROP PRIMARY KEY;
+
+-- SQL Server, PostgreSQL
+ALTER TABLE stores DROP CONSTRAINT pk_stores;
+```
+
+SQLite can only set the primary key in `CREATE TABLE`.
+
+<Callout type="warn" title="An SQLite surprise">
+  Because of an old bug kept for compatibility, SQLite allows `NULL` in a primary key that is **not** `INTEGER PRIMARY KEY` (for example a `TEXT` key). Add `NOT NULL` to such keys to be safe: `code TEXT NOT NULL PRIMARY KEY`.
+</Callout>
+
+<Callout title="Choosing a good key">
+  Pick a value that never changes. A plain number ID is usually best. Names, phone numbers and emails can change, so they make poor primary keys: give them a `UNIQUE` constraint instead.
+</Callout>
+
+Other tables point to a primary key with a foreign key: see [SQL FOREIGN KEY](/en/docs/sql/foreign-key).
+
+## Exercise
+
+<Quiz
+  question={"How many primary keys can one table have?"}
+  options={['One', 'Two', 'One per column', 'Unlimited']}
+  answer={0}
+>
+  A table has only one primary key, although that key may be made of several columns.
+</Quiz>
+
+<Quiz
+  question={"What is a primary key made of two columns called?"}
+  options={['A foreign key', 'A double key', 'An index key', 'A composite key']}
+  answer={3}
+>
+  A composite key uses a combination of columns, and only the combination must be unique.
+</Quiz>

@@ -1,0 +1,165 @@
+---
+title: SQL Subqueries
+description: Put one SELECT inside another to use its result as a value, a list or a table.
+icon: Layers
+---
+
+A **subquery** is a `SELECT` written inside another SQL statement, in parentheses. The inner query runs first (or once per row), and the outer query uses its result. Subqueries let you answer questions in one step that would otherwise need two queries, like "which products cost more than the average?".
+
+```sql
+SELECT columns
+FROM table
+WHERE column operator (SELECT column FROM table WHERE condition);
+```
+
+## A single value
+
+A subquery that returns **one row and one column** can be used like a normal value. Which products cost more than the average price?
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products)
+ORDER BY price DESC;
+```
+
+</TryIt>
+
+The average price is about 8.02, and 7 products are above it, from the Wooden Apsara Statue (35.00) down to Ratanakiri Coffee Beans (8.50).
+
+You can run the inner query alone to see what the outer query compares against:
+
+<TryIt lang="sql">
+
+```sql
+SELECT ROUND(AVG(price), 2) AS average_price FROM products;
+```
+
+</TryIt>
+
+## A list of values with IN
+
+A subquery that returns **one column with many rows** can be used with `IN`. Which customers have had an order delivered by Tuk Tuk Delivery (shipper 3)?
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+WHERE customer_id IN (
+  SELECT customer_id FROM orders WHERE shipper_id = 3
+);
+```
+
+</TryIt>
+
+Two customers: Riverside Mart and Golden Lotus Cafe, both in Phnom Penh.
+
+<Callout type="warn">
+  If you use `=` with a subquery that returns more than one row, most databases give an error. SQLite does not: it silently uses the first row. Use `IN` when the subquery can return several rows.
+</Callout>
+
+## A subquery in SELECT
+
+A subquery in the `SELECT` list adds a calculated column. Show each product's price next to the overall average:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price,
+       ROUND(price - (SELECT AVG(price) FROM products), 2) AS diff_from_average
+FROM products
+ORDER BY diff_from_average DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+## A subquery in FROM
+
+A subquery in `FROM` acts like a temporary table. It must have an alias. Here the inner query totals each order, and the outer query finds the average order value.
+
+<TryIt lang="sql">
+
+```sql
+SELECT ROUND(AVG(order_total), 2) AS average_order_value
+FROM (
+  SELECT d.order_id, SUM(d.quantity * p.price) AS order_total
+  FROM order_details d
+  JOIN products p ON d.product_id = p.product_id
+  GROUP BY d.order_id
+) AS totals;
+```
+
+</TryIt>
+
+The inner query gives 20 rows (one per order). The outer query averages them.
+
+## Correlated subqueries
+
+A **correlated** subquery uses a column from the outer query, so it runs again for every outer row. Which products are the most expensive in their own category?
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name, p.category_id, p.price
+FROM products p
+WHERE p.price = (
+  SELECT MAX(x.price)
+  FROM products x
+  WHERE x.category_id = p.category_id
+);
+```
+
+</TryIt>
+
+For each product, the inner query finds the highest price **in that product's category**. You get 6 rows, one per category, such as Jasmine Rice (12.00) for Rice and Noodles.
+
+| Kind | Runs | Example |
+|---|---|---|
+| Normal subquery | Once | `WHERE price > (SELECT AVG(price) FROM products)` |
+| Correlated subquery | Once per outer row | `WHERE x.category_id = p.category_id` inside |
+
+`EXISTS` almost always uses a correlated subquery. See [SQL EXISTS](/en/docs/sql/exists).
+
+## Subqueries in UPDATE and DELETE
+
+Subqueries also work in data-changing statements. Give a 10% raise to everyone who manages someone:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE employees
+SET salary = salary * 1.1
+WHERE employee_id IN (SELECT manager_id FROM employees);
+
+SELECT first_name, salary FROM employees;
+```
+
+</TryIt>
+
+Sopheap, Visal, Kanha and Rotha get the raise. `IN` ignores the NULL `manager_id` of Sopheap's own row.
+
+<Callout title="Tip">
+  When a subquery gets long, or you need it twice, a [CTE](/en/docs/sql/cte) with `WITH` is often easier to read.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What must a subquery in the FROM clause have?"}
+  options={['An ORDER BY', 'A GROUP BY', 'An alias', 'A LIMIT']}
+  answer={2}
+>
+  A subquery in `FROM` acts like a table, so it needs a name, for example `AS totals`.
+</Quiz>
+
+<Quiz
+  question={"What makes a subquery correlated?"}
+  options={['It uses a column from the outer query', 'It returns exactly one value', 'It is in the SELECT list', 'It uses GROUP BY']}
+  answer={0}
+>
+  A correlated subquery refers to the outer query, so it is evaluated once for every outer row.
+</Quiz>

@@ -1,0 +1,154 @@
+---
+title: TypeScript Tuples
+description: A tuple is an array with a fixed length and a known type at each position.
+icon: Columns3
+---
+
+A **tuple** is an array where the number of items is fixed and each position has its own type. Use it for small groups of values that belong together, like a name and an age, or a latitude and a longitude.
+
+## Creating a tuple
+
+Write the types inside square brackets, in order.
+
+<TryIt lang="ts">
+
+```ts
+const student: [string, number] = ["Dara", 19];
+
+console.log(student[0]); // Dara (a string)
+console.log(student[1]); // 19 (a number)
+```
+
+</TryIt>
+
+The order matters. Swapping the values is an error:
+
+```ts
+const student: [string, number] = [19, "Dara"];
+```
+
+```text
+error TS2322: Type 'number' is not assignable to type 'string'.
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+## Array vs tuple
+
+| | Array `string[]` | Tuple `[string, number]` |
+|---|---|---|
+| Length | Any length | Fixed length |
+| Item types | All items the same type | Each position has its own type |
+| Good for | Lists of similar things | A small group of related values |
+
+TypeScript also checks the length. Reading a position that does not exist is an error:
+
+```ts
+const point: [number, number] = [11.55, 104.92];
+console.log(point[2]);
+```
+
+```text
+error TS2493: Tuple type '[number, number]' of length '2' has no element at index '2'.
+```
+
+## Destructuring a tuple
+
+Tuples work well with [destructuring](/en/docs/javascript/destructuring). Each variable gets the right type.
+
+<TryIt lang="ts">
+
+```ts
+const phnomPenh: [string, number, number] = ["Phnom Penh", 11.55, 104.92];
+
+const [name, lat, lng] = phnomPenh;
+console.log(`${name} is at ${lat}, ${lng}`);
+```
+
+</TryIt>
+
+## Returning a tuple from a function
+
+A function can return two values at once with a tuple.
+
+<TryIt lang="ts">
+
+```ts
+function splitPrice(dollars: number): [number, number] {
+  const whole = Math.floor(dollars);
+  const cents = Math.round((dollars - whole) * 100);
+  return [whole, cents];
+}
+
+const [d, c] = splitPrice(7.25);
+console.log(`${d} dollars and ${c} cents`); // 7 dollars and 25 cents
+```
+
+</TryIt>
+
+## Named tuples
+
+You can give each position a label. The labels only help readers and editors; the type is the same.
+
+<TryIt lang="ts">
+
+```ts
+const room: [floor: number, number: number, booked: boolean] = [3, 305, true];
+
+console.log(`Floor ${room[0]}, room ${room[1]}, booked: ${room[2]}`);
+```
+
+</TryIt>
+
+## Optional items
+
+Add `?` after a type to make that position optional. Optional positions must come last.
+
+<TryIt lang="ts">
+
+```ts
+const contact: [string, string?] = ["Sokha"];
+const contact2: [string, string?] = ["Vanna", "012 345 678"];
+
+console.log(contact.length, contact2.length); // 1 2
+```
+
+</TryIt>
+
+## Read-only tuples
+
+A normal tuple still has methods like `push`, which can break the fixed length. Mark it `readonly` to stop that.
+
+```ts
+const color: readonly [number, number, number] = [255, 128, 0];
+color[0] = 100;
+```
+
+```text
+error TS2540: Cannot assign to '0' because it is a read-only property.
+```
+
+<Callout type="warn">
+  TypeScript does not stop `push()` on a normal tuple. If a tuple should never change, make it `readonly`.
+</Callout>
+
+<Callout>
+  If a tuple grows beyond three or four items, an [object type](/en/docs/typescript/object-types) with named properties is usually easier to read.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which value matches the type [string, boolean]?"}
+  options={['[true, "Dara"]', '["Dara", true]', '["Dara", "true"]', '["Dara"]']}
+  answer={1}
+>
+  The first item must be a string and the second a boolean, in that order.
+</Quiz>
+
+<Quiz
+  question={"What is the main difference between a tuple and an array?"}
+  options={['A tuple has a fixed length and a type for each position', 'A tuple can only hold numbers', 'A tuple cannot be destructured']}
+  answer={0}
+>
+  Tuples have a fixed length, and each position can have its own type.
+</Quiz>

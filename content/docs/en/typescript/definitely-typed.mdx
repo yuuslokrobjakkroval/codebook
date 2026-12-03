@@ -1,0 +1,129 @@
+---
+title: TypeScript Definitely Typed
+description: Get types for JavaScript packages from Definitely Typed by installing @types packages, and know what to do when none exist.
+icon: Library
+---
+
+Many npm packages are written in plain JavaScript. To use them from TypeScript with full type checking and autocomplete, you need their types. **Definitely Typed** is a huge community project on GitHub that holds type definitions for thousands of JavaScript packages. They are published to npm under the `@types` scope.
+
+## Three kinds of packages
+
+| Package | Where the types come from | What you do |
+|---|---|---|
+| Written in TypeScript or ships its own `.d.ts` | Inside the package | Nothing: it just works |
+| Plain JavaScript with community types | `@types/package-name` | Install the `@types` package |
+| Plain JavaScript with no types anywhere | Nobody | Write your own declaration |
+
+On npmjs.com, a blue **TS** badge next to a package name means it ships its own types. A white **DT** badge means types are available from Definitely Typed.
+
+## Installing @types packages
+
+Install the types as a **dev dependency**, because they are only needed while developing, not when the code runs:
+
+```bash
+npm install lodash
+npm install --save-dev @types/lodash
+```
+
+Now TypeScript knows every function in the library:
+
+```ts title="report.ts"
+import { groupBy } from "lodash";
+
+const sales = [
+  { city: "Phnom Penh", amount: 120 },
+  { city: "Siem Reap", amount: 80 },
+  { city: "Phnom Penh", amount: 45 },
+];
+
+const byCity = groupBy(sales, (s) => s.city);
+// byCity: Dictionary<{ city: string; amount: number }[]>
+```
+
+No `import` of the `@types` package is needed: TypeScript finds it in `node_modules/@types` automatically.
+
+## Common @types packages
+
+| Package | Types for |
+|---|---|
+| `@types/node` | Node.js built-ins: `fs`, `path`, `process`, `Buffer` |
+| `@types/react` | React (React 19 and earlier) |
+| `@types/express` | The Express web server |
+| `@types/lodash` | Lodash utilities |
+| `@types/jest` | Jest test globals like `describe` and `expect` |
+
+<Callout title="Tip">
+  `@types/node` is needed in almost every Node.js project. Without it, even `process.env` is an error.
+</Callout>
+
+## Naming rule for scoped packages
+
+For a scoped package like `@babel/core`, the types package replaces the slash with two underscores:
+
+```bash
+npm install --save-dev @types/babel__core
+```
+
+## When the import fails
+
+If a package has no types and you haven't installed any, strict mode reports:
+
+```text
+error TS7016: Could not find a declaration file for module 'tiny-khmer-numbers'. '/app/node_modules/tiny-khmer-numbers/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/tiny-khmer-numbers` if it exists or add a new declaration (.d.ts) file containing `declare module 'tiny-khmer-numbers';`
+```
+
+Your options, from best to quickest:
+
+1. Check whether a newer version of the package ships its own types.
+2. Install `@types/package-name` if it exists.
+3. Write a small declaration for just the functions you use (example below).
+4. As a last resort, `declare module "tiny-khmer-numbers";` makes everything `any`.
+
+```ts title="src/types/tiny-khmer-numbers.d.ts"
+declare module "tiny-khmer-numbers" {
+  export function toKhmerDigits(n: number): string;
+}
+```
+
+Read more in [Declaration Files](/en/docs/typescript/declaration-files).
+
+## Controlling which @types are loaded
+
+By default, every package in `node_modules/@types` is included. In large projects you can limit the **global** ones with the `types` option:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["node", "jest"]
+  }
+}
+```
+
+This only affects global type packages. Types for packages you `import` are still found.
+
+## Version matching
+
+`@types` packages are versioned to match the library: `@types/express` version `5.x` describes `express` version `5.x`. Keep the major versions the same, or the types may describe functions that don't exist.
+
+<Callout type="warn">
+  Types from Definitely Typed are written by volunteers, separately from the library. Sometimes they are slightly wrong or out of date. If you find a mistake, you can contribute a fix on GitHub.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Where do you install @types packages?"}
+  options={['As normal dependencies', 'As dev dependencies', 'Globally only', 'In the dist folder']}
+  answer={1}
+>
+  Types are only needed at development time, so use `npm install --save-dev`.
+</Quiz>
+
+<Quiz
+  question={"What is the @types package name for the scoped package @babel/core?"}
+  options={['@types/@babel/core', '@types/babel-core', '@babel/types-core', '@types/babel__core']}
+  answer={3}
+>
+  The scope's `@` is dropped and the slash becomes two underscores: `@types/babel__core`.
+</Quiz>

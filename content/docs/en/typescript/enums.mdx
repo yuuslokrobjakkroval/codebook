@@ -1,0 +1,176 @@
+---
+title: TypeScript Enums
+description: Use enums to give names to a fixed set of related values, with numeric and string enums.
+icon: ListOrdered
+---
+
+An **enum** (short for enumeration) is a named set of constant values. Use it when a value can only be one of a few fixed choices, like the days of the week or the status of an order.
+
+## Numeric enums
+
+By default, enum members are numbers starting at `0`.
+
+<TryIt lang="ts">
+
+```ts
+enum Direction {
+  North,
+  East,
+  South,
+  West,
+}
+
+const way: Direction = Direction.East;
+
+console.log(way);              // 1
+console.log(Direction.West);   // 3
+console.log(Direction[2]);     // South (reverse lookup)
+```
+
+</TryIt>
+
+Numeric enums also have a **reverse mapping**: you can get the name from the number, as in `Direction[2]`.
+
+## Setting the starting number
+
+Give the first member a value, and the rest count up from there. You can also set every value yourself.
+
+<TryIt lang="ts">
+
+```ts
+enum Floor {
+  Ground = 1,
+  First,   // 2
+  Second,  // 3
+}
+
+enum HttpStatus {
+  OK = 200,
+  NotFound = 404,
+  ServerError = 500,
+}
+
+console.log(Floor.Second);         // 3
+console.log(HttpStatus.NotFound);  // 404
+```
+
+</TryIt>
+
+## String enums
+
+String enums give every member a text value. They are easier to read in logs and in data sent to a server.
+
+<TryIt lang="ts">
+
+```ts
+enum OrderStatus {
+  Pending = "PENDING",
+  Shipped = "SHIPPED",
+  Delivered = "DELIVERED",
+}
+
+function showStatus(status: OrderStatus): void {
+  console.log(`Your order is ${status}`);
+}
+
+showStatus(OrderStatus.Shipped); // Your order is SHIPPED
+```
+
+</TryIt>
+
+You must use the enum member. A plain string with the same text is not accepted:
+
+```ts
+enum OrderStatus {
+  Pending = "PENDING",
+  Shipped = "SHIPPED",
+}
+
+let status: OrderStatus = "SHIPPED";
+```
+
+```text
+error TS2322: Type '"SHIPPED"' is not assignable to type 'OrderStatus'.
+```
+
+## Enums in a switch
+
+Enums work well with a [switch](/en/docs/javascript/switch) statement.
+
+<TryIt lang="ts">
+
+```ts
+enum Size {
+  Small = "S",
+  Medium = "M",
+  Large = "L",
+}
+
+function priceFor(size: Size): number {
+  switch (size) {
+    case Size.Small:
+      return 2.0;
+    case Size.Medium:
+      return 2.5;
+    case Size.Large:
+      return 3.0;
+  }
+}
+
+console.log(`Large iced tea: $${priceFor(Size.Large)}`);
+```
+
+</TryIt>
+
+TypeScript knows the `switch` covers every member, so the function always returns a number.
+
+## Numeric vs string enums
+
+| | Numeric enum | String enum |
+|---|---|---|
+| Default values | `0`, `1`, `2`, ... | None: you must set each one |
+| Reverse lookup | Yes, `Direction[0]` | No |
+| Readable in logs | No, shows numbers | Yes, shows text |
+
+<Callout title="Enums exist at run time">
+  Most TypeScript features disappear when compiled. Enums are different: they become a real JavaScript object, so you can loop over them or log them.
+</Callout>
+
+## An alternative: union of literals
+
+Many developers use a union of string [literal types](/en/docs/typescript/literal-types) instead of an enum. It has no run-time code and you can pass plain strings.
+
+<TryIt lang="ts">
+
+```ts
+type Status = "pending" | "shipped" | "delivered";
+
+let current: Status = "pending";
+current = "shipped";
+
+console.log(current);
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Both styles are fine. Pick one per project and stay consistent. Some build tools that strip types without type checking do not support enums, which is one reason the union style is popular.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In enum Color { Red, Green, Blue }, what is the value of Color.Blue?"}
+  options={['3', '"Blue"', '2', '1']}
+  answer={2}
+>
+  Numeric enums start at 0, so Red is 0, Green is 1 and Blue is 2.
+</Quiz>
+
+<Quiz
+  question={"Which kind of enum supports reverse lookup like Direction[0]?"}
+  options={['Numeric enums', 'String enums', 'Both', 'Neither']}
+  answer={0}
+>
+  Only numeric enums create a reverse mapping from value to name.
+</Quiz>

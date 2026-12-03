@@ -1,0 +1,150 @@
+---
+title: React Lifting State Up
+description: Share state between sibling components by moving it to their closest common parent and passing it down as props.
+icon: Upload
+---
+
+Sometimes two components need to show or change the **same** data. Siblings cannot read each other's state. The solution is to **lift the state up**: move it to their closest common parent, then pass the value and a function to change it down as [props](/en/docs/react/props).
+
+## The problem
+
+Each `Panel` below has its own `isOpen` state, so both can be open at once. What if only **one** panel should be open at a time? Neither panel knows about the other.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Panel({ title, children }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <section style={{ border: '1px solid #ccc', padding: 8, marginBottom: 6 }}>
+      <h3 style={{ margin: 0 }}>{title}</h3>
+      {isOpen ? <p>{children}</p> : <button onClick={() => setIsOpen(true)}>Show</button>}
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Panel title="Phnom Penh">The capital, on the Mekong river.</Panel>
+      <Panel title="Siem Reap">Home of the Angkor temples.</Panel>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Three steps to lift state
+
+| Step | What to do |
+|---|---|
+| 1. Remove state from the children | `Panel` gets `isOpen` as a prop instead |
+| 2. Pass data from the parent | The parent decides the value and passes it down |
+| 3. Pass a change function | The parent passes a function like `onShow` that the child calls |
+
+## The solution
+
+The parent `App` now stores **which** panel is open. Each `Panel` is "controlled" by its props.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Panel({ title, children, isOpen, onShow }) {
+  return (
+    <section style={{ border: '1px solid #ccc', padding: 8, marginBottom: 6 }}>
+      <h3 style={{ margin: 0 }}>{title}</h3>
+      {isOpen ? <p>{children}</p> : <button onClick={onShow}>Show</button>}
+    </section>
+  );
+}
+
+function App() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  return (
+    <div>
+      <Panel title="Phnom Penh" isOpen={activeIndex === 0} onShow={() => setActiveIndex(0)}>
+        The capital, on the Mekong river.
+      </Panel>
+      <Panel title="Siem Reap" isOpen={activeIndex === 1} onShow={() => setActiveIndex(1)}>
+        Home of the Angkor temples.
+      </Panel>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Now opening one panel closes the other, because there is only **one** piece of state.
+
+## Data flows down, events flow up
+
+- **Down:** the parent passes values (`isOpen`) to children as props.
+- **Up:** children call functions (`onShow`) that the parent gave them. The parent updates its state, and the new values flow down again.
+
+<Callout title="Single source of truth">
+  For each piece of data, pick **one** component that owns it. Everyone else gets it through props. Avoid copying the same data into two states that can get out of sync.
+</Callout>
+
+## Example: a currency converter
+
+Two inputs show the same amount in dollars and riel. The amount lives in the parent; each input is controlled by it.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+const RATE = 4100; // riel per dollar
+
+function MoneyInput({ label, value, onChange }) {
+  return (
+    <label style={{ display: 'block', marginBottom: 6 }}>
+      {label}: <input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+function App() {
+  const [dollars, setDollars] = useState(5);
+
+  return (
+    <div>
+      <MoneyInput label="US dollars" value={dollars} onChange={setDollars} />
+      <MoneyInput label="Cambodian riel" value={Math.round(dollars * RATE)} onChange={(r) => setDollars(r / RATE)} />
+      <p>{dollars.toFixed(2)} USD = {Math.round(dollars * RATE).toLocaleString()} KHR</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The state stores only `dollars`. The riel value is **calculated** during render, so the two can never disagree.
+
+<Callout type="warn" title="Common mistake">
+  Lifting state too high. Keep state as close as possible to the components that use it. If many distant components need it, consider [useContext](/en/docs/react/usecontext) instead of passing props through many levels.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Two sibling components need the same state. Where should it live?"}
+  options={['In both siblings, copied', 'In their closest common parent', 'In a global variable', 'In the first sibling only']}
+  answer={1}
+>
+  Lift it to the closest common parent and pass it down as props.
+</Quiz>
+
+<Quiz
+  question={"How does a child ask the parent to change lifted state?"}
+  options={['It changes the prop directly', 'It uses document.getElementById', 'It cannot', 'It calls a function the parent passed as a prop']}
+  answer={3}
+>
+  The parent passes a function like `onShow` or `onChange`. The child calls it, and the parent updates its state.
+</Quiz>

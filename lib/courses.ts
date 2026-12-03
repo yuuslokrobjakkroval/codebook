@@ -43,6 +43,26 @@ export const courses: Course[] = [
     },
   },
   {
+    id: 'typescript',
+    name: 'TypeScript',
+    color: 'text-blue-600',
+    group: 'web',
+    description: {
+      en: 'JavaScript with types: interfaces, generics and safer code that catches mistakes early.',
+      km: 'JavaScript ដែលមាន type៖ interface, generic និងកូដដែលសុវត្ថិភាពជាង ចាប់កំហុសបានមុន។',
+    },
+  },
+  {
+    id: 'react',
+    name: 'React',
+    color: 'text-cyan-500',
+    group: 'frameworks',
+    description: {
+      en: 'Build user interfaces from components: JSX, props, state, hooks and forms, with live examples.',
+      km: 'បង្កើតចំណុចប្រទាក់អ្នកប្រើពី component៖ JSX, props, state, hook និង form ជាមួយឧទាហរណ៍ផ្ទាល់។',
+    },
+  },
+  {
     id: 'python',
     name: 'Python',
     color: 'text-emerald-500',
@@ -50,6 +70,26 @@ export const courses: Course[] = [
     description: {
       en: 'A simple, powerful language for scripts, data, automation and back-end development.',
       km: 'ភាសាងាយ និងមានឥទ្ធិពល សម្រាប់ script, ទិន្នន័យ, ស្វ័យប្រវត្តិកម្ម និង back-end។',
+    },
+  },
+  {
+    id: 'nodejs',
+    name: 'Node.js',
+    color: 'text-green-600',
+    group: 'backend',
+    description: {
+      en: 'Run JavaScript on the server: modules, files, events, HTTP servers and Express APIs.',
+      km: 'ដំណើរការ JavaScript នៅលើ server៖ module, ឯកសារ, event, HTTP server និង Express API។',
+    },
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    color: 'text-sky-600',
+    group: 'backend',
+    description: {
+      en: 'Query and change data in databases: SELECT, joins, grouping, tables and constraints.',
+      km: 'សួរ និងកែប្រែទិន្នន័យក្នុងមូលដ្ឋានទិន្នន័យ៖ SELECT, join, ការដាក់ក្រុម, តារាង និង constraint។',
     },
   },
   {

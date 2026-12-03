@@ -1,0 +1,169 @@
+---
+title: React Get Started
+description: Install Node.js, create a React project with Vite, and run it on your computer.
+icon: Play
+---
+
+You can try React right here in the browser. To build a real app on your own computer you need **Node.js** and a build tool. This page uses **Vite**, a fast and popular tool for new React projects.
+
+## Step 1: Install Node.js
+
+Download the LTS version from nodejs.org and install it. Then open a terminal and check it works:
+
+```bash
+node -v
+npm -v
+```
+
+```text
+v24.11.0
+11.6.1
+```
+
+Your version numbers may be different. Any recent LTS version is fine.
+
+## Step 2: Create a project
+
+Run this command in the folder where you keep your projects:
+
+```bash
+npm create vite@latest my-react-app
+```
+
+Vite asks a few questions. Choose **React** as the framework and **JavaScript** as the variant. Then install the packages and start the app:
+
+```bash
+cd my-react-app
+npm install
+npm run dev
+```
+
+```text
+  VITE v7.1.0  ready in 312 ms
+
+  ➜  Local:   http://localhost:5173/
+```
+
+Open the address in your browser. You will see the Vite + React starter page. Keep the terminal open while you work.
+
+<Callout>
+  To create a TypeScript project instead, pick the **TypeScript** variant. See [React with TypeScript](/en/docs/react/typescript) later in the course.
+</Callout>
+
+## Project structure
+
+```text
+my-react-app/
+├── index.html          the single HTML page
+├── package.json        project name, scripts and packages
+├── vite.config.js      Vite settings
+├── public/             files copied as they are (icons, images)
+└── src/
+    ├── main.jsx        starts React and renders App
+    ├── App.jsx         your main component
+    ├── App.css         styles for App
+    └── index.css       global styles
+```
+
+| File | What it does |
+|---|---|
+| `index.html` | Has an empty `<div id="root">` where React puts the app. |
+| `src/main.jsx` | Finds the root element and renders `<App />` into it. |
+| `src/App.jsx` | The first component. Start editing here. |
+| `package.json` | Lists `react`, `react-dom` and the `dev`/`build` scripts. |
+
+## main.jsx
+
+This file connects React to the page:
+
+```jsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.jsx';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+```
+
+## Your first edit
+
+Replace everything in `src/App.jsx` with this and save. The browser updates instantly, without a reload.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <div>
+      <h1>My first React app</h1>
+      <p>Made in Phnom Penh by Sokha.</p>
+    </div>
+  );
+}
+
+export default App;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Component names must start with a **capital letter**: `App`, not `app`. React treats lowercase names as plain HTML tags.
+</Callout>
+
+## Adding a second component
+
+Create a new file `src/Welcome.jsx`, export a component from it, and import it in `App.jsx`. In the Try-it boxes everything is in one file, so the example below puts both together.
+
+<TryIt lang="react">
+
+```jsx
+// In a real project this would be in src/Welcome.jsx
+function Welcome() {
+  return <p>Welcome to Siem Reap!</p>;
+}
+
+// src/App.jsx
+function App() {
+  return (
+    <div>
+      <h1>Travel Guide</h1>
+      <Welcome />
+      <Welcome />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Useful npm scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server with instant updates. |
+| `npm run build` | Creates an optimized version in the `dist` folder. |
+| `npm run preview` | Serves the built `dist` folder so you can test it. |
+
+Press `Ctrl + C` in the terminal to stop the dev server.
+
+## Exercise
+
+<Quiz
+  question={"Which command starts the Vite development server?"}
+  options={['npm start server', 'node App.jsx', 'npm run dev']}
+  answer={2}
+>
+  `npm run dev` runs the `dev` script from `package.json`, which starts Vite.
+</Quiz>
+
+<Quiz
+  question={"Which file usually calls createRoot() and renders App?"}
+  options={['src/main.jsx', 'src/App.css', 'package.json', 'vite.config.js']}
+  answer={0}
+>
+  `src/main.jsx` finds the root element in `index.html` and renders the `App` component into it.
+</Quiz>

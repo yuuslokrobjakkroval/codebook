@@ -1,0 +1,153 @@
+---
+title: SQL UPDATE
+description: Change existing rows with UPDATE and SET, and use WHERE to choose which rows change.
+icon: Pencil
+---
+
+The `UPDATE` statement **changes data** that is already in a table. You choose the new values with `SET`, and the rows to change with `WHERE`. Each example below runs the `UPDATE` and then a `SELECT`, so you can see the effect.
+
+## Syntax
+
+```sql
+UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+WHERE condition;
+```
+
+<Callout type="error" title="Don't forget WHERE">
+  The `WHERE` clause decides which rows are updated. If you leave it out, **every row** in the table is changed.
+</Callout>
+
+## Update one row
+
+Riverside Mart has a new contact person:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE customers
+SET contact_name = 'Sreypov Chan'
+WHERE customer_id = 2;
+
+SELECT customer_id, customer_name, contact_name
+FROM customers
+WHERE customer_id = 2;
+```
+
+</TryIt>
+
+Use the primary key (here `customer_id`) in `WHERE` when you want to change exactly one row.
+
+## Update several columns
+
+Separate the changes with commas. Tonle Sap Traders finally sent us their address:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE customers
+SET address = '7 River Rd', postal_code = '04001'
+WHERE customer_id = 14;
+
+SELECT customer_name, address, postal_code, city
+FROM customers
+WHERE customer_id = 14;
+```
+
+</TryIt>
+
+## Update many rows
+
+`WHERE` can match many rows. Then all of them are changed. Give every employee in Siem Reap a $100 raise:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE employees
+SET salary = salary + 100
+WHERE city = 'Siem Reap';
+
+SELECT first_name, city, salary
+FROM employees
+ORDER BY city;
+```
+
+</TryIt>
+
+Kanha goes from $1,100 to $1,200 and Kosal from $1,050 to $1,150. The other employees are unchanged.
+
+`salary = salary + 100` uses the old value to calculate the new one. You can use any expression:
+
+<TryIt lang="sql">
+
+```sql
+-- 10% price rise for all Spices (category 4)
+UPDATE products
+SET price = ROUND(price * 1.10, 2)
+WHERE category_id = 4;
+
+SELECT product_name, price
+FROM products
+WHERE category_id = 4;
+```
+
+</TryIt>
+
+## Update without WHERE
+
+Here is what happens without `WHERE`. Every customer now has the same city:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE customers
+SET city = 'Phnom Penh';
+
+SELECT customer_name, city FROM customers;
+```
+
+</TryIt>
+
+All 15 rows were changed. In a real database, this kind of mistake can be very hard to undo.
+
+<Callout title="Check first, then update">
+  Before you run an `UPDATE`, run a `SELECT` with the same `WHERE`. If the `SELECT` shows the right rows, the `UPDATE` will change exactly those rows.
+</Callout>
+
+## Set a value to NULL
+
+To clear a value, set it to `NULL`:
+
+<TryIt lang="sql">
+
+```sql
+UPDATE orders
+SET shipper_id = NULL
+WHERE order_id = 1019;
+
+SELECT order_id, shipper_id
+FROM orders
+WHERE shipper_id IS NULL;
+```
+
+</TryIt>
+
+Now two orders (1019 and 1020) have no shipper.
+
+## Exercise
+
+<Quiz
+  question={"What happens if you run UPDATE products SET price = 5; with no WHERE?"}
+  options={['Nothing, WHERE is required', 'Only the first product changes', 'Every product gets price 5', 'An error is shown']}
+  answer={2}
+>
+  Without `WHERE`, `UPDATE` changes every row in the table.
+</Quiz>
+
+<Quiz
+  question={"Which keyword comes before the new values in an UPDATE statement?"}
+  options={['SET', 'VALUES', 'TO', 'INTO']}
+  answer={0}
+>
+  The form is `UPDATE table SET column = value WHERE condition;`.
+</Quiz>

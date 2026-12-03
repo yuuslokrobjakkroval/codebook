@@ -1,0 +1,175 @@
+---
+title: TypeScript Type Aliases
+description: Give a name to any type with the type keyword so you can reuse it.
+icon: Tag
+---
+
+A **type alias** gives a name to a type. Instead of writing the same long type again and again, you write it once with the `type` keyword and use the name everywhere.
+
+## Creating a type alias
+
+Write `type`, a name (usually starting with a capital letter), `=`, and the type.
+
+<TryIt lang="ts">
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+  city: string;
+};
+
+const s1: Student = { name: "Dara", age: 19, city: "Kampot" };
+const s2: Student = { name: "Sokha", age: 21, city: "Takeo" };
+
+console.log(s1.name, s2.name);
+```
+
+</TryIt>
+
+An object that does not match the alias is an error, just like with an inline object type:
+
+```ts
+type Student = {
+  name: string;
+  age: number;
+};
+
+const s3: Student = { name: "Vanna", age: "twenty" };
+```
+
+```text
+error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+## Aliases for any type
+
+An alias can name **any** type, not only objects.
+
+<TryIt lang="ts">
+
+```ts
+type Riel = number;
+type CityName = string;
+type Point = [number, number];
+type Id = string | number;
+
+const price: Riel = 12000;
+const home: CityName = "Battambang";
+const pin: Point = [13.1, 103.2];
+const orderId: Id = "A-1001";
+
+console.log(price, home, pin, orderId);
+```
+
+</TryIt>
+
+| Alias | What it names |
+|---|---|
+| `type Riel = number` | A simple type, with a clearer name |
+| `type Point = [number, number]` | A tuple |
+| `type Id = string \| number` | A union |
+| `type Student = ...` | An object shape |
+
+<Callout>
+  An alias does not create a new type. `Riel` is just another name for `number`, so any number can be used where a `Riel` is expected.
+</Callout>
+
+## Using aliases in functions
+
+Aliases make function signatures short and readable.
+
+<TryIt lang="ts">
+
+```ts
+type Product = {
+  name: string;
+  price: number;
+};
+
+function cheapest(products: Product[]): Product {
+  let best = products[0];
+  for (const p of products) {
+    if (p.price < best.price) best = p;
+  }
+  return best;
+}
+
+const items: Product[] = [
+  { name: "Sugar cane juice", price: 1 },
+  { name: "Mango shake", price: 2 },
+  { name: "Iced coffee", price: 1.5 },
+];
+
+console.log(cheapest(items).name); // Sugar cane juice
+```
+
+</TryIt>
+
+## Combining aliases
+
+One alias can use another. This lets you build big types from small pieces.
+
+<TryIt lang="ts">
+
+```ts
+type Address = {
+  street: string;
+  city: string;
+};
+
+type Customer = {
+  name: string;
+  address: Address;
+  phone?: string;
+};
+
+const c: Customer = {
+  name: "Bopha",
+  address: { street: "Street 51", city: "Phnom Penh" },
+};
+
+console.log(`${c.name} lives in ${c.address.city}`);
+```
+
+</TryIt>
+
+## Function types
+
+An alias can also describe a function: its parameters and return type.
+
+<TryIt lang="ts">
+
+```ts
+type PriceRule = (price: number) => number;
+
+const halfPrice: PriceRule = (price) => price / 2;
+const addTax: PriceRule = (price) => price * 1.1;
+
+console.log(halfPrice(8000)); // 4000
+console.log(addTax(100));
+```
+
+</TryIt>
+
+<Callout type="warn" title="type or interface?">
+  For object shapes, a type alias and an [interface](/en/docs/typescript/interfaces) are very similar. Aliases can also name unions, tuples and simple types, which interfaces cannot.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword creates a type alias?"}
+  options={['alias', 'typedef', 'type', 'let']}
+  answer={2}
+>
+  `type Name = ...;` creates a type alias.
+</Quiz>
+
+<Quiz
+  question={"Can a type alias name a union such as string | number?"}
+  options={['Yes, an alias can name any type', 'No, only object types', 'Only inside a class']}
+  answer={0}
+>
+  Type aliases can name any type: unions, tuples, functions, objects and simple types.
+</Quiz>

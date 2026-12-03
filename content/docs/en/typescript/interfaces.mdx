@@ -1,0 +1,179 @@
+---
+title: TypeScript Interfaces
+description: Describe object shapes with interfaces, extend them, and compare them with type aliases.
+icon: LayoutTemplate
+---
+
+An **interface** is another way to name an object type. It describes which properties and methods an object must have. Interfaces are very common in TypeScript code, especially for objects and classes.
+
+## Creating an interface
+
+Write `interface`, a name, and the properties in curly braces. There is no `=` sign.
+
+<TryIt lang="ts">
+
+```ts
+interface Teacher {
+  name: string;
+  subject: string;
+  years: number;
+}
+
+const t: Teacher = { name: "Vanna", subject: "Math", years: 8 };
+
+console.log(`${t.name} teaches ${t.subject}`);
+```
+
+</TryIt>
+
+Missing a required property is an error:
+
+```ts
+interface Teacher {
+  name: string;
+  subject: string;
+}
+
+const t: Teacher = { name: "Vanna" };
+```
+
+```text
+error TS2741: Property 'subject' is missing in type '{ name: string; }' but required in type 'Teacher'.
+```
+
+## Optional and read-only properties
+
+These work exactly as in [object types](/en/docs/typescript/object-types).
+
+<TryIt lang="ts">
+
+```ts
+interface Room {
+  readonly number: number;
+  beds: number;
+  view?: string;
+}
+
+const r1: Room = { number: 201, beds: 2, view: "river" };
+const r2: Room = { number: 202, beds: 1 };
+
+console.log(r1.view, r2.view ?? "no view");
+```
+
+</TryIt>
+
+## Methods in an interface
+
+An interface can describe methods: their parameters and return type.
+
+<TryIt lang="ts">
+
+```ts
+interface Wallet {
+  owner: string;
+  balance: number;
+  pay(amount: number): boolean;
+}
+
+const wallet: Wallet = {
+  owner: "Sokha",
+  balance: 20,
+  pay(amount) {
+    if (amount > this.balance) return false;
+    this.balance -= amount;
+    return true;
+  },
+};
+
+console.log(wallet.pay(5), wallet.balance);  // true 15
+console.log(wallet.pay(50), wallet.balance); // false 15
+```
+
+</TryIt>
+
+## Extending an interface
+
+Use `extends` to make a new interface that has everything from another one, plus more.
+
+<TryIt lang="ts">
+
+```ts
+interface Person {
+  name: string;
+  phone: string;
+}
+
+interface Employee extends Person {
+  role: string;
+  salary: number;
+}
+
+const staff: Employee = {
+  name: "Dara",
+  phone: "011 222 333",
+  role: "Chef",
+  salary: 450,
+};
+
+console.log(`${staff.name} works as a ${staff.role}`);
+```
+
+</TryIt>
+
+An interface can extend several interfaces at once: `interface Manager extends Employee, Driver`.
+
+## Declaration merging
+
+If you write two interfaces with the same name, TypeScript merges them into one.
+
+<TryIt lang="ts">
+
+```ts
+interface Settings {
+  language: string;
+}
+
+interface Settings {
+  darkMode: boolean;
+}
+
+const s: Settings = { language: "km", darkMode: true };
+console.log(s);
+```
+
+</TryIt>
+
+<Callout>
+  Merging is mostly used by libraries so you can add your own properties to their types. In your own code, keep each interface in one place.
+</Callout>
+
+## Interface vs type alias
+
+| Feature | `interface` | `type` alias |
+|---|---|---|
+| Describe object shapes | Yes | Yes |
+| Name unions, tuples, simple types | No | Yes |
+| Extend | `extends` keyword | `&` (intersection) |
+| Declaration merging | Yes | No (duplicate name is an error) |
+
+<Callout type="warn" title="Which should I use?">
+  Both are fine for objects. A common rule: use `interface` for object shapes and classes, and `type` for everything else (unions, tuples, function types). Whatever you choose, be consistent.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword lets one interface include all properties of another?"}
+  options={['implements', 'merge', 'includes', 'extends']}
+  answer={3}
+>
+  `interface Employee extends Person` gives `Employee` everything in `Person`, plus its own properties.
+</Quiz>
+
+<Quiz
+  question={"What can a type alias do that an interface cannot?"}
+  options={['Describe an object', 'Name a union like string | number', 'Have optional properties']}
+  answer={1}
+>
+  Interfaces only describe object shapes. Type aliases can also name unions, tuples and simple types.
+</Quiz>

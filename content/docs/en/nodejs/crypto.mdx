@@ -1,0 +1,173 @@
+---
+title: Node.js Crypto Module
+description: Make hashes with SHA-256, sign messages with HMAC, create random tokens and IDs, and learn how passwords should be stored.
+icon: Lock
+---
+
+The `crypto` module gives Node.js the building blocks of security: **hashes** that fingerprint data, **HMAC** signatures that prove a message was not changed, and **secure random numbers** for tokens and IDs.
+
+```js
+const crypto = require("node:crypto");
+```
+
+<Callout title="What works in the Try-it">
+  The browser version supports `createHash("sha256")`, `createHmac("sha256", key)`, `randomBytes`, `randomUUID` and `randomInt`. Real Node.js has many more algorithms and also encryption with `createCipheriv`.
+</Callout>
+
+## Hashing with SHA-256
+
+A **hash** turns any data into a fixed-size fingerprint. The same input always gives the same hash, a tiny change gives a completely different hash, and you **cannot** turn a hash back into the input.
+
+<TryIt lang="node">
+
+```js
+const crypto = require("node:crypto");
+
+function sha256(text) {
+  return crypto.createHash("sha256").update(text).digest("hex");
+}
+
+console.log(sha256("Hello Cambodia"));
+console.log(sha256("Hello Cambodia"));  // the same
+console.log(sha256("Hello Cambodia!")); // completely different
+console.log(sha256("x").length, "hex characters");
+```
+
+</TryIt>
+
+The steps are always: `createHash(algorithm)`, then `update(data)` (you can call it several times), then `digest(encoding)`.
+
+## Checking a file has not changed
+
+Hashes are used to check downloads and to detect changed files. If the hash is the same, the content is the same.
+
+<TryIt lang="node">
+
+```js
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+
+const hashFile = (file) =>
+  crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
+const before = hashFile("data.json");
+
+fs.appendFileSync("data.json", " ");
+const after = hashFile("data.json");
+
+console.log(before.slice(0, 16) + "...");
+console.log(after.slice(0, 16) + "...");
+console.log(before === after ? "Unchanged" : "The file was changed!");
+```
+
+</TryIt>
+
+## HMAC: a hash with a secret key
+
+An **HMAC** mixes a secret key into the hash. Only someone who knows the key can make the right signature. Payment services use this to prove that a message (a "webhook") really came from them.
+
+<TryIt lang="node">
+
+```js
+const crypto = require("node:crypto");
+
+const SECRET = "shop-secret-key";
+
+function sign(message) {
+  return crypto.createHmac("sha256", SECRET).update(message).digest("hex");
+}
+
+const order = JSON.stringify({ id: 42, customer: "Sokha", total: 25000 });
+const signature = sign(order);
+console.log("Signature:", signature.slice(0, 20) + "...");
+
+// Later: check that the order was not changed
+const fakeOrder = order.replace("25000", "2500");
+console.log("Real order valid:", sign(order) === signature);
+console.log("Fake order valid:", sign(fakeOrder) === signature);
+```
+
+</TryIt>
+
+## Random bytes, UUIDs and numbers
+
+`Math.random()` is **not** safe for anything secret, because its numbers can be guessed. Use `crypto` instead:
+
+<TryIt lang="node">
+
+```js
+const crypto = require("node:crypto");
+
+const token = crypto.randomBytes(16).toString("hex");
+console.log("Session token:", token);
+
+console.log("Order ID:", crypto.randomUUID());
+
+const otp = crypto.randomInt(100000, 1000000); // 6 digits
+console.log("Your verification code:", otp);
+```
+
+</TryIt>
+
+| Function | Returns |
+|---|---|
+| `crypto.createHash("sha256")` | A hash object: `.update(data).digest("hex")` |
+| `crypto.createHmac("sha256", key)` | Like a hash, but with a secret key |
+| `crypto.randomBytes(n)` | A Buffer of `n` secure random bytes |
+| `crypto.randomUUID()` | A random ID like `3f1c9a7e-...` |
+| `crypto.randomInt(min, max)` | A secure random integer from `min` up to (not including) `max` |
+
+## Storing passwords
+
+Never store passwords as plain text. If your database leaks, every account is exposed. Store a **hash** instead, and when the user logs in, hash what they typed and compare.
+
+But a plain SHA-256 hash is **too fast**: attackers can try billions of guesses per second, and two users with the password `123456` get the same hash. Password hashing needs two extra things:
+
+- a **salt**: random bytes added to each password, so equal passwords get different hashes;
+- a **slow** algorithm, so guessing takes a long time.
+
+Use `crypto.scrypt` (built in) or a library like `bcrypt`. These don't run in the Try-it, so here is real Node.js code:
+
+```js
+const crypto = require("node:crypto");
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`; // save this in the database
+}
+
+function checkPassword(password, saved) {
+  const [salt, hash] = saved.split(":");
+  const test = crypto.scryptSync(password, salt, 64).toString("hex");
+  return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(test, "hex"));
+}
+
+const saved = hashPassword("dara-2025");
+console.log(checkPassword("dara-2025", saved)); // true
+console.log(checkPassword("wrong", saved));     // false
+```
+
+With the `bcrypt` package (`npm install bcrypt`) it looks like `await bcrypt.hash(password, 10)` and `await bcrypt.compare(password, saved)`.
+
+<Callout type="error" title="Don't invent your own security">
+  Use well-known algorithms and libraries. Home-made encryption or password schemes are almost always easy to break.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is true about a SHA-256 hash?"}
+  options={['You can decode it back to the original text', 'It changes every time for the same input', 'The same input always gives the same hash, and it cannot be reversed', 'It is a good way to store passwords without a salt']}
+  answer={2}
+>
+  A hash is a one-way fingerprint: same input, same output, no way back.
+</Quiz>
+
+<Quiz
+  question={"Which is the best choice to create a secret session token?"}
+  options={['crypto.randomBytes(32)', 'Math.random()', 'Date.now()', 'The user\'s name in Base64']}
+  answer={0}
+>
+  `crypto.randomBytes` gives secure random bytes that cannot be guessed. `Math.random()` and timestamps can.
+</Quiz>

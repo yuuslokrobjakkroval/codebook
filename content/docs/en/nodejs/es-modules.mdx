@@ -1,0 +1,161 @@
+---
+title: Node.js ES Modules
+description: Use the modern import and export syntax in Node.js, with "type" set to "module", .mjs files and top-level await.
+icon: Puzzle
+---
+
+**ES modules** (ESM) are the official JavaScript module system, the same one browsers use. Instead of `require()` and `module.exports` you write `import` and `export`. Modern Node.js supports both systems, and new projects often choose ES modules.
+
+## Named exports
+
+Put `export` in front of a function, class or variable to share it. Import it by the same name inside curly braces.
+
+<TryIt lang="node">
+
+```js
+// file: math.js
+export const PI = 3.14159;
+
+export function circleArea(r) {
+  return PI * r * r;
+}
+
+// file: index.js
+import { PI, circleArea } from "./math.js";
+
+console.log(PI);
+console.log(circleArea(2).toFixed(2));
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  In ES modules the file extension is **required**: write `"./math.js"`, not `"./math"`. CommonJS lets you skip it, ESM does not.
+</Callout>
+
+## Default exports
+
+A module can have one **default** export. You import it without curly braces and can give it any name.
+
+<TryIt lang="node">
+
+```js
+// file: shop.js
+export default function makeReceipt(customer, total) {
+  return `${customer} paid ${total.toLocaleString()} riel`;
+}
+
+export const SHOP_NAME = "Mekong Market";
+
+// file: index.js
+import receipt, { SHOP_NAME } from "./shop.js";
+
+console.log(SHOP_NAME);
+console.log(receipt("Sokha", 25000));
+```
+
+</TryIt>
+
+## Import everything and rename
+
+| Syntax | Meaning |
+|---|---|
+| `import x from "./a.js"` | Import the default export |
+| `import { a, b } from "./a.js"` | Import named exports |
+| `import { a as b } from "./a.js"` | Import `a` and call it `b` |
+| `import * as lib from "./a.js"` | Import all named exports as one object |
+| `import fs from "node:fs"` | Import a core module |
+
+<TryIt lang="node">
+
+```js
+// file: cities.js
+export const capital = "Phnom Penh";
+export const temple = "Siem Reap";
+export const rice = "Battambang";
+
+// file: index.js
+import * as cities from "./cities.js";
+import { capital as home } from "./cities.js";
+import path from "node:path";
+
+console.log(cities);
+console.log("Home:", home);
+console.log(path.basename("/trips/kampot.txt"));
+```
+
+</TryIt>
+
+## Telling Node.js to use ES modules
+
+On your own computer, Node.js must know that a file is an ES module. There are two ways:
+
+1. Add `"type": "module"` to `package.json`. Every `.js` file in the project becomes an ES module.
+2. Name the file with the `.mjs` extension. It is always an ES module, whatever `package.json` says.
+
+```json
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "type": "module"
+}
+```
+
+| Extension | Treated as |
+|---|---|
+| `.mjs` | Always an ES module |
+| `.cjs` | Always CommonJS |
+| `.js` | ES module if `"type": "module"`, otherwise CommonJS |
+
+<Callout title="In Try it Yourself">
+  The browser imitation treats any file that uses `import` or `export` as an ES module, so you don't need a `package.json` here.
+</Callout>
+
+## Top-level await
+
+In an ES module you can use `await` directly at the top of the file, outside any `async` function.
+
+<TryIt lang="node">
+
+```js
+import { readFile } from "node:fs/promises";
+
+const text = await readFile("data.json", "utf8");
+const data = JSON.parse(text);
+
+for (const s of data.students) {
+  console.log(`${s.name} is ${s.age}`);
+}
+```
+
+</TryIt>
+
+Top-level `await` does not work in CommonJS files.
+
+## CommonJS vs ES modules
+
+| | CommonJS | ES modules |
+|---|---|---|
+| Load | `require()` | `import` |
+| Share | `module.exports` | `export` |
+| File extension in path | Optional | Required |
+| Top-level `await` | No | Yes |
+| `__dirname` | Yes | No (use `import.meta.dirname`) |
+
+## Exercise
+
+<Quiz
+  question={"How do you make every .js file in a project an ES module?"}
+  options={['Add \"type\": \"module\" to package.json', 'Rename node to esm', 'Use require() everywhere', 'Add use module at the top']}
+  answer={0}
+>
+  `"type": "module"` in `package.json` makes `.js` files ES modules. You can also use the `.mjs` extension.
+</Quiz>
+
+<Quiz
+  question={"How many default exports can one module have?"}
+  options={['None', 'As many as you like', 'Exactly two', 'One']}
+  answer={3}
+>
+  A module has at most one default export, but it can have many named exports.
+</Quiz>

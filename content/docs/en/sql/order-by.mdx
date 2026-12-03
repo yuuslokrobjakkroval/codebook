@@ -1,0 +1,156 @@
+---
+title: SQL ORDER BY
+description: Sort query results in ascending or descending order, by one or several columns.
+icon: ListOrdered
+---
+
+Rows in a table have no fixed order. If you want the result sorted, you must ask for it with `ORDER BY`. You can sort from small to large (**ascending**, `ASC`) or from large to small (**descending**, `DESC`).
+
+## Syntax
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+ORDER BY column1 ASC|DESC, column2 ASC|DESC;
+```
+
+`ASC` is the default, so you can leave it out.
+
+## Sort from low to high
+
+List the products from the cheapest to the most expensive:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+ORDER BY price;
+```
+
+</TryIt>
+
+The first row is Rice Crackers at $1.50 and the last is the Wooden Apsara Statue at $35.00.
+
+## Sort from high to low with DESC
+
+Add `DESC` to reverse the order. Here are the employees, highest salary first:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, last_name, salary
+FROM employees
+ORDER BY salary DESC;
+```
+
+</TryIt>
+
+## Sort text
+
+Text is sorted alphabetically: A to Z with `ASC`, Z to A with `DESC`.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+ORDER BY customer_name;
+```
+
+</TryIt>
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+ORDER BY customer_name DESC;
+```
+
+</TryIt>
+
+## Sort by several columns
+
+When two rows have the same value in the first column, the second column decides their order. Sort the customers by country, and inside each country by city:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city, country
+FROM customers
+ORDER BY country, city;
+```
+
+</TryIt>
+
+Each column can have its own direction. Employees by city A to Z, and in each city the highest salary first:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, city, salary
+FROM employees
+ORDER BY city ASC, salary DESC;
+```
+
+</TryIt>
+
+<Callout title="DESC belongs to one column">
+  In `ORDER BY city, salary DESC`, only `salary` is descending. `city` still uses the default `ASC`.
+</Callout>
+
+## ORDER BY with WHERE
+
+`ORDER BY` comes **after** `WHERE`. First the rows are filtered, then they are sorted:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date, customer_id
+FROM orders
+WHERE customer_id = 2
+ORDER BY order_date DESC;
+```
+
+</TryIt>
+
+Riverside Mart (customer 2) has 4 orders. The newest, from June 2025, is at the top.
+
+## Sort by a calculation
+
+You can sort by an expression, not only by a column:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price, price * 4100
+FROM products
+ORDER BY price * 4100 DESC;
+```
+
+</TryIt>
+
+This shows the price in riel too (using 4,100 riel per dollar), most expensive first.
+
+<Callout type="warn" title="Where do NULLs go?">
+  Databases don't agree on where `NULL` values appear. SQLite and MySQL put them first in `ASC` order; PostgreSQL and Oracle put them last. Run `SELECT order_id, shipper_id FROM orders ORDER BY shipper_id;` to see order 1020 at the top.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query lists products from the most expensive to the cheapest?"}
+  options={['SELECT * FROM products ORDER BY price;', 'SELECT * FROM products ORDER BY price ASC;', 'SELECT * FROM products SORT BY price DESC;', 'SELECT * FROM products ORDER BY price DESC;']}
+  answer={3}
+>
+  `DESC` sorts from high to low. `SORT BY` is not SQL.
+</Quiz>
+
+<Quiz
+  question={"What is the default sort order of ORDER BY?"}
+  options={['Ascending (ASC)', 'Descending (DESC)', 'Random', 'The order the rows were inserted']}
+  answer={0}
+>
+  Without `ASC` or `DESC`, `ORDER BY` sorts ascending.
+</Quiz>

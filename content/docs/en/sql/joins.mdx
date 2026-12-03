@@ -1,0 +1,139 @@
+---
+title: SQL Joins
+description: Combine rows from two or more tables using a column they share.
+icon: Network
+---
+
+A **join** combines rows from two or more tables, based on a column they have in common. Real databases split data into many small tables so nothing is stored twice. Joins put the pieces back together when you need them.
+
+For example, the `orders` table does not store the customer's name. It only stores a `customer_id`. To see *who* placed each order, you join `orders` to `customers`.
+
+<TryIt lang="sql">
+
+```sql
+SELECT orders.order_id, customers.customer_name, orders.order_date
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id;
+```
+
+</TryIt>
+
+The `ON` part says how rows match: an order belongs to the customer whose `customer_id` is the same.
+
+## How the Mekong Market tables relate
+
+A **primary key** identifies each row in a table (like `customer_id` in `customers`). A **foreign key** is a column in another table that points to it (like `customer_id` in `orders`).
+
+```text
+customers.customer_id   <--  orders.customer_id
+employees.employee_id   <--  orders.employee_id
+shippers.shipper_id     <--  orders.shipper_id
+orders.order_id         <--  order_details.order_id
+products.product_id     <--  order_details.product_id
+suppliers.supplier_id   <--  products.supplier_id
+categories.category_id  <--  products.category_id
+employees.employee_id   <--  employees.manager_id   (a table pointing at itself)
+```
+
+| Join this | To this | On |
+|---|---|---|
+| `orders` | `customers` | `orders.customer_id = customers.customer_id` |
+| `orders` | `employees` | `orders.employee_id = employees.employee_id` |
+| `orders` | `shippers` | `orders.shipper_id = shippers.shipper_id` |
+| `order_details` | `orders` | `order_details.order_id = orders.order_id` |
+| `order_details` | `products` | `order_details.product_id = products.product_id` |
+| `products` | `categories` | `products.category_id = categories.category_id` |
+| `products` | `suppliers` | `products.supplier_id = suppliers.supplier_id` |
+
+## Types of joins
+
+| Join | Returns |
+|---|---|
+| `INNER JOIN` | Only rows that have a match in **both** tables |
+| `LEFT JOIN` | **All** rows from the left table, plus matches from the right (or NULL) |
+| `RIGHT JOIN` | **All** rows from the right table, plus matches from the left (or NULL) |
+| `FULL JOIN` | **All** rows from both tables, matched where possible |
+| Self join | A table joined to itself, using two aliases |
+
+Think of two tables A and B, where some rows match and some don't:
+
+```text
++-----------+-----------+-----------+
+|  A only   |   match   |  B only   |
++-----------+-----------+-----------+
+
+INNER JOIN  =             match
+LEFT JOIN   =  A only  +  match
+RIGHT JOIN  =             match  +  B only
+FULL JOIN   =  A only  +  match  +  B only
+```
+
+- **INNER** keeps only the middle part.
+- **LEFT** keeps the middle and everything only in A.
+- **RIGHT** keeps the middle and everything only in B.
+- **FULL** keeps all three parts.
+
+## See the difference
+
+Customer 14, Tonle Sap Traders, has never placed an order. An inner join drops this customer. A left join keeps it, with NULL in the order columns.
+
+<TryIt lang="sql">
+
+```sql
+-- INNER JOIN: 20 rows, Tonle Sap Traders is missing
+SELECT c.customer_name, o.order_id
+FROM customers c
+INNER JOIN orders o ON c.customer_id = o.customer_id;
+
+-- LEFT JOIN: 21 rows, Tonle Sap Traders has a NULL order_id
+SELECT c.customer_name, o.order_id
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id;
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Short aliases like `c` and `o` keep join queries readable. See [SQL Aliases](/en/docs/sql/aliases).
+</Callout>
+
+## Joining more than two tables
+
+You can chain joins. Each `JOIN` adds one more table to the result.
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id, c.customer_name, e.first_name AS employee, s.shipper_name
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN employees e ON o.employee_id = e.employee_id
+JOIN shippers s  ON o.shipper_id  = s.shipper_id
+ORDER BY o.order_id;
+```
+
+</TryIt>
+
+This returns 19 rows, not 20. Order 1020 has no shipper (its `shipper_id` is NULL), so the inner join to `shippers` drops it. A `LEFT JOIN shippers` would keep it.
+
+<Callout type="warn">
+  If two tables have a column with the same name (like `customer_id`), you must say which one you mean: `o.customer_id` or `c.customer_id`. Otherwise you get an "ambiguous column name" error.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which join returns only rows that have a match in both tables?"}
+  options={['LEFT JOIN', 'FULL JOIN', 'INNER JOIN', 'RIGHT JOIN']}
+  answer={2}
+>
+  `INNER JOIN` keeps only matching rows. The other joins also keep unmatched rows.
+</Quiz>
+
+<Quiz
+  question={"In Mekong Market, which column links the orders table to the customers table?"}
+  options={['customer_id', 'order_id', 'customer_name', 'city']}
+  answer={0}
+>
+  `orders.customer_id` is a foreign key that points to `customers.customer_id`.
+</Quiz>

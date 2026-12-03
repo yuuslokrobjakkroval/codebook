@@ -1,0 +1,153 @@
+---
+title: SQL Aggregate Functions
+description: Calculate one value from many rows with COUNT, SUM, AVG, MIN and MAX.
+icon: Sigma
+---
+
+An **aggregate function** takes many rows and returns **one value**: a total, an average, the smallest or the largest value. Use them to answer questions like "how many orders do we have?" or "what is our average price?".
+
+## The five main aggregate functions
+
+| Function | Returns |
+|---|---|
+| `COUNT()` | the number of rows |
+| `SUM()` | the total of a number column |
+| `AVG()` | the average of a number column |
+| `MIN()` | the smallest value |
+| `MAX()` | the largest value |
+
+All five can run in one query. Here is a summary of every product price:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*), SUM(price), AVG(price), MIN(price), MAX(price)
+FROM products;
+```
+
+</TryIt>
+
+There are 20 products. They cost $160.40 together, $8.02 on average, from $1.50 up to $35.00.
+
+## Syntax
+
+```sql
+SELECT FUNCTION_NAME(column_name)
+FROM table_name
+WHERE condition;
+```
+
+## Aggregates with WHERE
+
+`WHERE` filters the rows **before** they are counted or added up. How many employees work in Phnom Penh?
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*)
+FROM employees
+WHERE city = 'Phnom Penh';
+```
+
+</TryIt>
+
+The answer is 4. And the total salary of those four:
+
+<TryIt lang="sql">
+
+```sql
+SELECT SUM(salary)
+FROM employees
+WHERE city = 'Phnom Penh';
+```
+
+</TryIt>
+
+## Give the result a name
+
+The result column is named after the expression, like `SUM(salary)`. Use `AS` to give it a clearer name (more on the [SQL Aliases](/en/docs/sql/aliases) page):
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity) AS items_sold
+FROM order_details;
+```
+
+</TryIt>
+
+The 45 order lines contain 619 items in total.
+
+## Aggregates ignore NULL
+
+Except for `COUNT(*)`, aggregate functions skip `NULL` values. Order 1020 has no shipper, so these two counts are different:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*) AS all_orders,
+       COUNT(shipper_id) AS shipped_orders
+FROM orders;
+```
+
+</TryIt>
+
+The result is 20 and 19.
+
+## One result per group
+
+With `GROUP BY`, an aggregate gives one value **per group** instead of one value for the whole table. The number of products in each category:
+
+<TryIt lang="sql">
+
+```sql
+SELECT category_id, COUNT(*) AS products, AVG(price) AS avg_price
+FROM products
+GROUP BY category_id;
+```
+
+</TryIt>
+
+You will learn this in detail on the [SQL GROUP BY](/en/docs/sql/group-by) page.
+
+<Callout type="warn" title="Don't mix in plain columns">
+  `SELECT product_name, MAX(price) FROM products;` asks for one row (the max) and also every name, which doesn't make sense. Most databases give an error. SQLite allows it and picks the name from the max row, but don't rely on this. Use `ORDER BY price DESC LIMIT 1` or a subquery instead.
+</Callout>
+
+## Aggregates in WHERE? No.
+
+You can't use an aggregate function in `WHERE`, because `WHERE` looks at one row at a time. To filter on an aggregate, use `HAVING` with `GROUP BY`, or a subquery:
+
+<TryIt lang="sql">
+
+```sql
+-- Products that cost more than the average price
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+```
+
+</TryIt>
+
+Seven products are above the average of $8.02.
+
+The next two pages look at [MIN and MAX](/en/docs/sql/min-max) and [COUNT, SUM and AVG](/en/docs/sql/count-sum-avg) more closely.
+
+## Exercise
+
+<Quiz
+  question={"Which function returns the total of a number column?"}
+  options={['COUNT()', 'TOTAL()', 'SUM()', 'ADD()']}
+  answer={2}
+>
+  `SUM()` adds up all the values. `COUNT()` counts rows.
+</Quiz>
+
+<Quiz
+  question={"How many rows does SELECT AVG(price) FROM products; return?"}
+  options={['1', '20', '6', 'One for each price']}
+  answer={0}
+>
+  Without `GROUP BY`, an aggregate function returns a single row.
+</Quiz>

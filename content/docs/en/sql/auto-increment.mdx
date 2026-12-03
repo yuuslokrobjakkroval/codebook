@@ -1,0 +1,173 @@
+---
+title: SQL Auto Increment
+description: Let the database number new rows automatically with INTEGER PRIMARY KEY, AUTO_INCREMENT, IDENTITY or SERIAL.
+icon: Hash
+---
+
+Most tables use a number as their primary key: 1, 2, 3 and so on. Instead of working out the next number yourself, you can let the database do it. This is called **auto increment**. Every database supports it, but each one spells it differently.
+
+## SQLite: INTEGER PRIMARY KEY
+
+In SQLite, a column declared exactly `INTEGER PRIMARY KEY` is numbered automatically. Leave it out of the `INSERT` (or insert `NULL`), and SQLite picks the next number:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE guests (
+  guest_id  INTEGER PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  city      TEXT
+);
+
+INSERT INTO guests (full_name, city) VALUES ('Dara Sok', 'Siem Reap');
+INSERT INTO guests (full_name, city) VALUES ('Sokha Chan', 'Kampot');
+INSERT INTO guests (full_name, city) VALUES ('Vanna Kim', 'Battambang');
+
+SELECT * FROM guests;
+```
+
+</TryIt>
+
+The sample tables work the same way. A new product gets ID 21, because the largest existing ID is 20:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO products (product_name, supplier_id, category_id, unit, price)
+VALUES ('Coconut Candy', 5, 2, '250 g bag', 2.40);
+
+SELECT product_id, product_name, price
+FROM products
+WHERE product_id > 18;
+```
+
+</TryIt>
+
+<Callout type="warn" title="Spelling matters">
+  It must be `INTEGER PRIMARY KEY`, not `INT PRIMARY KEY`. With `INT`, SQLite treats the column as an ordinary key and does not fill it in for you.
+</Callout>
+
+## SQLite: AUTOINCREMENT
+
+By default, SQLite uses "largest ID + 1". If you delete the row with the largest ID, that number can be **used again**. Adding the `AUTOINCREMENT` keyword stops this: numbers only ever go up.
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE plain_ids (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE strict_ids (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT);
+
+INSERT INTO plain_ids (name) VALUES ('a'), ('b'), ('c');
+INSERT INTO strict_ids (name) VALUES ('a'), ('b'), ('c');
+
+-- delete the newest row, then add another
+DELETE FROM plain_ids WHERE id = 3;
+DELETE FROM strict_ids WHERE id = 3;
+INSERT INTO plain_ids (name) VALUES ('d');
+INSERT INTO strict_ids (name) VALUES ('d');
+
+SELECT 'plain' AS kind, * FROM plain_ids
+UNION ALL
+SELECT 'strict', * FROM strict_ids;
+```
+
+</TryIt>
+
+In `plain_ids`, row `d` reused ID 3. In `strict_ids`, it got ID 4. SQLite's own advice is to use `AUTOINCREMENT` only when reusing an old ID would really cause problems, because it is a little slower.
+
+## Get the new ID
+
+After an insert, you often need the new ID, for example to add order lines to a new order. In SQLite, use `RETURNING` or `last_insert_rowid()`:
+
+<TryIt lang="sql">
+
+```sql
+INSERT INTO orders (customer_id, employee_id, order_date, shipper_id)
+VALUES (3, 6, '2025-06-15', 2)
+RETURNING order_id;
+
+SELECT last_insert_rowid() AS new_order_id;
+```
+
+</TryIt>
+
+The new order got ID 1021.
+
+## MySQL: AUTO_INCREMENT
+
+```sql
+-- MySQL
+CREATE TABLE guests (
+  guest_id  INT NOT NULL AUTO_INCREMENT,
+  full_name VARCHAR(100) NOT NULL,
+  PRIMARY KEY (guest_id)
+);
+
+-- start counting from 100 instead of 1
+ALTER TABLE guests AUTO_INCREMENT = 100;
+
+SELECT LAST_INSERT_ID();
+```
+
+## SQL Server: IDENTITY
+
+`IDENTITY(start, step)` sets the first number and how much to add each time:
+
+```sql
+-- SQL Server
+CREATE TABLE guests (
+  guest_id  INT IDENTITY(1, 1) PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL
+);
+
+SELECT SCOPE_IDENTITY();
+```
+
+## PostgreSQL: SERIAL and GENERATED
+
+```sql
+-- PostgreSQL, older style
+CREATE TABLE guests (
+  guest_id  SERIAL PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL
+);
+
+-- PostgreSQL 10+, standard SQL style (also Oracle and DB2)
+CREATE TABLE guests (
+  guest_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL
+);
+
+INSERT INTO guests (full_name) VALUES ('Dara Sok') RETURNING guest_id;
+```
+
+## Summary
+
+| Database | Syntax | Get the new ID |
+|---|---|---|
+| SQLite | `INTEGER PRIMARY KEY` (optionally `AUTOINCREMENT`) | `RETURNING`, `last_insert_rowid()` |
+| MySQL | `AUTO_INCREMENT` | `LAST_INSERT_ID()` |
+| SQL Server | `IDENTITY(1, 1)` | `SCOPE_IDENTITY()`, `OUTPUT` |
+| PostgreSQL | `SERIAL`, `GENERATED ... AS IDENTITY` | `RETURNING` |
+
+<Callout title="Gaps are normal">
+  Auto-increment IDs are labels, not counters. Deleted rows and failed inserts leave gaps (1, 2, 4, 7...). Never use the ID to count rows: use `COUNT(*)` instead.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In SQLite, which column definition is numbered automatically?"}
+  options={['id INT PRIMARY KEY', 'id INTEGER PRIMARY KEY', 'id AUTO_INCREMENT', 'id SERIAL']}
+  answer={1}
+>
+  Only the exact type `INTEGER PRIMARY KEY` becomes an auto-numbered row ID in SQLite.
+</Quiz>
+
+<Quiz
+  question={"Which database uses IDENTITY(1, 1) for auto increment?"}
+  options={['MySQL', 'SQLite', 'PostgreSQL only', 'SQL Server']}
+  answer={3}
+>
+  SQL Server uses `IDENTITY(start, step)`. PostgreSQL also has `GENERATED ... AS IDENTITY`, but without the `(1, 1)` form.
+</Quiz>

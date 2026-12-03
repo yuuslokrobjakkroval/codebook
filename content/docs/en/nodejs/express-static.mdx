@@ -1,0 +1,186 @@
+---
+title: Express Static Files
+description: Serve HTML, CSS, images and JavaScript files from a folder with express.static.
+icon: FolderOpen
+---
+
+A website needs more than routes: it needs HTML pages, CSS files, images and browser JavaScript. These files never change while the server runs, so they are called **static files**. Express serves a whole folder of them with one line: `express.static()`. Compare it with the manual work in [Serving Files](/en/docs/nodejs/serving-files).
+
+## Serving a folder
+
+A common project layout keeps static files in a folder called `public`:
+
+```text
+my-site/
+├── index.js
+├── package.json
+└── public/
+    ├── index.html
+    └── style.css
+```
+
+Try it already has this `public` folder with an `index.html` and a `style.css`.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.use(express.static('public'));
+
+app.listen(3000, () => console.log('Site running on port 3000'));
+
+// request: GET /
+// request: GET /style.css
+// request: GET /logo.png
+```
+
+</TryIt>
+
+What happened:
+
+| Request | Result |
+|---|---|
+| `GET /` | A folder was asked for, so Express sent `public/index.html` |
+| `GET /style.css` | Sent `public/style.css` with `Content-Type: text/css` |
+| `GET /logo.png` | No such file, so the request went on and ended as 404 |
+
+The folder name is **not** part of the URL. The file `public/style.css` is at `/style.css`, not `/public/style.css`.
+
+## Static files together with routes
+
+`express.static()` is middleware. When it finds no file, it calls `next()`, so your routes still work:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const fs = require('fs');
+const app = express();
+
+fs.writeFileSync('public/about.html', '<h1>About us</h1><p>A small shop in Kampot.</p>');
+
+app.use(express.static('public'));
+
+app.get('/api/time', (req, res) => {
+  res.json({ city: 'Phnom Penh', time: new Date().toISOString() });
+});
+
+app.listen(3000);
+
+// request: GET /about.html
+// request: GET /api/time
+```
+
+</TryIt>
+
+The example creates `public/about.html` first, then the server sends it like any other file.
+
+## A URL prefix
+
+Pass a path to `app.use()` to put the files under a prefix. This is useful to keep them apart from your API routes:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.use('/static', express.static('public'));
+
+app.listen(3000);
+
+// request: GET /static/style.css
+// request: GET /style.css
+```
+
+</TryIt>
+
+Now the CSS is at `/static/style.css`, and `/style.css` is a 404.
+
+## Use an absolute path
+
+`express.static('public')` looks for the folder relative to the directory you **started** Node.js in, not the folder of your script. If you run `node src/index.js` from another place, the files are not found. Build the path from `__dirname` to be safe:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const path = require('path');
+const app = express();
+
+const publicDir = path.join(__dirname, 'public');
+console.log('Serving files from', publicDir);
+
+app.use(express.static(publicDir));
+
+app.listen(3000);
+
+// request: GET /index.html
+```
+
+</TryIt>
+
+In an ES module, use `import.meta.dirname` instead of `__dirname`. See [Path Module](/en/docs/nodejs/path).
+
+## Sending one file from a route
+
+To send a single file from a route, use `res.sendFile()` with an **absolute** path:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const path = require('path');
+const app = express();
+
+app.get('/notes', (req, res) => {
+  res.sendFile(path.join(__dirname, 'notes.txt'));
+});
+
+app.listen(3000);
+
+// request: GET /notes
+```
+
+</TryIt>
+
+<Callout type="warn" title="Never serve your project folder">
+  Only put files in `public` that anyone may download. `app.use(express.static('.'))` would let visitors download `index.js`, `package.json` and even your `.env` file with passwords.
+</Callout>
+
+## Content types
+
+Express sets the `Content-Type` header from the file extension so the browser knows how to handle the file:
+
+| Extension | Content-Type |
+|---|---|
+| `.html` | `text/html` |
+| `.css` | `text/css` |
+| `.js` | `text/javascript` |
+| `.json` | `application/json` |
+| `.png` | `image/png` |
+| `.svg` | `image/svg+xml` |
+
+<Callout title="Tip">
+  In production, static files are often served by a CDN or by a web server such as Nginx in front of Node.js, which is faster. `express.static()` is perfect while learning and for small sites.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"With app.use(express.static('public')), what URL serves the file public/images/angkor.jpg?"}
+  options={['/public/images/angkor.jpg', '/images/angkor.jpg', '/static/angkor.jpg', '/angkor.jpg']}
+  answer={1}
+>
+  The folder name `public` is not part of the URL. The path inside the folder is.
+</Quiz>
+
+<Quiz
+  question={"What does express.static do when the requested file does not exist?"}
+  options={['It crashes the server', 'It sends an empty file', 'It calls next() so other routes can handle the request', 'It sends index.html']}
+  answer={2}
+>
+  It passes the request on with `next()`. If no route matches either, Express answers 404.
+</Quiz>

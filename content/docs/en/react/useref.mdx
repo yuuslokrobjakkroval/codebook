@@ -1,0 +1,176 @@
+---
+title: React useRef Hook
+description: Keep values between renders without re-rendering, and access DOM elements directly with useRef.
+icon: Frame
+---
+
+`useRef` gives a component a small box that it keeps between renders. You read and write the box through its `.current` property. Unlike state, changing a ref does **not** re-render the component. Refs have two main uses: remembering values that the screen does not show, and pointing at real DOM elements.
+
+## Syntax
+
+```jsx
+const myRef = useRef(initialValue);
+
+myRef.current;        // read
+myRef.current = 5;    // write (no re-render)
+```
+
+## useRef vs useState
+
+| | `useState` | `useRef` |
+|---|---|---|
+| Value kept between renders | Yes | Yes |
+| Changing it re-renders | Yes | No |
+| How to change | Call the setter | Assign to `.current` |
+| Use for | Data shown on screen | Timer ids, DOM elements, previous values |
+
+## Accessing a DOM element
+
+Pass the ref to an element's `ref` attribute. After React creates the element, `ref.current` is that DOM node.
+
+<TryIt lang="react">
+
+```jsx
+import { useRef } from 'react';
+
+function App() {
+  const inputRef = useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus();
+    inputRef.current.style.background = '#fff7d6';
+  }
+
+  return (
+    <div>
+      <input ref={inputRef} placeholder="Your name, e.g. Vanna" />
+      <button onClick={focusInput}>Focus the input</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Do not read refs during render">
+  `ref.current` is `null` during the first render, because the element does not exist yet. Use DOM refs in event handlers or effects, not in the JSX you return.
+</Callout>
+
+## Storing a timer id
+
+A timer id is not shown on screen, so it is a perfect job for a ref. The start and stop buttons both need the same id.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useRef, useEffect } from 'react';
+
+function App() {
+  const [seconds, setSeconds] = useState(0);
+  const timerRef = useRef(null);
+
+  function start() {
+    if (timerRef.current) return; // already running
+    timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
+  }
+
+  function stop() {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  }
+
+  // stop the timer if the component is removed
+  useEffect(() => stop, []);
+
+  return (
+    <div>
+      <p>Cooking rice: {seconds} s</p>
+      <button onClick={start}>Start</button>
+      <button onClick={stop}>Stop</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Counting without re-rendering
+
+A ref can count things that should not change the screen, like how many times a component rendered.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useRef, useEffect } from 'react';
+
+function App() {
+  const [text, setText] = useState('');
+  const renders = useRef(0);
+
+  useEffect(() => {
+    renders.current = renders.current + 1;
+    console.log('Render number', renders.current);
+  });
+
+  return <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here" />;
+}
+```
+
+</TryIt>
+
+Type in the box and watch the console. If `renders` were state, updating it in the effect would cause an endless loop.
+
+## Scrolling to an element
+
+Refs let you call DOM methods that React has no prop for, like `scrollIntoView`.
+
+<TryIt lang="react">
+
+```jsx
+import { useRef } from 'react';
+
+const provinces = ['Kampot', 'Kep', 'Koh Kong', 'Mondulkiri', 'Ratanakiri', 'Siem Reap', 'Takeo'];
+
+function App() {
+  const lastRef = useRef(null);
+
+  return (
+    <div>
+      <button onClick={() => lastRef.current.scrollIntoView({ behavior: 'smooth' })}>
+        Jump to the last province
+      </button>
+      <div style={{ height: 120, overflowY: 'auto', border: '1px solid #ccc' }}>
+        {provinces.map((p, i) => (
+          <p key={p} ref={i === provinces.length - 1 ? lastRef : null} style={{ margin: 12 }}>
+            {p}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  In React 19, a component can accept `ref` as a normal prop: `function MyInput({ ref })` then `<input ref={ref} />`. You no longer need `forwardRef`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What happens when you change ref.current?"}
+  options={['The component re-renders', 'Nothing visible: the value is stored, no re-render', 'React throws an error', 'The page reloads']}
+  answer={1}
+>
+  Refs are a plain box. Changing `.current` stores the value but does not trigger a render.
+</Quiz>
+
+<Quiz
+  question={"Which is the best use for useRef?"}
+  options={['A list of products shown on screen', 'The text of an input shown below it', 'The id returned by setInterval', 'The number of likes displayed']}
+  answer={2}
+>
+  A timer id is never displayed, but must survive re-renders, so a ref is ideal.
+</Quiz>

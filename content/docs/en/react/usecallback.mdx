@@ -1,0 +1,147 @@
+---
+title: React useCallback Hook
+description: Keep the same function between renders with useCallback, so memoized children and effects do not run again for nothing.
+icon: SquareFunction
+---
+
+Every time a component renders, every function defined inside it is created **again**. Usually that is fine. But a new function is a new object, so a child wrapped in [memo](/en/docs/react/memo) sees a "changed" prop and re-renders, and an effect that lists the function as a dependency runs again. `useCallback` keeps the **same function** between renders until its dependencies change.
+
+## Syntax
+
+```jsx
+const handleClick = useCallback(() => {
+  // ...
+}, [dependencies]);
+```
+
+| Part | Meaning |
+|---|---|
+| First argument | The function you want to keep |
+| Dependencies | Values the function uses. When one changes, React gives you a new function |
+| Return value | The same function object as last render, if no dependency changed |
+
+## Functions are new on every render
+
+```js
+const a = () => {};
+const b = () => {};
+console.log(a === b); // false: two different function objects
+```
+
+React compares props with `===`. So a freshly created function always looks "different".
+
+## The problem without useCallback
+
+`Child` is wrapped in `memo`, so it should skip re-rendering when its props are the same. But because `onAdd` is a new function each time, it re-renders whenever the parent does.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, memo } from 'react';
+
+const AddButton = memo(function AddButton({ onAdd }) {
+  console.log('AddButton rendered');
+  return <button onClick={onAdd}>Add a mango</button>;
+});
+
+function App() {
+  const [mangoes, setMangoes] = useState(0);
+  const [note, setNote] = useState('');
+
+  const add = () => setMangoes((m) => m + 1);
+
+  return (
+    <div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Type a note" />
+      <p>Mangoes: {mangoes}</p>
+      <AddButton onAdd={add} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Type in the box and watch the console: `AddButton rendered` appears on every key press, even though the button did not change.
+
+## The fix
+
+Wrap the function in `useCallback`. Now `add` is the same function on every render, and `memo` can do its job.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useCallback, memo } from 'react';
+
+const AddButton = memo(function AddButton({ onAdd }) {
+  console.log('AddButton rendered');
+  return <button onClick={onAdd}>Add a mango</button>;
+});
+
+function App() {
+  const [mangoes, setMangoes] = useState(0);
+  const [note, setNote] = useState('');
+
+  const add = useCallback(() => setMangoes((m) => m + 1), []);
+
+  return (
+    <div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Type a note" />
+      <p>Mangoes: {mangoes}</p>
+      <AddButton onAdd={add} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Now typing does not re-render `AddButton`. The dependency array is empty because the updater form `(m) => m + 1` does not read any outside value.
+
+<Callout type="warn" title="Common mistake">
+  Missing a dependency. If the function reads `price` but `price` is not in the array, the function keeps the **old** price forever. List every value from the component that the function uses.
+</Callout>
+
+## With dependencies
+
+When the function uses a prop or state value, list it. React makes a new function only when that value changes.
+
+```jsx
+const buy = useCallback(() => {
+  console.log(`${customer} bought ${qty} items`);
+}, [customer, qty]);
+```
+
+## When to use it
+
+| Use `useCallback` when | Skip it when |
+|---|---|
+| You pass the function to a child wrapped in `memo` | The child is not memoized |
+| The function is a dependency of `useEffect` | The function is only used in your own JSX |
+| A custom hook returns a function to its users | You are not sure: start without it |
+
+<Callout title="useCallback vs useMemo">
+  `useCallback(fn, deps)` remembers a **function**. [useMemo](/en/docs/react/usememo) remembers the **result** of calling a function. `useCallback(fn, deps)` is the same as `useMemo(() => fn, deps)`.
+</Callout>
+
+<Callout title="React Compiler">
+  The React Compiler can add this memoization automatically. In projects that use it, you rarely need to write `useCallback` yourself.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does useCallback return?"}
+  options={['The result of calling the function', 'The same function object between renders, until a dependency changes', 'A promise', 'A new function on every render']}
+  answer={1}
+>
+  `useCallback` caches the function itself. You get a new one only when a dependency changes.
+</Quiz>
+
+<Quiz
+  question={"useCallback is most useful together with which feature?"}
+  options={['useId', 'CSS modules', 'A child component wrapped in memo', 'Fragments']}
+  answer={2}
+>
+  A `memo` child skips re-rendering only if its props are equal. A stable function from `useCallback` keeps the prop equal.
+</Quiz>

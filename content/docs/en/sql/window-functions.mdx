@@ -1,0 +1,182 @@
+---
+title: SQL Window Functions
+description: Calculate rankings, running totals and group averages while keeping every row.
+icon: Columns3
+---
+
+A **window function** does a calculation across a set of rows that are related to the current row, called the **window**. Unlike `GROUP BY`, it does **not** squash the rows together: every row stays in the result and gets an extra calculated column. You can spot a window function by the `OVER` keyword.
+
+```sql
+function_name(...) OVER (
+  PARTITION BY column   -- optional: split rows into groups
+  ORDER BY column       -- optional: order rows inside each group
+)
+```
+
+## GROUP BY versus OVER
+
+With `GROUP BY`, you get one row per city. With `OVER (PARTITION BY city)`, you keep all 8 employees and see their city's average next to each one.
+
+<TryIt lang="sql">
+
+```sql
+SELECT city, AVG(salary) AS city_average
+FROM employees
+GROUP BY city;
+
+SELECT first_name, city, salary,
+       AVG(salary) OVER (PARTITION BY city) AS city_average
+FROM employees;
+```
+
+</TryIt>
+
+The four Phnom Penh employees all show 1500, the average of 2400, 1500, 1250 and 850. Now you can easily compare each salary with its city's average.
+
+## ROW_NUMBER()
+
+`ROW_NUMBER()` numbers the rows 1, 2, 3, ... in the order you choose.
+
+<TryIt lang="sql">
+
+```sql
+SELECT ROW_NUMBER() OVER (ORDER BY salary DESC) AS position,
+       first_name, salary
+FROM employees;
+```
+
+</TryIt>
+
+Add `PARTITION BY` to restart the numbering in every group. This numbers the products inside each category, from the most expensive down:
+
+<TryIt lang="sql">
+
+```sql
+SELECT category_id, product_name, price,
+       ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY price DESC) AS rank_in_category
+FROM products;
+```
+
+</TryIt>
+
+## RANK() and DENSE_RANK()
+
+These also number the rows, but they handle **ties** differently. Rank the employees by how many orders they took:
+
+<TryIt lang="sql">
+
+```sql
+WITH counts AS (
+  SELECT e.first_name, COUNT(o.order_id) AS orders_taken
+  FROM employees e
+  JOIN orders o ON e.employee_id = o.employee_id
+  GROUP BY e.employee_id, e.first_name
+)
+SELECT first_name, orders_taken,
+       ROW_NUMBER() OVER (ORDER BY orders_taken DESC) AS row_num,
+       RANK()       OVER (ORDER BY orders_taken DESC) AS rank,
+       DENSE_RANK() OVER (ORDER BY orders_taken DESC) AS dense_rank
+FROM counts;
+```
+
+</TryIt>
+
+Rotha, Vibol and Malis all took 3 orders, so they tie for second place.
+
+| Function | Values for Visal (7), three people with 3, then Kanha (2) | Ties |
+|---|---|---|
+| `ROW_NUMBER()` | 1, 2, 3, 4, 5 | Always different numbers |
+| `RANK()` | 1, 2, 2, 2, 5 | Same number, then skips |
+| `DENSE_RANK()` | 1, 2, 2, 2, 3 | Same number, no gaps |
+
+## Top N per group
+
+A common task: "the most expensive product in each category". Number the rows in a CTE, then keep only number 1.
+
+<TryIt lang="sql">
+
+```sql
+WITH ranked AS (
+  SELECT category_id, product_name, price,
+         ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY price DESC) AS rn
+  FROM products
+)
+SELECT category_id, product_name, price
+FROM ranked
+WHERE rn = 1;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  You cannot use a window function directly in `WHERE`, because `WHERE` runs before the window is calculated. Wrap the query in a [CTE](/en/docs/sql/cte) or subquery first, as above.
+</Callout>
+
+## Running totals
+
+`SUM() OVER (ORDER BY ...)` adds up the values row by row. Here is the running total of sales over time:
+
+<TryIt lang="sql">
+
+```sql
+WITH order_totals AS (
+  SELECT o.order_id, o.order_date, SUM(d.quantity * p.price) AS total
+  FROM orders o
+  JOIN order_details d ON o.order_id = d.order_id
+  JOIN products p      ON d.product_id = p.product_id
+  GROUP BY o.order_id, o.order_date
+)
+SELECT order_id, order_date, ROUND(total, 2) AS total,
+       ROUND(SUM(total) OVER (ORDER BY order_date), 2) AS running_total
+FROM order_totals;
+```
+
+</TryIt>
+
+After the first three orders, the running total is 768.55 (152.80 + 263.75 + 352.00).
+
+## LAG() and LEAD()
+
+`LAG()` reads a value from the **previous** row, and `LEAD()` from the **next** row. This shows the date of each customer's previous order:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_id, order_id, order_date,
+       LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS previous_order
+FROM orders
+WHERE customer_id IN (1, 2);
+```
+
+</TryIt>
+
+The first order of each customer has no previous row, so `previous_order` is NULL.
+
+## Common window functions
+
+| Function | Returns |
+|---|---|
+| `ROW_NUMBER()` | 1, 2, 3, ... with no ties |
+| `RANK()` | Rank with gaps after ties |
+| `DENSE_RANK()` | Rank without gaps |
+| `LAG(col)` / `LEAD(col)` | Value from the previous / next row |
+| `FIRST_VALUE(col)` | First value in the window |
+| `SUM()`, `AVG()`, `COUNT()`, `MIN()`, `MAX()` | Aggregates over the window |
+
+## Exercise
+
+<Quiz
+  question={"Which keyword marks a function as a window function?"}
+  options={['WINDOW', 'PARTITION', 'OVER', 'GROUP']}
+  answer={2}
+>
+  A window function is always followed by `OVER (...)`.
+</Quiz>
+
+<Quiz
+  question={"Three rows tie for 2nd place. What number does RANK() give the next row?"}
+  options={['5', '3', '2', '4']}
+  answer={0}
+>
+  `RANK()` skips numbers after a tie: 1, 2, 2, 2, then 5. `DENSE_RANK()` would give 3.
+</Quiz>

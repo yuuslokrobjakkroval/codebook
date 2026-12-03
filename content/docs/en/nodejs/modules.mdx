@@ -1,0 +1,179 @@
+---
+title: Node.js Modules
+description: Split your code into files with CommonJS modules, using require() and module.exports.
+icon: Package
+---
+
+A **module** is a file of code that you can reuse in other files. Instead of writing one huge file, you split your program into small modules, each with one job. Node.js has two module systems. This page covers the classic one, **CommonJS**, which uses `require()` and `module.exports`. The newer system is covered in [ES Modules](/en/docs/nodejs/es-modules).
+
+## Three kinds of modules
+
+| Kind | Example | How to load it |
+|---|---|---|
+| Core (built-in) modules | `fs`, `path`, `http`, `os` | `require("fs")` |
+| Your own files | `./math.js` | `require("./math.js")` |
+| npm packages | `express`, `dayjs` | `require("express")` (after `npm install`) |
+
+## Using a built-in module
+
+Node.js ships with many core modules. Load one with `require()` and keep it in a variable.
+
+<TryIt lang="node">
+
+```js
+const path = require("path");
+const os = require("os");
+
+console.log(path.join("photos", "angkor", "sunrise.jpg"));
+console.log(path.extname("report.pdf"));
+console.log("CPU cores:", os.cpus().length > 0 ? "found" : "none");
+```
+
+</TryIt>
+
+You can also write `require("node:path")`. The `node:` prefix makes it clear that the module is built in.
+
+## Exporting from your own file
+
+Put the values you want to share on `module.exports`. Anything not exported stays private to the file.
+
+<TryIt lang="node">
+
+```js
+// file: prices.js
+const RIEL_PER_DOLLAR = 4000;
+
+function toRiel(dollars) {
+  return dollars * RIEL_PER_DOLLAR;
+}
+
+function toDollars(riel) {
+  return riel / RIEL_PER_DOLLAR;
+}
+
+module.exports = { toRiel, toDollars };
+
+// file: index.js
+const prices = require("./prices.js");
+
+console.log(prices.toRiel(2.5));     // 10000
+console.log(prices.toDollars(6000)); // 1.5
+console.log(prices.RIEL_PER_DOLLAR); // undefined: not exported
+```
+
+</TryIt>
+
+Each `// file:` line starts a new file. The last file, `index.js`, is the one that runs.
+
+## Destructuring on import
+
+You can pick only the functions you need with destructuring. The `.js` ending is optional.
+
+<TryIt lang="node">
+
+```js
+// file: greet.js
+exports.hello = (name) => `Hello, ${name}!`;
+exports.goodbye = (name) => `See you soon, ${name}.`;
+
+// file: index.js
+const { hello, goodbye } = require("./greet");
+
+console.log(hello("Dara"));
+console.log(goodbye("Sokha"));
+```
+
+</TryIt>
+
+`exports.name = ...` is a shortcut for `module.exports.name = ...`.
+
+<Callout type="warn" title="Common mistake">
+  Never write `exports = { ... }`. That only changes the local variable `exports`, not what the file exports. To replace everything, use `module.exports = ...`.
+</Callout>
+
+## Exporting a single thing
+
+A module can export one function or one class instead of an object.
+
+<TryIt lang="node">
+
+```js
+// file: Student.js
+class Student {
+  constructor(name, city) {
+    this.name = name;
+    this.city = city;
+  }
+  intro() {
+    return `${this.name} studies in ${this.city}.`;
+  }
+}
+
+module.exports = Student;
+
+// file: index.js
+const Student = require("./Student");
+
+const vanna = new Student("Vanna", "Battambang");
+console.log(vanna.intro());
+```
+
+</TryIt>
+
+## Modules are cached
+
+Node.js runs a module's code only the **first** time it is required. Later `require()` calls get the same exported object.
+
+<TryIt lang="node">
+
+```js
+// file: counter.js
+console.log("counter.js is loading...");
+let count = 0;
+module.exports = {
+  add() { count++; return count; },
+};
+
+// file: index.js
+const a = require("./counter");
+const b = require("./counter");
+
+a.add();
+console.log(b.add()); // 2: a and b are the same object
+console.log(a === b); // true
+```
+
+</TryIt>
+
+The message "counter.js is loading..." prints only once.
+
+## Useful module variables
+
+| Variable | Meaning |
+|---|---|
+| `__filename` | Full path of the current file |
+| `__dirname` | Folder of the current file |
+| `module.exports` | What this file shares |
+| `require` | Function to load other modules |
+
+<Callout title="Tip">
+  Paths to your own files must start with `./` or `../`. `require("prices")` looks for a core module or an npm package, not your file.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you share a function from a CommonJS file?"}
+  options={['export function', 'module.exports', 'share()', 'window.exports']}
+  answer={1}
+>
+  Assign it to `module.exports` (or add it as a property of `exports`).
+</Quiz>
+
+<Quiz
+  question={"Which require() call loads your own file math.js from the same folder?"}
+  options={['require(\"math\")', 'require(\"node:math\")', 'require(\"./math\")', 'import(\"math\")']}
+  answer={2}
+>
+  Paths to your own files start with `./` or `../`.
+</Quiz>

@@ -1,0 +1,139 @@
+---
+title: React Home
+description: Learn React 19 step by step, from your first component to hooks, forms and real apps.
+icon: Atom
+---
+
+**React** is a JavaScript library for building user interfaces. You split a page into small, reusable pieces called **components**, and React keeps the screen in sync with your data.
+
+This course teaches modern React (version 19) with function components and hooks. Every lesson has live examples: change the code and see the result right away.
+
+## Your first React example
+
+Here is a tiny React app. It shows a greeting and a button. Click the button and the number goes up.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [likes, setLikes] = useState(0);
+
+  return (
+    <div>
+      <h1>Hello, Cambodia!</h1>
+      <p>Angkor Wat has {likes} likes.</p>
+      <button onClick={() => setLikes(likes + 1)}>Like</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Look at what happened:
+
+- The `App` function returns something that looks like HTML. This is called **JSX**.
+- `useState(0)` gives the component a value that can change, starting at `0`.
+- When you click, `setLikes` changes the value and React updates only the part of the page that changed.
+
+## Components are reusable
+
+Write a component once and use it many times, like your own HTML tag.
+
+<TryIt lang="react">
+
+```jsx
+function City({ name, province }) {
+  return (
+    <li>
+      <strong>{name}</strong> is in {province} province.
+    </li>
+  );
+}
+
+function App() {
+  return (
+    <ul>
+      <City name="Siem Reap" province="Siem Reap" />
+      <City name="Kampot" province="Kampot" />
+      <City name="Battambang" province="Battambang" />
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+## React reacts to data
+
+You don't change the page by hand. You change the **data**, and React redraws the page for you.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [name, setName] = useState('Dara');
+
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <p>Welcome to Phnom Penh, {name}!</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Type in the box and the sentence updates as you type.
+
+## What this course covers
+
+| Section | You will learn |
+|---|---|
+| React Tutorial | JSX, components, props, events, lists, forms, styling |
+| React Hooks | `useState`, `useEffect`, `useContext`, `useRef`, `useReducer` and more |
+| React Advanced | Sharing state, fetching data, routing, Suspense, error boundaries, TypeScript |
+| React Reference | Complete examples and a cheat sheet |
+
+## Before you start
+
+React is JavaScript, so you should already know the basics of:
+
+- [HTML](/en/docs/html) to describe the page structure
+- [CSS](/en/docs/css) to style it
+- [JavaScript](/en/docs/javascript), especially [functions](/en/docs/javascript/functions), [arrays](/en/docs/javascript/arrays) and [objects](/en/docs/javascript/objects)
+
+<Callout title="Not sure about modern JavaScript?">
+  React code uses arrow functions, destructuring, the spread operator and modules all the time. The [React ES6](/en/docs/react/es6) page gives you a quick review.
+</Callout>
+
+## How to use the examples
+
+Every green "Try it" box is a real React app. Edit the code, run it, and the preview updates. A component called `App` is shown automatically, so you only need to write `App` and any components it uses.
+
+<Callout type="warn">
+  The examples can only import from `react` and `react-dom`. In a real project you can install any package you like. You will set one up in [React Get Started](/en/docs/react/get-started).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is React?"}
+  options={['A database', 'A JavaScript library for building user interfaces', 'A CSS framework', 'A programming language']}
+  answer={1}
+>
+  React is a JavaScript library. You build user interfaces from small pieces called components.
+</Quiz>
+
+<Quiz
+  question={"In React, how do you usually update what is on the screen?"}
+  options={['Change the data (state) and let React redraw', 'Edit the HTML file by hand', 'Reload the whole page', 'Call document.write()']}
+  answer={0}
+>
+  You change the data, for example with a state setter like `setLikes`, and React updates the page for you.
+</Quiz>

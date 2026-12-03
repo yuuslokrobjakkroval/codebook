@@ -1,0 +1,196 @@
+---
+title: SQL Aliases
+description: Give columns and tables a temporary new name with AS, to make results and queries easier to read.
+icon: Tag
+---
+
+An **alias** is a temporary name for a column or a table. You create it with the keyword `AS`. The alias exists only while the query runs: the real table and column names don't change.
+
+## Column alias syntax
+
+```sql
+SELECT column_name AS alias_name
+FROM table_name;
+```
+
+## Rename a column in the result
+
+Give the columns friendlier names:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name AS product,
+       price AS price_usd
+FROM products;
+```
+
+</TryIt>
+
+The result columns are now called `product` and `price_usd`.
+
+## Name a calculated column
+
+Aliases are most useful for calculations and functions. Without an alias, the column is called something like `price * 4100`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name,
+       price,
+       price * 4100 AS price_riel
+FROM products;
+```
+
+</TryIt>
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*) AS total_customers,
+       COUNT(DISTINCT country) AS countries
+FROM customers;
+```
+
+</TryIt>
+
+## Combine columns into one
+
+Join text with `||` and name the new column. Full employee names:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name || ' ' || last_name AS full_name,
+       city
+FROM employees;
+```
+
+</TryIt>
+
+Here is a one-line address label for each customer:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name,
+       address || ', ' || city || ', ' || country AS full_address
+FROM customers;
+```
+
+</TryIt>
+
+Tonle Sap Traders gets `NULL` as its full address, because its `address` is `NULL` (and anything joined with `NULL` is `NULL`).
+
+<Callout title="Other ways to join text">
+  `||` is standard SQL and works in SQLite, PostgreSQL and Oracle. MySQL and SQL Server use `CONCAT(a, b, c)`, which SQLite also supports. In SQL Server, `+` joins text too.
+</Callout>
+
+## Aliases with spaces
+
+If the alias has spaces, put it in double quotes (or square brackets in SQL Server):
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name AS "Customer Name",
+       contact_name AS "Contact Person"
+FROM customers;
+```
+
+</TryIt>
+
+```sql
+-- SQL Server also allows square brackets
+SELECT customer_name AS [Customer Name]
+FROM customers;
+```
+
+## AS is optional
+
+Most databases let you leave out `AS`. Both lines do the same:
+
+<TryIt lang="sql">
+
+```sql
+SELECT price * 4100 AS price_riel FROM products;
+SELECT price * 4100 price_riel FROM products;
+```
+
+</TryIt>
+
+Writing `AS` makes your intention clear, so this course always uses it for columns.
+
+## Sort by an alias
+
+You can use a column alias in `ORDER BY`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price * 4100 AS price_riel
+FROM products
+ORDER BY price_riel DESC
+LIMIT 5;
+```
+
+</TryIt>
+
+<Callout type="warn" title="Not in WHERE">
+  In standard SQL you can't use a column alias in `WHERE`, because `WHERE` runs before the `SELECT` list is built. Write the expression again: `WHERE price * 4100 > 40000`. (SQLite is forgiving here, but MySQL, PostgreSQL and SQL Server give an error.)
+</Callout>
+
+## Table aliases
+
+A table can have an alias too. It is like a nickname that saves typing:
+
+```sql
+SELECT column_names
+FROM table_name AS alias_name;
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name, p.price
+FROM products AS p
+WHERE p.category_id = 6;
+```
+
+</TryIt>
+
+`p.product_name` means "the `product_name` column of `p`". Table aliases become really useful when a query uses two or more tables, for example to show each order with its customer's name:
+
+<TryIt lang="sql">
+
+```sql
+SELECT o.order_id, o.order_date, c.customer_name
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.customer_id;
+```
+
+</TryIt>
+
+You will learn how this works on the [SQL Joins](/en/docs/sql/joins) page.
+
+<Callout title="Oracle">
+  Oracle doesn't allow `AS` before a **table** alias. Write `FROM products p` there. Leaving out `AS` for table aliases works in every database.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does SELECT salary AS monthly_pay FROM employees; change?"}
+  options={['It renames the column in the table forever', 'It only changes the column name shown in the result', 'It creates a new column', 'It changes the salary values']}
+  answer={1}
+>
+  An alias is temporary. It only renames the column in this query's result.
+</Quiz>
+
+<Quiz
+  question={"In FROM customers AS c, how do you refer to the city column?"}
+  options={['customers->city', 'c[city]', 'AS.city', 'c.city']}
+  answer={3}
+>
+  After a table alias, write `alias.column`, here `c.city`.
+</Quiz>

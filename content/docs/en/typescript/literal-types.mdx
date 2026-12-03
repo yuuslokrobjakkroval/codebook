@@ -1,0 +1,165 @@
+---
+title: TypeScript Literal Types
+description: Literal types allow only exact values, such as "small" or 42, and pair well with unions.
+icon: Quote
+---
+
+A **literal type** is a type with exactly one value. The type `"Phnom Penh"` only allows the string `"Phnom Penh"`. On their own they are not very useful, but combined in a union they describe a small, fixed list of allowed values.
+
+## A single literal
+
+<TryIt lang="ts">
+
+```ts
+let capital: "Phnom Penh" = "Phnom Penh";
+
+console.log(capital);
+```
+
+</TryIt>
+
+Any other string is rejected:
+
+```ts
+let capital: "Phnom Penh" = "Phnom Penh";
+capital = "Siem Reap";
+```
+
+```text
+error TS2322: Type '"Siem Reap"' is not assignable to type '"Phnom Penh"'.
+```
+
+## Unions of literals
+
+The real power comes from combining literals with `|`. Now a value can only be one of a short list.
+
+<TryIt lang="ts">
+
+```ts
+type CupSize = "small" | "medium" | "large";
+
+function order(drink: string, size: CupSize): void {
+  console.log(`One ${size} ${drink}, please`);
+}
+
+order("iced coffee", "large");
+order("lemon tea", "small");
+```
+
+</TryIt>
+
+A typo is caught right away, and your editor suggests the allowed values as you type:
+
+```ts
+type CupSize = "small" | "medium" | "large";
+const size: CupSize = "big";
+```
+
+```text
+error TS2322: Type '"big"' is not assignable to type 'CupSize'.
+```
+
+## Number and boolean literals
+
+Literal types also work with numbers and booleans.
+
+<TryIt lang="ts">
+
+```ts
+type DiceRoll = 1 | 2 | 3 | 4 | 5 | 6;
+type Rating = 1 | 2 | 3 | 4 | 5;
+
+const roll: DiceRoll = 4;
+const stars: Rating = 5;
+const agreed: true = true;
+
+console.log(roll, stars, agreed);
+```
+
+</TryIt>
+
+<Callout>
+  The type `boolean` is really the union `true | false`.
+</Callout>
+
+## const vs let
+
+TypeScript infers literal types for `const` variables, because their value can never change. For `let`, it infers the wider type.
+
+<TryIt lang="ts">
+
+```ts
+const city = "Kampot"; // type: "Kampot"
+let town = "Kep";      // type: string
+
+town = "Takeo";        // fine, it is a string
+console.log(city, town);
+```
+
+</TryIt>
+
+| Declaration | Inferred type |
+|---|---|
+| `const city = "Kampot"` | `"Kampot"` |
+| `let town = "Kep"` | `string` |
+| `const n = 10` | `10` |
+| `let n = 10` | `number` |
+
+## as const
+
+Properties of objects and items of arrays are inferred with wide types, even in a `const`. Add `as const` to keep the exact literal values and make everything read-only.
+
+<TryIt lang="ts">
+
+```ts
+const sizes = ["small", "medium", "large"] as const;
+// type: readonly ["small", "medium", "large"]
+
+type Size = (typeof sizes)[number]; // "small" | "medium" | "large"
+
+const mine: Size = "medium";
+console.log(sizes, mine);
+```
+
+</TryIt>
+
+This lets you keep a list of values and a matching type in sync, with one source of truth.
+
+## Literal types in function returns
+
+<TryIt lang="ts">
+
+```ts
+function grade(score: number): "A" | "B" | "C" | "F" {
+  if (score >= 85) return "A";
+  if (score >= 70) return "B";
+  if (score >= 50) return "C";
+  return "F";
+}
+
+console.log(grade(92), grade(73), grade(41)); // A B F
+```
+
+</TryIt>
+
+<Callout type="warn" title="Literal unions or enums?">
+  A union of string literals does much the same job as a string [enum](/en/docs/typescript/enums), with no extra run-time code. Many teams prefer literal unions for that reason.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Given type Lang = \"en\" | \"km\", which value is allowed?"}
+  options={['"fr"', '"KM"', '"km"', 'km']}
+  answer={2}
+>
+  Only the exact strings `"en"` and `"km"` are allowed. Literal types are case-sensitive.
+</Quiz>
+
+<Quiz
+  question={"What type does TypeScript infer for const level = 3?"}
+  options={['3', 'number', 'any']}
+  answer={0}
+>
+  A `const` can never change, so TypeScript infers the literal type `3`.
+</Quiz>

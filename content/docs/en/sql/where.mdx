@@ -1,0 +1,148 @@
+---
+title: SQL WHERE
+description: Filter rows with the WHERE clause and comparison operators such as equal, greater than and less than.
+icon: Search
+---
+
+The `WHERE` clause filters rows. Only rows that match the **condition** are returned. Without `WHERE`, you get every row of the table.
+
+## Syntax
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition;
+```
+
+`WHERE` is not only for `SELECT`. You will also use it with `UPDATE` and `DELETE` to choose which rows to change.
+
+## Filter by text
+
+Find all customers in Thailand:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city, country
+FROM customers
+WHERE country = 'Thailand';
+```
+
+</TryIt>
+
+Two customers match: Bangkok Fresh and Chiang Mai Crafts.
+
+## Filter by number
+
+Numbers are written without quotes. Find the employees who earn more than $1,200 a month:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, last_name, salary
+FROM employees
+WHERE salary > 1200;
+```
+
+</TryIt>
+
+Four employees match. You can also find one row by its ID:
+
+<TryIt lang="sql">
+
+```sql
+SELECT * FROM products
+WHERE product_id = 12;
+```
+
+</TryIt>
+
+## Comparison operators
+
+| Operator | Meaning | Example |
+|---|---|---|
+| `=` | equal | `city = 'Kampot'` |
+| `<>` | not equal (`!=` also works in most databases) | `country <> 'Cambodia'` |
+| `>` | greater than | `price > 10` |
+| `<` | less than | `price < 3` |
+| `>=` | greater than or equal | `salary >= 1300` |
+| `<=` | less than or equal | `salary <= 1000` |
+| `BETWEEN` | in a range | see [SQL BETWEEN](/en/docs/sql/between) |
+| `LIKE` | matches a pattern | see [SQL LIKE](/en/docs/sql/like) |
+| `IN` | equal to one of several values | see [SQL IN](/en/docs/sql/in) |
+
+Try a few of them. Customers outside Cambodia:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+WHERE country <> 'Cambodia';
+```
+
+</TryIt>
+
+Products that cost $3.00 or less:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price <= 3;
+```
+
+</TryIt>
+
+## Filter by date
+
+Dates in our database are text in the form `YYYY-MM-DD`. This form sorts correctly, so you can compare dates with `<` and `>`. Orders placed from May 2025 onwards:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date
+FROM orders
+WHERE order_date >= '2025-05-01';
+```
+
+</TryIt>
+
+<Callout type="warn" title="Quotes for text, not for numbers">
+  Write `WHERE country = 'Laos'` with quotes, but `WHERE price > 10` without. Forgetting the quotes around text gives an error like "no such column: Laos", because SQL thinks `Laos` is a column name.
+</Callout>
+
+## WHERE with columns you don't show
+
+The column in `WHERE` doesn't need to be in the `SELECT` list:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name
+FROM products
+WHERE category_id = 5;
+```
+
+</TryIt>
+
+These are the three Seafood products. To combine several conditions, see [SQL AND, OR, NOT](/en/docs/sql/and-or-not).
+
+## Exercise
+
+<Quiz
+  question={"Which query finds the customers in Vietnam?"}
+  options={['SELECT * FROM customers WHERE country = \'Vietnam\';', 'SELECT * FROM customers IF country = \'Vietnam\';', 'SELECT * WHERE country = \'Vietnam\';', 'SELECT * FROM customers WHERE country == Vietnam;']}
+  answer={0}
+>
+  `WHERE` comes after `FROM`, and the text value needs single quotes.
+</Quiz>
+
+<Quiz
+  question={"Which operator means \"not equal\" in standard SQL?"}
+  options={['=!', '<>', '><', '!==']}
+  answer={1}
+>
+  `<>` is the standard "not equal" operator. Many databases also accept `!=`.
+</Quiz>

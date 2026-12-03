@@ -1,0 +1,165 @@
+---
+title: SQL BETWEEN
+description: Select values inside a range with BETWEEN and NOT BETWEEN, for numbers, dates and text.
+icon: Ruler
+---
+
+The `BETWEEN` operator selects values **inside a range**. The range can be numbers, dates or text. `BETWEEN` is **inclusive**: the start and end values are part of the range.
+
+## Syntax
+
+```sql
+SELECT column_names
+FROM table_name
+WHERE column_name BETWEEN value1 AND value2;
+```
+
+`BETWEEN 5 AND 10` means the same as `>= 5 AND <= 10`.
+
+## BETWEEN with numbers
+
+Products that cost from $5 to $10:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price BETWEEN 5 AND 10
+ORDER BY price;
+```
+
+</TryIt>
+
+Five products match, from Red Rice ($6.40) to Dried Shrimp ($9.80). The same query with comparison operators:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price >= 5 AND price <= 10
+ORDER BY price;
+```
+
+</TryIt>
+
+## The ends are included
+
+Employees with a salary from $1,100 to $1,300:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, salary
+FROM employees
+WHERE salary BETWEEN 1100 AND 1300;
+```
+
+</TryIt>
+
+Kanha earns exactly $1,100 and Vibol exactly $1,300. Both are included, together with Rotha ($1,250).
+
+<Callout type="warn" title="Small value first">
+  Write the smaller value first. `BETWEEN 10 AND 5` returns no rows in most databases, because no number is both `>= 10` and `<= 5`.
+</Callout>
+
+## NOT BETWEEN
+
+`NOT BETWEEN` returns the values **outside** the range. Products that are very cheap or quite expensive:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price
+FROM products
+WHERE price NOT BETWEEN 3 AND 12
+ORDER BY price;
+```
+
+</TryIt>
+
+## BETWEEN with dates
+
+Our dates are stored as text like `'2025-03-04'`. Because this format sorts correctly, `BETWEEN` works on it. All orders in March 2025:
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, order_date
+FROM orders
+WHERE order_date BETWEEN '2025-03-01' AND '2025-03-31';
+```
+
+</TryIt>
+
+There are 4 orders: 1009 to 1012.
+
+Employees hired from 2018 to 2020:
+
+<TryIt lang="sql">
+
+```sql
+SELECT first_name, last_name, hire_date
+FROM employees
+WHERE hire_date BETWEEN '2018-01-01' AND '2020-12-31'
+ORDER BY hire_date;
+```
+
+</TryIt>
+
+<Callout title="Dates with a time">
+  If a column stores date **and** time (like `'2025-03-31 14:20'`), then `BETWEEN '2025-03-01' AND '2025-03-31'` misses everything after midnight on 31 March. In that case, use `order_date >= '2025-03-01' AND order_date < '2025-04-01'`.
+</Callout>
+
+## BETWEEN with text
+
+With text, `BETWEEN` uses alphabetical order. Products whose name starts with K:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name
+FROM products
+WHERE product_name BETWEEN 'K' AND 'L'
+ORDER BY product_name;
+```
+
+</TryIt>
+
+This works because every name starting with K sorts after `'K'` and before `'L'`. A name that is exactly `'L'` would also be included. `LIKE 'K%'` is usually clearer for this.
+
+## BETWEEN combined with other conditions
+
+`BETWEEN` is just one condition, so you can combine it with `AND`, `OR` and `IN`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, category_id, price
+FROM products
+WHERE price BETWEEN 2 AND 8
+  AND category_id IN (1, 2);
+```
+
+</TryIt>
+
+These are the Beverages and Snacks that cost from $2 to $8.
+
+## Exercise
+
+<Quiz
+  question={"Does WHERE price BETWEEN 3 AND 8 include a product that costs exactly 3.00?"}
+  options={['No, the ends are not included', 'Yes, both ends are included', 'Only in SQLite', 'Only the upper end is included']}
+  answer={1}
+>
+  `BETWEEN` is inclusive: it means `>= 3 AND <= 8`.
+</Quiz>
+
+<Quiz
+  question={"Which query finds the orders placed in February 2025?"}
+  options={['WHERE order_date BETWEEN \'2025-02-28\' AND \'2025-02-01\'', 'WHERE order_date IN (\'2025-02\')', 'WHERE order_date BETWEEN \'2025-02-01\' AND \'2025-02-28\'', 'WHERE order_date = \'February\'']}
+  answer={2}
+>
+  The smaller date comes first. The dates are text in `YYYY-MM-DD` form, so they compare correctly.
+</Quiz>

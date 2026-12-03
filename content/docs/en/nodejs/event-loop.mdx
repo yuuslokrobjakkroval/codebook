@@ -1,0 +1,180 @@
+---
+title: Node.js Event Loop
+description: See how the call stack, the event loop phases and the microtask queues decide the order in which Node.js runs your code.
+icon: RotateCw
+---
+
+Node.js runs your JavaScript on **one thread**. So how can it handle timers, files and thousands of web requests at once? The answer is the **event loop**: a loop that keeps checking "is any finished job waiting for its callback?" and runs those callbacks one at a time. Knowing how it works explains why your output sometimes appears in a surprising order.
+
+## The call stack
+
+The **call stack** is the list of functions running right now. Node.js always finishes all the synchronous code on the stack first. Only when the stack is empty does the event loop run waiting callbacks.
+
+<TryIt lang="node">
+
+```js
+console.log("1. Start");
+
+setTimeout(() => {
+  console.log("3. Timer callback");
+}, 0);
+
+console.log("2. End of the script");
+```
+
+</TryIt>
+
+Even with a delay of `0`, the timer callback waits until the whole script is finished.
+
+```text
+1. Start
+2. End of the script
+3. Timer callback
+```
+
+## The phases of the event loop
+
+Each turn of the loop goes through phases. Each phase has its own queue of callbacks.
+
+| Phase | Runs callbacks for |
+|---|---|
+| Timers | `setTimeout` and `setInterval` whose time is up |
+| Pending callbacks | Some system errors from the last turn |
+| Poll | I/O: finished file reads, network data |
+| Check | `setImmediate` |
+| Close callbacks | Closed sockets and streams, e.g. `socket.on("close")` |
+
+Between every callback, Node.js also empties two **microtask** queues:
+
+1. The `process.nextTick` queue (first).
+2. The promise queue: `.then`, `await` and `queueMicrotask` (second).
+
+## nextTick vs promises vs setTimeout vs setImmediate
+
+<TryIt lang="node">
+
+```js
+console.log("A: synchronous");
+
+setTimeout(() => console.log("E: setTimeout"), 0);
+setImmediate(() => console.log("F: setImmediate"));
+
+process.nextTick(() => console.log("C: nextTick"));
+Promise.resolve().then(() => console.log("D: promise"));
+
+console.log("B: synchronous");
+```
+
+</TryIt>
+
+```text
+A: synchronous
+B: synchronous
+C: nextTick
+D: promise
+E: setTimeout
+F: setImmediate
+```
+
+| Code | When it runs |
+|---|---|
+| Normal code | Right now, on the call stack |
+| `process.nextTick(fn)` | As soon as the current code finishes, before promises |
+| `Promise.then(fn)`, `queueMicrotask(fn)` | Right after the nextTick queue |
+| `setTimeout(fn, 0)` | In the timers phase of the next loop turn |
+| `setImmediate(fn)` | In the check phase, after I/O |
+
+<Callout title="setTimeout 0 or setImmediate first?">
+  In the main script, the order of `setTimeout(fn, 0)` and `setImmediate` can change from run to run in real Node.js. Inside an I/O callback (such as `fs.readFile`), `setImmediate` always runs first, because the check phase comes right after the poll phase.
+</Callout>
+
+## Inside an I/O callback
+
+Inside a file or network callback, the order of `setTimeout` and `setImmediate` is fixed. This example reads a real file, so run it on your own computer:
+
+```js
+const fs = require("fs");
+
+fs.readFile(__filename, () => {
+  console.log("File read (poll phase)");
+
+  setTimeout(() => console.log("setTimeout: next loop turn"), 0);
+  setImmediate(() => console.log("setImmediate: check phase, same turn"));
+  process.nextTick(() => console.log("nextTick: right away"));
+});
+```
+
+```text
+File read (poll phase)
+nextTick: right away
+setImmediate: check phase, same turn
+setTimeout: next loop turn
+```
+
+After the poll phase the loop moves on to the check phase, so `setImmediate` wins. The timer has to wait for the next turn of the loop.
+
+## await and the event loop
+
+`await` pauses only the `async` function it is in. The rest of the program keeps going, and the function continues later as a microtask.
+
+<TryIt lang="node">
+
+```js
+async function checkout(name) {
+  console.log(`2. ${name} starts checkout`);
+  await null; // pause here, continue as a microtask
+  console.log(`4. ${name} finished checkout`);
+}
+
+console.log("1. Shop opens");
+checkout("Dara");
+console.log("3. Next customer, please");
+setTimeout(() => console.log("5. Shop closes"), 0);
+```
+
+</TryIt>
+
+## Don't block the loop
+
+A long synchronous task holds the call stack, so nothing else can run, not even a timer that is "ready".
+
+<TryIt lang="node">
+
+```js
+const start = Date.now();
+
+setTimeout(() => {
+  console.log(`Timer ran after ${Date.now() - start} ms (asked for 10 ms)`);
+}, 10);
+
+// Busy work for about 300 ms
+let count = 0;
+while (Date.now() - start < 300) {
+  count++;
+}
+console.log("Heavy loop finished");
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  A heavy loop, a huge `JSON.parse`, or `readFileSync` inside a web server freezes every visitor at once. Keep request handlers short and use async I/O.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which callback runs first after the synchronous code ends?"}
+  options={['setTimeout(fn, 0)', 'setImmediate(fn)', 'Promise.resolve().then(fn)', 'process.nextTick(fn)']}
+  answer={3}
+>
+  The nextTick queue is emptied first, then the promise queue, then the event loop phases run.
+</Quiz>
+
+<Quiz
+  question={"When does the event loop run waiting callbacks?"}
+  options={['When the call stack is empty', 'Every 100 milliseconds exactly', 'Only when the program ends', 'Before any synchronous code']}
+  answer={0}
+>
+  Synchronous code always finishes first. Callbacks run only when the call stack is empty.
+</Quiz>

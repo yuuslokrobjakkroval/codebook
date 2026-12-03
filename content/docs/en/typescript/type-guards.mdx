@@ -1,0 +1,186 @@
+---
+title: TypeScript Type Guards
+description: Narrow union types safely with typeof, instanceof, in, custom type predicates and assertion functions.
+icon: Shield
+---
+
+A **type guard** is a check that tells TypeScript more about a value's type inside a block of code. You met the basics in [Narrowing](/en/docs/typescript/narrowing). This page covers all the built-in guards and shows how to write **your own**.
+
+## typeof guards
+
+`typeof` works for primitive types: `"string"`, `"number"`, `"boolean"`, `"bigint"`, `"symbol"`, `"undefined"`, `"function"` and `"object"`.
+
+<TryIt lang="ts">
+
+```ts
+function formatPrice(price: number | string): string {
+  if (typeof price === "number") {
+    return `$${price.toFixed(2)}`; // price is number here
+  }
+  return price.trim();             // price is string here
+}
+
+console.log(formatPrice(3.5));        // $3.50
+console.log(formatPrice("  Free  ")); // Free
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `typeof null` is `"object"`. A check like `typeof x === "object"` does not rule out `null`, so add `x !== null` too.
+</Callout>
+
+## instanceof guards
+
+`instanceof` checks whether a value was created by a class. It works for classes and built-ins like `Date` and `Error`.
+
+<TryIt lang="ts">
+
+```ts
+function showDate(value: Date | string): string {
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  return value;
+}
+
+console.log(showDate(new Date("2025-04-14"))); // 2025-04-14 (Khmer New Year)
+console.log(showDate("tomorrow"));            // tomorrow
+```
+
+</TryIt>
+
+## The in operator
+
+`"key" in obj` checks whether an object has a property. TypeScript uses it to pick the matching member of a union.
+
+<TryIt lang="ts">
+
+```ts
+interface Car { drive(): string }
+interface Boat { sail(): string }
+
+function travel(v: Car | Boat): string {
+  if ("drive" in v) {
+    return v.drive();
+  }
+  return v.sail();
+}
+
+console.log(travel({ drive: () => "Driving to Kep" }));
+console.log(travel({ sail: () => "Sailing on the Tonle Sap" }));
+```
+
+</TryIt>
+
+## Custom type predicates: value is Type
+
+Sometimes the check is more complex than one operator. Write a function that returns `value is SomeType`. When it returns `true`, TypeScript narrows the value to that type.
+
+<TryIt lang="ts">
+
+```ts
+interface Customer {
+  name: string;
+  phone: string;
+}
+
+function isCustomer(value: unknown): value is Customer {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "phone" in value &&
+    typeof value.phone === "string"
+  );
+}
+
+const data: unknown = JSON.parse('{"name":"Vanna","phone":"012 999 888"}');
+
+if (isCustomer(data)) {
+  console.log(`${data.name}: ${data.phone}`); // data is Customer here
+} else {
+  console.log("Invalid customer");
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  TypeScript trusts your predicate completely. If the function returns `true` for the wrong data, you get wrong types and no error. Test your guards carefully.
+</Callout>
+
+## Filtering arrays with a guard
+
+Type predicates work with `filter`. Since TypeScript 5.5, simple arrow functions like `(x) => x !== null` are inferred as predicates automatically.
+
+<TryIt lang="ts">
+
+```ts
+const scores: (number | null)[] = [80, null, 95, null, 70];
+
+const valid = scores.filter((s): s is number => s !== null); // number[]
+const average = valid.reduce((a, b) => a + b, 0) / valid.length;
+
+console.log(valid, average.toFixed(1)); // [ 80, 95, 70 ] 81.7
+```
+
+</TryIt>
+
+## Assertion functions
+
+An **assertion function** throws if a condition is false. Its return type `asserts value is Type` tells TypeScript that the value has that type **after** the call.
+
+<TryIt lang="ts">
+
+```ts
+function assertIsNumber(value: unknown, label: string): asserts value is number {
+  if (typeof value !== "number") {
+    throw new Error(`${label} must be a number`);
+  }
+}
+
+const input: unknown = 25;
+assertIsNumber(input, "Age");
+console.log(input + 1); // 26 (input is number now)
+
+try {
+  assertIsNumber("ten", "Quantity");
+} catch (e) {
+  console.log((e as Error).message); // Quantity must be a number
+}
+```
+
+</TryIt>
+
+## Summary
+
+| Guard | Use for | Example |
+|---|---|---|
+| `typeof` | Primitives | `typeof x === "string"` |
+| `instanceof` | Classes, `Date`, `Error` | `x instanceof Date` |
+| `in` | Objects with different keys | `"sail" in x` |
+| Equality | Literals, `null` | `x === null`, `x.kind === "a"` |
+| Type predicate | Your own checks | `function isX(v): v is X` |
+| Assertion function | Check or throw | `function assert(v): asserts v is X` |
+
+For unions with a shared `kind` field, see [Discriminated Unions](/en/docs/typescript/discriminated-unions).
+
+## Exercise
+
+<Quiz
+  question={"What is the return type of a custom type guard for the Customer type?"}
+  options={['boolean', 'value is Customer', 'Customer', 'asserts Customer']}
+  answer={1}
+>
+  A type predicate has the form `paramName is Type`, and the function returns a boolean at runtime.
+</Quiz>
+
+<Quiz
+  question={"Which guard is the right choice to check if a value is a Date object?"}
+  options={['typeof value === \"date\"', '\"getTime\" in Date', 'value instanceof Date', 'value is Date']}
+  answer={2}
+>
+  `instanceof` checks the class of an object. `typeof` returns `"object"` for dates.
+</Quiz>

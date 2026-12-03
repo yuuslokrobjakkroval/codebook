@@ -1,0 +1,177 @@
+---
+title: React JSX Expressions
+description: Use curly braces to put JavaScript values, math, function calls and objects into JSX.
+icon: Braces
+---
+
+Curly braces open a "window" from JSX back into JavaScript. Anything inside them is evaluated and the result is shown on the page.
+
+## Variables
+
+Put a variable name inside curly braces to show its value.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const name = 'Sokha';
+  const city = 'Siem Reap';
+  return <h2>{name} lives in {city}.</h2>;
+}
+```
+
+</TryIt>
+
+## Math and other expressions
+
+Any **expression** works: something that produces a value.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const price = 2.5;
+  const qty = 4;
+  return (
+    <div>
+      <p>Price: ${price}</p>
+      <p>Quantity: {qty}</p>
+      <p>Total: ${price * qty}</p>
+      <p>In riel: {(price * qty * 4100).toLocaleString()} riel</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Calling functions
+
+You can call a function inside the braces and show what it returns.
+
+<TryIt lang="react">
+
+```jsx
+function formatRiel(amount) {
+  return amount.toLocaleString() + ' ៛';
+}
+
+function App() {
+  const today = new Date(2025, 3, 14);
+  return (
+    <div>
+      <p>Ticket: {formatRiel(150000)}</p>
+      <p>Khmer New Year: {today.toDateString()}</p>
+      <p>Shout: {'hello'.toUpperCase()}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Objects
+
+Read properties of an object with dot notation.
+
+<TryIt lang="react">
+
+```jsx
+const temple = {
+  name: 'Angkor Wat',
+  province: 'Siem Reap',
+  built: 1150,
+};
+
+function App() {
+  return (
+    <p>
+      {temple.name} in {temple.province} was finished around {temple.built}.
+      That is about {2025 - temple.built} years ago.
+    </p>
+  );
+}
+```
+
+</TryIt>
+
+## Expressions in attributes
+
+Braces also work for attribute values. Don't put quotes around them.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const placeholderText = 'Type your city';
+  const maxChars = 20;
+  return <input placeholder={placeholderText} maxLength={maxChars} />;
+}
+```
+
+</TryIt>
+
+<Callout type="warn">
+  `placeholder="{text}"` shows the literal text `{text}`. Write `placeholder={text}` without quotes to use the variable.
+</Callout>
+
+## What can and can't go inside
+
+Only **expressions** are allowed, not **statements**.
+
+| Works | Doesn't work |
+|---|---|
+| `{name}` | `{let x = 5}` |
+| `{a + b}` | `{if (ok) ...}` |
+| `{ok ? 'Yes' : 'No'}` | `{for (...) ...}` |
+| `{items.map(...)}` | `{function f() ...}` declarations |
+
+For conditions use the ternary operator or `&&` (see [JSX Conditionals](/en/docs/react/jsx-conditionals)). For loops use `map()` (see [React Lists](/en/docs/react/lists)).
+
+## What gets shown
+
+React shows strings and numbers. Some values show nothing at all.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <ul>
+      <li>String: {'Kampot'}</li>
+      <li>Number: {42}</li>
+      <li>true: {true}</li>
+      <li>false: {false}</li>
+      <li>null: {null}</li>
+      <li>undefined: {undefined}</li>
+      <li>Boolean as text: {String(true)}</li>
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+`true`, `false`, `null` and `undefined` render as empty. That is useful for conditions.
+
+<Callout type="error" title="Objects can't be shown directly">
+  `{temple}` where `temple` is a plain object throws the error "Objects are not valid as a React child". Show one property, like `{temple.name}`, or use `JSON.stringify(temple)`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which line correctly shows the value of the variable price?"}
+  options={['<p>price</p>', '<p>{price}</p>', '<p>\"price\"</p>', '<p>[price]</p>']}
+  answer={1}
+>
+  Curly braces evaluate JavaScript in JSX, so `{price}` shows the value.
+</Quiz>
+
+<Quiz
+  question={"Which of these is NOT allowed inside JSX curly braces?"}
+  options={['a ternary like ok ? 1 : 2', 'a function call', 'an if statement', 'a math expression']}
+  answer={2}
+>
+  Only expressions are allowed. An `if` statement is not an expression, so use a ternary instead.
+</Quiz>

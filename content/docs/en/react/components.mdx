@@ -1,0 +1,210 @@
+---
+title: React Components
+description: Components are reusable JavaScript functions that return JSX. Learn to create, use and nest them.
+icon: Puzzle
+---
+
+A **component** is an independent, reusable piece of the user interface. In modern React a component is simply a JavaScript function that returns JSX.
+
+## Creating a component
+
+Write a function whose name starts with a **capital letter** and return some JSX.
+
+<TryIt lang="react">
+
+```jsx
+function Banner() {
+  return <h2>Visit Cambodia!</h2>;
+}
+
+function App() {
+  return <Banner />;
+}
+```
+
+</TryIt>
+
+To use a component, write it like an HTML tag: `<Banner />`.
+
+<Callout type="warn" title="Capital letters matter">
+  React treats `<banner />` (lowercase) as an unknown HTML tag. Component names must start with an uppercase letter: `Banner`, `ProductCard`, `App`.
+</Callout>
+
+## Arrow function components
+
+A component can also be an arrow function. Both styles are common.
+
+<TryIt lang="react">
+
+```jsx
+const Footer = () => {
+  return <footer>© 2025 Phnom Penh Books</footer>;
+};
+
+const Tagline = () => <p>Good books, fair prices.</p>;
+
+function App() {
+  return (
+    <div>
+      <Tagline />
+      <Footer />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Reusing components
+
+The big win: write once, use many times.
+
+<TryIt lang="react">
+
+```jsx
+function Star() {
+  return <span style={{ color: 'orange', fontSize: 24 }}>★</span>;
+}
+
+function App() {
+  return (
+    <div>
+      <p>Hotel in Siem Reap</p>
+      <Star /><Star /><Star /><Star />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Components inside components
+
+Components can use other components. This is how you build a whole page from small parts.
+
+<TryIt lang="react">
+
+```jsx
+function Header() {
+  return <header><h2>Mekong Café</h2></header>;
+}
+
+function MenuItem() {
+  return <li>Iced coffee with milk</li>;
+}
+
+function Menu() {
+  return (
+    <ul>
+      <MenuItem />
+      <MenuItem />
+    </ul>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Menu />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The structure forms a **component tree**:
+
+```text
+App
+├── Header
+└── Menu
+    ├── MenuItem
+    └── MenuItem
+```
+
+Both menu items say the same thing. To make each one different, pass data with [props](/en/docs/react/props).
+
+## Components with their own state
+
+Each copy of a component keeps its own state. Click each button separately.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function VoteButton({ place }) {
+  const [votes, setVotes] = useState(0);
+  return (
+    <p>
+      <button onClick={() => setVotes(votes + 1)}>Vote</button> {place}: {votes}
+    </p>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <h3>Best weekend trip?</h3>
+      <VoteButton place="Kep" />
+      <VoteButton place="Kampot" />
+      <VoteButton place="Koh Rong" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Components in separate files
+
+In a real project each component usually has its own file. Export it from one file and import it where you need it.
+
+```jsx
+// src/Header.jsx
+export default function Header() {
+  return <h1>Mekong Café</h1>;
+}
+```
+
+```jsx
+// src/App.jsx
+import Header from './Header.jsx';
+
+export default function App() {
+  return <Header />;
+}
+```
+
+<Callout>
+  Define components at the **top level** of a file, never inside another component. A component defined inside another one is recreated on every render and loses its state.
+</Callout>
+
+## Rules for components
+
+| Rule | Example |
+|---|---|
+| Name starts with a capital letter | `UserCard`, not `userCard` |
+| Returns JSX (or `null` to show nothing) | `return <p>Hi</p>;` |
+| Returns one parent element | Wrap siblings in a `div` or Fragment |
+| Used like a tag | `<UserCard />` |
+
+## Exercise
+
+<Quiz
+  question={"Which is a valid component name?"}
+  options={['productCard', 'product-card', 'ProductCard', '_productcard']}
+  answer={2}
+>
+  Component names must start with a capital letter, so `ProductCard` is correct.
+</Quiz>
+
+<Quiz
+  question={"How do you use a component called Menu in JSX?"}
+  options={['<Menu />', 'Menu()', '{Menu}', '<menu></menu>']}
+  answer={0}
+>
+  You write a component like a tag: `<Menu />`.
+</Quiz>

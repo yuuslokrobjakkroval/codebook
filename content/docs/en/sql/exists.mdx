@@ -1,0 +1,153 @@
+---
+title: SQL EXISTS
+description: Test whether a subquery returns any rows, and keep or skip rows based on that.
+icon: CircleCheck
+---
+
+The `EXISTS` operator checks whether a subquery returns **at least one row**. It is true if the subquery finds something, and false if it finds nothing. `NOT EXISTS` is the opposite. They are perfect for questions like "which customers have placed an order?" or "which customers have never ordered?".
+
+```sql
+SELECT columns
+FROM table1
+WHERE EXISTS (
+  SELECT 1 FROM table2 WHERE table2.column = table1.column
+);
+```
+
+## A first example
+
+Which suppliers sell at least one product that costs more than 15 dollars?
+
+<TryIt lang="sql">
+
+```sql
+SELECT s.supplier_name
+FROM suppliers s
+WHERE EXISTS (
+  SELECT 1
+  FROM products p
+  WHERE p.supplier_id = s.supplier_id
+    AND p.price > 15
+);
+```
+
+</TryIt>
+
+Two suppliers: Kep Crab Market (Kep Crab, 18.00) and Takeo Silk Weavers (Wooden Apsara Statue, 35.00).
+
+## How it works
+
+The subquery is **correlated**: it uses `s.supplier_id` from the outer query. For every supplier, SQL runs the subquery once and asks "did it find any row?".
+
+| Supplier | Subquery finds a product over 15? | Kept? |
+|---|---|---|
+| Ratanakiri Coffee Farm | No | No |
+| Kep Crab Market | Yes | Yes |
+| Takeo Silk Weavers | Yes | Yes |
+
+<Callout title="Why SELECT 1?">
+  `EXISTS` only cares **whether** a row exists, not what is in it. Writing `SELECT 1` (or `SELECT *`) makes that clear. The value is never used.
+</Callout>
+
+## NOT EXISTS
+
+`NOT EXISTS` keeps the rows where the subquery finds **nothing**. Which customers have never placed an order?
+
+<TryIt lang="sql">
+
+```sql
+SELECT c.customer_id, c.customer_name, c.city
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id
+);
+```
+
+</TryIt>
+
+Only Tonle Sap Traders, customer 14. This gives the same answer as the `LEFT JOIN ... IS NULL` trick from [SQL LEFT JOIN](/en/docs/sql/left-join).
+
+## EXISTS on the same table
+
+Which employees are managers? An employee is a manager if some other employee has them as `manager_id`.
+
+<TryIt lang="sql">
+
+```sql
+SELECT e.first_name, e.last_name
+FROM employees e
+WHERE EXISTS (
+  SELECT 1 FROM employees x WHERE x.manager_id = e.employee_id
+);
+```
+
+</TryIt>
+
+Four people manage someone: Sopheap, Visal, Kanha and Rotha.
+
+## EXISTS with a join inside
+
+The subquery can be as complex as you need. Which products have never been bought by a Cambodian customer?
+
+<TryIt lang="sql">
+
+```sql
+SELECT p.product_name
+FROM products p
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM order_details d
+  JOIN orders o    ON d.order_id = o.order_id
+  JOIN customers c ON o.customer_id = c.customer_id
+  WHERE d.product_id = p.product_id
+    AND c.country = 'Cambodia'
+);
+```
+
+</TryIt>
+
+Kampot Red Pepper and Dried Shrimp were only bought by customers outside Cambodia.
+
+## EXISTS or a JOIN?
+
+A join can return the same customer many times (once per order). `EXISTS` returns each customer **once**, no matter how many matches there are.
+
+<TryIt lang="sql">
+
+```sql
+-- 4 rows for Riverside Mart: one per order
+SELECT c.customer_name
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+WHERE c.customer_id = 2;
+
+-- 1 row: EXISTS just checks
+SELECT c.customer_name
+FROM customers c
+WHERE c.customer_id = 2
+  AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);
+```
+
+</TryIt>
+
+<Callout type="warn">
+  Prefer `NOT EXISTS` over `NOT IN` when the subquery column can contain NULL. If the list from `NOT IN (...)` has a NULL, the condition is never true and you get no rows at all.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"When is WHERE EXISTS (subquery) true?"}
+  options={['When the subquery returns at least one row', 'When the subquery returns exactly one row', 'When the subquery returns the value 1', 'When the subquery returns no rows']}
+  answer={0}
+>
+  `EXISTS` only checks whether any row comes back. The values in the row do not matter.
+</Quiz>
+
+<Quiz
+  question={"Which query finds customers who have never ordered?"}
+  options={['WHERE EXISTS (SELECT 1 FROM orders)', 'WHERE customer_id = NULL', 'WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)', 'WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id <> c.customer_id)']}
+  answer={2}
+>
+  `NOT EXISTS` with a correlated subquery keeps customers for whom no matching order exists.
+</Quiz>

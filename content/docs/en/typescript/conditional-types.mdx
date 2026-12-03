@@ -1,0 +1,160 @@
+---
+title: TypeScript Conditional Types
+description: "Choose between types with T extends U ? X : Y, distribute over unions and extract types with infer."
+icon: Shuffle
+---
+
+A **conditional type** picks one of two types based on a test, like the ternary operator `a ? b : c` but for types. They are an advanced tool, mostly used inside generic helper types and libraries.
+
+## Syntax
+
+```ts
+T extends U ? X : Y
+```
+
+Read it as: "if `T` is assignable to `U`, the result is `X`, otherwise `Y`".
+
+<TryIt lang="ts">
+
+```ts
+type IsText<T> = T extends string ? "yes" : "no";
+
+type A = IsText<"Kampot">; // "yes"
+type B = IsText<42>;       // "no"
+
+const a: A = "yes";
+const b: B = "no";
+console.log(a, b); // yes no
+```
+
+</TryIt>
+
+## A practical example
+
+Conditional types are useful when the output type depends on the input type. Here the ID type depends on the kind of record:
+
+<TryIt lang="ts">
+
+```ts
+interface Student { kind: "student"; studentId: number }
+interface Teacher { kind: "teacher"; staffCode: string }
+
+type IdOf<T> = T extends Student ? number : string;
+
+function describeId<T extends Student | Teacher>(person: T, id: IdOf<T>): string {
+  return `${person.kind} #${id}`;
+}
+
+const s: Student = { kind: "student", studentId: 101 };
+const t: Teacher = { kind: "teacher", staffCode: "PP-07" };
+
+console.log(describeId(s, 101));     // student #101
+console.log(describeId(t, "PP-07")); // teacher #PP-07
+```
+
+</TryIt>
+
+## Distribution over unions
+
+When `T` is a union, a conditional type is applied to **each member separately**, and the results are joined again. This is called a **distributive conditional type**.
+
+<TryIt lang="ts">
+
+```ts
+type ToArray<T> = T extends unknown ? T[] : never;
+
+type R = ToArray<string | number>; // string[] | number[]
+
+const r1: R = ["Dara", "Sokha"];
+const r2: R = [1, 2, 3];
+console.log(r1, r2);
+```
+
+</TryIt>
+
+This is how `Exclude` works: members that match become `never`, and `never` disappears from a union.
+
+```ts
+type MyExclude<T, U> = T extends U ? never : T;
+
+type Drinks = MyExclude<"coffee" | "tea" | "beer", "beer">; // "coffee" | "tea"
+```
+
+To turn distribution off, wrap both sides in square brackets: `[T] extends [U]`.
+
+## infer: pull a type out
+
+Inside the `extends` part you can write `infer X` to capture a piece of the type in a new variable `X`.
+
+<TryIt lang="ts">
+
+```ts
+type ElementOf<T> = T extends (infer E)[] ? E : never;
+type Unwrap<T> = T extends Promise<infer V> ? V : T;
+
+type City = ElementOf<string[]>;          // string
+type Data = Unwrap<Promise<number>>;      // number
+type Same = Unwrap<boolean>;              // boolean
+
+const c: City = "Siem Reap";
+const d: Data = 4100;
+const s: Same = true;
+console.log(c, d, s); // Siem Reap 4100 true
+```
+
+</TryIt>
+
+The built-in `ReturnType` is written with `infer`:
+
+```ts
+type MyReturnType<F> = F extends (...args: any[]) => infer R ? R : never;
+```
+
+<TryIt lang="ts">
+
+```ts
+type MyReturnType<F> = F extends (...args: any[]) => infer R ? R : never;
+
+function getRate() {
+  return { currency: "KHR", perDollar: 4100 };
+}
+
+type Rate = MyReturnType<typeof getRate>;
+const rate: Rate = getRate();
+console.log(rate.perDollar * 3); // 12300
+```
+
+</TryIt>
+
+## Built-in conditional types
+
+| Type | Defined as (simplified) |
+|---|---|
+| `Exclude<T, U>` | `T extends U ? never : T` |
+| `Extract<T, U>` | `T extends U ? T : never` |
+| `NonNullable<T>` | `T & {}` (removes null and undefined) |
+| `ReturnType<F>` | `infer` the return type |
+| `Parameters<F>` | `infer` the parameter tuple |
+| `Awaited<T>` | `infer` the value inside a Promise, recursively |
+
+<Callout type="warn">
+  Conditional types can get hard to read very fast. Use them in small, well-named helper types, and prefer simple unions, overloads or generics in everyday code.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the result of type R = number extends string ? 1 : 2?"}
+  options={['1', '2', '1 | 2', 'never']}
+  answer={1}
+>
+  `number` is not assignable to `string`, so the false branch `2` is chosen.
+</Quiz>
+
+<Quiz
+  question={"What does the infer keyword do in a conditional type?"}
+  options={['Turns off type checking', 'Makes a type optional', 'Declares a type variable captured from the matched type', 'Converts a type to a value']}
+  answer={2}
+>
+  `infer X` captures part of the checked type so you can use `X` in the true branch.
+</Quiz>

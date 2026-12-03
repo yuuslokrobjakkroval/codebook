@@ -1,0 +1,189 @@
+---
+title: React useState Hook
+description: Give components memory with useState, update state correctly, and store objects and arrays.
+icon: ToggleLeft
+---
+
+**State** is data that a component remembers and that can change over time: the text in a box, the items in a cart, whether a menu is open. The `useState` hook adds state to a function component. When state changes, React re-renders the component with the new value.
+
+## Syntax
+
+```jsx
+const [value, setValue] = useState(initialValue);
+```
+
+| Part | Meaning |
+|---|---|
+| `value` | The current state for this render |
+| `setValue` | A function that changes the state and asks React to re-render |
+| `initialValue` | The value used on the very first render only |
+
+The square brackets are [array destructuring](/en/docs/javascript/destructuring). You can choose any names; the convention is `something` and `setSomething`.
+
+## A counter
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Coconuts sold: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+1</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## State is a snapshot
+
+Calling `setCount` does **not** change `count` right away. It schedules a new render. Inside the current render, `count` keeps its old value.
+
+```jsx
+function handleClick() {
+  setCount(count + 1);
+  console.log(count); // still the OLD value
+}
+```
+
+## Updater functions
+
+If the new state depends on the old one, pass a **function** to the setter. React gives it the latest value.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [score, setScore] = useState(0);
+
+  function addThreeWrong() {
+    setScore(score + 1);
+    setScore(score + 1);
+    setScore(score + 1); // all three use the same old score
+  }
+
+  function addThreeRight() {
+    setScore((s) => s + 1);
+    setScore((s) => s + 1);
+    setScore((s) => s + 1); // each one gets the latest value
+  }
+
+  return (
+    <div>
+      <p>Score: {score}</p>
+      <button onClick={addThreeWrong}>+3 (wrong)</button>
+      <button onClick={addThreeRight}>+3 (right)</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Objects in state
+
+Never change a state object directly. Create a **new** object with the [spread operator](/en/docs/javascript/spread-rest) and pass it to the setter.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [student, setStudent] = useState({ name: 'Dara', city: 'Phnom Penh' });
+
+  return (
+    <div>
+      <input
+        value={student.name}
+        onChange={(e) => setStudent({ ...student, name: e.target.value })}
+      />
+      <input
+        value={student.city}
+        onChange={(e) => setStudent({ ...student, city: e.target.value })}
+      />
+      <p>{student.name} is from {student.city}.</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  Writing `student.name = 'Sokha'` and then `setStudent(student)`. It is the same object, so React thinks nothing changed and does not re-render. Always pass a new object or array.
+</Callout>
+
+## Arrays in state
+
+Use array methods that return a **new** array:
+
+| Task | Use | Avoid |
+|---|---|---|
+| Add | `[...items, newItem]` | `push` |
+| Remove | `items.filter(...)` | `splice` |
+| Change | `items.map(...)` | `items[i] = ...` |
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [fruits, setFruits] = useState(['Mango', 'Durian']);
+  const [text, setText] = useState('');
+
+  function add() {
+    if (!text) return;
+    setFruits([...fruits, text]);
+    setText('');
+  }
+
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} />
+      <button onClick={add}>Add</button>
+      <ul>
+        {fruits.map((f) => (
+          <li key={f}>
+            {f} <button onClick={() => setFruits(fruits.filter((x) => x !== f))}>x</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Each component instance has its **own** state. Render `<Counter />` twice and each one counts separately.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which call safely adds 1 three times in a row?"}
+  options={['setN(n + 1) three times', 'setN((n) => n + 1) three times', 'n = n + 1 three times', 'setN(n + 3) with n++']}
+  answer={1}
+>
+  The updater form gives each call the latest pending value, so three calls add 3.
+</Quiz>
+
+<Quiz
+  question={"How should you add an item to an array in state?"}
+  options={['items.push(x); setItems(items)', 'items[items.length] = x', 'setItems([...items, x])']}
+  answer={2}
+>
+  `[...items, x]` creates a new array, so React sees the change.
+</Quiz>

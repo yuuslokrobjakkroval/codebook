@@ -1,0 +1,191 @@
+---
+title: SQL Keywords Reference
+description: An A to Z list of SQL keywords, what each one does, and the lesson that teaches it.
+icon: Library
+---
+
+This page lists the SQL keywords you will meet most often, in alphabetical order. Each one has a short description and, where there is one, a link to the lesson that explains it with examples.
+
+Keywords are not case-sensitive: `SELECT`, `select` and `Select` all work. Writing them in UPPERCASE is a common habit that makes queries easier to read. See [SQL Syntax](/en/docs/sql/syntax).
+
+<Callout title="Not every keyword works everywhere">
+  The column "Where" says if a keyword is standard (works in most databases) or belongs to one product. The Try-it editor runs SQLite, so keywords marked MySQL, SQL Server or PostgreSQL only are shown as plain code in the lessons.
+</Callout>
+
+## Querying data
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `SELECT` | Chooses which columns to return | Standard | [SELECT](/en/docs/sql/select) |
+| `FROM` | Names the table(s) to read from | Standard | [SELECT](/en/docs/sql/select) |
+| `DISTINCT` | Returns only different (unique) values | Standard | [SELECT DISTINCT](/en/docs/sql/select-distinct) |
+| `AS` | Gives a column or table a temporary name (alias) | Standard | [Aliases](/en/docs/sql/aliases) |
+| `WHERE` | Filters rows by a condition | Standard | [WHERE](/en/docs/sql/where) |
+| `AND` | Both conditions must be true | Standard | [AND, OR, NOT](/en/docs/sql/and-or-not) |
+| `OR` | At least one condition must be true | Standard | [AND, OR, NOT](/en/docs/sql/and-or-not) |
+| `NOT` | Reverses a condition | Standard | [AND, OR, NOT](/en/docs/sql/and-or-not) |
+| `ORDER BY` | Sorts the result | Standard | [ORDER BY](/en/docs/sql/order-by) |
+| `ASC` | Sorts from smallest to largest (the default) | Standard | [ORDER BY](/en/docs/sql/order-by) |
+| `DESC` | Sorts from largest to smallest | Standard | [ORDER BY](/en/docs/sql/order-by) |
+| `LIMIT` | Returns only the first n rows | MySQL, PostgreSQL, SQLite | [LIMIT](/en/docs/sql/limit) |
+| `OFFSET` | Skips n rows before returning results | MySQL, PostgreSQL, SQLite | [LIMIT](/en/docs/sql/limit) |
+| `TOP` | Returns only the first n rows | SQL Server | [LIMIT](/en/docs/sql/limit) |
+| `FETCH FIRST` | Standard way to limit rows | PostgreSQL, Oracle, SQL Server | [LIMIT](/en/docs/sql/limit) |
+| `IS NULL` | Tests for a missing value | Standard | [NULL Values](/en/docs/sql/null-values) |
+| `IS NOT NULL` | Tests for a value that is present | Standard | [NULL Values](/en/docs/sql/null-values) |
+| `LIKE` | Matches text against a pattern | Standard | [LIKE](/en/docs/sql/like) |
+| `IN` | Matches any value in a list or subquery | Standard | [IN](/en/docs/sql/in) |
+| `BETWEEN` | Matches a value within a range (inclusive) | Standard | [BETWEEN](/en/docs/sql/between) |
+| `EXISTS` | True if a subquery returns any row | Standard | [EXISTS](/en/docs/sql/exists) |
+| `ANY` | True if the comparison is true for any subquery value | MySQL, SQL Server, PostgreSQL | [ANY and ALL](/en/docs/sql/any-all) |
+| `ALL` | True if the comparison is true for every subquery value; also `UNION ALL` | Standard | [ANY and ALL](/en/docs/sql/any-all) |
+| `CASE` | Returns different values for different conditions | Standard | [CASE](/en/docs/sql/case) |
+| `WHEN`, `THEN`, `ELSE`, `END` | The parts of a `CASE` expression | Standard | [CASE](/en/docs/sql/case) |
+| `WITH` | Defines a named temporary result (CTE) | Standard | [CTE](/en/docs/sql/cte) |
+| `RECURSIVE` | Lets a CTE refer to itself | Standard | [CTE](/en/docs/sql/cte) |
+
+## Joining and combining
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `JOIN` | Combines rows from two tables (same as `INNER JOIN`) | Standard | [Joins](/en/docs/sql/joins) |
+| `INNER JOIN` | Returns rows that match in both tables | Standard | [INNER JOIN](/en/docs/sql/inner-join) |
+| `LEFT JOIN` | All rows from the left table, plus matches from the right | Standard | [LEFT JOIN](/en/docs/sql/left-join) |
+| `RIGHT JOIN` | All rows from the right table, plus matches from the left | Standard | [RIGHT JOIN](/en/docs/sql/right-join) |
+| `FULL OUTER JOIN` | All rows from both tables | Standard (not MySQL) | [FULL JOIN](/en/docs/sql/full-join) |
+| `CROSS JOIN` | Every row of one table with every row of the other | Standard | [Joins](/en/docs/sql/joins) |
+| `OUTER` | Optional word in `LEFT OUTER JOIN` and similar | Standard | [Joins](/en/docs/sql/joins) |
+| `ON` | Gives the join condition | Standard | [Joins](/en/docs/sql/joins) |
+| `USING` | Joins on columns with the same name in both tables | Standard | [Joins](/en/docs/sql/joins) |
+| `UNION` | Combines two results and removes duplicates | Standard | [UNION](/en/docs/sql/union) |
+| `UNION ALL` | Combines two results and keeps duplicates | Standard | [UNION](/en/docs/sql/union) |
+| `INTERSECT` | Rows that appear in both results | Standard | |
+| `EXCEPT` | Rows in the first result but not the second (`MINUS` in Oracle) | Standard | |
+
+## Grouping and analysis
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `GROUP BY` | Groups rows that share a value, for aggregates | Standard | [GROUP BY](/en/docs/sql/group-by) |
+| `HAVING` | Filters groups after `GROUP BY` | Standard | [HAVING](/en/docs/sql/having) |
+| `OVER` | Turns an aggregate into a window function | Standard | [Window Functions](/en/docs/sql/window-functions) |
+| `PARTITION BY` | Splits rows into groups for a window function | Standard | [Window Functions](/en/docs/sql/window-functions) |
+
+## Changing data
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `INSERT INTO` | Adds new rows | Standard | [INSERT INTO](/en/docs/sql/insert-into) |
+| `VALUES` | Lists the values for `INSERT` | Standard | [INSERT INTO](/en/docs/sql/insert-into) |
+| `INSERT INTO ... SELECT` | Copies rows from a query into a table | Standard | [INSERT INTO SELECT](/en/docs/sql/insert-select) |
+| `SELECT INTO` | Creates a new table from a query | SQL Server | [INSERT INTO SELECT](/en/docs/sql/insert-select) |
+| `UPDATE` | Changes existing rows | Standard | [UPDATE](/en/docs/sql/update) |
+| `SET` | Gives the new values in `UPDATE` | Standard | [UPDATE](/en/docs/sql/update) |
+| `DELETE` | Removes rows | Standard | [DELETE](/en/docs/sql/delete) |
+| `TRUNCATE TABLE` | Removes all rows quickly | MySQL, SQL Server, PostgreSQL | [DROP TABLE](/en/docs/sql/drop-table) |
+| `RETURNING` | Returns the changed rows from `INSERT`, `UPDATE` or `DELETE` | PostgreSQL, SQLite | [Auto Increment](/en/docs/sql/auto-increment) |
+
+## Creating and changing tables
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `CREATE DATABASE` | Creates a new database | MySQL, SQL Server, PostgreSQL | [CREATE DATABASE](/en/docs/sql/create-database) |
+| `DROP DATABASE` | Deletes a database | MySQL, SQL Server, PostgreSQL | [CREATE DATABASE](/en/docs/sql/create-database) |
+| `CREATE TABLE` | Creates a new table | Standard | [CREATE TABLE](/en/docs/sql/create-table) |
+| `DROP TABLE` | Deletes a table | Standard | [DROP TABLE](/en/docs/sql/drop-table) |
+| `IF EXISTS` / `IF NOT EXISTS` | Skips the statement instead of failing | Most databases | [DROP TABLE](/en/docs/sql/drop-table) |
+| `ALTER TABLE` | Changes a table's structure | Standard | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `ADD` | Adds a column or constraint | Standard | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `DROP COLUMN` | Removes a column | Standard | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `RENAME TO` | Renames a table or column | SQLite, PostgreSQL, MySQL | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `ALTER COLUMN` | Changes a column's type | SQL Server, PostgreSQL | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `MODIFY` | Changes a column's type | MySQL | [ALTER TABLE](/en/docs/sql/alter-table) |
+| `CREATE INDEX` | Creates an index | Standard | [Indexes](/en/docs/sql/indexes) |
+| `CREATE UNIQUE INDEX` | Creates an index that blocks duplicates | Standard | [Indexes](/en/docs/sql/indexes) |
+| `DROP INDEX` | Deletes an index | Standard | [Indexes](/en/docs/sql/indexes) |
+| `CREATE VIEW` | Saves a query as a view | Standard | [Views](/en/docs/sql/views) |
+| `CREATE OR REPLACE VIEW` | Creates or changes a view | MySQL, PostgreSQL | [Views](/en/docs/sql/views) |
+| `DROP VIEW` | Deletes a view | Standard | [Views](/en/docs/sql/views) |
+| `CREATE PROCEDURE` | Saves a stored procedure | SQL Server, MySQL, PostgreSQL | [Stored Procedures](/en/docs/sql/stored-procedures) |
+| `EXEC` | Runs a stored procedure | SQL Server | [Stored Procedures](/en/docs/sql/stored-procedures) |
+| `CALL` | Runs a stored procedure | MySQL, PostgreSQL | [Stored Procedures](/en/docs/sql/stored-procedures) |
+
+## Constraints
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `CONSTRAINT` | Gives a constraint a name | Standard | [Constraints](/en/docs/sql/constraints) |
+| `NOT NULL` | The column must have a value | Standard | [NOT NULL](/en/docs/sql/not-null) |
+| `UNIQUE` | No duplicate values allowed | Standard | [UNIQUE](/en/docs/sql/unique) |
+| `PRIMARY KEY` | Uniquely identifies each row | Standard | [PRIMARY KEY](/en/docs/sql/primary-key) |
+| `FOREIGN KEY` | Links to a row in another table | Standard | [FOREIGN KEY](/en/docs/sql/foreign-key) |
+| `REFERENCES` | Names the table a foreign key points to | Standard | [FOREIGN KEY](/en/docs/sql/foreign-key) |
+| `ON DELETE CASCADE` | Deletes child rows with their parent | Standard | [FOREIGN KEY](/en/docs/sql/foreign-key) |
+| `CHECK` | Values must pass a condition | Standard | [CHECK](/en/docs/sql/check) |
+| `DEFAULT` | Value used when none is given | Standard | [DEFAULT](/en/docs/sql/default) |
+| `AUTOINCREMENT` | Never reuse old row IDs | SQLite | [Auto Increment](/en/docs/sql/auto-increment) |
+| `AUTO_INCREMENT` | Numbers new rows automatically | MySQL | [Auto Increment](/en/docs/sql/auto-increment) |
+| `IDENTITY` | Numbers new rows automatically | SQL Server, PostgreSQL | [Auto Increment](/en/docs/sql/auto-increment) |
+
+## Transactions
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `BEGIN` / `BEGIN TRANSACTION` | Starts a transaction | SQLite, SQL Server, PostgreSQL | [Transactions](/en/docs/sql/transactions) |
+| `START TRANSACTION` | Starts a transaction | MySQL, PostgreSQL | [Transactions](/en/docs/sql/transactions) |
+| `COMMIT` | Saves the transaction | Standard | [Transactions](/en/docs/sql/transactions) |
+| `ROLLBACK` | Undoes the transaction | Standard | [Transactions](/en/docs/sql/transactions) |
+| `SAVEPOINT` | Marks a point to roll back to | Standard | [Transactions](/en/docs/sql/transactions) |
+
+## Values and operators
+
+| Keyword | Description | Where | Lesson |
+|---|---|---|---|
+| `NULL` | A missing or unknown value | Standard | [NULL Values](/en/docs/sql/null-values) |
+| `TRUE` / `FALSE` | Boolean values (`1` and `0` in SQLite) | Standard | [Operators](/en/docs/sql/operators) |
+| `CAST` | Converts a value to another type | Standard | [Data Types](/en/docs/sql/data-types) |
+| `COALESCE` | Returns the first value that is not `NULL` | Standard | [NULL Functions](/en/docs/sql/null-functions) |
+| `--` | Starts a one-line comment | Standard | [Comments](/en/docs/sql/comments) |
+
+Functions such as `COUNT`, `ROUND` and `UPPER` are listed on [SQL Functions](/en/docs/sql/functions).
+
+## Keywords in action
+
+A single query can use many keywords at once. Try to name each one:
+
+<TryIt lang="sql">
+
+```sql
+SELECT DISTINCT c.country, COUNT(o.order_id) AS orders
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.customer_id
+WHERE c.country IS NOT NULL
+GROUP BY c.country
+HAVING COUNT(o.order_id) > 0
+ORDER BY orders DESC
+LIMIT 3;
+```
+
+</TryIt>
+
+<Callout type="warn" title="Keywords as names">
+  Avoid naming tables or columns with keywords like `order`, `group` or `select`. That is why Mekong Market uses `orders` and `order_date`. If you must, quote the name: `"order"` (standard) or a backtick-quoted name in MySQL.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which keyword filters groups after GROUP BY?"}
+  options={['WHERE', 'HAVING', 'FILTER', 'LIMIT']}
+  answer={1}
+>
+  `WHERE` filters rows before grouping. `HAVING` filters the groups.
+</Quiz>
+
+<Quiz
+  question={"Which keyword limits rows in SQL Server instead of LIMIT?"}
+  options={['FIRST', 'ROWNUM', 'MAX', 'TOP']}
+  answer={3}
+>
+  SQL Server uses `SELECT TOP 5 ...`. MySQL, PostgreSQL and SQLite use `LIMIT 5`.
+</Quiz>

@@ -1,0 +1,160 @@
+---
+title: TypeScript keyof
+description: Use the keyof operator to get a union of an object type's keys and write safe property access functions.
+icon: Key
+---
+
+The `keyof` operator takes an object type and gives you a **union of its keys** as string literal types. It lets TypeScript check that a property name really exists, which stops typos before your code runs.
+
+## keyof basics
+
+```ts
+interface Student {
+  name: string;
+  age: number;
+  city: string;
+}
+
+type StudentKey = keyof Student; // "name" | "age" | "city"
+```
+
+A variable of type `StudentKey` can only hold one of those three strings:
+
+<TryIt lang="ts">
+
+```ts
+interface Student {
+  name: string;
+  age: number;
+  city: string;
+}
+
+type StudentKey = keyof Student;
+
+const sortBy: StudentKey = "age";
+const columns: StudentKey[] = ["name", "city"];
+
+console.log(sortBy, columns); // age [ 'name', 'city' ]
+```
+
+</TryIt>
+
+A wrong key is a compile error:
+
+```ts
+const bad: StudentKey = "email"; // error
+```
+
+```text
+error TS2322: Type '"email"' is not assignable to type 'keyof Student'.
+```
+
+## keyof with generics
+
+The classic use of `keyof` is a function that reads a property safely. `K extends keyof T` means "K must be one of T's keys". The return type `T[K]` is the type of that property (an **indexed access type**).
+
+<TryIt lang="ts">
+
+```ts
+function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const shop = { name: "Lucky Mart", city: "Phnom Penh", rating: 4.5 };
+
+const n = getProp(shop, "name");   // type: string
+const r = getProp(shop, "rating"); // type: number
+
+console.log(n.toUpperCase(), r + 0.5); // LUCKY MART 5
+```
+
+</TryIt>
+
+`getProp(shop, "phone")` would fail, because `"phone"` is not a key of `shop`.
+
+## Indexed access types
+
+`T[K]` looks up the type of a property. You can use it on its own too:
+
+<TryIt lang="ts">
+
+```ts
+interface Order {
+  id: number;
+  customer: { name: string; phone: string };
+  items: string[];
+}
+
+type Customer = Order["customer"];     // { name: string; phone: string }
+type Item = Order["items"][number];    // string
+type IdOrItems = Order["id" | "items"]; // number | string[]
+
+const c: Customer = { name: "Vanna", phone: "012 345 678" };
+const i: Item = "Iced coffee";
+const x: IdOrItems = 42;
+console.log(c.name, i, x); // Vanna Iced coffee 42
+```
+
+</TryIt>
+
+`[number]` on an array type gives the type of its elements.
+
+## keyof typeof for objects
+
+`keyof` works on **types**, not values. To get the keys of an object value, combine it with [typeof](/en/docs/typescript/typeof-operator):
+
+<TryIt lang="ts">
+
+```ts
+const exchangeRates = {
+  USD: 4100,
+  THB: 115,
+  EUR: 4450,
+};
+
+type Currency = keyof typeof exchangeRates; // "USD" | "THB" | "EUR"
+
+function toRiel(amount: number, currency: Currency): number {
+  return amount * exchangeRates[currency];
+}
+
+console.log(toRiel(10, "USD")); // 41000
+console.log(toRiel(100, "THB")); // 11500
+```
+
+</TryIt>
+
+<Callout type="warn" title="Object.keys is not keyof">
+  `Object.keys(obj)` returns `string[]`, not `(keyof T)[]`. An object may have extra keys at runtime that its type doesn't list, so TypeScript stays on the safe side.
+</Callout>
+
+## keyof with index signatures
+
+If a type has an [index signature](/en/docs/typescript/index-signatures), `keyof` gives the key type of the signature:
+
+| Type | `keyof` result |
+|---|---|
+| `{ a: 1; b: 2 }` | `"a" \| "b"` |
+| `Record<string, number>` | `string \| number` |
+| `{ [k: number]: string }` | `number` |
+| `string[]` | `number \| "length" \| "push" \| ...` |
+
+For a `string` index, `keyof` also includes `number`, because JavaScript turns number keys like `obj[1]` into the string `"1"`.
+
+## Exercise
+
+<Quiz
+  question={"What is keyof { id: number; title: string }?"}
+  options={['number | string', '\"id\" | \"title\"', 'string[]', 'object']}
+  answer={1}
+>
+  `keyof` produces a union of the property **names**, not their value types.
+</Quiz>
+
+<Quiz
+  question={"How do you get the keys of an object VALUE named config as a type?"}
+  options={['keyof config', 'typeof keyof config', 'keyof typeof config', 'Object.keys(config)']}
+  answer={2}
+>
+  `typeof config` gets the object's type first, then `keyof` takes its keys.
+</Quiz>

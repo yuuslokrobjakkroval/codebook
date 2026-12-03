@@ -1,0 +1,329 @@
+---
+title: TypeScript Cheat Sheet
+description: A quick reference of TypeScript types, operators, utility types and tsconfig options, with links to the full lessons.
+icon: BookOpen
+---
+
+A one-page summary of TypeScript syntax. Each section links to the lesson with full explanations and runnable examples.
+
+## Basic types
+
+| Type | Example | Notes |
+|---|---|---|
+| `string` | `let city: string = "Kampot"` | Text |
+| `number` | `let price: number = 2.5` | Integers and decimals |
+| `boolean` | `let open: boolean = true` | `true` or `false` |
+| `bigint` | `let big: bigint = 100n` | Very large integers |
+| `symbol` | `let id: symbol = Symbol()` | Unique keys |
+| `null`, `undefined` | `let x: string \| null = null` | Missing values |
+| `any` | `let x: any` | Turns off checking (avoid) |
+| `unknown` | `let x: unknown` | Anything, but must be checked before use |
+| `never` | `function fail(): never` | A value that never exists |
+| `void` | `function log(): void` | No useful return value |
+| `object` | `let o: object = {}` | Any non-primitive |
+
+Lessons: [Simple Types](/en/docs/typescript/simple-types), [Special Types](/en/docs/typescript/special-types).
+
+## Arrays, tuples and objects
+
+| Syntax | Meaning |
+|---|---|
+| `string[]` or `Array<string>` | Array of strings |
+| `readonly number[]` | Array that can't be changed |
+| `[string, number]` | Tuple: exactly a string then a number |
+| `[name: string, age?: number]` | Tuple with labels and an optional item |
+| `{ name: string; age: number }` | Object type |
+| `{ email?: string }` | Optional property |
+| `{ readonly id: number }` | Read-only property |
+| `{ [key: string]: number }` | Index signature (any string key) |
+
+Lessons: [Arrays](/en/docs/typescript/arrays), [Tuples](/en/docs/typescript/tuples), [Object Types](/en/docs/typescript/object-types), [Index Signatures](/en/docs/typescript/index-signatures).
+
+## Declaring types
+
+```ts
+type Id = number | string;                  // type alias
+
+interface Student {                          // interface
+  id: Id;
+  name: string;
+  grade?: number;
+}
+
+interface Monitor extends Student {          // extend an interface
+  room: string;
+}
+
+type WithCity = Student & { city: string };  // intersection
+
+enum Role { Admin = "ADMIN", User = "USER" } // enum
+```
+
+| | `type` | `interface` |
+|---|---|---|
+| Object shapes | Yes | Yes |
+| Unions, tuples, primitives | Yes | No |
+| Extend | `&` intersection | `extends` |
+| Declaration merging | No | Yes |
+
+Lessons: [Type Aliases](/en/docs/typescript/type-aliases), [Interfaces](/en/docs/typescript/interfaces), [Enums](/en/docs/typescript/enums).
+
+## Unions and literals
+
+| Syntax | Meaning |
+|---|---|
+| `string \| number` | Union: either type |
+| `"S" \| "M" \| "L"` | Union of literal types |
+| `A & B` | Intersection: both at once |
+| `as const` | Keep literal types and make read-only |
+| `` `id-${number}` `` | Template literal type |
+
+## Functions
+
+| Syntax | Meaning |
+|---|---|
+| `function f(a: number): string` | Typed parameters and return |
+| `(a: number) => string` | Function type |
+| `function f(a?: number)` | Optional parameter |
+| `function f(a = 10)` | Default value (type inferred) |
+| `function f(...nums: number[])` | Rest parameters |
+| `function f(this: Window)` | Typed `this` |
+| `function isX(v: unknown): v is X` | Type predicate |
+| `function check(v: unknown): asserts v is X` | Assertion function |
+
+Lesson: [Functions](/en/docs/typescript/functions).
+
+## Type operators
+
+| Operator | Example | Result |
+|---|---|---|
+| `keyof` | `keyof Student` | `"id" \| "name" \| "grade"` |
+| `typeof` (in types) | `typeof config` | The type of a value |
+| Indexed access | `Student["name"]` | `string` |
+| Array element | `string[][number]` | `string` |
+| Conditional | `T extends U ? X : Y` | X or Y |
+| `infer` | `T extends Promise<infer V> ? V : T` | Captured type |
+| Mapped | `{ [K in keyof T]: T[K] }` | New object type |
+| Key remap | `{ [K in keyof T as NewKey]: T[K] }` | Renamed keys |
+
+Lessons: [keyof](/en/docs/typescript/keyof), [typeof](/en/docs/typescript/typeof-operator), [Conditional Types](/en/docs/typescript/conditional-types), [Mapped Types](/en/docs/typescript/mapped-types), [Template Literal Types](/en/docs/typescript/template-literal-types).
+
+## Value operators and assertions
+
+| Syntax | Meaning |
+|---|---|
+| `value as Type` | Type assertion (trust me) |
+| `value!` | Non-null assertion: not null or undefined |
+| `value satisfies Type` | Check the type, keep the inferred type |
+| `a ?? b` | `b` if `a` is null or undefined |
+| `a?.b` | Optional chaining |
+| `x ??= y` | Assign if x is null or undefined |
+
+Lessons: [Casting](/en/docs/typescript/casting), [satisfies](/en/docs/typescript/satisfies), [Null and Undefined](/en/docs/typescript/null-undefined).
+
+## Narrowing
+
+| Check | Narrows to |
+|---|---|
+| `typeof x === "string"` | `string` |
+| `x instanceof Date` | `Date` |
+| `"swim" in x` | Members that have `swim` |
+| `x === null` | `null` |
+| `x.kind === "circle"` | The `circle` member of a discriminated union |
+| `Array.isArray(x)` | An array type |
+| `isFish(x)` (type predicate) | `Fish` |
+
+Lessons: [Narrowing](/en/docs/typescript/narrowing), [Type Guards](/en/docs/typescript/type-guards), [Discriminated Unions](/en/docs/typescript/discriminated-unions).
+
+## Classes
+
+```ts
+abstract class Shape {
+  abstract area(): number;
+}
+
+class Rect extends Shape implements Printable {
+  static count = 0;
+  readonly id = Rect.count++;
+  private secret = "x";
+  protected kind = "rect";
+  #reallyPrivate = 1;
+
+  constructor(public w: number, public h: number) {
+    super();
+  }
+
+  area(): number {
+    return this.w * this.h;
+  }
+
+  print(): string {
+    return `${this.w} x ${this.h}`;
+  }
+}
+```
+
+| Modifier | Visible in |
+|---|---|
+| `public` (default) | Everywhere |
+| `protected` | The class and subclasses |
+| `private` | The class only (compile-time check) |
+| `#name` | The class only (enforced at runtime) |
+| `readonly` | Can't be reassigned after construction |
+| `static` | On the class, not instances |
+| `abstract` | Must be implemented by subclasses |
+
+Lesson: [Classes](/en/docs/typescript/classes).
+
+## Generics
+
+| Syntax | Meaning |
+|---|---|
+| `function f<T>(x: T): T` | Generic function |
+| `interface Box<T> { value: T }` | Generic interface |
+| `class Queue<T>` | Generic class |
+| `<T extends HasId>` | Constraint |
+| `<K extends keyof T>` | Key of another type parameter |
+| `<T = string>` | Default type |
+
+Lesson: [Generics](/en/docs/typescript/generics).
+
+## Utility types
+
+| Utility | Result |
+|---|---|
+| `Partial<T>` | All properties optional |
+| `Required<T>` | All properties required |
+| `Readonly<T>` | All properties read-only |
+| `Pick<T, K>` | Only keys `K` |
+| `Omit<T, K>` | All keys except `K` |
+| `Record<K, V>` | Object with keys `K` and values `V` |
+| `Exclude<U, X>` | Remove members of union `U` that match `X` |
+| `Extract<U, X>` | Keep members of union `U` that match `X` |
+| `NonNullable<T>` | Remove `null` and `undefined` |
+| `ReturnType<F>` | Return type of a function type |
+| `Parameters<F>` | Parameter types as a tuple |
+| `ConstructorParameters<C>` | Constructor parameter types |
+| `InstanceType<C>` | Instance type of a class |
+| `Awaited<T>` | Value inside a promise |
+| `NoInfer<T>` | Don't infer a type parameter from this spot |
+| `Uppercase<S>`, `Lowercase<S>` | Change string literal case |
+| `Capitalize<S>`, `Uncapitalize<S>` | Change the first letter's case |
+
+Lesson: [Utility Types](/en/docs/typescript/utility-types).
+
+## Modules and declarations
+
+| Syntax | Meaning |
+|---|---|
+| `export const x = 1` | Named export |
+| `export default class A` | Default export |
+| `import { x } from "./a.js"` | Named import |
+| `import type { T } from "./a.js"` | Type-only import |
+| `import * as a from "./a.js"` | Namespace import |
+| `declare const VERSION: string` | Describe a global that exists at runtime |
+| `declare module "pkg"` | Describe an untyped package |
+| `declare global` | Add to the global scope from a module |
+
+Lessons: [Modules](/en/docs/typescript/modules), [Declaration Files](/en/docs/typescript/declaration-files), [Namespaces](/en/docs/typescript/namespaces).
+
+## Async
+
+| Syntax | Meaning |
+|---|---|
+| `Promise<T>` | Promise that resolves to `T` |
+| `async function f(): Promise<T>` | Async function return type |
+| `await Promise.all([a, b])` | Tuple of resolved values |
+| `catch (err)` | `err` is `unknown` in strict mode |
+
+Lessons: [Async](/en/docs/typescript/async), [Error Handling](/en/docs/typescript/error-handling).
+
+## tsconfig options
+
+| Option | Typical value | Purpose |
+|---|---|---|
+| `target` | `"ES2022"` | JavaScript version to emit |
+| `lib` | `["ES2022", "DOM"]` | Built-in type libraries |
+| `module` | `"nodenext"` / `"esnext"` | Module format |
+| `moduleResolution` | `"nodenext"` / `"bundler"` | How imports are resolved |
+| `strict` | `true` | All strict checks |
+| `noUncheckedIndexedAccess` | `true` | Index reads may be `undefined` |
+| `noImplicitOverride` | `true` | Require `override` keyword |
+| `outDir` | `"dist"` | Output folder |
+| `rootDir` | `"src"` | Source folder |
+| `declaration` | `true` | Emit `.d.ts` files |
+| `sourceMap` | `true` | Emit source maps |
+| `noEmit` | `true` | Type-check only |
+| `allowJs` | `true` | Include `.js` files |
+| `checkJs` | `true` | Type-check `.js` files |
+| `esModuleInterop` | `true` | Easier CommonJS imports |
+| `skipLibCheck` | `true` | Skip checking `.d.ts` files (faster) |
+| `verbatimModuleSyntax` | `true` | Require `import type` for types |
+| `isolatedModules` | `true` | Each file can be compiled alone |
+| `paths` | `{ "@/*": ["./src/*"] }` | Import aliases |
+| `types` | `["node"]` | Limit global `@types` packages |
+
+Lessons: [tsconfig.json](/en/docs/typescript/tsconfig), [Strict Mode](/en/docs/typescript/strict-mode).
+
+## Commands
+
+```bash
+npm install --save-dev typescript   # install the compiler
+npx tsc --init                      # create tsconfig.json
+npx tsc                             # compile the project
+npx tsc --noEmit                    # type-check only
+npx tsc --watch                     # recompile on change
+npm install --save-dev @types/node  # types for Node.js
+```
+
+## A tiny program using many features
+
+<TryIt lang="ts">
+
+```ts
+type Category = "drink" | "food";
+
+interface MenuItem {
+  readonly id: number;
+  name: string;
+  price: number;
+  category: Category;
+}
+
+const menu = [
+  { id: 1, name: "Iced coffee", price: 1.5, category: "drink" },
+  { id: 2, name: "Fish amok", price: 5, category: "food" },
+  { id: 3, name: "Sugarcane juice", price: 1, category: "drink" },
+] satisfies MenuItem[];
+
+function byCategory<T extends { category: Category }>(items: T[], c: Category): T[] {
+  return items.filter((i) => i.category === c);
+}
+
+const drinks = byCategory(menu, "drink");
+const total = drinks.reduce((sum, d) => sum + d.price, 0);
+console.log(drinks.map((d) => d.name).join(", "), `= $${total}`);
+// Iced coffee, Sugarcane juice = $2.5
+```
+
+</TryIt>
+
+More runnable code: [TypeScript Examples](/en/docs/typescript/examples).
+
+## Exercise
+
+<Quiz
+  question={"Which utility type gives the value type inside a Promise?"}
+  options={['ReturnType', 'Awaited', 'InstanceType', 'Extract']}
+  answer={1}
+>
+  `Awaited<Promise<T>>` is `T`.
+</Quiz>
+
+<Quiz
+  question={"Which operator checks a value against a type but keeps its inferred type?"}
+  options={['as', '!', 'satisfies', 'keyof']}
+  answer={2}
+>
+  `satisfies` validates the value without widening its type.
+</Quiz>

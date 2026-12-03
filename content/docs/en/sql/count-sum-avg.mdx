@@ -1,0 +1,188 @@
+---
+title: SQL COUNT, SUM, AVG
+description: Count rows with COUNT(), add up values with SUM(), and calculate averages with AVG().
+icon: Calculator
+---
+
+Three aggregate functions answer most "how many" and "how much" questions:
+
+- `COUNT()` counts rows
+- `SUM()` adds up the values in a number column
+- `AVG()` calculates the average of a number column
+
+## COUNT
+
+```sql
+SELECT COUNT(column_name)
+FROM table_name
+WHERE condition;
+```
+
+`COUNT(*)` counts all rows. How many customers do we have?
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*) FROM customers;
+```
+
+</TryIt>
+
+The answer is 15. Add `WHERE` to count only some rows:
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*)
+FROM customers
+WHERE country = 'Cambodia';
+```
+
+</TryIt>
+
+Eight customers are in Cambodia.
+
+### COUNT(column) and COUNT(DISTINCT column)
+
+| Form | Counts |
+|---|---|
+| `COUNT(*)` | all rows |
+| `COUNT(column)` | rows where the column is not `NULL` |
+| `COUNT(DISTINCT column)` | different non-`NULL` values |
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*)                  AS all_customers,
+       COUNT(postal_code)        AS with_postal_code,
+       COUNT(DISTINCT country)   AS countries
+FROM customers;
+```
+
+</TryIt>
+
+The results are 15, 13 and 6.
+
+## SUM
+
+```sql
+SELECT SUM(column_name)
+FROM table_name
+WHERE condition;
+```
+
+The total monthly salary of all employees:
+
+<TryIt lang="sql">
+
+```sql
+SELECT SUM(salary) FROM employees;
+```
+
+</TryIt>
+
+The answer is 10400. How many bags of Ratanakiri Coffee Beans (product 1) were sold?
+
+<TryIt lang="sql">
+
+```sql
+SELECT SUM(quantity)
+FROM order_details
+WHERE product_id = 1;
+```
+
+</TryIt>
+
+The answer is 75 bags, from 5 different orders.
+
+### SUM with a calculation
+
+You can sum an expression. Here is the value of order 1001: each quantity times the product price. The price is in the `products` table, so this uses a subquery for each line:
+
+<TryIt lang="sql">
+
+```sql
+SELECT SUM(quantity * (SELECT price FROM products
+                       WHERE products.product_id = order_details.product_id)) AS order_total
+FROM order_details
+WHERE order_id = 1001;
+```
+
+</TryIt>
+
+The order is worth $152.80. A [join](/en/docs/sql/inner-join) is the more common way to write this.
+
+## AVG
+
+```sql
+SELECT AVG(column_name)
+FROM table_name
+WHERE condition;
+```
+
+The average product price:
+
+<TryIt lang="sql">
+
+```sql
+SELECT AVG(price) FROM products;
+```
+
+</TryIt>
+
+The answer is 8.02. Averages often have many decimals, so round them with `ROUND()`:
+
+<TryIt lang="sql">
+
+```sql
+SELECT ROUND(AVG(quantity), 1) AS avg_quantity
+FROM order_details;
+```
+
+</TryIt>
+
+On average, each order line has about 13.8 items.
+
+<Callout type="warn" title="AVG ignores NULL">
+  `AVG()` adds the non-`NULL` values and divides by **their** count, not by the number of rows. A `NULL` is not treated as 0.
+</Callout>
+
+## All three together
+
+A small report on the Spices category (category 4):
+
+<TryIt lang="sql">
+
+```sql
+SELECT COUNT(*)            AS products,
+       SUM(price)          AS total_price,
+       ROUND(AVG(price), 2) AS avg_price
+FROM products
+WHERE category_id = 4;
+```
+
+</TryIt>
+
+There are 4 spices that cost $24.90 together. The exact average is 6.225, but `ROUND()` shows 6.22: computers store 6.225 as a binary number that is a tiny bit smaller, so it rounds down.
+
+<Callout title="Integer division">
+  In some databases (SQL Server, PostgreSQL, SQLite) dividing two whole numbers drops the decimals: `7 / 2` is `3`. `AVG()` doesn't have this problem, but your own calculations might. Write `7.0 / 2` to get `3.5`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"The orders table has 20 rows, and one has a NULL shipper_id. What does SELECT COUNT(shipper_id) FROM orders; return?"}
+  options={['20', '1', '0', '19']}
+  answer={3}
+>
+  `COUNT(column)` skips `NULL` values, so it counts 19 rows.
+</Quiz>
+
+<Quiz
+  question={"Which query gives the average salary?"}
+  options={['SELECT MEAN(salary) FROM employees;', 'SELECT AVG(salary) FROM employees;', 'SELECT SUM(salary) FROM employees;', 'SELECT AVERAGE(salary) FROM employees;']}
+  answer={1}
+>
+  The SQL function for the average is `AVG()`.
+</Quiz>

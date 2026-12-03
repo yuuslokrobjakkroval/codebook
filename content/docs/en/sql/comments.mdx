@@ -1,0 +1,133 @@
+---
+title: SQL Comments
+description: Add notes to your SQL with single-line and multi-line comments, and switch code off for testing.
+icon: MessageSquare
+---
+
+A **comment** is text in your SQL that the database ignores. Comments explain **why** a query does something, leave notes for your team, and let you switch off part of a query while testing. SQL has two kinds of comments.
+
+| Style | Syntax | Ends |
+|---|---|---|
+| Single-line | `-- comment` | At the end of the line |
+| Multi-line | `/* comment */` | At the closing `*/` |
+
+## Single-line comments
+
+Everything from `--` to the end of the line is ignored.
+
+<TryIt lang="sql">
+
+```sql
+-- List all customers in Cambodia
+SELECT customer_name, city
+FROM customers
+WHERE country = 'Cambodia';
+```
+
+</TryIt>
+
+A single-line comment can also go at the end of a line of code:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name,
+       price,          -- price in US dollars
+       unit            -- for example "500 g bag"
+FROM products
+WHERE price < 3;       -- cheap products only
+```
+
+</TryIt>
+
+## Multi-line comments
+
+Text between `/*` and `*/` is ignored, even across many lines. This is good for longer explanations at the top of a query.
+
+<TryIt lang="sql">
+
+```sql
+/*
+  Monthly report: number of orders per month.
+  Written by Sokha for the Phnom Penh team.
+  order_date is stored as TEXT 'YYYY-MM-DD'.
+*/
+SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders
+FROM orders
+GROUP BY month;
+```
+
+</TryIt>
+
+## Comments inside a statement
+
+A `/* ... */` comment can even go in the middle of a line.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name /* , contact_name */ , country
+FROM customers
+LIMIT 3;
+```
+
+</TryIt>
+
+The `contact_name` column is inside the comment, so it is not selected.
+
+## Switch off code while testing
+
+Comments are a quick way to try a query with and without a condition, without deleting anything.
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, customer_id, shipper_id
+FROM orders
+WHERE order_date >= '2025-05-01'
+-- AND shipper_id = 1
+ORDER BY order_id;
+```
+
+</TryIt>
+
+With the `AND` line commented out, you get all 5 orders from May and June. Remove the `--` and only order 1017 is left.
+
+You can also switch off a whole statement:
+
+<TryIt lang="sql">
+
+```sql
+/*
+SELECT * FROM customers;
+*/
+SELECT COUNT(*) AS customer_count FROM customers;
+```
+
+</TryIt>
+
+<Callout type="warn">
+  In MySQL, `--` must be followed by a space (`-- note`, not `--note`). MySQL also accepts `#` as a single-line comment, but most other databases do not. Stick to `-- ` and `/* */` and your comments work everywhere.
+</Callout>
+
+<Callout title="Good comments">
+  Explain **why**, not **what**. `-- skip test customers` is more useful than `-- WHERE clause`. Keep comments up to date when you change the query.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which characters start a single-line comment in standard SQL?"}
+  options={['//', '--', '#', '<!--']}
+  answer={1}
+>
+  `--` starts a comment that runs to the end of the line.
+</Quiz>
+
+<Quiz
+  question={"How do you write a comment that spans several lines?"}
+  options={['-- on the first line only', '<!-- ... -->', '/* ... */', '## ... ##']}
+  answer={2}
+>
+  Everything between `/*` and `*/` is ignored, no matter how many lines it covers.
+</Quiz>

@@ -1,0 +1,191 @@
+---
+title: SQL Data Types
+description: Reference of the data types in MySQL, SQL Server and PostgreSQL, and how SQLite's type affinity works.
+icon: Binary
+---
+
+Every column in a table has a **data type**. It tells the database what kind of value the column holds (whole numbers, text, dates...), how much space to use, and which operations make sense. Choosing good types keeps data correct: a `price` stored as a number can be added up, while a price stored as text can't.
+
+The basic ideas are the same everywhere, but each database has its own list of type names. This page lists the most useful ones.
+
+## The main groups
+
+| Group | Use for | Examples |
+|---|---|---|
+| Integer | whole numbers, IDs, counts | `INT`, `BIGINT`, `SMALLINT` |
+| Exact decimal | money, prices | `DECIMAL(10,2)`, `NUMERIC(10,2)` |
+| Approximate number | measurements, science | `FLOAT`, `REAL`, `DOUBLE` |
+| Text | names, addresses | `CHAR(n)`, `VARCHAR(n)`, `TEXT` |
+| Date and time | birthdays, order times | `DATE`, `TIME`, `DATETIME`, `TIMESTAMP` |
+| Boolean | yes / no | `BOOLEAN`, `BIT` |
+| Binary | files, images | `BLOB`, `BINARY`, `VARBINARY`, `BYTEA` |
+
+<Callout title="DECIMAL for money">
+  `FLOAT` and `REAL` store numbers approximately, so `0.1 + 0.2` may become `0.30000000000000004`. For money, use `DECIMAL(p, s)`: `p` is the total number of digits and `s` the digits after the point. `DECIMAL(10,2)` holds up to `99999999.99`.
+</Callout>
+
+## MySQL data types
+
+| Type | Description |
+|---|---|
+| `TINYINT` | Whole number from -128 to 127 (0 to 255 `UNSIGNED`). `BOOL` is a synonym for `TINYINT(1)` |
+| `SMALLINT` | Whole number from -32,768 to 32,767 |
+| `INT` / `INTEGER` | Whole number up to about ±2.1 billion |
+| `BIGINT` | Whole number up to about ±9.2 × 10^18 |
+| `DECIMAL(p,s)` | Exact number with `p` digits, `s` after the point |
+| `FLOAT`, `DOUBLE` | Approximate numbers (4 and 8 bytes) |
+| `CHAR(n)` | Fixed-length text of exactly `n` characters (max 255) |
+| `VARCHAR(n)` | Variable-length text up to `n` characters (up to 65,535 bytes per row) |
+| `TEXT` | Long text up to 65,535 bytes; `MEDIUMTEXT` and `LONGTEXT` hold more |
+| `ENUM('a','b')` | One value from a fixed list |
+| `DATE` | Date `YYYY-MM-DD` |
+| `TIME` | Time `HH:MM:SS` |
+| `DATETIME` | Date and time, no time zone |
+| `TIMESTAMP` | Date and time, stored in UTC |
+| `YEAR` | A year, such as `2025` |
+| `BLOB` | Binary data up to 65,535 bytes |
+| `JSON` | A JSON document |
+
+## SQL Server data types
+
+| Type | Description |
+|---|---|
+| `bit` | 0, 1 or `NULL`; used for true/false |
+| `tinyint` | Whole number from 0 to 255 |
+| `smallint` | Whole number from -32,768 to 32,767 |
+| `int` | Whole number up to about ±2.1 billion |
+| `bigint` | Whole number up to about ±9.2 × 10^18 |
+| `decimal(p,s)` / `numeric(p,s)` | Exact number |
+| `money` | Currency value with 4 decimal places |
+| `float`, `real` | Approximate numbers |
+| `char(n)`, `varchar(n)` | Fixed and variable-length text (up to 8,000 characters); `varchar(max)` for long text |
+| `nchar(n)`, `nvarchar(n)` | Unicode text: use these for Khmer and other non-Latin scripts |
+| `date` | Date only |
+| `time` | Time only |
+| `datetime2` | Date and time (preferred over the older `datetime`) |
+| `datetimeoffset` | Date and time with a time zone offset |
+| `varbinary(n)` | Binary data; `varbinary(max)` for files |
+| `uniqueidentifier` | A GUID |
+
+## PostgreSQL data types
+
+| Type | Description |
+|---|---|
+| `smallint`, `integer`, `bigint` | Whole numbers (2, 4 and 8 bytes) |
+| `serial`, `bigserial` | Auto-numbered integers (see [Auto Increment](/en/docs/sql/auto-increment)) |
+| `numeric(p,s)` / `decimal(p,s)` | Exact number |
+| `real`, `double precision` | Approximate numbers |
+| `char(n)`, `varchar(n)` | Fixed and variable-length text |
+| `text` | Text of any length (very common in PostgreSQL) |
+| `boolean` | `true`, `false` or `NULL` |
+| `date`, `time` | Date only, time only |
+| `timestamp` | Date and time without time zone |
+| `timestamptz` | Date and time with time zone |
+| `interval` | A length of time, such as `'3 days'` |
+| `uuid` | A universally unique ID |
+| `json`, `jsonb` | JSON data (`jsonb` is stored in a faster binary form) |
+| `bytea` | Binary data |
+| `integer[]` | Arrays of any type |
+
+## SQLite: storage classes and type affinity
+
+SQLite is more relaxed. Every **value** is stored as one of five storage classes:
+
+| Storage class | Holds |
+|---|---|
+| `NULL` | no value |
+| `INTEGER` | whole numbers |
+| `REAL` | floating-point numbers |
+| `TEXT` | text |
+| `BLOB` | binary data, stored exactly as given |
+
+A column's declared type only gives it a **type affinity**: a preferred storage class. SQLite picks the affinity from the type name, so you can write `VARCHAR(50)`, `DECIMAL(10,2)` or `DATETIME` and it still works:
+
+| Declared type contains | Affinity | Examples |
+|---|---|---|
+| `INT` | INTEGER | `INT`, `INTEGER`, `BIGINT` |
+| `CHAR`, `CLOB` or `TEXT` | TEXT | `VARCHAR(50)`, `TEXT` |
+| `BLOB` (or no type) | BLOB | `BLOB` |
+| `REAL`, `FLOA` or `DOUB` | REAL | `REAL`, `DOUBLE`, `FLOAT` |
+| anything else | NUMERIC | `DECIMAL(10,2)`, `BOOLEAN`, `DATE` |
+
+`typeof()` shows how each value was really stored:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name,
+       price,
+       typeof(price)      AS price_type,
+       typeof(product_id) AS id_type,
+       typeof(unit)       AS unit_type
+FROM products
+LIMIT 3;
+```
+
+</TryIt>
+
+Affinity converts values when it can. Text that looks like a number becomes a number in an `INTEGER` column, but text that doesn't is kept as text:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE demo (amount INTEGER);
+
+INSERT INTO demo VALUES (42), ('42'), ('forty-two'), (4.5);
+
+SELECT amount, typeof(amount) AS stored_as FROM demo;
+```
+
+</TryIt>
+
+<Callout type="warn" title="SQLite does not check lengths">
+  `VARCHAR(5)` in SQLite accepts text of any length, and an `INTEGER` column can even hold text, as shown above. Other databases would reject these values. SQLite also has no separate `DATE` or `BOOLEAN` type: dates are stored as `TEXT` like `'2025-03-04'` (see [SQL Dates](/en/docs/sql/dates)), and booleans as `1` and `0`.
+</Callout>
+
+SQLite 3.37+ can enforce types with `STRICT` tables:
+
+<TryIt lang="sql">
+
+```sql
+CREATE TABLE strict_demo (amount INTEGER, label TEXT) STRICT;
+
+INSERT INTO strict_demo VALUES (42, 'ok');
+SELECT * FROM strict_demo;
+```
+
+</TryIt>
+
+In a `STRICT` table, inserting `'forty-two'` into `amount` fails with an error.
+
+## Convert between types
+
+`CAST(value AS type)` converts a value. It works in all four databases:
+
+<TryIt lang="sql">
+
+```sql
+SELECT CAST('12.50' AS REAL)  AS text_to_number,
+       CAST(8.99 AS INTEGER)  AS decimal_to_whole,
+       CAST(1001 AS TEXT)     AS number_to_text;
+```
+
+</TryIt>
+
+## Exercise
+
+<Quiz
+  question={"Which type is best for storing prices exactly?"}
+  options={['FLOAT', 'VARCHAR(10)', 'DECIMAL(10,2)', 'BLOB']}
+  answer={2}
+>
+  `DECIMAL` stores exact values, so money adds up without rounding errors.
+</Quiz>
+
+<Quiz
+  question={"In SQLite, what does a column declared VARCHAR(5) do with a 20-character string?"}
+  options={['Stores it in full', 'Cuts it to 5 characters', 'Rejects it with an error', 'Stores NULL']}
+  answer={0}
+>
+  SQLite gives the column TEXT affinity but does not enforce the length.
+</Quiz>

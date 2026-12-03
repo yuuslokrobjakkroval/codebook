@@ -1,0 +1,141 @@
+---
+title: Node.js NPM
+description: Use npm to install, update and remove packages, run tools with npx, and read version numbers.
+icon: Download
+---
+
+**npm** (Node Package Manager) is installed together with Node.js. It downloads **packages**: ready-made code written by other developers. Instead of writing a date formatter or a web framework yourself, you install one in seconds. The npm registry holds millions of free packages.
+
+<Callout title="Run these on your own computer">
+  npm commands run in a real terminal, so this page has no Try it Yourself examples. The browser imitation can't install packages (it has only a small built-in Express).
+</Callout>
+
+## Starting a project
+
+Every npm project has a `package.json` file. Create one in an empty folder with:
+
+```bash
+mkdir shop-api
+cd shop-api
+npm init -y
+```
+
+The `-y` flag accepts all default answers. You learn about the file itself in [package.json](/en/docs/nodejs/package-json).
+
+## Installing a package
+
+```bash
+npm install dayjs
+```
+
+This command does three things:
+
+1. Downloads the package into a folder called `node_modules`.
+2. Adds it to `dependencies` in `package.json`.
+3. Writes the exact version into `package-lock.json`.
+
+Now you can use it in your code:
+
+```js
+const dayjs = require("dayjs");
+
+console.log(dayjs("2025-04-14").format("DD MMMM YYYY"));
+```
+
+```text
+14 April 2025
+```
+
+## Common npm commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs everything listed in `package.json` |
+| `npm install dayjs` | Installs one package (short form: `npm i dayjs`) |
+| `npm install -D nodemon` | Installs a development-only package |
+| `npm uninstall dayjs` | Removes a package |
+| `npm update` | Updates packages within the allowed versions |
+| `npm outdated` | Lists packages that have newer versions |
+| `npm list` | Shows installed packages |
+| `npm run dev` | Runs the `dev` script from `package.json` |
+
+<Callout type="warn" title="Don't share node_modules">
+  `node_modules` can contain thousands of files. Never commit it to Git or send it to a friend. Add it to `.gitignore`. Anyone can rebuild it with `npm install`.
+</Callout>
+
+## Local vs global packages
+
+By default npm installs packages **locally**, inside the current project. A **global** package is installed once for your whole computer, usually a command-line tool.
+
+```bash
+# local: only for this project
+npm install express
+
+# global: available everywhere as a command
+npm install -g http-server
+http-server ./public
+```
+
+| | Local | Global |
+|---|---|---|
+| Install command | `npm install name` | `npm install -g name` |
+| Where it goes | `./node_modules` | A system folder |
+| Used with | `require()` / `import` in your code | Commands in the terminal |
+| Listed in `package.json` | Yes | No |
+
+Prefer local installs. Each project then keeps its own versions, and the project works on any computer after `npm install`.
+
+## npx: run without installing
+
+`npx` runs a package's command without installing it globally. It downloads the package to a cache if needed.
+
+```bash
+npx cowsay "Suosdey, Cambodia!"
+npx create-vite@latest my-site
+```
+
+`npx` also runs tools that are installed locally in the project, for example `npx eslint .`.
+
+## Semantic versioning
+
+Package versions have three numbers: **MAJOR.MINOR.PATCH**, for example `4.21.2`.
+
+| Part | Changes when | Example |
+|---|---|---|
+| MAJOR | Old code may break | `4.21.2` to `5.0.0` |
+| MINOR | New features, nothing breaks | `4.21.2` to `4.22.0` |
+| PATCH | Bug fixes only | `4.21.2` to `4.21.3` |
+
+In `package.json` a symbol in front of the version says which updates are allowed:
+
+| Range | Allows | Example match for `1.4.2` |
+|---|---|---|
+| `^1.4.2` | Minor and patch updates (the default) | `1.9.0`, but not `2.0.0` |
+| `~1.4.2` | Patch updates only | `1.4.9`, but not `1.5.0` |
+| `1.4.2` | Exactly this version | Only `1.4.2` |
+| `*` | Any version | Anything (risky) |
+
+## Install a specific version
+
+```bash
+npm install express@4
+npm install dayjs@1.11.10
+```
+
+## Exercise
+
+<Quiz
+  question={"Which command removes a package from a project?"}
+  options={['npm delete name', 'npm remove-all', 'npm uninstall name', 'npm clean name']}
+  answer={2}
+>
+  `npm uninstall name` removes the package from `node_modules` and from `package.json`.
+</Quiz>
+
+<Quiz
+  question={"Which versions does the range ^2.3.0 allow?"}
+  options={['Only 2.3.0', '2.x.x versions from 2.3.0 up, but not 3.0.0', 'Any version at all', 'Only 2.3.x']}
+  answer={1}
+>
+  The caret allows minor and patch updates, but not a new major version.
+</Quiz>

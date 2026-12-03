@@ -1,0 +1,203 @@
+---
+title: Node.js Asynchronous Programming
+description: Write async code in Node.js with callbacks, error-first callbacks, promises, async/await, util.promisify and Promise.all.
+icon: Hourglass
+---
+
+Reading a file, calling an API or querying a database takes time. Node.js doesn't wait for these jobs; it gives you the result **later**. There are three ways to receive that later result: **callbacks**, **promises** and **async/await**. You will meet all three in real Node.js code, so this page shows each one.
+
+## Callbacks
+
+A **callback** is a function you pass to another function, to be called when the job is done.
+
+<TryIt lang="node">
+
+```js
+function cookRice(callback) {
+  console.log("Cooking rice...");
+  setTimeout(() => {
+    callback("Rice is ready!");
+  }, 500);
+}
+
+cookRice((message) => {
+  console.log(message);
+});
+console.log("Meanwhile, chopping vegetables.");
+```
+
+</TryIt>
+
+## Error-first callbacks
+
+Node.js core modules use one fixed pattern: the **first** argument of the callback is an error (or `null` if all went well), and the result comes after it.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs");
+
+fs.readFile("notes.txt", "utf8", (err, text) => {
+  if (err) {
+    console.log("Could not read:", err.message);
+    return;
+  }
+  console.log("notes.txt says:", text.split("\n")[0]);
+});
+
+fs.readFile("missing.txt", "utf8", (err, text) => {
+  if (err) {
+    console.log("Could not read:", err.code);
+    return;
+  }
+  console.log(text);
+});
+```
+
+</TryIt>
+
+<Callout type="warn" title="Callback hell">
+  When each step needs the result of the step before, callbacks get nested deeper and deeper. This "pyramid" is hard to read and hard to debug. Promises and async/await fix it.
+</Callout>
+
+## Promises
+
+A [promise](/en/docs/javascript/promises) is an object for a result that comes later. Most modern Node.js APIs return promises. File functions that return promises live in `fs/promises`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs/promises");
+
+fs.readFile("data.json", "utf8")
+  .then((text) => JSON.parse(text))
+  .then((data) => {
+    const names = data.students.map((s) => s.name);
+    console.log("Students:", names.join(", "));
+  })
+  .catch((err) => console.log("Error:", err.message));
+```
+
+</TryIt>
+
+## async/await
+
+[async/await](/en/docs/javascript/async-await) lets you write promise code that reads from top to bottom. Use `try...catch` for errors.
+
+<TryIt lang="node">
+
+```js
+const fs = require("fs/promises");
+
+async function showStudents() {
+  try {
+    const text = await fs.readFile("data.json", "utf8");
+    const data = JSON.parse(text);
+    for (const s of data.students) {
+      console.log(`${s.name} (${s.age})`);
+    }
+  } catch (err) {
+    console.log("Error:", err.message);
+  }
+}
+
+showStudents();
+```
+
+</TryIt>
+
+## util.promisify
+
+Old functions that use error-first callbacks can be turned into promise functions with `util.promisify`.
+
+<TryIt lang="node">
+
+```js
+const util = require("util");
+
+// An old-style function with an error-first callback
+function getPrice(item, callback) {
+  const prices = { coffee: 6000, tea: 3000 };
+  setTimeout(() => {
+    if (prices[item] === undefined) callback(new Error(`No price for ${item}`));
+    else callback(null, prices[item]);
+  }, 200);
+}
+
+const getPriceAsync = util.promisify(getPrice);
+
+async function main() {
+  console.log("Coffee:", await getPriceAsync("coffee"), "riel");
+  try {
+    await getPriceAsync("pizza");
+  } catch (err) {
+    console.log(err.message);
+  }
+}
+main();
+```
+
+</TryIt>
+
+## Promise.all: run jobs in parallel
+
+`await` in a loop runs jobs one after another. When the jobs don't depend on each other, start them all and wait with `Promise.all`. It is much faster.
+
+<TryIt lang="node">
+
+```js
+const { setTimeout: wait } = require("timers/promises");
+
+async function getWeather(city, ms) {
+  await wait(ms);
+  return `${city}: sunny`;
+}
+
+async function main() {
+  console.time("one by one");
+  await getWeather("Phnom Penh", 300);
+  await getWeather("Kampot", 300);
+  console.timeEnd("one by one");
+
+  console.time("in parallel");
+  const all = await Promise.all([
+    getWeather("Phnom Penh", 300),
+    getWeather("Kampot", 300),
+  ]);
+  console.timeEnd("in parallel");
+  console.log(all);
+}
+main();
+```
+
+</TryIt>
+
+## Which style should I use?
+
+| Style | Looks like | Use it when |
+|---|---|---|
+| Callbacks | `fs.readFile(f, (err, data) => ...)` | Old code and some core APIs |
+| Promises | `fs.readFile(f).then(...)` | Chaining a few steps |
+| async/await | `const data = await fs.readFile(f)` | New code: the easiest to read |
+
+<Callout title="Tip">
+  Prefer async/await for new code. Use `fs/promises` instead of the callback version of `fs`, and `util.promisify` for old callback functions.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In an error-first callback, what is the first argument?"}
+  options={['The result', 'The error, or null', 'The file name', 'The callback itself']}
+  answer={1}
+>
+  Node.js callbacks receive the error first. It is `null` when the job succeeded.
+</Quiz>
+
+<Quiz
+  question={"What does util.promisify do?"}
+  options={['Turns a callback function into one that returns a promise', 'Makes code run faster', 'Converts JSON to an object', 'Deletes old callbacks']}
+  answer={0}
+>
+  `util.promisify` wraps an error-first callback function so you can use it with `await`.
+</Quiz>

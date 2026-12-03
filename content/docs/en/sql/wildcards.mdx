@@ -1,0 +1,167 @@
+---
+title: SQL Wildcards
+description: The wildcard characters used with LIKE, the character lists of SQL Server, and SQLite's GLOB operator.
+icon: Sparkles
+---
+
+A **wildcard** is a character that stands for other characters in a search pattern. Wildcards are used with the `LIKE` operator (see [SQL LIKE](/en/docs/sql/like)). The two standard wildcards work in every database; some databases add more.
+
+## Wildcard overview
+
+| Symbol | Meaning | Works in |
+|---|---|---|
+| `%` | zero or more characters | all databases |
+| `_` | exactly one character | all databases |
+| `[ ]` | any one character from a list, like `[abc]` | SQL Server, MS Access |
+| `^` or `!` | not in the list, like `[^abc]` | SQL Server (`^`), MS Access (`!`) |
+| `-` | a range inside a list, like `[a-f]` | SQL Server, MS Access |
+| `*` | zero or more characters | MS Access, SQLite `GLOB` |
+| `?` | exactly one character | MS Access, SQLite `GLOB` |
+
+## The % wildcard
+
+`%` matches any text, including empty text. Customers whose city contains "ang":
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, city
+FROM customers
+WHERE city LIKE '%ang%';
+```
+
+</TryIt>
+
+## The _ wildcard
+
+`_` matches exactly one character. Product names that are "R", any two characters, then a space:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name
+FROM products
+WHERE product_name LIKE 'R__ %';
+```
+
+</TryIt>
+
+Only Red Rice matches. "Rice Noodles" has three letters after the R, so it doesn't.
+
+## Combine % and _
+
+<TryIt lang="sql">
+
+```sql
+-- the second letter is "o", then anything
+SELECT first_name
+FROM employees
+WHERE first_name LIKE '_o%';
+```
+
+</TryIt>
+
+This finds Sopheap, Rotha and Kosal.
+
+## Character lists in SQL Server
+
+SQL Server lets you put a list of characters in square brackets. These patterns don't work with `LIKE` in SQLite, MySQL or PostgreSQL:
+
+```sql
+-- SQL Server: names that start with B or S
+SELECT customer_name FROM customers
+WHERE customer_name LIKE '[BS]%';
+
+-- SQL Server: cities that start with A, B or C
+SELECT city FROM customers
+WHERE city LIKE '[A-C]%';
+
+-- SQL Server: names that do NOT start with A to R
+SELECT product_name FROM products
+WHERE product_name LIKE '[^A-R]%';
+```
+
+## SQLite: GLOB
+
+SQLite has a second pattern operator, `GLOB`. It uses `*` and `?` (like file names on a computer) and supports `[ ]` lists. Here are the same three searches, runnable:
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name FROM customers
+WHERE customer_name GLOB '[BS]*';
+
+SELECT city FROM customers
+WHERE city GLOB '[A-C]*';
+
+SELECT product_name FROM products
+WHERE product_name GLOB '[^A-R]*';
+```
+
+</TryIt>
+
+| `LIKE` | `GLOB` |
+|---|---|
+| `%` for any text | `*` for any text |
+| `_` for one character | `?` for one character |
+| ignores case (English letters) | **case sensitive** |
+| no character lists | `[abc]`, `[a-z]`, `[^abc]` |
+
+<Callout type="warn" title="GLOB is case sensitive">
+  `GLOB '*Rice*'` finds 4 products, but `GLOB '*rice*'` finds none, because every product name writes "Rice" with a capital R.
+</Callout>
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name FROM products WHERE product_name GLOB '*Rice*';
+SELECT product_name FROM products WHERE product_name GLOB '*rice*';
+```
+
+</TryIt>
+
+## Search for a real % or _
+
+What if the text itself contains `%` or `_`? Use `ESCAPE` to choose an escape character. The character after it is treated as normal text:
+
+<TryIt lang="sql">
+
+```sql
+SELECT 'Save 10%' LIKE '%10\%' ESCAPE '\' AS ends_with_10_percent,
+       'Save 100' LIKE '%10\%' ESCAPE '\' AS second_test;
+```
+
+</TryIt>
+
+The first test gives 1 (true) and the second 0 (false). In SQLite, true is shown as 1 and false as 0.
+
+## Other databases
+
+| Database | Extra pattern tools |
+|---|---|
+| MySQL | `REGEXP` for regular expressions |
+| PostgreSQL | `ILIKE` (ignore case), `SIMILAR TO`, `~` for regular expressions |
+| SQL Server | `[ ]` lists in `LIKE` |
+| SQLite | `GLOB` |
+
+<Callout title="Keep it simple">
+  `%` and `_` work everywhere. Use the extra tools only when you need them and know which database you are on.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which wildcard matches exactly one character in a LIKE pattern?"}
+  options={['%', '*', '_', '#']}
+  answer={2}
+>
+  In `LIKE`, `_` matches one character and `%` matches any number of characters.
+</Quiz>
+
+<Quiz
+  question={"In SQLite, which pattern finds names starting with B or S?"}
+  options={['LIKE \'[BS]%\'', 'GLOB \'[BS]*\'', 'LIKE \'B%S\'', 'GLOB \'BS*\'']}
+  answer={1}
+>
+  SQLite's `LIKE` has no character lists, but `GLOB` does. `[BS]*` means B or S, then anything.
+</Quiz>

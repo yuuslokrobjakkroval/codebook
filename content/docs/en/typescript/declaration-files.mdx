@@ -1,0 +1,173 @@
+---
+title: TypeScript Declaration Files
+description: Describe the types of JavaScript code with .d.ts files, declare globals and modules, and generate declarations from your own code.
+icon: FileCode
+---
+
+A **declaration file** ends in `.d.ts` and contains **only types**, no running code. It describes the shape of JavaScript that lives somewhere else: a plain `.js` library, a global variable added by a `<script>` tag, or the compiled output of your own TypeScript package. TypeScript reads these files to type-check the code that uses them.
+
+<Callout title="Note">
+  Declaration files describe code; they don't run. The examples on this page are not runnable.
+</Callout>
+
+## What a .d.ts file looks like
+
+Suppose you have this JavaScript file with no types:
+
+```js title="tax.js"
+export const VAT_RATE = 0.1;
+
+export function addVat(price) {
+  return price * (1 + VAT_RATE);
+}
+```
+
+Next to it, a declaration file tells TypeScript the types:
+
+```ts title="tax.d.ts"
+export declare const VAT_RATE: number;
+
+export declare function addVat(price: number): number;
+```
+
+Now `import { addVat } from "./tax.js"` in a `.ts` file is fully typed. Note that the `.d.ts` has signatures only: no function bodies, no values.
+
+## The declare keyword
+
+`declare` says "this exists at runtime, trust me, here is its type". It never produces JavaScript.
+
+| Declaration | Describes |
+|---|---|
+| `declare const NAME: string;` | A variable |
+| `declare function f(x: number): string;` | A function |
+| `declare class Map2 ...` | A class (members without bodies) |
+| `declare namespace lib ...` | An object with members |
+| `declare module "pkg" ...` | The contents of an npm package |
+| `declare global ...` | Additions to the global scope |
+
+## Declaring globals
+
+Some scripts add global variables. For example, an analytics script might create a global `trackEvent` function. Declare it so TypeScript knows about it:
+
+```ts title="globals.d.ts"
+declare function trackEvent(name: string, data?: Record<string, unknown>): void;
+
+declare const APP_VERSION: string;
+```
+
+```ts title="app.ts"
+trackEvent("checkout", { total: 12.5 });
+console.log(APP_VERSION);
+```
+
+Inside a **module** (a file with `import` or `export`), wrap global additions in `declare global`:
+
+```ts title="window.d.ts"
+export {};
+
+declare global {
+  interface Window {
+    shopConfig: { city: string; currency: "USD" | "KHR" };
+  }
+}
+```
+
+Interfaces with the same name **merge**, so this adds `shopConfig` to the built-in `Window` type.
+
+## Declaring a module
+
+If an npm package has no types and no `@types` package, you can describe it yourself:
+
+```ts title="types/khmer-date.d.ts"
+declare module "khmer-date" {
+  export function toKhmerDate(date: Date): string;
+  export const months: string[];
+}
+```
+
+For a quick fix, a shorthand declaration makes every import from the package `any`:
+
+```ts title="types/shims.d.ts"
+declare module "old-chart-lib";
+```
+
+You can also declare non-code imports, for example for CSS or images in a bundler project:
+
+```ts title="types/assets.d.ts"
+declare module "*.svg" {
+  const url: string;
+  export default url;
+}
+```
+
+Without any declaration, importing an untyped package in strict mode gives this error:
+
+```text
+error TS7016: Could not find a declaration file for module 'old-chart-lib'. '/app/node_modules/old-chart-lib/index.js' implicitly has an 'any' type.
+```
+
+<Callout type="warn">
+  `declare module "old-chart-lib";` silences the error, but every import becomes `any`, so you lose all type checking for that package. Use it as a temporary fix only.
+</Callout>
+
+## Generating declarations from your code
+
+When you publish a TypeScript library, you ship JavaScript **plus** `.d.ts` files. The compiler writes them for you with the `declaration` option:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "dist"
+  }
+}
+```
+
+```text title="dist/"
+dist/
+  index.js
+  index.d.ts
+  index.d.ts.map
+```
+
+Then point to the types in `package.json`:
+
+```json title="package.json"
+{
+  "name": "riel-utils",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}
+```
+
+## Where TypeScript looks for types
+
+| Source | Example |
+|---|---|
+| Built-in lib files (set by `lib` and `target`) | `lib.dom.d.ts`, `lib.es2022.d.ts` |
+| Types shipped inside the package | `node_modules/zod/index.d.ts` |
+| A `@types` package | `node_modules/@types/lodash/index.d.ts` |
+| Your own `.d.ts` files included by tsconfig | `src/types/globals.d.ts` |
+
+<Callout title="Tip">
+  Before writing your own declarations, check if the package already ships types, or install them from [Definitely Typed](/en/docs/typescript/definitely-typed) with `npm install --save-dev @types/package-name`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does a .d.ts file contain?"}
+  options={['Compiled JavaScript', 'Only type declarations, no runtime code', 'Test code', 'CSS styles']}
+  answer={1}
+>
+  Declaration files hold only types. They describe JavaScript that exists elsewhere.
+</Quiz>
+
+<Quiz
+  question={"Which tsconfig option makes the compiler write .d.ts files for your code?"}
+  options={['declaration', 'emitTypes', 'types', 'allowJs']}
+  answer={0}
+>
+  `"declaration": true` emits a `.d.ts` file next to each compiled JavaScript file.
+</Quiz>

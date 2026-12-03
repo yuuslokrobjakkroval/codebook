@@ -1,0 +1,169 @@
+---
+title: SQL CASE
+description: Return different values depending on conditions, like if-then-else inside a query.
+icon: Shuffle
+---
+
+The `CASE` expression works like **if / then / else** inside SQL. It checks conditions in order and returns the value of the first one that is true. If none is true, it returns the `ELSE` value, or NULL when there is no `ELSE`.
+
+```sql
+CASE
+  WHEN condition1 THEN result1
+  WHEN condition2 THEN result2
+  ELSE other_result
+END
+```
+
+`CASE` is an expression, so you can use it anywhere a value is allowed: in `SELECT`, `ORDER BY`, `WHERE`, `GROUP BY` and inside functions.
+
+## Label rows
+
+Put each product into a price band:
+
+<TryIt lang="sql">
+
+```sql
+SELECT product_name, price,
+  CASE
+    WHEN price < 3  THEN 'Cheap'
+    WHEN price < 10 THEN 'Medium'
+    ELSE 'Premium'
+  END AS price_band
+FROM products
+ORDER BY price;
+```
+
+</TryIt>
+
+The checks run from top to bottom and stop at the first match. A product that costs 2.50 is "Cheap", even though `price < 10` is also true for it.
+
+<Callout title="Order matters">
+  Put the most specific condition first. If you wrote `WHEN price < 10` before `WHEN price < 3`, no product would ever be "Cheap".
+</Callout>
+
+## Simple CASE
+
+When every condition compares the **same column** with a value, there is a shorter form:
+
+```sql
+CASE column
+  WHEN value1 THEN result1
+  WHEN value2 THEN result2
+  ELSE other_result
+END
+```
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country,
+  CASE country
+    WHEN 'Cambodia' THEN 'Local'
+    WHEN 'Thailand' THEN 'Neighbour'
+    WHEN 'Vietnam'  THEN 'Neighbour'
+    WHEN 'Laos'     THEN 'Neighbour'
+    ELSE 'Overseas'
+  END AS market
+FROM customers;
+```
+
+</TryIt>
+
+## Without ELSE you get NULL
+
+If no `WHEN` matches and there is no `ELSE`, the result is NULL.
+
+<TryIt lang="sql">
+
+```sql
+SELECT order_id, shipper_id,
+  CASE shipper_id
+    WHEN 1 THEN 'Mekong Express'
+    WHEN 2 THEN 'Angkor Logistics'
+    WHEN 3 THEN 'Tuk Tuk Delivery'
+  END AS shipper
+FROM orders
+WHERE order_id >= 1017;
+```
+
+</TryIt>
+
+Order 1020 has no shipper, so no `WHEN` matches and `shipper` is NULL. Add `ELSE 'Not shipped'` to show a text instead.
+
+## CASE in ORDER BY
+
+Use `CASE` to sort in a custom order. This puts Cambodian customers first, then sorts by name.
+
+<TryIt lang="sql">
+
+```sql
+SELECT customer_name, country
+FROM customers
+ORDER BY
+  CASE WHEN country = 'Cambodia' THEN 0 ELSE 1 END,
+  customer_name;
+```
+
+</TryIt>
+
+## Count with CASE
+
+`CASE` inside `SUM()` counts only the rows that meet a condition. This builds a small report in one row.
+
+<TryIt lang="sql">
+
+```sql
+SELECT
+  SUM(CASE WHEN country = 'Cambodia' THEN 1 ELSE 0 END) AS local_customers,
+  SUM(CASE WHEN country <> 'Cambodia' THEN 1 ELSE 0 END) AS foreign_customers,
+  COUNT(*) AS total
+FROM customers;
+```
+
+</TryIt>
+
+The result is 8 local, 7 foreign, 15 in total.
+
+## CASE with GROUP BY
+
+Group by a `CASE` expression to count how many products are in each price band:
+
+<TryIt lang="sql">
+
+```sql
+SELECT
+  CASE
+    WHEN price < 3  THEN 'Cheap'
+    WHEN price < 10 THEN 'Medium'
+    ELSE 'Premium'
+  END AS price_band,
+  COUNT(*) AS products
+FROM products
+GROUP BY price_band;
+```
+
+</TryIt>
+
+There are 5 cheap, 10 medium and 5 premium products.
+
+<Callout title="Tip">
+  SQLite and SQL Server also have `IIF(condition, if_true, if_false)`, and MySQL has `IF(condition, if_true, if_false)`, as a short form for a `CASE` with one `WHEN`. `CASE` works everywhere, so learn it first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does a CASE expression return if no WHEN matches and there is no ELSE?"}
+  options={['0', 'An empty string', 'An error', 'NULL']}
+  answer={3}
+>
+  Without an `ELSE`, an unmatched `CASE` returns NULL.
+</Quiz>
+
+<Quiz
+  question={"Which word closes a CASE expression?"}
+  options={['END', 'STOP', 'ENDCASE', 'DONE']}
+  answer={0}
+>
+  Every `CASE` must finish with `END`. You can then give it an alias with `AS`.
+</Quiz>

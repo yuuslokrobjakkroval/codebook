@@ -1,0 +1,190 @@
+---
+title: Node.js fs Promises
+description: Use fs/promises with async and await to read JSON, process CSV files and write results without callbacks.
+icon: FolderOpen
+---
+
+The `fs/promises` module has the same functions as `fs`, but they return **promises** instead of taking callbacks. Combined with `async` and `await` (see [JavaScript Async/Await](/en/docs/javascript/async-await)), your file code reads from top to bottom like a normal script, and it still does not block the program.
+
+```js
+const fs = require("node:fs/promises");
+// or, in an ES module:
+// import fs from "node:fs/promises";
+```
+
+## Reading a file with await
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs/promises");
+
+async function main() {
+  const text = await fs.readFile("notes.txt", "utf8");
+  console.log(text);
+  console.log("Lines:", text.trim().split("\n").length);
+}
+
+main();
+```
+
+</TryIt>
+
+In an ES module you can use `await` at the top level, without a wrapper function:
+
+<TryIt lang="node">
+
+```js
+import { readFile } from "node:fs/promises";
+
+const text = await readFile("notes.txt", "utf8");
+console.log(text.toUpperCase());
+```
+
+</TryIt>
+
+## Reading and changing JSON
+
+A JSON file is just text. Read it, turn it into an object with `JSON.parse`, change it, then save it with `JSON.stringify`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs/promises");
+
+async function addStudent(name, age) {
+  const data = JSON.parse(await fs.readFile("data.json", "utf8"));
+
+  data.students.push({ name, age });
+  await fs.writeFile("data.json", JSON.stringify(data, null, 2));
+
+  console.log(`Added ${name}. ${data.school} now has ${data.students.length} students.`);
+}
+
+addStudent("Chanthy", 21).then(async () => {
+  const saved = JSON.parse(await fs.readFile("data.json", "utf8"));
+  console.log(saved.students.map((s) => s.name));
+});
+```
+
+</TryIt>
+
+The `null, 2` arguments make `JSON.stringify` indent with 2 spaces, so the file stays readable.
+
+## Processing a CSV file
+
+A CSV file has one record per line and commas between values. For a simple file you can split it yourself:
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs/promises");
+
+async function report() {
+  const csv = await fs.readFile("students.csv", "utf8");
+  const [header, ...rows] = csv.trim().split("\n");
+  const keys = header.split(",");
+
+  const students = rows.map((line) => {
+    const values = line.split(",");
+    return Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+  });
+
+  console.table(students);
+
+  const average = students.reduce((sum, s) => sum + Number(s.age), 0) / students.length;
+  console.log("Average age:", average.toFixed(1));
+
+  const lines = students.map((s) => `${s.name} lives in ${s.city}`);
+  await fs.writeFile("summary.txt", lines.join("\n"));
+  console.log(await fs.readFile("summary.txt", "utf8"));
+}
+
+report();
+```
+
+</TryIt>
+
+<Callout type="warn" title="Real CSV files are trickier">
+  Values can contain commas inside quotes, like `"Phnom Penh, Cambodia"`. For real projects use a CSV library instead of `split(",")`.
+</Callout>
+
+## Handling errors with try...catch
+
+A rejected promise is caught with `try...catch` around the `await`.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs/promises");
+
+async function readConfig() {
+  try {
+    const text = await fs.readFile("config.json", "utf8");
+    return JSON.parse(text);
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      console.log("No config.json, using defaults.");
+      return { city: "Phnom Penh", currency: "KHR" };
+    }
+    throw err; // a different problem: let it fail
+  }
+}
+
+readConfig().then((config) => console.log(config));
+```
+
+</TryIt>
+
+## Doing several things at once
+
+`Promise.all` reads several files at the same time and waits for all of them.
+
+<TryIt lang="node">
+
+```js
+const fs = require("node:fs/promises");
+
+async function main() {
+  const files = ["notes.txt", "data.json", "students.csv"];
+  const contents = await Promise.all(files.map((f) => fs.readFile(f, "utf8")));
+
+  files.forEach((f, i) => console.log(`${f}: ${contents[i].length} characters`));
+
+  await fs.mkdir("backup", { recursive: true });
+  await Promise.all(files.map((f) => fs.copyFile(f, `backup/${f}`)));
+  console.log("Backup:", await fs.readdir("backup"));
+}
+
+main();
+```
+
+</TryIt>
+
+| Function | Returns a promise for |
+|---|---|
+| `readFile(path, "utf8")` | The file content |
+| `writeFile(path, text)` | Nothing (done when saved) |
+| `appendFile(path, text)` | Nothing |
+| `readdir(path)` | An array of names |
+| `mkdir(path, options)` | Nothing (or the first folder created) |
+| `stat(path)` | A stats object |
+| `rename`, `unlink`, `rm`, `copyFile` | Nothing |
+
+## Exercise
+
+<Quiz
+  question={"How do you catch an error from await fs.readFile(...)?"}
+  options={['Pass a callback as the last argument', 'Wrap it in try...catch', 'Check the return value for null', 'Errors cannot happen with promises']}
+  answer={1}
+>
+  A rejected promise throws at the `await`, so `try...catch` catches it.
+</Quiz>
+
+<Quiz
+  question={"Which line turns the text of data.json into a JavaScript object?"}
+  options={['JSON.stringify(text)', 'text.toObject()', 'JSON.parse(text)', 'Object.from(text)']}
+  answer={2}
+>
+  `JSON.parse` turns JSON text into an object. `JSON.stringify` does the opposite.
+</Quiz>

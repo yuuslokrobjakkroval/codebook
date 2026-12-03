@@ -1,0 +1,155 @@
+---
+title: Node.js Timers
+description: Run code later or again and again with setTimeout, setInterval, setImmediate and the promise-based timers module.
+icon: Timer
+---
+
+A **timer** tells Node.js to run a function later. You use timers to wait before doing something, to repeat a task every few seconds, or to let other work finish first. Timers are global in Node.js, so you don't need `require` for the basic ones.
+
+## setTimeout
+
+`setTimeout(fn, ms)` runs `fn` once, after at least `ms` milliseconds. Extra arguments after `ms` are passed to the function.
+
+<TryIt lang="node">
+
+```js
+console.log("Ordering lunch...");
+
+setTimeout((food, price) => {
+  console.log(`Your ${food} is ready! Price: ${price} riel`);
+}, 1000, "bai sach chrouk", 8000);
+
+console.log("Waiting for the food.");
+```
+
+</TryIt>
+
+The last line prints **before** the food is ready. `setTimeout` does not stop the program: it schedules the function and Node.js keeps going.
+
+```text
+Ordering lunch...
+Waiting for the food.
+Your bai sach chrouk is ready! Price: 8000 riel
+```
+
+## clearTimeout
+
+`setTimeout` returns a **timer object**. Pass it to `clearTimeout()` to cancel the timer before it runs.
+
+<TryIt lang="node">
+
+```js
+const reminder = setTimeout(() => {
+  console.log("Reminder: call Sokha!");
+}, 2000);
+
+const alreadyCalled = true;
+
+if (alreadyCalled) {
+  clearTimeout(reminder);
+  console.log("Reminder cancelled.");
+}
+```
+
+</TryIt>
+
+## setInterval and clearInterval
+
+`setInterval(fn, ms)` runs `fn` again and again, every `ms` milliseconds, until you stop it with `clearInterval()`.
+
+<TryIt lang="node">
+
+```js
+let count = 3;
+
+const countdown = setInterval(() => {
+  console.log(count);
+  count--;
+
+  if (count === 0) {
+    clearInterval(countdown);
+    console.log("Happy Khmer New Year!");
+  }
+}, 500);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Always stop your intervals">
+  An interval that is never cleared keeps the Node.js program running forever. Save the return value and call `clearInterval()` when the work is done.
+</Callout>
+
+## setImmediate
+
+`setImmediate(fn)` runs `fn` as soon as the current work and the waiting I/O callbacks are finished. It is like `setTimeout(fn, 0)`, but it belongs to a different phase of the [event loop](/en/docs/nodejs/event-loop).
+
+<TryIt lang="node">
+
+```js
+console.log("1. start");
+
+setTimeout(() => console.log("4. timeout"), 0);
+setImmediate(() => console.log("5. immediate"));
+process.nextTick(() => console.log("3. nextTick"));
+Promise.resolve().then(() => console.log("3b. promise"));
+
+console.log("2. end");
+```
+
+</TryIt>
+
+`process.nextTick` and promise callbacks run first, right after the current code. Timers and immediates come later.
+
+| Function | Runs | Cancel with |
+|---|---|---|
+| `setTimeout(fn, ms)` | Once, after `ms` milliseconds | `clearTimeout()` |
+| `setInterval(fn, ms)` | Every `ms` milliseconds | `clearInterval()` |
+| `setImmediate(fn)` | Once, after the current I/O work | `clearImmediate()` |
+| `process.nextTick(fn)` | Right after the current code, before promises | (cannot cancel) |
+
+## Promise timers with timers/promises
+
+The `timers/promises` module gives you timers that return **promises**. With `await` you can pause an async function without nesting callbacks.
+
+<TryIt lang="node">
+
+```js
+const { setTimeout: sleep } = require("node:timers/promises");
+
+async function busRide() {
+  const stops = ["Phnom Penh", "Skun", "Kampong Thom", "Siem Reap"];
+  for (const stop of stops) {
+    console.log("Arrived at", stop);
+    await sleep(400);
+  }
+  console.log("End of the trip!");
+}
+
+busRide();
+```
+
+</TryIt>
+
+The promise version can also give back a value: `await sleep(500, "done")` resolves to `"done"`.
+
+<Callout title="Tip">
+  Rename the import (`setTimeout: sleep`) so it doesn't hide the normal global `setTimeout`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"How do you stop a timer created with setInterval?"}
+  options={['clearTimeout(id)', 'stopInterval(id)', 'clearInterval(id)', 'It stops by itself after one run']}
+  answer={2}
+>
+  Pass the value returned by `setInterval()` to `clearInterval()`.
+</Quiz>
+
+<Quiz
+  question={"What does setTimeout(fn, 1000) do?"}
+  options={['Runs fn once, after about 1 second, without blocking the program', 'Pauses the whole program for 1 second', 'Runs fn every second', 'Runs fn 1000 times']}
+  answer={0}
+>
+  `setTimeout` schedules the function and returns at once. The rest of your code keeps running.
+</Quiz>

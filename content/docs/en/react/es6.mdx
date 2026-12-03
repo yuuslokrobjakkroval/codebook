@@ -1,0 +1,203 @@
+---
+title: React ES6
+description: The modern JavaScript features you will see in almost every React component.
+icon: Code
+---
+
+**ES6** (also called ES2015) and later versions added many features to JavaScript. React code uses them everywhere. This page is a quick review; follow the links for full lessons.
+
+## Arrow functions
+
+A short way to write a function. React code uses them for components, event handlers and callbacks.
+
+<TryIt lang="js">
+
+```js
+// Regular function
+function double(n) {
+  return n * 2;
+}
+
+// Arrow function
+const triple = (n) => n * 3;
+
+// Arrow function with a body
+const greet = (name) => {
+  const text = "Hello, " + name;
+  return text;
+};
+
+console.log(double(4));     // 8
+console.log(triple(4));     // 12
+console.log(greet("Dara")); // Hello, Dara
+```
+
+</TryIt>
+
+Learn more in [JavaScript Arrow Functions](/en/docs/javascript/arrow-functions).
+
+## Destructuring
+
+Destructuring takes values out of an object or array into variables. React uses it for props and for `useState`.
+
+<TryIt lang="js">
+
+```js
+const student = { name: "Sokha", city: "Battambang", age: 20 };
+const { name, city } = student;
+console.log(name, city); // Sokha Battambang
+
+const colors = ["red", "blue"];
+const [first, second] = colors;
+console.log(first, second); // red blue
+```
+
+</TryIt>
+
+In React you will see both kinds every day:
+
+```jsx
+function Card({ title, price }) {          // object destructuring of props
+  const [count, setCount] = useState(0);   // array destructuring
+  // ...
+}
+```
+
+See [JavaScript Destructuring](/en/docs/javascript/destructuring).
+
+## Spread operator
+
+`...` copies the items of an array or the properties of an object. React state must not be changed in place, so you make a **new copy** with spread.
+
+<TryIt lang="js">
+
+```js
+const fruits = ["mango", "banana"];
+const more = [...fruits, "durian"];
+console.log(more); // ["mango", "banana", "durian"]
+
+const user = { name: "Vanna", city: "Kampot" };
+const moved = { ...user, city: "Phnom Penh" };
+console.log(moved); // { name: "Vanna", city: "Phnom Penh" }
+console.log(user);  // the original is unchanged
+```
+
+</TryIt>
+
+See [Spread and Rest](/en/docs/javascript/spread-rest).
+
+## Modules: import and export
+
+Each component usually lives in its own file. You `export` it from one file and `import` it in another.
+
+```jsx
+// Price.jsx
+export default function Price({ amount }) {
+  return <span>{amount} riel</span>;
+}
+
+export const CURRENCY = "KHR";
+```
+
+```jsx
+// App.jsx
+import Price, { CURRENCY } from './Price.jsx';
+import { useState } from 'react';
+```
+
+A file has one **default** export (imported without braces) and any number of **named** exports (imported with braces). See [JavaScript Modules](/en/docs/javascript/modules).
+
+## The ternary operator
+
+`condition ? a : b` picks one of two values. It works inside JSX, where `if` statements can't go.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  const isOpen = true;
+  return <p>The shop is {isOpen ? 'open' : 'closed'} today.</p>;
+}
+```
+
+</TryIt>
+
+## Array map() and filter()
+
+`map()` turns each item into something new. In React you use it to turn an array of data into a list of elements. `filter()` keeps only the items you want.
+
+<TryIt lang="react">
+
+```jsx
+const dishes = [
+  { id: 1, name: 'Fish amok', price: 6 },
+  { id: 2, name: 'Lok lak', price: 7 },
+  { id: 3, name: 'Num banh chok', price: 2 },
+];
+
+function App() {
+  const cheap = dishes.filter((d) => d.price < 5);
+
+  return (
+    <div>
+      <h3>Menu</h3>
+      <ul>
+        {dishes.map((d) => (
+          <li key={d.id}>{d.name}: ${d.price}</li>
+        ))}
+      </ul>
+      <p>Cheap dishes: {cheap.map((d) => d.name).join(', ')}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Template literals and const/let
+
+Backtick strings can include values with `${...}`. Use `const` by default and `let` when a variable must change.
+
+<TryIt lang="js">
+
+```js
+const name = "Bopha";
+let visits = 1;
+visits = visits + 1;
+console.log(`${name} has visited Angkor Wat ${visits} times.`);
+```
+
+</TryIt>
+
+## Summary
+
+| Feature | Example | Used in React for |
+|---|---|---|
+| Arrow function | `(x) => x * 2` | Components, event handlers |
+| Destructuring | `const { title } = props` | Props, `useState` |
+| Spread | `[...items, newItem]` | Updating state without changing it |
+| Modules | `import App from './App.jsx'` | Splitting components into files |
+| Ternary | `ok ? 'Yes' : 'No'` | Conditions inside JSX |
+| `map()` | `items.map(...)` | Rendering lists |
+
+<Callout>
+  If any of these feel new, spend a little time on the JavaScript lessons first. React becomes much easier when this syntax is familiar.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does const [a, b] = [10, 20] do?"}
+  options={['Creates an array called a', 'Sets a to 10 and b to 20', 'Causes an error', 'Sets both a and b to 20']}
+  answer={1}
+>
+  This is array destructuring. The first item goes into `a` and the second into `b`, just like `useState` returns.
+</Quiz>
+
+<Quiz
+  question={"Which array method is used to turn data into a list of JSX elements?"}
+  options={['push()', 'sort()', 'map()', 'pop()']}
+  answer={2}
+>
+  `map()` returns a new array, so you can turn each data item into an element.
+</Quiz>

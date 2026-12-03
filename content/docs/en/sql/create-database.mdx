@@ -1,0 +1,140 @@
+---
+title: SQL CREATE DATABASE
+description: Create, list and delete whole databases with CREATE DATABASE, SHOW DATABASES and DROP DATABASE.
+icon: Database
+---
+
+A **database** is a container that holds tables, views, indexes and other objects. Before you can create tables on a database server such as MySQL, PostgreSQL or SQL Server, you usually create a database for your project with `CREATE DATABASE`.
+
+## The CREATE DATABASE statement
+
+The syntax is short:
+
+```sql
+CREATE DATABASE database_name;
+```
+
+For example, a shop in Phnom Penh might keep all its data in one database:
+
+```sql
+CREATE DATABASE mekong_market;
+```
+
+This works the same way in MySQL, PostgreSQL and SQL Server. After it runs, the new database is empty: it has no tables yet.
+
+<Callout type="warn" title="Not in the Try-it editor">
+  The examples on this site run on **SQLite**. In SQLite a database is simply **one file**, so there is no `CREATE DATABASE` statement: you create a database by opening a new file. The editor already gives you a ready-made database called "Mekong Market", so the statements on this page are shown as plain code only.
+</Callout>
+
+## Only create it if it does not exist
+
+Running `CREATE DATABASE` twice with the same name gives an error. MySQL and PostgreSQL-like tools let you avoid this:
+
+```sql
+-- MySQL
+CREATE DATABASE IF NOT EXISTS mekong_market;
+```
+
+SQL Server checks first with a query:
+
+```sql
+-- SQL Server
+IF DB_ID('mekong_market') IS NULL
+  CREATE DATABASE mekong_market;
+```
+
+## Choose the database to use
+
+A server can hold many databases, so you tell it which one you want to work in.
+
+| Database | How to switch |
+|---|---|
+| MySQL | `USE mekong_market;` |
+| SQL Server | `USE mekong_market;` |
+| PostgreSQL | connect to it, for example `\c mekong_market` in the `psql` tool |
+| SQLite | open the file, for example `sqlite3 mekong_market.db` |
+
+## List the databases
+
+To check that your database was created:
+
+```sql
+-- MySQL
+SHOW DATABASES;
+
+-- PostgreSQL
+SELECT datname FROM pg_database;
+
+-- SQL Server
+SELECT name FROM sys.databases;
+```
+
+In SQLite there is only one main database per file, but you can list the **tables** inside it. This one runs in the editor:
+
+<TryIt lang="sql">
+
+```sql
+SELECT name
+FROM sqlite_master
+WHERE type = 'table'
+ORDER BY name;
+```
+
+</TryIt>
+
+The result shows the 8 tables of the sample database. See [SQL Sample Database](/en/docs/sql/sample-database) for what is inside each one.
+
+## DROP DATABASE
+
+`DROP DATABASE` deletes a database **and everything in it**: all tables, all rows, all views.
+
+```sql
+DROP DATABASE mekong_market;
+
+-- MySQL and PostgreSQL: no error if it is already gone
+DROP DATABASE IF EXISTS mekong_market;
+```
+
+<Callout type="error" title="There is no undo">
+  Dropping a database deletes all of its data at once. Make a backup first, and double-check the name before you press Enter. Most servers also need special permission (an admin account) to run it.
+</Callout>
+
+## Back up a database
+
+Each database system has its own tool for backups. They are run in a terminal, not as SQL:
+
+```bash
+# MySQL
+mysqldump -u root -p mekong_market > mekong_market_backup.sql
+
+# PostgreSQL
+pg_dump mekong_market > mekong_market_backup.sql
+```
+
+SQL Server has a `BACKUP DATABASE` statement:
+
+```sql
+-- SQL Server
+BACKUP DATABASE mekong_market
+TO DISK = 'D:\backups\mekong_market.bak';
+```
+
+Next, fill your new database with tables: see [SQL CREATE TABLE](/en/docs/sql/create-table).
+
+## Exercise
+
+<Quiz
+  question={"Which statement creates a new, empty database on a MySQL server?"}
+  options={['CREATE TABLE shop;', 'NEW DATABASE shop;', 'CREATE DATABASE shop;', 'USE DATABASE shop;']}
+  answer={2}
+>
+  `CREATE DATABASE name;` makes a new, empty database. `USE name;` then switches to it.
+</Quiz>
+
+<Quiz
+  question={"Why can't the Try-it editor run CREATE DATABASE?"}
+  options={['It runs on SQLite, where a database is one file', 'The statement is too slow', 'You must type it in lowercase', 'It only works on Fridays']}
+  answer={0}
+>
+  SQLite stores a whole database in one file, so it has no `CREATE DATABASE` statement.
+</Quiz>
