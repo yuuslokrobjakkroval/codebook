@@ -1,0 +1,183 @@
+---
+title: React Error Boundaries
+description: Catch rendering errors in part of your app and show a fallback instead of a blank page, using an error boundary.
+icon: Shield
+---
+
+If a component throws an error while rendering, React removes the **whole** app from the screen by default. A blank page is a bad experience. An **error boundary** is a component that catches errors in the components below it and shows a fallback UI instead, so the rest of the app keeps working.
+
+## Writing an error boundary
+
+Error boundaries must be [class components](/en/docs/react/class-components): there is no hook for this yet. A class becomes an error boundary when it has `static getDerivedStateFromError`.
+
+| Method | Job |
+|---|---|
+| `static getDerivedStateFromError(error)` | Returns new state, so the next render shows the fallback |
+| `componentDidCatch(error, info)` | Runs after the error is caught. Good for logging |
+
+## A working example
+
+`Price` throws an error when the price is negative. Click the button to break it: only the boundary's area shows the fallback, and the heading stays.
+
+<TryIt lang="react">
+
+```jsx
+import { Component, useState } from 'react';
+
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error.message };
+  }
+
+  componentDidCatch(error, info) {
+    console.log('Logged to our server:', error.message);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <p style={{ color: 'crimson' }}>Something went wrong: {this.state.message}</p>;
+    }
+    return this.props.children;
+  }
+}
+
+function Price({ amount }) {
+  if (amount < 0) {
+    throw new Error('Price cannot be negative');
+  }
+  return <p>Sugar cane juice: {amount} riel</p>;
+}
+
+function App() {
+  const [amount, setAmount] = useState(2000);
+  return (
+    <div>
+      <h3>Riverside juice stand</h3>
+      <ErrorBoundary>
+        <Price amount={amount} />
+      </ErrorBoundary>
+      <button onClick={() => setAmount(-500)}>Enter a wrong price</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Resetting the boundary
+
+Once a boundary has caught an error, it keeps showing the fallback. Give users a "Try again" button that resets its state.
+
+<TryIt lang="react">
+
+```jsx
+import { Component, useState } from 'react';
+
+class ErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div>
+          <p>The weather widget crashed.</p>
+          <button
+            onClick={() => {
+              this.props.onReset();
+              this.setState({ hasError: false });
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function Weather({ city }) {
+  if (!city) throw new Error('No city chosen');
+  return <p>{city}: 32°C</p>;
+}
+
+function App() {
+  const [city, setCity] = useState('Battambang');
+  return (
+    <div>
+      <button onClick={() => setCity('')}>Break it</button>
+      <ErrorBoundary onReset={() => setCity('Battambang')}>
+        <Weather city={city} />
+      </ErrorBoundary>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Where to place boundaries
+
+You can use one boundary around the whole app, or many small ones around separate widgets.
+
+```jsx
+<ErrorBoundary fallback="The page failed to load">
+  <Header />
+  <ErrorBoundary fallback="Comments unavailable">
+    <Comments />
+  </ErrorBoundary>
+  <ErrorBoundary fallback="Map unavailable">
+    <Map />
+  </ErrorBoundary>
+</ErrorBoundary>
+```
+
+If the map breaks, the comments and header still work.
+
+## What boundaries do NOT catch
+
+| Not caught | What to do instead |
+|---|---|
+| Errors in event handlers | Use `try...catch` inside the handler |
+| Errors in `setTimeout` or other async code | Use `try...catch` or `.catch()` |
+| Errors in the boundary itself | Put another boundary above it |
+| Errors during server rendering | Handle them on the server |
+
+<Callout type="warn" title="Event handlers">
+  An error thrown in `onClick` does not break rendering, so the boundary never sees it. Catch it yourself and store a message in state if you want to show it.
+</Callout>
+
+<Callout title="A ready-made boundary">
+  Many projects use the small `react-error-boundary` package. It gives you an `ErrorBoundary` component with `fallback`, `FallbackComponent` and `onReset` props, so you do not have to write the class yourself.
+</Callout>
+
+<Callout title="Development overlay">
+  In development, your bundler may still show a red error overlay even when a boundary catches the error. Close it to see your fallback. In production only the fallback appears.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method turns a class component into an error boundary?"}
+  options={['componentDidMount', 'static getDerivedStateFromError', 'render', 'useErrorBoundary']}
+  answer={1}
+>
+  `static getDerivedStateFromError` lets the class update its state to show a fallback after a child throws.
+</Quiz>
+
+<Quiz
+  question={"Which error will an error boundary catch?"}
+  options={['An error inside an onClick handler', 'An error in a setTimeout callback', 'An error thrown while a child component renders']}
+  answer={2}
+>
+  Error boundaries catch errors during rendering of their children. Event handler and async errors need `try...catch`.
+</Quiz>

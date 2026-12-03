@@ -1,0 +1,158 @@
+---
+title: Node.js Child Processes
+description: Run other programs and shell commands from Node.js with exec, execFile, spawn and fork.
+icon: Terminal
+---
+
+Sometimes your Node.js program needs to run **another program**: a Git command, an image converter, a Python script or a system tool. The built-in **`child_process`** module starts these programs as *child processes*, lets you send them input and reads what they print. Your Node.js program is the *parent*.
+
+<Callout title="Runs on your computer only">
+  A browser cannot start programs, so Try it Yourself does not support `child_process`. The examples show the code and the output you would see in a terminal.
+</Callout>
+
+## The four functions
+
+| Function | Runs | Output | Best for |
+|---|---|---|---|
+| `exec(command)` | A command through the shell | All at once when it ends (buffered) | Short commands with small output |
+| `execFile(file, args)` | A program directly, no shell | All at once | Safer when arguments come from users |
+| `spawn(command, args)` | A program directly | Streamed, piece by piece | Long-running programs, big output |
+| `fork(modulePath)` | Another Node.js script | Plus a message channel | Splitting work between Node.js processes |
+
+Each one also has a **sync** version (`execSync`, `execFileSync`, `spawnSync`) that blocks until the program ends. Those are fine in small scripts but not in servers.
+
+## exec
+
+`exec()` runs a command line in the shell (`cmd.exe` on Windows, `/bin/sh` elsewhere) and gives you everything it printed when it finishes. Wrap it with `util.promisify` to use `await`:
+
+```js
+const { exec } = require('node:child_process');
+const { promisify } = require('node:util');
+const execAsync = promisify(exec);
+
+async function main() {
+  const { stdout } = await execAsync('node --version');
+  console.log('Node version:', stdout.trim());
+
+  const git = await execAsync('git log --oneline -3');
+  console.log(git.stdout);
+}
+
+main().catch((err) => console.error('Command failed:', err.message));
+```
+
+```text
+Node version: v24.11.1
+a1b2c3d Add student routes
+9f8e7d6 Add Express app
+4c5d6e7 Initial commit
+```
+
+If the command exits with an error code, the promise rejects and `err.stderr` holds the error output.
+
+## execFile: no shell
+
+`exec()` passes the whole string to the shell. If part of it comes from a user, they can add `; rm -rf /` or `&& del *.*` and run any command. `execFile()` starts the program directly and passes the arguments as an array, so they are never interpreted by a shell:
+
+```js
+const { execFile } = require('node:child_process');
+
+const fileName = 'report.txt'; // imagine this came from a user
+execFile('git', ['log', '--oneline', '-1', '--', fileName], (err, stdout) => {
+  if (err) return console.error(err.message);
+  console.log(stdout);
+});
+```
+
+<Callout type="error" title="Command injection">
+  Never build an `exec()` command string from user input. Use `execFile()` or `spawn()` with an array of arguments instead.
+</Callout>
+
+## spawn: streaming output
+
+`spawn()` returns a `ChildProcess` object right away. Its `stdout` and `stderr` are [streams](/en/docs/nodejs/streams), so you see output while the program is still running, and memory stays small even for huge output.
+
+```js
+const { spawn } = require('node:child_process');
+
+const child = spawn('ping', ['-c', '3', 'google.com']); // use '-n' on Windows
+
+child.stdout.on('data', (chunk) => {
+  process.stdout.write(`[ping] ${chunk}`);
+});
+
+child.stderr.on('data', (chunk) => {
+  console.error(`[error] ${chunk}`);
+});
+
+child.on('close', (code) => {
+  console.log(`ping finished with exit code ${code}`);
+});
+```
+
+```text
+[ping] PING google.com (142.250.199.78): 56 data bytes
+[ping] 64 bytes from 142.250.199.78: icmp_seq=0 ttl=117 time=31.2 ms
+[ping] 64 bytes from 142.250.199.78: icmp_seq=1 ttl=117 time=30.8 ms
+[ping] 64 bytes from 142.250.199.78: icmp_seq=2 ttl=117 time=31.0 ms
+ping finished with exit code 0
+```
+
+| Event or property | Meaning |
+|---|---|
+| `child.stdout`, `child.stderr` | Readable streams of the output |
+| `child.stdin` | Writable stream to send input |
+| `'close'` event | The process ended; you get the exit code |
+| `'error'` event | The program could not be started (e.g. not installed) |
+| `child.kill()` | Stop the process |
+
+Add `{ stdio: 'inherit' }` as the third argument to let the child print straight into your terminal, which is handy for build scripts.
+
+## fork: talk to another Node.js script
+
+`fork()` starts another Node.js file and opens a message channel. Both sides use `send()` and the `'message'` event.
+
+```js
+// worker.js
+process.on('message', (n) => {
+  let sum = 0;
+  for (let i = 1; i <= n; i++) sum += i;
+  process.send(sum);
+});
+```
+
+```js
+// main.js
+const { fork } = require('node:child_process');
+
+const child = fork('./worker.js');
+child.on('message', (result) => {
+  console.log('Sum from child:', result);
+  child.kill();
+});
+child.send(1_000_000);
+```
+
+```text
+Sum from child: 500000500000
+```
+
+Each forked process is a full Node.js with its own memory, so it is heavy. For CPU work inside one program, [worker threads](/en/docs/nodejs/worker-threads) are lighter.
+
+## Exercise
+
+<Quiz
+  question={"Which function streams output while a long program is still running?"}
+  options={['exec()', 'spawn()', 'execSync()', 'require()']}
+  answer={1}
+>
+  `spawn()` gives you `stdout` and `stderr` as streams. `exec()` waits and returns everything at the end.
+</Quiz>
+
+<Quiz
+  question={"Why is exec() dangerous with user input?"}
+  options={['It is very slow', 'It only works on Linux', 'The string goes to a shell, so extra commands can be injected', 'It cannot read stdout']}
+  answer={2}
+>
+  The shell treats characters like `;` and `&&` as command separators. `execFile()` and `spawn()` with argument arrays avoid this.
+</Quiz>

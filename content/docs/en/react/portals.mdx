@@ -1,0 +1,163 @@
+---
+title: React Portals
+description: Render a component into a different place in the DOM with createPortal, for modals, tooltips and toasts.
+icon: Layers
+---
+
+Normally a component's HTML is placed inside its parent's HTML. But a modal dialog, a tooltip or a notification often needs to appear **on top of everything**, and a parent with `overflow: hidden` or a `z-index` can cut it off. A **portal** renders children into a different DOM node, such as `document.body`, while they stay part of the same React tree.
+
+## Syntax
+
+```jsx
+import { createPortal } from 'react-dom';
+
+createPortal(children, domNode);
+```
+
+| Argument | Meaning |
+|---|---|
+| `children` | The JSX to render |
+| `domNode` | The DOM element to render into, e.g. `document.body` |
+
+## A first portal
+
+Click the button. The yellow paragraph is written inside the small box, but it appears at the end of `document.body`, outside the box's border.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+
+function App() {
+  const [show, setShow] = useState(false);
+  return (
+    <div style={{ border: '2px solid teal', padding: 8, overflow: 'hidden', height: 70 }}>
+      <p>I am inside the box.</p>
+      <button onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'} the portal</button>
+      {show &&
+        createPortal(
+          <p style={{ background: '#fff3cd', padding: 8 }}>I was rendered into document.body!</p>,
+          document.body
+        )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## A modal dialog
+
+This is the most common use of portals.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+
+function Modal({ onClose, children }) {
+  return createPortal(
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}
+    >
+      <div onClick={(e) => e.stopPropagation()} style={{ background: 'white', padding: 20, borderRadius: 8 }}>
+        {children}
+        <button onClick={onClose}>Close</button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+function App() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ overflow: 'hidden', border: '1px solid #ccc', padding: 8 }}>
+      <p>Bus ticket: Phnom Penh to Battambang, $12</p>
+      <button onClick={() => setOpen(true)}>Book now</button>
+      {open && (
+        <Modal onClose={() => setOpen(false)}>
+          <h3>Booking confirmed</h3>
+          <p>See you at the station, Sokha!</p>
+        </Modal>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The parent box has `overflow: hidden`, but the modal still covers the whole page, because its HTML is in `document.body`.
+
+## Events still bubble through React
+
+A portal changes **where** the HTML goes, not where the component sits in the React tree. Events bubble up to React parents, and context still works.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+
+function App() {
+  const [clicks, setClicks] = useState(0);
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <label>
+        <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show the portal button
+      </label>
+      <div onClick={() => setClicks((c) => c + 1)} style={{ padding: 8, border: '1px dashed gray' }}>
+        <p>Clicks caught by the dashed box: {clicks}</p>
+        {show && createPortal(<button>Click me (I live in body)</button>, document.body)}
+      </div>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Tick the box, then click the new button below the example. The counter goes up, even though in the DOM the button is not inside the dashed box.
+
+## Common uses
+
+| Use | Why a portal helps |
+|---|---|
+| Modal dialogs | Covers the whole page, escapes `overflow: hidden` |
+| Tooltips and popovers | Not clipped by scrolling containers |
+| Toast notifications | Shown in a fixed corner, no matter which component triggered them |
+| Rendering into non-React parts | Put React content into an existing HTML page |
+
+<Callout title="The dialog element">
+  Modern browsers have a built-in `<dialog>` element with `showModal()`. It also appears on top of the page. Portals are still useful for tooltips, toasts and custom layouts.
+</Callout>
+
+<Callout type="warn" title="Accessibility">
+  A real modal should trap keyboard focus, close on the Escape key, and have `role="dialog"` and a label. Libraries like Radix UI handle this for you.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which function creates a portal?"}
+  options={['createRoot', 'createPortal from react-dom', 'useRef', 'React.render']}
+  answer={1}
+>
+  `createPortal(children, domNode)` from `react-dom` renders children into another DOM node.
+</Quiz>
+
+<Quiz
+  question={"A click inside a portal: does it bubble to the React parent's onClick?"}
+  options={['No, never', 'Only in class components', 'Only if the portal uses document.body', 'Yes, events follow the React tree']}
+  answer={3}
+>
+  Events bubble through the React component tree, not the DOM tree, so the parent still receives them.
+</Quiz>

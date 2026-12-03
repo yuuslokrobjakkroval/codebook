@@ -1,0 +1,213 @@
+---
+title: React Cheat Sheet
+description: A quick reference of JSX rules, hooks, event names, React 19 APIs and common patterns.
+icon: TextQuote
+---
+
+A one-page summary of the React course. Use it to look things up quickly; follow the links for full explanations.
+
+## JSX rules
+
+| Rule | Example |
+|---|---|
+| Return one root element (or a fragment) | `<>...</>` |
+| Close every tag | `<img />`, `<br />`, `<input />` |
+| Use `className`, not `class` | `<p className="note">` |
+| Use `htmlFor`, not `for` | `<label htmlFor="email">` |
+| camelCase attributes and events | `onClick`, `tabIndex`, `maxLength` |
+| JavaScript goes in curly braces | `<p>{price * 2}</p>` |
+| `style` takes an object | `style={{ color: 'red', fontSize: 18 }}` |
+| Comments in JSX | `{/* comment */}` |
+| Component names start with a capital | `<ProductCard />`, not `<productCard />` |
+
+See [JSX](/en/docs/react/jsx) and [JSX Attributes](/en/docs/react/jsx-attributes).
+
+## Components and props
+
+```jsx
+function Greeting({ name, city = 'Phnom Penh', children }) {
+  return (
+    <div>
+      <h2>Hello, {name} from {city}!</h2>
+      {children}
+    </div>
+  );
+}
+
+<Greeting name="Dara">
+  <p>Welcome back.</p>
+</Greeting>
+```
+
+| Concept | Remember |
+|---|---|
+| Props | Read-only inputs, passed like attributes |
+| Default props | Use default values in destructuring |
+| `children` | Whatever you put between the opening and closing tags |
+| Fragments | `<>...</>` groups elements without an extra `div` |
+
+## Conditional rendering
+
+| Pattern | Code |
+|---|---|
+| if / else | `if (!user) return <Login />;` |
+| Ternary | `{isOpen ? <Menu /> : null}` |
+| Logical AND | `{count > 0 && <Badge />}` |
+| Avoid `0` showing | `{items.length > 0 && <List />}`, not `{items.length && ...}` |
+
+## Lists
+
+```jsx
+<ul>
+  {students.map((s) => (
+    <li key={s.id}>{s.name}</li>
+  ))}
+</ul>
+```
+
+Keys must be unique among siblings and stable. Prefer ids from your data over the array index. See [Lists](/en/docs/react/lists).
+
+## Hooks
+
+| Hook | Syntax | Use it for |
+|---|---|---|
+| `useState` | `const [v, setV] = useState(0)` | Values that change and update the screen |
+| `useEffect` | `useEffect(() => ..., [deps])` | Timers, fetching, subscriptions |
+| `useContext` | `const v = useContext(MyContext)` | Reading shared data |
+| `useRef` | `const ref = useRef(null)` | DOM elements, values without re-render |
+| `useReducer` | `const [s, dispatch] = useReducer(fn, init)` | Complex state logic |
+| `useMemo` | `const v = useMemo(() => calc(a), [a])` | Caching slow calculations |
+| `useCallback` | `const fn = useCallback(() => ..., [deps])` | Stable functions for memo children |
+| `useId` | `const id = useId()` | Unique ids for labels and ARIA |
+| `useTransition` | `const [isPending, start] = useTransition()` | Non-urgent updates |
+| `useDeferredValue` | `const d = useDeferredValue(value)` | A lagging copy of a value |
+| `useActionState` | `const [s, action, pending] = useActionState(fn, init)` | Form action results |
+| `useOptimistic` | `const [opt, add] = useOptimistic(state, fn)` | Instant UI before the server answers |
+| `useFormStatus` | `const { pending } = useFormStatus()` | Status of the parent form (from `react-dom`) |
+| `use` | `const data = use(promise)` | Reading a promise or context |
+
+**Rules of hooks:** call them at the top level of a component or custom hook, never inside `if`, loops or nested functions (only `use` is an exception). See [Hooks](/en/docs/react/hooks).
+
+## useState patterns
+
+| Task | Code |
+|---|---|
+| Update from old value | `setCount((c) => c + 1)` |
+| Update an object field | `setUser({ ...user, name: 'Sokha' })` |
+| Add to an array | `setItems([...items, newItem])` |
+| Remove from an array | `setItems(items.filter((i) => i.id !== id))` |
+| Change one item | `setItems(items.map((i) => (i.id === id ? { ...i, done: true } : i)))` |
+| Lazy initial value | `useState(() => readFromStorage())` |
+
+## useEffect dependency cheat sheet
+
+| Code | Runs |
+|---|---|
+| `useEffect(fn)` | After every render |
+| `useEffect(fn, [])` | Once, after the first render |
+| `useEffect(fn, [a, b])` | After the first render and when `a` or `b` changes |
+| `return () => ...` inside `fn` | Cleanup: before the next run and on unmount |
+
+## Common events
+
+| Event | Fires when | Typical element |
+|---|---|---|
+| `onClick` | The element is clicked | `button`, any element |
+| `onChange` | An input's value changes (every key press) | `input`, `select`, `textarea` |
+| `onSubmit` | A form is submitted | `form` |
+| `onInput` | Text is typed | `input` |
+| `onFocus` / `onBlur` | An element gets or loses focus | `input` |
+| `onKeyDown` / `onKeyUp` | A key is pressed or released | `input`, `window` |
+| `onMouseEnter` / `onMouseLeave` | The pointer enters or leaves | any element |
+| `onDoubleClick` | Double click | any element |
+| `onScroll` | The element scrolls | scrollable `div` |
+| `onLoad` / `onError` | An image finished loading or failed | `img` |
+
+| Event method | Does |
+|---|---|
+| `e.preventDefault()` | Stops the browser's default action (like page reload on submit) |
+| `e.stopPropagation()` | Stops the event from bubbling to parents |
+| `e.target.value` | The current value of an input |
+| `e.target.checked` | Whether a checkbox is ticked |
+
+See [Events](/en/docs/react/events).
+
+## Forms
+
+```jsx
+// Controlled input
+const [name, setName] = useState('');
+<input value={name} onChange={(e) => setName(e.target.value)} />
+
+// React 19 form action
+function save(formData) {
+  console.log(formData.get('name'));
+}
+<form action={save}>
+  <input name="name" />
+  <button>Save</button>
+</form>
+```
+
+## Context in three steps
+
+```jsx
+const LangContext = createContext('en');               // 1. create
+
+<LangContext value="km"><App /></LangContext>          // 2. provide
+
+const lang = useContext(LangContext);                  // 3. use
+```
+
+## Performance tools
+
+| Tool | What it remembers |
+|---|---|
+| `memo(Component)` | Skips re-render if props are the same |
+| `useMemo` | The result of a calculation |
+| `useCallback` | A function |
+| `lazy` + `Suspense` | Loads a component's code only when needed |
+| `useTransition` | Marks updates as interruptible |
+
+## Advanced APIs
+
+| API | Import from | Purpose |
+|---|---|---|
+| `createPortal(jsx, node)` | `react-dom` | Render into another DOM node ([Portals](/en/docs/react/portals)) |
+| `lazy(() => import(...))` | `react` | Load a component on demand ([lazy](/en/docs/react/lazy-suspense)) |
+| `Suspense` | `react` | Show a fallback while loading |
+| Error boundary class | `react` (`Component`) | Catch render errors ([Error Boundaries](/en/docs/react/error-boundaries)) |
+| `createRoot(el).render(jsx)` | `react-dom/client` | Start a React app |
+| `StrictMode` | `react` | Extra checks in development |
+
+## Project commands
+
+```bash
+npm create vite@latest my-app -- --template react   # new project
+npm install                                         # install packages
+npm run dev                                         # start dev server
+npm run build                                       # production build
+npm install react-router                            # add routing
+```
+
+<Callout title="Tip">
+  Most bugs come from three places: mutating state instead of copying it, missing `key` props in lists, and missing effect dependencies. Check those first.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which attribute name is correct in JSX?"}
+  options={['class', 'className', 'classname', 'cssClass']}
+  answer={1}
+>
+  JSX uses `className` because `class` is a reserved word in JavaScript.
+</Quiz>
+
+<Quiz
+  question={"Which hook would you use to keep a timer id without re-rendering?"}
+  options={['useState', 'useMemo', 'useContext', 'useRef']}
+  answer={3}
+>
+  `useRef` stores a value across renders without triggering a re-render.
+</Quiz>

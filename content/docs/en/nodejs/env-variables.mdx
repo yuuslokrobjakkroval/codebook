@@ -1,0 +1,174 @@
+---
+title: Node.js Environment Variables
+description: Keep settings and secrets out of your code with process.env, .env files and the --env-file option.
+icon: Key
+---
+
+An **environment variable** is a named setting that lives outside your code, in the environment where the program runs. Ports, database addresses and API keys are usually stored this way. The same code can then run on your laptop and on a real server with different settings, and secrets never end up in your source code.
+
+## Reading process.env
+
+Node.js puts every environment variable on `process.env`. In Try it Yourself, each `// env:` line sets one variable.
+
+<TryIt lang="node">
+
+```js
+// env: APP_NAME=Mekong Market
+// env: PORT=4000
+
+console.log("App:", process.env.APP_NAME);
+console.log("Port:", process.env.PORT);
+console.log("Missing:", process.env.DATABASE_URL);
+```
+
+</TryIt>
+
+A variable that is not set is `undefined`.
+
+## Values are always strings
+
+`process.env.PORT` is the text `"4000"`, not a number. Convert values before using them as numbers or booleans.
+
+<TryIt lang="node">
+
+```js
+// env: PORT=4000
+// env: DEBUG=false
+// env: MAX_ITEMS=25
+
+const port = Number(process.env.PORT);
+const debug = process.env.DEBUG === "true";
+const maxItems = parseInt(process.env.MAX_ITEMS, 10);
+
+console.log(typeof process.env.PORT, "->", typeof port);
+console.log("Debug mode:", debug);
+console.log("Max items + 5 =", maxItems + 5);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Common mistake">
+  `if (process.env.DEBUG)` is true even when `DEBUG=false`, because the string `"false"` is not empty. Compare with `=== "true"` instead.
+</Callout>
+
+## Default values
+
+Give each setting a sensible default with `??` or `||`, so the program still works when the variable is not set.
+
+<TryIt lang="node">
+
+```js
+// env: CITY=Battambang
+
+const config = {
+  city: process.env.CITY ?? "Phnom Penh",
+  port: Number(process.env.PORT ?? 3000),
+  currency: process.env.CURRENCY ?? "KHR",
+};
+
+console.log(config);
+```
+
+</TryIt>
+
+## Required variables
+
+Some settings have no safe default, like an API key. Check them at start-up and stop with a clear message if they are missing.
+
+<TryIt lang="node">
+
+```js
+// env: API_KEY=abc123
+
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value) {
+    console.error(`Missing environment variable: ${name}`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const apiKey = requireEnv("API_KEY");
+console.log("API key loaded, length:", apiKey.length);
+```
+
+</TryIt>
+
+Remove the `// env:` line and run it again to see what happens.
+
+## Setting variables in the terminal
+
+On your computer you set variables before the `node` command. The syntax depends on your terminal:
+
+```bash
+# macOS and Linux
+PORT=4000 node app.js
+
+# Windows PowerShell
+$env:PORT = "4000"; node app.js
+
+# Windows Command Prompt
+set PORT=4000
+node app.js
+```
+
+## .env files
+
+Typing many variables every time is tiring. Instead, put them in a file called `.env` in your project folder:
+
+```text
+# .env
+PORT=4000
+APP_NAME=Mekong Market
+API_KEY=abc123
+```
+
+Modern Node.js (version 20.6 and later) can load it for you with the `--env-file` option:
+
+```bash
+node --env-file=.env app.js
+```
+
+You can also put it in a script in `package.json`:
+
+```json
+{
+  "scripts": {
+    "dev": "node --env-file=.env --watch app.js"
+  }
+}
+```
+
+Older projects use the npm package `dotenv` and call `require("dotenv").config()` at the top of the main file. It does the same job.
+
+<Callout type="error" title="Never commit .env">
+  `.env` files often hold passwords and keys. Add `.env` to your `.gitignore`. Commit a `.env.example` file with the variable names and fake values instead, so teammates know what to set.
+</Callout>
+
+## Common variables
+
+| Variable | Typical use |
+|---|---|
+| `PORT` | Which port the server listens on |
+| `NODE_ENV` | `development` or `production` |
+| `DATABASE_URL` | Where the database is |
+| `API_KEY`, `JWT_SECRET` | Secrets for services and logins |
+
+## Exercise
+
+<Quiz
+  question={"If PORT=4000 is set, what is typeof process.env.PORT?"}
+  options={['number', 'string', 'undefined', 'object']}
+  answer={1}
+>
+  Environment variables are always strings. Use `Number()` to convert.
+</Quiz>
+
+<Quiz
+  question={"Which command loads variables from a .env file in modern Node.js?"}
+  options={['node app.js .env', 'npm env app.js', 'node --load .env app.js', 'node --env-file=.env app.js']}
+  answer={3}
+>
+  The `--env-file` option reads the file and puts its values on `process.env`.
+</Quiz>

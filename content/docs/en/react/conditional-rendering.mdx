@@ -1,0 +1,219 @@
+---
+title: React Conditional Rendering
+description: Show different components depending on props and state, or show nothing at all.
+icon: ToggleLeft
+---
+
+**Conditional rendering** means showing different UI depending on the situation: logged in or not, loading or ready, in stock or sold out. React uses plain JavaScript conditions for this.
+
+You saw the basic tools in [JSX If Statements](/en/docs/react/jsx-conditionals). This page uses them with components, props and state.
+
+## Choosing a component with if
+
+<TryIt lang="react">
+
+```jsx
+function UserGreeting() {
+  return <h2>Welcome back, Dara!</h2>;
+}
+
+function GuestGreeting() {
+  return <h2>Please sign in.</h2>;
+}
+
+function Greeting({ isLoggedIn }) {
+  if (isLoggedIn) {
+    return <UserGreeting />;
+  }
+  return <GuestGreeting />;
+}
+
+function App() {
+  return (
+    <div>
+      <Greeting isLoggedIn={true} />
+      <Greeting isLoggedIn={false} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Switching with state
+
+Combine conditions with state so the user can change what is shown.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  return (
+    <div>
+      {isLoggedIn ? <p>👋 Hello, Sokha. You have 3 new orders.</p> : <p>You are signed out.</p>}
+      <button onClick={() => setIsLoggedIn(!isLoggedIn)}>
+        {isLoggedIn ? 'Sign out' : 'Sign in'}
+      </button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Returning null
+
+A component can return `null` to render **nothing**. This is handy for things like warnings that only appear sometimes.
+
+<TryIt lang="react">
+
+```jsx
+function LowStockWarning({ stock }) {
+  if (stock >= 5) {
+    return null;
+  }
+  return <p style={{ color: 'darkorange' }}>Only {stock} left!</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <h3>Silk scarf</h3>
+      <LowStockWarning stock={12} />
+      <h3>Kampot pepper</h3>
+      <LowStockWarning stock={2} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Show and hide with &&
+
+`&&` is the shortest way to show something or nothing.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [showDetails, setShowDetails] = useState(false);
+
+  return (
+    <div>
+      <h3>Tonle Sap Lake</h3>
+      <button onClick={() => setShowDetails(!showDetails)}>
+        {showDetails ? 'Hide details' : 'Show details'}
+      </button>
+      {showDetails && (
+        <p>The largest freshwater lake in Southeast Asia. Its size changes a lot between the dry and rainy seasons.</p>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Several states: loading, error, done
+
+For more than two cases, `if` statements or an object lookup keep things readable.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function OrderStatus({ status }) {
+  if (status === 'loading') return <p>⏳ Loading your order...</p>;
+  if (status === 'error') return <p style={{ color: 'red' }}>Something went wrong.</p>;
+  return <p style={{ color: 'green' }}>✅ Order delivered to Toul Kork.</p>;
+}
+
+function App() {
+  const [status, setStatus] = useState('loading');
+  return (
+    <div>
+      <OrderStatus status={status} />
+      <button onClick={() => setStatus('loading')}>Loading</button>
+      <button onClick={() => setStatus('error')}>Error</button>
+      <button onClick={() => setStatus('done')}>Done</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Conditional styles and classes
+
+Not every condition needs different elements. Often you only change a style or class.
+
+<TryIt lang="react">
+
+```jsx
+function Seat({ number, taken }) {
+  return (
+    <span
+      style={{
+        display: 'inline-block',
+        width: 36,
+        margin: 4,
+        textAlign: 'center',
+        background: taken ? '#ef9a9a' : '#a5d6a7',
+      }}
+    >
+      {number}
+    </span>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <p>Bus to Siem Reap: seats</p>
+      <Seat number={1} taken />
+      <Seat number={2} taken={false} />
+      <Seat number={3} taken />
+      <Seat number={4} taken={false} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+| Technique | Good for |
+|---|---|
+| `if` + early `return` | Whole components, many cases |
+| `cond ? a : b` | Two choices inside JSX |
+| `cond && a` | Show or hide one thing |
+| `return null` | A component that sometimes shows nothing |
+
+<Callout>
+  Hiding a component with a condition **removes** it, and its state is lost. If you show it again it starts fresh.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What should a component return to render nothing?"}
+  options={['false as a string', 'an empty div only', 'null', 'the number 0']}
+  answer={2}
+>
+  Returning `null` renders nothing. This is common for optional messages and warnings.
+</Quiz>
+
+<Quiz
+  question={"Which is the shortest way to show a Badge only when isNew is true?"}
+  options={['{isNew && <Badge />}', '{if (isNew) <Badge />}', '{isNew : <Badge />}', '<Badge if={isNew} />']}
+  answer={0}
+>
+  `&&` shows the right side only when the left side is true.
+</Quiz>

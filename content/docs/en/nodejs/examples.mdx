@@ -1,0 +1,378 @@
+---
+title: Node.js Examples
+description: Short runnable Node.js examples grouped by topic, from modules and files to HTTP servers and Express.
+icon: Lightbulb
+---
+
+Learn by changing working code. Every example below runs in your browser with Try it Yourself. Edit it, press Run, and see what happens. Each group links to the lesson that explains the topic in detail.
+
+## Basics and modules
+
+**Process information.** Learn more in [Process Object](/en/docs/nodejs/process).
+
+<TryIt lang="node">
+
+```js
+console.log('Node.js version:', process.version);
+console.log('Platform:', process.platform);
+console.log('Current folder:', process.cwd());
+console.log('Script:', __filename);
+```
+
+</TryIt>
+
+**Your own module.** Learn more in [Modules](/en/docs/nodejs/modules).
+
+<TryIt lang="node">
+
+```js
+// file: money.js
+const RIEL_PER_DOLLAR = 4000;
+exports.toRiel = (usd) => usd * RIEL_PER_DOLLAR;
+exports.format = (riel) => riel.toLocaleString('en-US') + ' riel';
+
+// file: index.js
+const { toRiel, format } = require('./money');
+console.log(format(toRiel(2.5)));
+console.log(format(toRiel(12)));
+```
+
+</TryIt>
+
+**An ES module with import and export.** Learn more in [ES Modules](/en/docs/nodejs/es-modules).
+
+<TryIt lang="node">
+
+```js
+// file: cities.js
+export const cities = ['Phnom Penh', 'Siem Reap', 'Battambang'];
+export default function pick() {
+  return cities[Math.floor(Math.random() * cities.length)];
+}
+
+// file: index.js
+import pick, { cities } from './cities.js';
+console.log(`${cities.length} cities. Let's visit ${pick()}!`);
+```
+
+</TryIt>
+
+**Command-line arguments.** Learn more in [Process Object](/en/docs/nodejs/process).
+
+<TryIt lang="node">
+
+```js
+// args: Sokha 22
+const [name = 'guest', age = '?'] = process.argv.slice(2);
+console.log(`Hello ${name}, you are ${age} years old.`);
+```
+
+</TryIt>
+
+## Events, async and timers
+
+**A custom event emitter.** Learn more in [Events](/en/docs/nodejs/events).
+
+<TryIt lang="node">
+
+```js
+const EventEmitter = require('events');
+
+const shop = new EventEmitter();
+shop.on('order', (item, price) => console.log(`New order: ${item} ($${price})`));
+shop.once('open', () => console.log('The shop is open!'));
+
+shop.emit('open');
+shop.emit('open'); // ignored: once()
+shop.emit('order', 'Iced coffee', 1.5);
+```
+
+</TryIt>
+
+**Event-loop order.** Learn more in [Event Loop](/en/docs/nodejs/event-loop).
+
+<TryIt lang="node">
+
+```js
+console.log('1. synchronous');
+setTimeout(() => console.log('5. timeout'), 0);
+Promise.resolve().then(() => console.log('4. promise'));
+process.nextTick(() => console.log('3. nextTick'));
+console.log('2. synchronous');
+```
+
+</TryIt>
+
+**Waiting with promises.** Learn more in [Async Programming](/en/docs/nodejs/async) and [Timers](/en/docs/nodejs/timers).
+
+<TryIt lang="node">
+
+```js
+import { setTimeout as sleep } from 'node:timers/promises';
+
+for (const stop of ['Phnom Penh', 'Kampong Thom', 'Siem Reap']) {
+  await sleep(300);
+  console.log('Bus arrived in', stop);
+}
+```
+
+</TryIt>
+
+## Files and paths
+
+**Read a file.** Learn more in [File System](/en/docs/nodejs/file-system).
+
+<TryIt lang="node">
+
+```js
+const fs = require('fs');
+const text = fs.readFileSync('notes.txt', 'utf8');
+console.log(text.trim().split('\n').length, 'lines:');
+console.log(text);
+```
+
+</TryIt>
+
+**Read JSON, change it, save it.** Learn more in [fs Promises](/en/docs/nodejs/fs-promises).
+
+<TryIt lang="node">
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+
+const data = JSON.parse(await readFile('data.json', 'utf8'));
+data.students.push({ name: 'Bopha', age: 21 });
+await writeFile('data.json', JSON.stringify(data, null, 2));
+
+const saved = JSON.parse(await readFile('data.json', 'utf8'));
+console.log(saved.students.map((s) => s.name));
+```
+
+</TryIt>
+
+**Parse a CSV file.** Learn more in [File System](/en/docs/nodejs/file-system).
+
+<TryIt lang="node">
+
+```js
+const fs = require('fs');
+const [header, ...rows] = fs.readFileSync('students.csv', 'utf8').trim().split('\n');
+const keys = header.split(',');
+const students = rows.map((r) => Object.fromEntries(r.split(',').map((v, i) => [keys[i], v])));
+console.table(students);
+```
+
+</TryIt>
+
+**Work with paths.** Learn more in [Path Module](/en/docs/nodejs/path).
+
+<TryIt lang="node">
+
+```js
+const path = require('path');
+const file = path.join(__dirname, 'photos', 'angkor-wat.jpg');
+console.log(file);
+console.log(path.basename(file), '|', path.extname(file), '|', path.dirname(file));
+```
+
+</TryIt>
+
+## Data and utilities
+
+**Hash and random IDs.** Learn more in [Crypto Module](/en/docs/nodejs/crypto).
+
+<TryIt lang="node">
+
+```js
+const crypto = require('crypto');
+console.log('ID:', crypto.randomUUID());
+console.log('Code:', crypto.randomInt(100000, 999999));
+console.log('SHA-256:', crypto.createHash('sha256').update('Dara').digest('hex'));
+```
+
+</TryIt>
+
+**Buffers and encodings.** Learn more in [Buffers](/en/docs/nodejs/buffers).
+
+<TryIt lang="node">
+
+```js
+const buf = Buffer.from('សួស្តី Cambodia');
+console.log(buf.length, 'bytes');
+console.log(buf.toString('base64'));
+console.log(Buffer.from(buf.toString('base64'), 'base64').toString());
+```
+
+</TryIt>
+
+**Parse a URL.** Learn more in [URL Module](/en/docs/nodejs/url).
+
+<TryIt lang="node">
+
+```js
+const url = new URL('https://shop.example.com/products?city=Kampot&page=2#top');
+console.log(url.hostname, url.pathname);
+console.log(url.searchParams.get('city'), Number(url.searchParams.get('page')));
+```
+
+</TryIt>
+
+## HTTP servers
+
+**A plain HTTP server.** Learn more in [HTTP Server](/en/docs/nodejs/http-server).
+
+<TryIt lang="node">
+
+```js
+const http = require('http');
+
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end(`You asked for ${req.url}`);
+}).listen(3000);
+
+// request: GET /
+// request: GET /about
+```
+
+</TryIt>
+
+**A JSON API without Express.** Learn more in [JSON API](/en/docs/nodejs/json-api).
+
+<TryIt lang="node">
+
+```js
+const http = require('http');
+const prices = { rice: 3500, sugar: 4200 };
+
+http.createServer((req, res) => {
+  const item = req.url.slice(1);
+  const found = item in prices;
+  res.writeHead(found ? 200 : 404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(found ? { item, riel: prices[item] } : { error: 'unknown item' }));
+}).listen(3000);
+
+// request: GET /rice
+// request: GET /salt
+```
+
+</TryIt>
+
+## Express
+
+**Routes with parameters.** Learn more in [Express Routing](/en/docs/nodejs/express-routing).
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/hello/:name', (req, res) => res.send(`Hello, ${req.params.name}!`));
+
+app.listen(3000);
+
+// request: GET /hello/Vanna
+```
+
+</TryIt>
+
+**Middleware and JSON body.** Learn more in [Express Middleware](/en/docs/nodejs/express-middleware).
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+app.use((req, res, next) => { console.log('->', req.method, req.url); next(); });
+
+app.post('/api/feedback', (req, res) => {
+  res.status(201).json({ thanks: req.body.name, stars: req.body.stars });
+});
+
+app.listen(3000);
+
+// request: POST /api/feedback {"name":"Sokha","stars":5}
+```
+
+</TryIt>
+
+**A small CRUD API.** Learn more in [Express REST API](/en/docs/nodejs/express-rest-api).
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+const todos = [{ id: 1, task: 'Buy rice', done: false }];
+
+app.get('/todos', (req, res) => res.json(todos));
+app.post('/todos', (req, res) => {
+  const todo = { id: todos.length + 1, task: req.body.task, done: false };
+  todos.push(todo);
+  res.status(201).json(todo);
+});
+app.patch('/todos/:id', (req, res) => {
+  const todo = todos.find((t) => t.id === Number(req.params.id));
+  if (!todo) return res.sendStatus(404);
+  Object.assign(todo, req.body);
+  res.json(todo);
+});
+
+app.listen(3000);
+
+// request: POST /todos {"task":"Call Dara"}
+// request: PATCH /todos/1 {"done":true}
+// request: GET /todos
+```
+
+</TryIt>
+
+**Error handler.** Learn more in [Express Error Handling](/en/docs/nodejs/express-errors).
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+app.get('/divide/:a/:b', (req, res) => {
+  const b = Number(req.params.b);
+  if (b === 0) throw Object.assign(new Error('Cannot divide by zero'), { status: 400 });
+  res.json({ result: Number(req.params.a) / b });
+});
+
+app.use((err, req, res, next) => res.status(err.status || 500).json({ error: err.message }));
+
+app.listen(3000);
+
+// request: GET /divide/10/4
+// request: GET /divide/10/0
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  For a list of everything Node.js provides, see [Built-in Modules](/en/docs/nodejs/built-in-modules) and the [Node.js Cheat Sheet](/en/docs/nodejs/cheat-sheet).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In the event-loop example, which runs first: process.nextTick or a resolved promise's then?"}
+  options={['The promise', 'process.nextTick', 'They run at the same time', 'setTimeout runs before both']}
+  answer={1}
+>
+  The `nextTick` queue is emptied before the promise (microtask) queue, and both run before any timer.
+</Quiz>
+
+<Quiz
+  question={"Which Express example code reads the JSON body sent by a client?"}
+  options={['app.use(express.static())', 'req.params', 'app.use(express.json()) and req.body', 'res.json()']}
+  answer={2}
+>
+  `express.json()` parses the JSON body and stores it in `req.body`.
+</Quiz>

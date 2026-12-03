@@ -1,0 +1,224 @@
+---
+title: Node.js Testing
+description: Write automatic tests with the built-in node:test runner and the assert module.
+icon: CircleCheck
+---
+
+A **test** is a small piece of code that runs your code and checks the result. Instead of clicking through your app after every change, you run all tests with one command and see at once if something broke. Node.js has everything built in: **`node:assert`** to check values and **`node:test`** to organise and run tests. No npm package is needed.
+
+## assert: checking values
+
+`assert` functions do nothing when the check passes and **throw an error** when it fails.
+
+<TryIt lang="node">
+
+```js
+const assert = require('node:assert');
+
+function addVat(price) {
+  return Math.round(price * 1.1 * 100) / 100; // 10% VAT in Cambodia
+}
+
+assert.strictEqual(addVat(10), 11);
+assert.strictEqual(addVat(2.5), 2.75);
+assert.deepStrictEqual(['Dara', 'Sokha'].sort(), ['Dara', 'Sokha']);
+assert.ok(addVat(1) > 1, 'VAT should raise the price');
+
+console.log('All checks passed!');
+```
+
+</TryIt>
+
+| Function | Passes when |
+|---|---|
+| `assert.strictEqual(a, b)` | `a === b` |
+| `assert.notStrictEqual(a, b)` | `a !== b` |
+| `assert.deepStrictEqual(a, b)` | Objects or arrays have the same content |
+| `assert.ok(value)` | `value` is truthy |
+| `assert.throws(fn)` | Calling `fn` throws an error |
+| `assert.rejects(promise)` | The promise rejects (use with `await`) |
+| `assert.match(text, regex)` | The text matches the regular expression |
+
+## What a failure looks like
+
+When a check fails you get an `AssertionError` that shows the actual and expected values. Here we catch it so the program can print it:
+
+<TryIt lang="node">
+
+```js
+const assert = require('node:assert');
+
+function totalRiel(items) {
+  return items.reduce((sum, item) => sum + item.price, 0);
+}
+
+const cart = [{ price: 4000 }, { price: 2500 }, { price: 1500 }];
+
+try {
+  assert.strictEqual(totalRiel(cart), 9000);
+} catch (err) {
+  console.log(err.name);
+  console.log(err.message);
+}
+```
+
+</TryIt>
+
+The real total is 8000, so the test caught a wrong expectation (or a bug). Tests also check for errors with `assert.throws`:
+
+<TryIt lang="node">
+
+```js
+const assert = require('node:assert');
+
+function makeStudent(name, age) {
+  if (!name) throw new Error('name is required');
+  if (age < 0) throw new RangeError('age cannot be negative');
+  return { name, age };
+}
+
+assert.deepStrictEqual(makeStudent('Vanna', 19), { name: 'Vanna', age: 19 });
+assert.throws(() => makeStudent('', 20), /name is required/);
+assert.throws(() => makeStudent('Bopha', -1), RangeError);
+
+console.log('makeStudent works correctly');
+```
+
+</TryIt>
+
+## node:test: a test runner
+
+Real projects keep tests in their own files, usually named `*.test.js`. The `test()` function gives each check a name, and `describe()` groups related tests.
+
+```js
+// cart.js
+export function total(items) {
+  return items.reduce((sum, i) => sum + i.price * i.qty, 0);
+}
+
+export function discount(amount, percent) {
+  if (percent < 0 || percent > 100) throw new RangeError('Bad percent');
+  return amount - (amount * percent) / 100;
+}
+```
+
+```js
+// cart.test.js
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { total, discount } from './cart.js';
+
+describe('cart', () => {
+  test('adds up prices times quantities', () => {
+    const items = [{ price: 2, qty: 3 }, { price: 1.5, qty: 2 }];
+    assert.equal(total(items), 9);
+  });
+
+  test('an empty cart costs 0', () => {
+    assert.equal(total([]), 0);
+  });
+
+  test('applies a discount', () => {
+    assert.equal(discount(100, 10), 90);
+  });
+
+  test('rejects a discount over 100%', () => {
+    assert.throws(() => discount(100, 150), RangeError);
+  });
+});
+```
+
+Run every test file in the project with `node --test`:
+
+```bash
+node --test
+```
+
+```text
+▶ cart
+  ✔ adds up prices times quantities (0.71ms)
+  ✔ an empty cart costs 0 (0.12ms)
+  ✔ applies a discount (0.09ms)
+  ✔ rejects a discount over 100% (0.15ms)
+✔ cart (2.04ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.3
+```
+
+Without arguments, `node --test` finds files such as `*.test.js`, `*-test.js` and files inside a `test` folder. Add `"test": "node --test"` to the `scripts` in [package.json](/en/docs/nodejs/package-json) so `npm test` runs them.
+
+<Callout title="Try it and node:test">
+  Try it Yourself does not support `node:test`, which is why the test file is shown as plain code. The `assert` examples above use the same checks and do run.
+</Callout>
+
+## When a test fails
+
+If `discount` had a bug, the output marks the test with ✖ and shows the difference:
+
+```text
+▶ cart
+  ✔ adds up prices times quantities (0.70ms)
+  ✔ an empty cart costs 0 (0.11ms)
+  ✖ applies a discount (1.32ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+    10 !== 90
+
+  ✔ rejects a discount over 100% (0.14ms)
+✖ cart (3.01ms)
+ℹ tests 4
+ℹ pass 3
+ℹ fail 1
+```
+
+The command also exits with code 1, which makes CI systems such as GitHub Actions mark the build as failed.
+
+## Async tests and useful options
+
+A test function can be `async`; the runner waits for it.
+
+```js
+test('loads students from the file', async () => {
+  const students = await loadStudents('data.json');
+  assert.equal(students.length, 3);
+});
+```
+
+| Command or function | Does |
+|---|---|
+| `node --test --watch` | Re-runs tests when you save a file |
+| `node --test --test-name-pattern="discount"` | Runs only tests whose name matches |
+| `test.only(...)` with `--test-only` | Runs only the marked test |
+| `test.skip(...)` | Skips a test |
+| `beforeEach(fn)`, `afterEach(fn)` | Run code before or after every test |
+| `node --test --experimental-test-coverage` | Shows which lines your tests ran |
+
+<Callout type="warn" title="Test behaviour, not details">
+  Good tests check what a function returns for a given input, including edge cases like empty arrays and bad input. They should not care how the function works inside, so you can improve the code without rewriting the tests.
+</Callout>
+
+Many projects use other test runners such as **Vitest** or **Jest**. Their `describe`, `test` and `expect` look very similar, so what you learn here carries over.
+
+## Exercise
+
+<Quiz
+  question={"What does assert.strictEqual(a, b) do when a and b are different?"}
+  options={['Returns false', 'Prints a warning and continues', 'Throws an AssertionError', 'Changes a to b']}
+  answer={2}
+>
+  Assertions throw on failure. The test runner catches that error and marks the test as failed.
+</Quiz>
+
+<Quiz
+  question={"Which command runs the test files with Node's built-in test runner?"}
+  options={['node --test', 'node test.js --run', 'npm install test', 'node --check']}
+  answer={0}
+>
+  `node --test` finds test files such as `*.test.js` and runs them all.
+</Quiz>

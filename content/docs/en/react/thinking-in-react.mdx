@@ -1,0 +1,200 @@
+---
+title: Thinking in React
+description: Build a searchable product table step by step, breaking the UI into components and deciding where state lives.
+icon: Lightbulb
+---
+
+React changes how you plan a page. Instead of thinking "which element do I change when the user clicks?", you split the page into **components**, decide what **state** the page needs, and let React update the screen. On this page we build a small market price list with a search box and an "in stock only" checkbox, in five steps.
+
+## The goal
+
+The data comes from a (pretend) server as a plain array:
+
+```js
+const PRODUCTS = [
+  { category: 'Fruits', name: 'Mango', price: 1.5, stocked: true },
+  { category: 'Fruits', name: 'Durian', price: 6, stocked: false },
+  { category: 'Fruits', name: 'Rambutan', price: 2, stocked: true },
+  { category: 'Vegetables', name: 'Morning glory', price: 0.5, stocked: true },
+  { category: 'Vegetables', name: 'Lemongrass', price: 0.75, stocked: false },
+  { category: 'Vegetables', name: 'Long beans', price: 1, stocked: true },
+];
+```
+
+## Step 1: Break the UI into components
+
+Draw boxes around each part of the design and give each box a name:
+
+| Component | Job |
+|---|---|
+| `FilterableProductTable` | The whole app. Contains everything below |
+| `SearchBar` | The search box and the checkbox |
+| `ProductTable` | Shows the list, filtered |
+| `ProductCategoryRow` | A heading row like "Fruits" |
+| `ProductRow` | One product per row |
+
+A good rule: one component should do **one** job.
+
+## Step 2: Build a static version
+
+First make it look right with **props only**, no state. Data flows from the top component down.
+
+```jsx
+function ProductRow({ product }) {
+  return (
+    <tr>
+      <td style={{ color: product.stocked ? 'black' : 'red' }}>{product.name}</td>
+      <td>${product.price}</td>
+    </tr>
+  );
+}
+```
+
+## Step 3: Find the minimal state
+
+Ask about each piece of data: does it change over time? Can it be computed from something else? Is it passed in from a parent?
+
+| Data | State? | Why |
+|---|---|---|
+| The product list | No | It is passed in as a prop |
+| The search text | **Yes** | It changes when the user types |
+| The checkbox value | **Yes** | It changes when the user clicks |
+| The filtered list | No | It can be **computed** from the list, text and checkbox |
+
+So the state is just two values: `filterText` and `inStockOnly`.
+
+## Step 4: Decide where state lives
+
+`SearchBar` changes the filters, and `ProductTable` reads them. Their closest common parent is `FilterableProductTable`, so the state goes there. This is [lifting state up](/en/docs/react/lifting-state).
+
+## Step 5: Add inverse data flow
+
+`SearchBar` cannot change the parent's state directly. The parent passes the setter functions down, and the inputs call them. Here is the finished app:
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+const PRODUCTS = [
+  { category: 'Fruits', name: 'Mango', price: 1.5, stocked: true },
+  { category: 'Fruits', name: 'Durian', price: 6, stocked: false },
+  { category: 'Fruits', name: 'Rambutan', price: 2, stocked: true },
+  { category: 'Vegetables', name: 'Morning glory', price: 0.5, stocked: true },
+  { category: 'Vegetables', name: 'Lemongrass', price: 0.75, stocked: false },
+  { category: 'Vegetables', name: 'Long beans', price: 1, stocked: true },
+];
+
+function ProductCategoryRow({ category }) {
+  return (
+    <tr>
+      <th colSpan="2" style={{ textAlign: 'left', paddingTop: 8 }}>{category}</th>
+    </tr>
+  );
+}
+
+function ProductRow({ product }) {
+  return (
+    <tr>
+      <td style={{ color: product.stocked ? 'inherit' : 'red' }}>{product.name}</td>
+      <td>${product.price.toFixed(2)}</td>
+    </tr>
+  );
+}
+
+function ProductTable({ products, filterText, inStockOnly }) {
+  const rows = [];
+  let lastCategory = null;
+
+  products.forEach((product) => {
+    if (!product.name.toLowerCase().includes(filterText.toLowerCase())) return;
+    if (inStockOnly && !product.stocked) return;
+    if (product.category !== lastCategory) {
+      rows.push(<ProductCategoryRow key={product.category} category={product.category} />);
+    }
+    rows.push(<ProductRow key={product.name} product={product} />);
+    lastCategory = product.category;
+  });
+
+  return (
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Price</th></tr>
+      </thead>
+      <tbody>{rows}</tbody>
+    </table>
+  );
+}
+
+function SearchBar({ filterText, inStockOnly, onFilterTextChange, onInStockOnlyChange }) {
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <input
+        value={filterText}
+        placeholder="Search..."
+        onChange={(e) => onFilterTextChange(e.target.value)}
+      />
+      <label style={{ display: 'block' }}>
+        <input
+          type="checkbox"
+          checked={inStockOnly}
+          onChange={(e) => onInStockOnlyChange(e.target.checked)}
+        />{' '}
+        Only show products in stock
+      </label>
+    </form>
+  );
+}
+
+function FilterableProductTable({ products }) {
+  const [filterText, setFilterText] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(false);
+
+  return (
+    <div style={{ fontFamily: 'sans-serif' }}>
+      <h3>Psar Thmei price list</h3>
+      <SearchBar
+        filterText={filterText}
+        inStockOnly={inStockOnly}
+        onFilterTextChange={setFilterText}
+        onInStockOnlyChange={setInStockOnly}
+      />
+      <ProductTable products={products} filterText={filterText} inStockOnly={inStockOnly} />
+    </div>
+  );
+}
+
+function App() {
+  return <FilterableProductTable products={PRODUCTS} />;
+}
+```
+
+</TryIt>
+
+Type "an" in the box or tick the checkbox. Only `FilterableProductTable` has state; everything else just receives props.
+
+<Callout title="Tip">
+  Try changing the example: add a "Max price" input. Ask the same questions: is it state? Where does it live? Which components need it as a prop?
+</Callout>
+
+<Callout type="warn" title="Common mistake">
+  Storing the filtered list in state as well. It can be computed from the other values, so keeping it in state means extra code and a risk of showing stale results.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In the finished app, which component owns the state?"}
+  options={['SearchBar', 'ProductTable', 'ProductRow', 'FilterableProductTable']}
+  answer={3}
+>
+  `FilterableProductTable` is the closest common parent of the components that read and change the filters.
+</Quiz>
+
+<Quiz
+  question={"Why is the filtered list NOT state?"}
+  options={['It never changes', 'It can be computed from the products and the filters', 'React does not allow arrays in state', 'It is too big']}
+  answer={1}
+>
+  Anything you can compute from existing props and state should be computed during render, not stored.
+</Quiz>

@@ -1,0 +1,171 @@
+---
+title: React Fragments
+description: Group several elements without adding an extra element to the page.
+icon: Layers
+---
+
+A component must return **one** parent element. Often you wrap things in a `<div>` just to follow that rule. A **Fragment** groups elements without adding anything to the real page.
+
+## The problem
+
+Returning two elements side by side is an error:
+
+```jsx
+function Info() {
+  return (
+    <h2>Kampot</h2>
+    <p>Famous for pepper.</p>
+  );
+  // Error: Adjacent JSX elements must be wrapped in an enclosing tag
+}
+```
+
+A `<div>` fixes it, but it adds an extra element to the HTML. Sometimes that extra element breaks your layout or your HTML structure.
+
+## The short syntax
+
+Use empty tags, `<>` and `</>`. They are a Fragment.
+
+<TryIt lang="react">
+
+```jsx
+function Info() {
+  return (
+    <>
+      <h2>Kampot</h2>
+      <p>Famous for pepper and the river views.</p>
+    </>
+  );
+}
+
+function App() {
+  return <Info />;
+}
+```
+
+</TryIt>
+
+Inspect the result in the browser's developer tools: there is no wrapper around the `<h2>` and `<p>`.
+
+## Why it matters: tables
+
+HTML tables are strict. A `<tr>` may only contain `<td>` or `<th>` cells. A `<div>` there would be invalid HTML. A Fragment lets a component return several cells.
+
+<TryIt lang="react">
+
+```jsx
+function PriceCells({ usd }) {
+  return (
+    <>
+      <td>${usd}</td>
+      <td>{(usd * 4100).toLocaleString()} riel</td>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <table border="1" cellPadding="6">
+      <thead>
+        <tr><th>Item</th><th>USD</th><th>KHR</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Angkor pass (1 day)</td><PriceCells usd={37} /></tr>
+        <tr><td>Boat trip</td><PriceCells usd={15} /></tr>
+      </tbody>
+    </table>
+  );
+}
+```
+
+</TryIt>
+
+## Fragments with keys
+
+The short `<>` syntax can't take attributes. When you return a group from `map()`, you need a `key`, so use the full `Fragment` name.
+
+<TryIt lang="react">
+
+```jsx
+import { Fragment } from 'react';
+
+const words = [
+  { id: 1, khmer: 'សួស្តី', english: 'Hello' },
+  { id: 2, khmer: 'អរគុណ', english: 'Thank you' },
+  { id: 3, khmer: 'លាហើយ', english: 'Goodbye' },
+];
+
+function App() {
+  return (
+    <dl>
+      {words.map((w) => (
+        <Fragment key={w.id}>
+          <dt><strong>{w.khmer}</strong></dt>
+          <dd>{w.english}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+```
+
+</TryIt>
+
+A description list (`<dl>`) should contain `<dt>` and `<dd>` pairs directly, so a Fragment is the right choice here.
+
+## Fragments in conditions
+
+Fragments are handy when a condition should show several elements together.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'} contact</button>
+      {open && (
+        <>
+          <p>Phone: 012 345 678</p>
+          <p>Address: Street 51, Phnom Penh</p>
+        </>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Summary
+
+| Syntax | Can have a key? | Import needed? |
+|---|---|---|
+| `<>...</>` | No | No |
+| `<Fragment>...</Fragment>` | Yes | `import { Fragment } from 'react'` |
+
+<Callout>
+  Use a `<div>` when you actually want a box to style. Use a Fragment when you only need to group elements for React.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does a Fragment add to the real HTML page?"}
+  options={['A div', 'A span', 'Nothing', 'A section']}
+  answer={2}
+>
+  Fragments group elements for React only. Nothing extra appears in the DOM.
+</Quiz>
+
+<Quiz
+  question={"Which Fragment syntax must you use when mapping a list and you need a key?"}
+  options={['<Fragment key={id}>', '<> with key={id}', '<div fragment>', 'Keys are not allowed on Fragments']}
+  answer={0}
+>
+  The short `<>` syntax can't take attributes, so use `<Fragment key={id}>`.
+</Quiz>

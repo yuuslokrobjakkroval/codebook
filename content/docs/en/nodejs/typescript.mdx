@@ -1,0 +1,177 @@
+---
+title: Node.js with TypeScript
+description: Run TypeScript files in Node.js with built-in type stripping, tsx or the tsc compiler.
+icon: FileCode
+---
+
+[TypeScript](/en/docs/typescript/introduction) adds types to JavaScript and catches many mistakes before your code runs. For years Node.js could only run plain JavaScript, so you had to compile TypeScript first. Modern Node.js can run many `.ts` files **directly**. This page shows the three common ways to use TypeScript with Node.js and when to choose each one.
+
+## Option 1: run .ts files directly
+
+Since **Node.js 23.6** (and in Node.js 24 and later) Node understands TypeScript files out of the box. It uses **type stripping**: it removes the type annotations and runs the JavaScript that is left.
+
+```ts
+// app.ts
+interface Student {
+  name: string;
+  city: string;
+  fee: number;
+}
+
+const students: Student[] = [
+  { name: 'Dara', city: 'Phnom Penh', fee: 120 },
+  { name: 'Sokha', city: 'Siem Reap', fee: 95 },
+];
+
+function totalFees(list: Student[]): number {
+  return list.reduce((sum, s) => sum + s.fee, 0);
+}
+
+console.log(`Total fees: $${totalFees(students)}`);
+```
+
+```bash
+node app.ts
+```
+
+```text
+Total fees: $215
+```
+
+On Node.js 22.6 to 23.5 the same feature exists behind a flag: `node --experimental-strip-types app.ts`.
+
+<Callout type="warn" title="Node does not check types">
+  Type stripping only **removes** types; it never reports type errors. If you write `totalFees('hello')`, Node runs it anyway. Run `tsc --noEmit` (below) or let your editor show the errors.
+</Callout>
+
+### What type stripping cannot run
+
+Only syntax that can simply be erased is supported. These TypeScript features generate extra JavaScript, so Node refuses them unless you add `--experimental-transform-types`:
+
+| Feature | Instead use |
+|---|---|
+| `enum Color { Red, Green }` | A union type or an `as const` object |
+| `namespace Utils { }` | Normal ES modules |
+| Constructor parameter properties (`constructor(private name: string)`) | Declare and assign the field yourself |
+
+Also, imports must use the real file name with `.ts`, and type-only imports need the `type` keyword:
+
+```ts
+import { totalFees } from './fees.ts';
+import type { Student } from './types.ts';
+```
+
+## Option 2: tsx
+
+**tsx** is a popular npm tool that runs TypeScript with every feature (enums too) and works on older Node.js versions. It also does not check types.
+
+```bash
+npm install --save-dev tsx
+npx tsx app.ts
+npx tsx watch app.ts
+```
+
+`tsx watch` restarts the program when you save, like `node --watch`.
+
+## Option 3: compile with tsc
+
+The TypeScript compiler **`tsc`** checks every type and writes plain `.js` files. This is the classic setup and still the best way to catch type errors before deploying.
+
+```bash
+npm install --save-dev typescript @types/node
+npx tsc --init
+```
+
+A small `tsconfig.json` for a Node.js project (see [tsconfig.json](/en/docs/typescript/tsconfig)):
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "skipLibCheck": true
+  }
+}
+```
+
+```bash
+npx tsc          # compile src/*.ts into dist/*.js
+node dist/app.js
+```
+
+If there is a type error, `tsc` stops and tells you where:
+
+```text
+src/app.ts:16:23 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'Student[]'.
+
+16 console.log(totalFees('hello'));
+                         ~~~~~~~
+
+Found 1 error in src/app.ts:16
+```
+
+`npx tsc --noEmit` checks types without writing any files, which works well together with Option 1.
+
+## @types/node
+
+TypeScript needs type information for Node's built-in modules such as `fs` and `http`. It comes from the **`@types/node`** package (see [DefinitelyTyped](/en/docs/typescript/definitely-typed)). Many npm packages, like Express, have their own `@types/...` package too:
+
+```bash
+npm install --save-dev @types/node @types/express
+```
+
+```ts
+import express, { type Request, type Response } from 'express';
+
+const app = express();
+app.get('/hello/:name', (req: Request, res: Response) => {
+  res.send(`Hello, ${req.params.name}!`);
+});
+app.listen(3000);
+```
+
+## Which option should I use?
+
+| Situation | Good choice |
+|---|---|
+| Learning, scripts, small tools on Node.js 24 | `node app.ts` |
+| Code that uses enums or runs on older Node.js | `tsx` |
+| A real project you deploy | `tsc` for building (or `tsc --noEmit` in CI) |
+
+A common modern setup: run the code with `node app.ts` or `tsx` while developing, and run `tsc --noEmit` in the test script so type errors still fail the build.
+
+```json
+{
+  "scripts": {
+    "dev": "node --watch src/app.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && node --test"
+  }
+}
+```
+
+<Callout title="Tip">
+  The TypeScript examples on this site run in the browser with Try it Yourself. Practise the types there with the [TypeScript course](/en/docs/typescript/introduction), then use them in your Node.js projects.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does Node.js do with type annotations when you run node app.ts?"}
+  options={['Checks them and stops on errors', 'Removes them and runs the remaining JavaScript', 'Converts them to JSDoc comments', 'Ignores the whole file']}
+  answer={1}
+>
+  This is called type stripping. Type errors are not reported; use `tsc --noEmit` for that.
+</Quiz>
+
+<Quiz
+  question={"Which tool reports type errors in your TypeScript code?"}
+  options={['node app.ts', 'tsx', 'npm start', 'tsc']}
+  answer={3}
+>
+  `tsc` is the TypeScript compiler. It checks types; `node` and `tsx` only run the code.
+</Quiz>

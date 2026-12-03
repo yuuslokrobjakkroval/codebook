@@ -1,0 +1,130 @@
+---
+title: Node.js Built-in Modules
+description: A reference of the core modules that come with Node.js, what each one does and whether Try it Yourself supports it.
+icon: Library
+---
+
+Node.js comes with a set of **built-in (core) modules**. They are part of Node.js itself, so you never install them with npm. Load them with `require('fs')` or `import fs from 'node:fs'`. The `node:` prefix is optional for most modules, but it makes clear that the module is built in and not an npm package, so it is the recommended style.
+
+```js
+// CommonJS
+const fs = require('node:fs');
+const path = require('node:path');
+
+// ES modules
+import { readFile } from 'node:fs/promises';
+import os from 'node:os';
+```
+
+## The most used modules
+
+| Module | What it is for | Lesson | Try it |
+|---|---|---|---|
+| `fs` | Read, write, copy and delete files and folders | [File System](/en/docs/nodejs/file-system) | Yes (files in memory) |
+| `fs/promises` | The `fs` functions as promises, for `await` | [fs Promises](/en/docs/nodejs/fs-promises) | Yes |
+| `path` | Join, split and resolve file paths safely | [Path](/en/docs/nodejs/path) | Yes |
+| `http` | Create web servers and make HTTP requests | [HTTP Server](/en/docs/nodejs/http-server) | Yes |
+| `https` | The same as `http`, over TLS | [HTTP Server](/en/docs/nodejs/http-server) | Yes |
+| `events` | `EventEmitter`: emit and listen to events | [Events](/en/docs/nodejs/events) | Yes |
+| `os` | Information about the computer: CPUs, memory, platform | [OS Module](/en/docs/nodejs/os) | Yes (simulated values) |
+| `url` | Parse and build URLs (`URL`, `URLSearchParams`) | [URL Module](/en/docs/nodejs/url) | Yes |
+| `buffer` | Work with raw binary data (`Buffer`) | [Buffers](/en/docs/nodejs/buffers) | Yes |
+| `stream` | Process data piece by piece | [Streams](/en/docs/nodejs/streams) | Basic |
+| `util` | Helpers: `promisify`, `format`, `inspect`, `types` | [Util Module](/en/docs/nodejs/util) | Yes |
+| `crypto` | Hashes, HMACs, random values, encryption | [Crypto](/en/docs/nodejs/crypto) | Partly: `createHash('sha256')`, `createHmac('sha256')`, `randomBytes`, `randomUUID`, `randomInt` |
+| `readline` | Read input line by line, ask questions | [Readline](/en/docs/nodejs/readline) | Yes (`question()` uses a browser prompt) |
+| `timers` | `setTimeout`, `setInterval`, `setImmediate` | [Timers](/en/docs/nodejs/timers) | Yes |
+| `timers/promises` | Timers that return promises | [Timers](/en/docs/nodejs/timers) | Yes |
+| `assert` | Check values in tests and code | [Testing](/en/docs/nodejs/testing) | Yes |
+| `querystring` | Old API to parse query strings (prefer `URLSearchParams`) | [URL Module](/en/docs/nodejs/url) | Yes |
+
+## Process and system modules
+
+| Module | What it is for | Lesson | Try it |
+|---|---|---|---|
+| `process` | The running program: `argv`, `env`, `exit()`, `cwd()` (also a global) | [Process](/en/docs/nodejs/process) | Yes |
+| `child_process` | Run other programs and shell commands | [Child Processes](/en/docs/nodejs/child-processes) | No |
+| `worker_threads` | Run JavaScript in parallel threads | [Worker Threads](/en/docs/nodejs/worker-threads) | No |
+| `cluster` | Run several copies of a server on all CPU cores | [Worker Threads](/en/docs/nodejs/worker-threads) | No |
+| `perf_hooks` | Measure performance (`performance.now()`) | none | Yes (`performance` only) |
+| `v8` | Information about the JavaScript engine and its memory | none | No |
+| `vm` | Run code in a separate JavaScript context | none | No |
+
+## Networking modules
+
+| Module | What it is for | Lesson | Try it |
+|---|---|---|---|
+| `net` | Low-level TCP servers and clients | none | No |
+| `dgram` | UDP sockets | none | No |
+| `dns` | Look up IP addresses for domain names | none | No |
+| `tls` | Encrypted TCP connections | none | No |
+| `http2` | HTTP/2 servers and clients | none | No |
+
+## Data, testing and other modules
+
+| Module | What it is for | Lesson | Try it |
+|---|---|---|---|
+| `zlib` | Compress and decompress (gzip, brotli) | none | No |
+| `string_decoder` | Turn buffers into strings without breaking characters | [Buffers](/en/docs/nodejs/buffers) | Basic |
+| `test` | The built-in test runner (`node:test` only) | [Testing](/en/docs/nodejs/testing) | No |
+| `sqlite` | A built-in SQLite database (`node:sqlite` only, Node 22.5+) | [Databases](/en/docs/nodejs/databases) | No |
+| `async_hooks` | `AsyncLocalStorage`: keep data across async calls | none | No |
+| `inspector` | Talk to the debugger | none | No |
+| `module` | Tools for the module system, e.g. `createRequire` | [Modules](/en/docs/nodejs/modules) | Basic (`createRequire` only) |
+
+<Callout type="warn" title="node: prefix only">
+  A few newer modules **must** be loaded with the prefix: `node:test`, `node:sqlite` and `node:sea`. `require('test')` would look for an npm package called `test` instead.
+</Callout>
+
+## Global objects
+
+Some things are available everywhere without `require`:
+
+| Global | What it is |
+|---|---|
+| `console` | Printing: `log`, `error`, `table`, `time` |
+| `process` | The running program |
+| `Buffer` | Binary data |
+| `setTimeout`, `setInterval`, `setImmediate` | Timers |
+| `fetch`, `Request`, `Response`, `Headers` | HTTP requests, like in the browser (see [Fetch](/en/docs/nodejs/fetch)) |
+| `URL`, `URLSearchParams` | URLs |
+| `structuredClone` | Deep copy of objects |
+| `crypto` | The Web Crypto API (`crypto.randomUUID()`) |
+| `__dirname`, `__filename` | Folder and file of the current module (CommonJS only) |
+| `import.meta.dirname`, `import.meta.filename` | The same in ES modules |
+
+## Listing the modules yourself
+
+Node.js can tell you its full list. On your computer, run:
+
+```bash
+node -p "require('node:module').builtinModules.join(', ')"
+```
+
+```text
+_http_agent, _http_client, ..., assert, assert/strict, async_hooks, buffer, child_process, cluster, console, constants, crypto, dgram, diagnostics_channel, dns, dns/promises, domain, events, fs, fs/promises, http, http2, https, inspector, ...
+```
+
+Modules whose names start with `_` are internal; don't use them.
+
+<Callout title="Not built in">
+  Popular packages like `express`, `dotenv`, `mysql2` and `mongodb` are **not** core modules. Install them with npm first (see [NPM](/en/docs/nodejs/npm)). In Try it Yourself only a small built-in version of Express is available.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which of these is NOT a built-in Node.js module?"}
+  options={['fs', 'path', 'express', 'crypto']}
+  answer={2}
+>
+  Express is an npm package. `fs`, `path` and `crypto` come with Node.js.
+</Quiz>
+
+<Quiz
+  question={"Which module do you use to join folder and file names safely on every operating system?"}
+  options={['url', 'path', 'os', 'fs']}
+  answer={1}
+>
+  `path.join()` uses the right separator (`/` or `\`) for the current system.
+</Quiz>

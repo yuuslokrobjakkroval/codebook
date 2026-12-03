@@ -529,6 +529,10 @@
       groupIndent: '',
       counts: new Map(),
       timersById: new Map(),
+      ticks: [],
+      tickScheduled: false,
+      immediates: [],
+      immediateScheduled: false,
       nextTimer: 1,
     };
     st.send = (type, text) => {
@@ -550,15 +554,53 @@
     return setTimeout(() => {
       st.pending--;
       if (st !== run || st.exited) return;
+      st.inIO = true;
       guard(fn);
+      st.inIO = false;
       checkIdle();
     }, ms || 0);
   }
+  // Runs a callback of the program. Like Node, the process.nextTick queue runs right after it,
+  // before any promise callbacks.
+  let depth = 0;
   function guard(fn, ...args) {
+    if (depth === 0) drainTicks();
+    depth++;
     try {
       return fn(...args);
     } catch (e) {
       uncaught(e);
+    } finally {
+      depth--;
+      if (depth === 0) drainTicks();
+    }
+  }
+  function drainTicks() {
+    const st = run;
+    if (!st) return;
+    while (st.ticks.length && !st.exited) {
+      const [fn, args] = st.ticks.shift();
+      depth++;
+      try {
+        fn(...args);
+      } catch (e) {
+        uncaught(e);
+      } finally {
+        depth--;
+      }
+    }
+  }
+  function nextTick(fn, ...args) {
+    const st = run;
+    st.ticks.push([fn, args]);
+    // outside a callback (e.g. inside a promise callback): like Node, run the queue after all
+    // promise callbacks have finished (a new task runs only when the microtask queue is empty)
+    if (depth === 0 && !st.tickScheduled) {
+      st.tickScheduled = true;
+      setTimeout(() => {
+        st.tickScheduled = false;
+        drainTicks();
+      }, 0);
     }
   }
   function checkIdle() {
@@ -615,6 +657,9 @@
       st.pending++;
       const tick = () => {
         if (st.exited || st !== run) return;
+        // after an I/O callback Node runs the check phase (immediates) before the timers phase
+        if (st.immediates.some((r) => r.fromIO)) flushImmediates();
+        if (st.exited) return;
         if (kind === 'timeout' || kind === 'immediate') {
           st.timersById.delete(id);
           st.pending--;
@@ -622,7 +667,16 @@
         guard(fn, ...args);
         checkIdle();
       };
-      t.handle = kind === 'interval' ? setInterval(tick, ms || 1) : setTimeout(tick, kind === 'immediate' ? 0 : ms || 1);
+      if (kind === 'immediate') {
+        t.fn = () => guard(fn, ...args);
+        t.id = id;
+        t.fromIO = !!st.inIO;
+        st.immediates.push(t);
+        if (!st.immediateScheduled) {
+          st.immediateScheduled = true;
+          setTimeout(flushImmediates, 1); // same delay as setTimeout(fn, 0), so due timers run first, as in Node's main module
+        }
+      } else t.handle = kind === 'interval' ? setInterval(tick, ms || 1) : setTimeout(tick, ms || 1);
       st.timersById.set(id, t);
       const timeout = {
         id,
@@ -634,6 +688,17 @@
         [INSPECT]: () => 'Timeout { id: ' + id + ' }',
       };
       return timeout;
+    }
+    function flushImmediates() {
+      st.immediateScheduled = false;
+      if (st.exited || st !== run) return;
+      for (const rec of st.immediates.splice(0)) {
+        if (!st.timersById.has(rec.id) || st.exited) continue;
+        st.timersById.delete(rec.id);
+        st.pending--;
+        rec.fn();
+      }
+      checkIdle();
     }
     function clear(t) {
       if (t === undefined || t === null) return;
@@ -1364,9 +1429,13 @@
     return { status: r.status, headers: h, body: await r.text() };
   }
   const realFetch = typeof global.fetch === 'function' ? global.fetch.bind(global) : null;
+  // headers may be a plain object, a Headers instance or a list of [name, value] pairs
   const lowerKeys = (o) => {
     const r = {};
-    for (const k in o) r[k.toLowerCase()] = String(o[k]);
+    if (!o) return r;
+    if (typeof o.forEach === 'function' && !Array.isArray(o)) o.forEach((v, k) => (r[k.toLowerCase()] = String(v)));
+    else if (Array.isArray(o)) for (const [k, v] of o) r[String(k).toLowerCase()] = String(v);
+    else for (const k in o) r[k.toLowerCase()] = String(o[k]);
     return r;
   };
   // fetch() for the program: localhost goes to our in-memory servers
@@ -1515,7 +1584,12 @@
         res.end((STATUS_CODES[code] || 'Found') + '. Redirecting to ' + url);
         return res;
       };
-      res.sendFile = (p, cb) => {
+      res.sendFile = (p, opts, cb) => {
+        if (typeof opts === 'function') {
+          cb = opts;
+          opts = undefined;
+        }
+        if (opts && opts.root) p = path.join(opts.root, p);
         try {
           const data = fs.readFileSync(p);
           res.setHeader('Content-Type', MIME[path.extname(p)] || 'application/octet-stream');
@@ -1960,7 +2034,7 @@
       hrtime,
       memoryUsage: () => ({ rss: 45875200, heapTotal: 12582912, heapUsed: 8126464 + Math.floor(Math.random() * 500000), external: 1572864, arrayBuffers: 10507 }),
       cpuUsage: () => ({ user: 38000, system: 9000 }),
-      nextTick: (fn, ...a) => queueMicrotask(() => guard(fn, ...a)),
+      nextTick,
       exit(code) {
         if (code !== undefined) p.exitCode = code;
         throw EXIT;
@@ -2234,13 +2308,17 @@
       const module = { exports: {}, id: '.', filename: mainFile, loaded: false, children: [], paths: [] };
       cache[mainFile] = module;
       let result;
+      depth++;
       try {
         result = exec(mainFile, module, true);
       } catch (e) {
         // a syntax error in the code, found while compiling
+        depth--;
         uncaught(e);
         return;
       }
+      depth--;
+      drainTicks();
       Promise.resolve(result).then(
         () => {
           st.mainDone = true;

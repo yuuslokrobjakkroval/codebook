@@ -1,0 +1,182 @@
+---
+title: Node.js Process
+description: Use the global process object to read command-line arguments, environment variables, the current folder, exit codes and memory use.
+icon: Terminal
+---
+
+`process` is a global object that describes the running Node.js program. You don't need to `require` it. With it you can read **command-line arguments**, **environment variables** and the **current folder**, write output, and end the program with an **exit code**.
+
+## Useful process properties and methods
+
+| Member | What it gives you |
+|---|---|
+| `process.argv` | Array of command-line arguments |
+| `process.env` | Object with environment variables |
+| `process.cwd()` | The current working folder |
+| `process.exit(code)` | Ends the program now |
+| `process.exitCode` | Sets the exit code without stopping right away |
+| `process.stdout.write(text)` | Prints text without a newline |
+| `process.memoryUsage()` | Memory used, in bytes |
+| `process.version`, `process.platform` | Node.js version and operating system |
+| `process.pid` | The process ID |
+
+## Command-line arguments: process.argv
+
+When you run `node greet.js Dara 20`, `process.argv` holds the path to `node`, the path to the script, and then your arguments. Your own arguments start at index **2**.
+
+<TryIt lang="node">
+
+```js
+// args: Dara 20
+
+console.log(process.argv);
+
+const name = process.argv[2];
+const age = Number(process.argv[3]);
+
+console.log(`Hello ${name}! Next year you will be ${age + 1}.`);
+```
+
+</TryIt>
+
+The `// args:` line sets the arguments in Try it Yourself. On your computer you would type `node index.js Dara 20`.
+
+A common trick is `slice(2)` to keep only your own arguments:
+
+<TryIt lang="node">
+
+```js
+// args: 2500 4000 6000
+
+const prices = process.argv.slice(2).map(Number);
+const total = prices.reduce((a, b) => a + b, 0);
+
+console.log("Items:", prices.length);
+console.log("Total:", total, "riel");
+```
+
+</TryIt>
+
+## Environment variables: process.env
+
+`process.env` holds settings from outside the program, such as a port number or an API key. All values are **strings**. Read more in [Environment Variables](/en/docs/nodejs/env-variables).
+
+<TryIt lang="node">
+
+```js
+// env: PORT=8080
+// env: SHOP_CITY=Siem Reap
+
+const port = Number(process.env.PORT) || 3000;
+const city = process.env.SHOP_CITY || "Phnom Penh";
+
+console.log(`Shop in ${city} will listen on port ${port}`);
+```
+
+</TryIt>
+
+## The current folder and output
+
+`process.cwd()` is the folder the program was started from. `process.stdout.write()` prints without adding a newline, which is handy for progress bars.
+
+<TryIt lang="node">
+
+```js
+console.log("Working in:", process.cwd());
+
+process.stdout.write("Loading");
+for (let i = 0; i < 5; i++) {
+  process.stdout.write(".");
+}
+process.stdout.write(" done!\n");
+```
+
+</TryIt>
+
+## Exit codes
+
+When a program ends, it returns an **exit code** to the terminal. `0` means success; any other number means failure. Scripts and tools such as CI servers check this number.
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | General error (also used for uncaught exceptions) |
+| Other numbers | Your own meanings, e.g. `2` for bad input |
+
+<TryIt lang="node">
+
+```js
+// args: Sokha
+
+const name = process.argv[2];
+
+if (!name) {
+  console.error("Usage: node index.js <name>");
+  process.exit(1);
+}
+
+console.log(`Welcome, ${name}!`);
+process.exitCode = 0;
+```
+
+</TryIt>
+
+Delete the `// args:` line and run it again to see the error path.
+
+<Callout type="warn" title="exit() stops at once">
+  `process.exit()` ends the program immediately, even if a file is still being written. When you only want to report failure, set `process.exitCode = 1` and let the program finish normally.
+</Callout>
+
+## Listening for exit
+
+`process` is an EventEmitter. The `exit` event runs just before the program ends.
+
+<TryIt lang="node">
+
+```js
+process.on("exit", (code) => {
+  console.log(`Program finished with code ${code}`);
+});
+
+console.log("Doing some work...");
+setTimeout(() => console.log("Work done."), 300);
+```
+
+</TryIt>
+
+## Memory usage
+
+<TryIt lang="node">
+
+```js
+const mem = process.memoryUsage();
+const toMB = (bytes) => (bytes / 1024 / 1024).toFixed(1) + " MB";
+
+console.log("Total memory (rss):", toMB(mem.rss));
+console.log("Heap used:", toMB(mem.heapUsed));
+console.log("Node.js", process.version, "on", process.platform);
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  In Try it Yourself the memory numbers are only examples. Run the code with real Node.js to see your computer's values.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"You run node app.js Phnom Penh. What is process.argv[2]?"}
+  options={['node', 'app.js', 'Phnom', 'Phnom Penh']}
+  answer={2}
+>
+  Arguments are split by spaces, so `argv[2]` is `Phnom` and `argv[3]` is `Penh`. Use quotes (`"Phnom Penh"`) to pass one argument.
+</Quiz>
+
+<Quiz
+  question={"Which exit code means success?"}
+  options={['0', '1', '200', '-1']}
+  answer={0}
+>
+  An exit code of `0` means the program finished without errors.
+</Quiz>

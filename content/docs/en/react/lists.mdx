@@ -1,0 +1,255 @@
+---
+title: React Lists
+description: Render arrays of data with map(), and give every item a unique key.
+icon: List
+---
+
+Most apps show lists: products, messages, students, cities. In React you keep the data in an **array** and turn each item into an element with `map()`.
+
+## Rendering a list with map()
+
+<TryIt lang="react">
+
+```jsx
+const provinces = ['Phnom Penh', 'Siem Reap', 'Battambang', 'Kampot'];
+
+function App() {
+  return (
+    <ul>
+      {provinces.map((p) => (
+        <li key={p}>{p}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+`map()` returns a new array of `<li>` elements, and React renders an array of elements one after another.
+
+## Keys
+
+Every item in a list needs a **key**: a string or number that is unique among its siblings. React uses keys to know which item is which when the list changes.
+
+<TryIt lang="react">
+
+```jsx
+const students = [
+  { id: 101, name: 'Dara', score: 88 },
+  { id: 102, name: 'Sokha', score: 93 },
+  { id: 103, name: 'Vanna', score: 79 },
+];
+
+function App() {
+  return (
+    <table border="1" cellPadding="6">
+      <thead>
+        <tr><th>Name</th><th>Score</th></tr>
+      </thead>
+      <tbody>
+        {students.map((s) => (
+          <tr key={s.id}>
+            <td>{s.name}</td>
+            <td>{s.score}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+</TryIt>
+
+The best key is an **ID from your data**, like a database id or product code.
+
+<Callout type="warn" title="Missing keys">
+  Without a `key`, React prints a warning: "Each child in a list should have a unique key prop". Always add one.
+</Callout>
+
+## Why keys matter
+
+Keys let React keep the right state with the right item. Type something in each input below, then click **Add to top**. Because each row has a stable `id` key, your text stays next to the correct name.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [people, setPeople] = useState([
+    { id: 1, name: 'Dara' },
+    { id: 2, name: 'Sokha' },
+  ]);
+  const [nextId, setNextId] = useState(3);
+
+  function addToTop() {
+    setPeople([{ id: nextId, name: 'Guest ' + nextId }, ...people]);
+    setNextId(nextId + 1);
+  }
+
+  return (
+    <div>
+      <button onClick={addToTop}>Add to top</button>
+      {people.map((p) => (
+        <p key={p.id}>
+          {p.name}: <input placeholder="note" />
+        </p>
+      ))}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+If you used the array index as the key here, the notes would jump to the wrong names after adding to the top.
+
+| Key choice | OK? |
+|---|---|
+| An id from the data (`item.id`) | Best |
+| A unique value like a name or code | Fine if it never repeats |
+| The array index | Only for lists that never reorder, add or remove items |
+| `Math.random()` | Never: it changes on every render |
+
+## Lists of components
+
+Map data to your own components. The `key` goes on the component in the `map()`, not inside it.
+
+<TryIt lang="react">
+
+```jsx
+function Dish({ name, price }) {
+  return <li>{name}: {price.toLocaleString()} riel</li>;
+}
+
+const menu = [
+  { id: 'd1', name: 'Bai sach chrouk', price: 6000 },
+  { id: 'd2', name: 'Kuy teav', price: 8000 },
+  { id: 'd3', name: 'Nom banh chok', price: 5000 },
+];
+
+function App() {
+  return (
+    <ul>
+      {menu.map((dish) => (
+        <Dish key={dish.id} name={dish.name} price={dish.price} />
+      ))}
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+## Filtering before mapping
+
+Use `filter()` first to show only some items.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+const hotels = [
+  { id: 1, name: 'River View', city: 'Kampot', price: 25 },
+  { id: 2, name: 'Temple Inn', city: 'Siem Reap', price: 40 },
+  { id: 3, name: 'Palm House', city: 'Kampot', price: 18 },
+  { id: 4, name: 'City Stay', city: 'Phnom Penh', price: 35 },
+];
+
+function App() {
+  const [maxPrice, setMaxPrice] = useState(30);
+  const cheap = hotels.filter((h) => h.price <= maxPrice);
+
+  return (
+    <div>
+      <label>
+        Max price: ${maxPrice}{' '}
+        <input
+          type="range"
+          min="10"
+          max="50"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+        />
+      </label>
+      <ul>
+        {cheap.map((h) => (
+          <li key={h.id}>{h.name} ({h.city}): ${h.price}</li>
+        ))}
+      </ul>
+      {cheap.length === 0 && <p>No hotels in this price range.</p>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Adding and removing items
+
+Never change the state array directly. Create a **new** array: spread to add, `filter()` to remove.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [items, setItems] = useState([
+    { id: 1, text: 'Buy rice' },
+    { id: 2, text: 'Visit grandma in Takeo' },
+  ]);
+  const [text, setText] = useState('');
+
+  function add() {
+    if (text.trim() === '') return;
+    setItems([...items, { id: Date.now(), text }]);
+    setText('');
+  }
+
+  function remove(id) {
+    setItems(items.filter((item) => item.id !== id));
+  }
+
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New task" />
+      <button onClick={add}>Add</button>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.text} <button onClick={() => remove(item.id)}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  Keys only need to be unique among **siblings** in the same list, not across the whole app.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which is the best key for a list of products?"}
+  options={['Math.random()', 'The array index', 'The product id from the data']}
+  answer={2}
+>
+  A stable id from the data is the best key. Random keys change every render, and index keys break when the list reorders.
+</Quiz>
+
+<Quiz
+  question={"Where does the key go when mapping to a component?"}
+  options={['On the component inside map(), like <Dish key={d.id} />', 'Inside the Dish component\'s li', 'On the ul element', 'Keys are not needed for components']}
+  answer={0}
+>
+  The key goes on the outermost element returned from `map()`, which here is the component itself.
+</Quiz>

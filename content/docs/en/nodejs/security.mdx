@@ -1,0 +1,221 @@
+---
+title: Node.js Security
+description: Protect your Node.js app with input validation, parameterized queries, password hashing, security headers, rate limiting and secret management.
+icon: Shield
+---
+
+As soon as your server is on the internet, people will send it strange data: by mistake, out of curiosity, or to break in. Security is not one big feature but a set of **habits**. This page covers the most important ones for Node.js and Express apps. Each one closes a door that attackers try every day.
+
+## 1. Validate all input
+
+Everything in `req.body`, `req.query`, `req.params` and headers comes from the user and can be anything. Check the type, length and format **before** you use it, and answer 400 when it is wrong.
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+function validateStudent(body) {
+  const errors = [];
+  if (typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.length > 50) {
+    errors.push('name must be a string of 2-50 characters');
+  }
+  if (!Number.isInteger(body.age) || body.age < 5 || body.age > 100) {
+    errors.push('age must be a whole number from 5 to 100');
+  }
+  if (body.email !== undefined && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(body.email)) {
+    errors.push('email is not valid');
+  }
+  return errors;
+}
+
+app.post('/api/students', (req, res) => {
+  const errors = validateStudent(req.body);
+  if (errors.length) return res.status(400).json({ errors });
+  const { name, age, email } = req.body; // copy only the fields you expect
+  res.status(201).json({ name: name.trim(), age, email });
+});
+
+app.listen(3000);
+
+// request: POST /api/students {"name":"Dara","age":20,"email":"dara@example.com"}
+// request: POST /api/students {"name":"D","age":"twenty"}
+// request: POST /api/students {"name":"Sokha","age":22,"isAdmin":true}
+```
+
+</TryIt>
+
+The last request tries to sneak in `isAdmin`, but the route only copies the fields it expects. Libraries such as **Zod** or **Joi** make validation shorter in bigger projects.
+
+## 2. Parameterized queries
+
+Never build SQL by joining strings with user input. Use placeholders so the driver sends the values separately. This stops [SQL injection](/en/docs/sql/injection).
+
+```js
+// Dangerous: name = "x' OR '1'='1" returns every user
+pool.query(`SELECT * FROM users WHERE name = '${req.query.name}'`);
+
+// Safe
+pool.execute('SELECT * FROM users WHERE name = ?', [req.query.name]);
+```
+
+With MongoDB, check that values are strings, so nobody can send an object like `{ "$ne": null }` as a password. See [MySQL](/en/docs/nodejs/mysql) and [MongoDB](/en/docs/nodejs/mongodb).
+
+## 3. Hash passwords
+
+Never store passwords as plain text, and never encrypt them so they can be turned back. Store a **hash**: a one-way fingerprint. A plain SHA-256 hash is not enough, though, because the same password always gives the same hash:
+
+<TryIt lang="node">
+
+```js
+const crypto = require('crypto');
+
+const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+console.log('Dara :', sha('123456'));
+console.log('Sokha:', sha('123456')); // same password, same hash!
+
+// A random salt makes every hash different
+const salt1 = crypto.randomBytes(16).toString('hex');
+const salt2 = crypto.randomBytes(16).toString('hex');
+console.log('Dara :', sha(salt1 + '123456'));
+console.log('Sokha:', sha(salt2 + '123456'));
+```
+
+</TryIt>
+
+An attacker with a stolen database can still try billions of SHA-256 guesses per second. Real apps use a **slow** password hash with a built-in salt: `scrypt` (built into Node.js), `bcrypt` or `argon2`.
+
+```js
+import { scrypt, randomBytes, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+const scryptAsync = promisify(scrypt);
+
+export async function hashPassword(password) {
+  const salt = randomBytes(16).toString('hex');
+  const key = await scryptAsync(password, salt, 64);
+  return `${salt}:${key.toString('hex')}`; // store this string
+}
+
+export async function checkPassword(password, stored) {
+  const [salt, keyHex] = stored.split(':');
+  const key = await scryptAsync(password, salt, 64);
+  return timingSafeEqual(key, Buffer.from(keyHex, 'hex'));
+}
+```
+
+Try it supports only part of the [crypto module](/en/docs/nodejs/crypto), so this example is for your computer.
+
+## 4. Security headers with helmet
+
+HTTP headers can tell the browser to block common attacks such as clickjacking and some cross-site scripting. The **helmet** package sets a good group of them with one line:
+
+```bash
+npm install helmet
+```
+
+```js
+import helmet from 'helmet';
+app.use(helmet());
+app.disable('x-powered-by'); // helmet does this too: don't advertise "Express"
+```
+
+| Header | Protects against |
+|---|---|
+| `Content-Security-Policy` | Loading scripts from unknown sites (XSS) |
+| `Strict-Transport-Security` | Using plain HTTP instead of HTTPS |
+| `X-Content-Type-Options: nosniff` | The browser guessing file types |
+| `X-Frame-Options` | Your site being shown inside another site's frame |
+
+## 5. Rate limiting
+
+A login route without limits lets an attacker try thousands of passwords per minute. **Rate limiting** allows only a few requests per user in a time window. Packages like `express-rate-limit` do it for you; here is the idea in a few lines:
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+
+function rateLimit({ max, windowMs }) {
+  const hits = new Map(); // ip -> { count, start }
+  return (req, res, next) => {
+    const now = Date.now();
+    const entry = hits.get(req.ip) ?? { count: 0, start: now };
+    if (now - entry.start > windowMs) { entry.count = 0; entry.start = now; }
+    entry.count++;
+    hits.set(req.ip, entry);
+    if (entry.count > max) {
+      return res.status(429).json({ error: 'Too many attempts, try again in a minute' });
+    }
+    next();
+  };
+}
+
+app.post('/login', rateLimit({ max: 3, windowMs: 60_000 }), (req, res) => {
+  res.status(401).json({ error: 'Wrong password' });
+});
+
+app.listen(3000);
+
+// request: POST /login {"user":"dara","password":"1111"}
+// request: POST /login {"user":"dara","password":"2222"}
+// request: POST /login {"user":"dara","password":"3333"}
+// request: POST /login {"user":"dara","password":"4444"}
+```
+
+</TryIt>
+
+The fourth attempt gets **429 Too Many Requests**.
+
+## 6. Keep secrets out of your code
+
+Passwords, API keys and database URLs belong in **environment variables**, not in your source files (see [Environment Variables](/en/docs/nodejs/env-variables)).
+
+<TryIt lang="node">
+
+```js
+// env: JWT_SECRET=change-me-in-production-9f2c
+const secret = process.env.JWT_SECRET;
+if (!secret) {
+  console.log('JWT_SECRET is missing, refusing to start');
+  process.exit(1);
+}
+console.log('Secret loaded, length:', secret.length);
+```
+
+</TryIt>
+
+Add `.env` to `.gitignore`, and never print secrets in logs or send them in error messages.
+
+## More habits
+
+- Keep packages up to date and run `npm audit` to find known security holes.
+- Use HTTPS in production (most hosts do this for you).
+- Send general error messages for 500 errors, as in [Express Error Handling](/en/docs/nodejs/express-errors).
+- Set a size limit on request bodies, for example `express.json({ limit: '100kb' })`.
+- Only allow the origins you trust with [CORS](/en/docs/nodejs/cors).
+
+<Callout type="warn" title="Never trust the client">
+  Checks in the browser (HTML `required`, JavaScript in the page) help honest users, but anyone can skip them by calling your API directly. Always validate again on the server.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What is the best way to store user passwords?"}
+  options={['As plain text in the database', 'Encrypted with a key in the code', 'A slow salted hash like scrypt, bcrypt or argon2', 'A plain SHA-256 hash']}
+  answer={2}
+>
+  Slow, salted password hashes make stolen databases very hard to crack. Plain SHA-256 is far too fast to guess.
+</Quiz>
+
+<Quiz
+  question={"Which HTTP status code means the client sent too many requests?"}
+  options={['429', '403', '401', '500']}
+  answer={0}
+>
+  429 Too Many Requests is the standard answer from a rate limiter.
+</Quiz>

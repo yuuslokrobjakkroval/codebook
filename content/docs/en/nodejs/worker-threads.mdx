@@ -1,0 +1,154 @@
+---
+title: Node.js Worker Threads
+description: Run heavy CPU work in parallel with worker_threads so your Node.js server stays fast.
+icon: Workflow
+---
+
+Node.js runs your JavaScript on **one main thread**. That is perfect for waiting on files, databases and networks, but a long calculation (resizing photos, hashing many passwords, parsing a huge file) **blocks** that thread, and every other request waits. The **`worker_threads`** module runs JavaScript in extra threads, in parallel, so the main thread stays free.
+
+<Callout title="Runs on your computer only">
+  Try it Yourself does not support `worker_threads`. The examples show the code and the output you would see in a terminal.
+</Callout>
+
+## The problem: blocking the event loop
+
+```js
+const http = require('node:http');
+
+function slowSum(n) {
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += i;
+  return sum;
+}
+
+http.createServer((req, res) => {
+  if (req.url === '/slow') {
+    res.end(`Sum: ${slowSum(5_000_000_000)}`); // takes several seconds
+  } else {
+    res.end('Hello!');
+  }
+}).listen(3000);
+```
+
+While one visitor waits for `/slow`, nobody else gets even the `Hello!` page: the [event loop](/en/docs/nodejs/event-loop) is stuck in the `for` loop.
+
+## Creating a worker
+
+A worker runs a separate JavaScript file. The two sides talk with **messages**: `postMessage()` sends, and the `'message'` event receives.
+
+```js
+// sum-worker.js
+const { parentPort, workerData } = require('node:worker_threads');
+
+let sum = 0;
+for (let i = 0; i < workerData.n; i++) sum += i;
+
+parentPort.postMessage(sum);
+```
+
+```js
+// main.js
+const { Worker } = require('node:worker_threads');
+
+console.log('Starting the worker...');
+const worker = new Worker('./sum-worker.js', { workerData: { n: 100_000_000 } });
+
+worker.on('message', (sum) => console.log('Result:', sum));
+worker.on('error', (err) => console.error('Worker failed:', err));
+worker.on('exit', (code) => console.log('Worker exited with code', code));
+
+console.log('The main thread is still free!');
+```
+
+```text
+Starting the worker...
+The main thread is still free!
+Result: 4999999950000000
+Worker exited with code 0
+```
+
+The main thread prints its second line straight away; the result arrives later.
+
+| Name | Where | Meaning |
+|---|---|---|
+| `new Worker(file, options)` | Main thread | Starts a worker running `file` |
+| `workerData` | Both | Data passed when the worker starts |
+| `parentPort.postMessage(v)` | Worker | Sends `v` to the main thread |
+| `worker.postMessage(v)` | Main thread | Sends `v` to the worker |
+| `worker.terminate()` | Main thread | Stops the worker |
+| `isMainThread` | Both | `true` in the main thread |
+
+## A worker as a promise
+
+Wrapping a worker in a promise lets you use it with `await`, for example inside an Express route:
+
+```js
+const { Worker } = require('node:worker_threads');
+
+function runWorker(n) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker('./sum-worker.js', { workerData: { n } });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+  });
+}
+
+app.get('/slow', async (req, res) => {
+  const sum = await runWorker(5_000_000_000);
+  res.send(`Sum: ${sum}`);
+});
+```
+
+Now `/slow` still takes a few seconds, but other visitors get their pages immediately.
+
+## Using all CPU cores
+
+Several workers can run at the same time on different CPU cores. Split the job, start one worker per part and combine the results with `Promise.all`:
+
+```js
+const os = require('node:os');
+
+// (inside an async function, or an ES module with top-level await)
+const cores = os.availableParallelism();
+const parts = Array.from({ length: cores }, () => runWorker(10_000_000));
+const results = await Promise.all(parts);
+console.log(`${cores} workers, total:`, results.reduce((a, b) => a + b, 0));
+```
+
+```text
+8 workers, total: 399999960000000
+```
+
+<Callout type="warn" title="Don't create a worker for every request">
+  Starting a worker takes some milliseconds and memory. Busy servers keep a **pool** of workers that are reused, often with a package such as `piscina`.
+</Callout>
+
+## Workers, child processes or cluster?
+
+| Tool | Runs | Memory | Use when |
+|---|---|---|---|
+| `worker_threads` | JavaScript in a new thread | Shared process, separate JS heaps | CPU-heavy JavaScript |
+| `child_process` | Any program | A whole new process | Running other programs (see [Child Processes](/en/docs/nodejs/child-processes)) |
+| `cluster` | Copies of your server | One process per copy | Spreading HTTP traffic over all cores |
+
+<Callout title="Not for waiting">
+  Workers help with **CPU** work only. Reading files or calling a database already happens in the background, so a worker would not make it faster.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"When do worker threads make a Node.js server faster?"}
+  options={['When it waits for a database', 'When it does heavy CPU calculations', 'When it reads small files', 'When it sends JSON']}
+  answer={1}
+>
+  Waiting (I/O) is already non-blocking. Workers move CPU-heavy work off the main thread.
+</Quiz>
+
+<Quiz
+  question={"How does a worker send its result back to the main thread?"}
+  options={['return result', 'console.log(result)', 'module.exports = result', 'parentPort.postMessage(result)']}
+  answer={3}
+>
+  Workers and the main thread communicate only with messages; the main thread listens with `worker.on('message', ...)`.
+</Quiz>

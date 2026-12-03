@@ -1,0 +1,212 @@
+---
+title: Node.js JSON API
+description: Build a small REST API with plain http that lists, reads, creates, updates and deletes items as JSON.
+icon: Braces
+---
+
+An **API** is a server that talks to other programs instead of people. A mobile app or a web page sends a request, and the API answers with **JSON** data. A **REST** API uses URLs for things (`/api/students`) and HTTP methods for actions on them. In this lesson you build one with only the `http` module.
+
+## The plan
+
+| Method | URL | Action | Success status |
+|---|---|---|---|
+| `GET` | `/api/students` | List all students | `200` |
+| `GET` | `/api/students/2` | Get student 2 | `200` (or `404`) |
+| `POST` | `/api/students` | Create a student from the body | `201` |
+| `PUT` | `/api/students/2` | Replace student 2 | `200` (or `404`) |
+| `DELETE` | `/api/students/2` | Delete student 2 | `204` (or `404`) |
+
+The data lives in an array in memory, so it resets when the server restarts. A real API saves it in a [database](/en/docs/nodejs/databases).
+
+## Helpers: send JSON and read the body
+
+Two small functions keep the routes short.
+
+```js
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(data));
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch {
+        reject(new Error("Invalid JSON"));
+      }
+    });
+  });
+}
+```
+
+`readJson` returns a promise, so the request handler can be an `async` function and `await` the body.
+
+## GET: list and get one
+
+The id is the last part of the URL. Split the path on `/` and check its parts.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: GET /api/students
+// request: GET /api/students/2
+// request: GET /api/students/99
+
+const students = [
+  { id: 1, name: "Dara", city: "Phnom Penh" },
+  { id: 2, name: "Sokha", city: "Siem Reap" },
+  { id: 3, name: "Vanna", city: "Battambang" },
+];
+
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(data));
+}
+
+http.createServer((req, res) => {
+  const parts = new URL(req.url, "http://localhost").pathname.split("/").filter(Boolean);
+  // "/api/students/2" -> ["api", "students", "2"]
+
+  if (req.method === "GET" && parts.join("/") === "api/students") {
+    return sendJson(res, 200, students);
+  }
+
+  if (req.method === "GET" && parts.length === 3 && parts[1] === "students") {
+    const student = students.find((s) => s.id === Number(parts[2]));
+    if (!student) return sendJson(res, 404, { error: "Student not found" });
+    return sendJson(res, 200, student);
+  }
+
+  sendJson(res, 404, { error: "Route not found" });
+}).listen(3000);
+```
+
+</TryIt>
+
+<Callout title="Errors are JSON too">
+  An API should answer errors with JSON like `{ "error": "Student not found" }` and the right status code, so the app can show a good message.
+</Callout>
+
+## The full API
+
+Now add `POST`, `PUT` and `DELETE`. The `// request:` lines create, change and delete students, then list them again.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: POST /api/students {"name":"Chanthy","city":"Kampot"}
+// request: POST /api/students {"city":"Kep"}
+// request: PUT /api/students/2 {"name":"Sokha","city":"Phnom Penh"}
+// request: DELETE /api/students/1
+// request: DELETE /api/students/1
+// request: GET /api/students
+
+let students = [
+  { id: 1, name: "Dara", city: "Phnom Penh" },
+  { id: 2, name: "Sokha", city: "Siem Reap" },
+];
+let nextId = 3;
+
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(data === undefined ? undefined : JSON.stringify(data));
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try { resolve(body ? JSON.parse(body) : {}); }
+      catch { reject(new Error("Invalid JSON")); }
+    });
+  });
+}
+
+http.createServer(async (req, res) => {
+  try {
+    const [api, resource, idText] = new URL(req.url, "http://localhost").pathname.split("/").filter(Boolean);
+    if (api !== "api" || resource !== "students") return sendJson(res, 404, { error: "Route not found" });
+
+    const id = Number(idText);
+    const index = students.findIndex((s) => s.id === id);
+
+    if (req.method === "GET" && !idText) return sendJson(res, 200, students);
+
+    if (req.method === "POST" && !idText) {
+      const body = await readJson(req);
+      if (!body.name) return sendJson(res, 400, { error: "name is required" });
+      const student = { id: nextId++, name: body.name, city: body.city || "Unknown" };
+      students.push(student);
+      return sendJson(res, 201, student);
+    }
+
+    if (idText && index === -1) return sendJson(res, 404, { error: `No student with id ${idText}` });
+
+    if (req.method === "GET") return sendJson(res, 200, students[index]);
+
+    if (req.method === "PUT") {
+      const body = await readJson(req);
+      students[index] = { id, name: body.name, city: body.city };
+      return sendJson(res, 200, students[index]);
+    }
+
+    if (req.method === "DELETE") {
+      students.splice(index, 1);
+      return sendJson(res, 204);
+    }
+
+    sendJson(res, 405, { error: "Method not allowed" });
+  } catch (err) {
+    sendJson(res, 400, { error: err.message });
+  }
+}).listen(3000);
+```
+
+</TryIt>
+
+Look at each answer: `201` with the new student, `400` when `name` is missing, `200` after the update, `204` (no body) after the delete, then `404` when deleting the same student again.
+
+## Bad input
+
+Clients make mistakes. Your API should answer them with a `4xx` status instead of crashing.
+
+| Problem | Status |
+|---|---|
+| The body is not valid JSON | `400 Bad Request` |
+| A required field is missing | `400 Bad Request` (or `422`) |
+| The id does not exist | `404 Not Found` |
+| The method is not supported on this URL | `405 Method Not Allowed` |
+| Your own code throws | `500 Internal Server Error` |
+
+<Callout type="warn" title="PUT vs PATCH">
+  `PUT` replaces the whole item, so missing fields are lost. `PATCH` changes only the fields you send. Many APIs support both.
+</Callout>
+
+To call this API from another program, see [Node.js Fetch](/en/docs/nodejs/fetch). Express makes the same API much shorter: see [Express REST API](/en/docs/nodejs/express-rest-api).
+
+## Exercise
+
+<Quiz
+  question={"Which method and URL should create a new student?"}
+  options={['GET /api/students/new', 'PUT /api/students', 'POST /api/students', 'DELETE /api/students']}
+  answer={2}
+>
+  `POST` to the collection URL creates a new item. The server picks the id and answers `201 Created`.
+</Quiz>
+
+<Quiz
+  question={"What status code fits a successful DELETE with no body in the response?"}
+  options={['204 No Content', '201 Created', '404 Not Found', '302 Found']}
+  answer={0}
+>
+  `204 No Content` means it worked and there is nothing to send back.
+</Quiz>

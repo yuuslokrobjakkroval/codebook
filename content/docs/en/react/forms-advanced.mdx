@@ -1,0 +1,256 @@
+---
+title: React Forms Advanced
+description: Work with textarea, select, checkboxes, radio buttons, many inputs in one state object, and simple validation.
+icon: CircleCheck
+---
+
+Real forms have more than one text box. This page shows how each kind of form control works in React, how to manage many fields together, and how to check the input before submitting.
+
+## Textarea
+
+In HTML the text goes between the tags. In React a `<textarea>` uses `value` and `onChange`, just like an input.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [review, setReview] = useState('The sunset at Phnom Bakheng was amazing.');
+
+  return (
+    <div>
+      <textarea
+        rows={4}
+        cols={40}
+        value={review}
+        onChange={(e) => setReview(e.target.value)}
+      />
+      <p>{review.length} / 200 characters</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Select
+
+Put `value` on the `<select>` itself, not `selected` on an option.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [province, setProvince] = useState('Kampot');
+
+  return (
+    <div>
+      <select value={province} onChange={(e) => setProvince(e.target.value)}>
+        <option value="Phnom Penh">Phnom Penh</option>
+        <option value="Siem Reap">Siem Reap</option>
+        <option value="Kampot">Kampot</option>
+        <option value="Battambang">Battambang</option>
+      </select>
+      <p>Shipping to: {province}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Checkbox
+
+Checkboxes use `checked` (a boolean) and read `e.target.checked`, not `value`.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [agree, setAgree] = useState(false);
+
+  return (
+    <div>
+      <label>
+        <input
+          type="checkbox"
+          checked={agree}
+          onChange={(e) => setAgree(e.target.checked)}
+        />{' '}
+        I agree to the rules
+      </label>
+      <br />
+      <button disabled={!agree}>Register</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Radio buttons
+
+Radio buttons in one group share a `name`. Each one is `checked` when its value matches the state.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+const sizes = ['Small', 'Medium', 'Large'];
+
+function App() {
+  const [size, setSize] = useState('Medium');
+
+  return (
+    <div>
+      <p>Iced coffee size:</p>
+      {sizes.map((s) => (
+        <label key={s} style={{ marginRight: 12 }}>
+          <input
+            type="radio"
+            name="size"
+            value={s}
+            checked={size === s}
+            onChange={(e) => setSize(e.target.value)}
+          />{' '}
+          {s}
+        </label>
+      ))}
+      <p>You picked: {size}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+| Control | State type | Attribute | Read from |
+|---|---|---|---|
+| text input, textarea | string | `value` | `e.target.value` |
+| select | string | `value` on the select | `e.target.value` |
+| checkbox | boolean | `checked` | `e.target.checked` |
+| radio | string | `checked={state === value}` | `e.target.value` |
+
+## Many inputs, one state object
+
+Instead of one `useState` per field, keep the whole form in one object. Give each input a `name` and use one handler for all of them.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [form, setForm] = useState({
+    name: 'Dara',
+    email: '',
+    city: 'Phnom Penh',
+    newsletter: true,
+  });
+
+  function handleChange(e) {
+    const { name, value, type, checked } = e.target;
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
+  }
+
+  return (
+    <form>
+      <input name="name" value={form.name} onChange={handleChange} placeholder="Name" />
+      <br />
+      <input name="email" value={form.email} onChange={handleChange} placeholder="Email" />
+      <br />
+      <select name="city" value={form.city} onChange={handleChange}>
+        <option>Phnom Penh</option>
+        <option>Siem Reap</option>
+        <option>Kampot</option>
+      </select>
+      <br />
+      <label>
+        <input type="checkbox" name="newsletter" checked={form.newsletter} onChange={handleChange} />
+        {' '}Send me news
+      </label>
+      <pre>{JSON.stringify(form, null, 2)}</pre>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+`[name]: value` is a **computed property name**: it uses the input's `name` as the key. The spread `...form` keeps the other fields.
+
+<Callout type="warn">
+  Always copy the old object with `...form`. Writing `setForm({ [name]: value })` would delete every other field.
+</Callout>
+
+## Simple validation
+
+Check the values on submit, store any error messages in state, and show them next to the fields.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [form, setForm] = useState({ name: '', phone: '' });
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const newErrors = {};
+    if (form.name.trim().length < 2) newErrors.name = 'Name must be at least 2 letters.';
+    if (!/^0\d{8,9}$/.test(form.phone.replace(/\s/g, ''))) {
+      newErrors.phone = 'Enter a Cambodian phone number, like 012 345 678.';
+    }
+    setErrors(newErrors);
+    setSent(Object.keys(newErrors).length === 0);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="name" value={form.name} onChange={handleChange} placeholder="Name" />
+      {errors.name && <p style={{ color: 'red', margin: 0 }}>{errors.name}</p>}
+      <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" />
+      {errors.phone && <p style={{ color: 'red', margin: 0 }}>{errors.phone}</p>}
+      <button>Book a tuk-tuk</button>
+      {sent && <p style={{ color: 'green' }}>Thanks, {form.name}! We will call you.</p>}
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  HTML attributes like `required`, `minLength` and `type="email"` also give quick built-in checks. Server-side checks are still needed for real apps.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which property tells you if a checkbox is ticked?"}
+  options={['e.target.value', 'e.target.checked', 'e.target.selected', 'e.target.on']}
+  answer={1}
+>
+  Checkboxes use the boolean `checked` property.
+</Quiz>
+
+<Quiz
+  question={"In setForm({ ...form, [name]: value }), what does ...form do?"}
+  options={['Deletes the old fields', 'Submits the form', 'Copies the other fields so they are kept']}
+  answer={2}
+>
+  The spread copies all existing fields, then `[name]: value` replaces only the one that changed.
+</Quiz>

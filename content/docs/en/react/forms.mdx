@@ -1,0 +1,228 @@
+---
+title: React Forms
+description: Build forms with controlled inputs, read what the user types, and handle submit.
+icon: Pencil
+---
+
+Forms let users type and send data: a login, a search box, an order. In React you usually keep each input's value in **state**. Such an input is called a **controlled input**.
+
+## A simple form
+
+This form has one input. The value lives in state, and the text below updates on every keystroke.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [name, setName] = useState('');
+
+  return (
+    <form>
+      <label>
+        Your name:{' '}
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <p>Hello, {name || 'stranger'}!</p>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+## Controlled inputs
+
+A controlled input has two parts:
+
+1. `value={name}`: the input always shows the state.
+2. `onChange={...}`: every keystroke updates the state.
+
+<Callout type="warn" title="value without onChange">
+  If you set `value` but forget `onChange`, the input becomes **read-only**: typing does nothing, and React prints a warning. Add an `onChange`, or use `defaultValue` for an uncontrolled input.
+</Callout>
+
+Because the value is in state, you can change or check it easily, for example forcing upper case:
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [plate, setPlate] = useState('');
+
+  return (
+    <div>
+      <label>
+        Licence plate:{' '}
+        <input
+          value={plate}
+          maxLength={10}
+          onChange={(e) => setPlate(e.target.value.toUpperCase())}
+        />
+      </label>
+      <p>Plate: {plate}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Submitting a form
+
+Handle the form's `onSubmit` event. Call `e.preventDefault()` so the browser doesn't reload the page.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [city, setCity] = useState('');
+  const [message, setMessage] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setMessage(`Searching hotels in ${city}...`);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+        placeholder="Siem Reap"
+      />
+      <button type="submit">Search</button>
+      <p>{message}</p>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+Pressing **Enter** in the input also submits the form, so you don't need a separate key handler.
+
+## Clearing after submit
+
+Set the state back to an empty string to clear the input.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [text, setText] = useState('');
+  const [comments, setComments] = useState([]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setComments([...comments, text]);
+    setText('');
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a comment" />
+      <button>Post</button>
+      <ul>
+        {comments.map((c, i) => (
+          <li key={i}>{c}</li>
+        ))}
+      </ul>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+Here the index is a safe key because comments are only ever added to the end.
+
+## Number inputs
+
+Input values are always **strings**, even for `type="number"`. Convert them with `Number()` before doing math.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [usd, setUsd] = useState('10');
+  const rate = 4100;
+
+  return (
+    <div>
+      <label>
+        Dollars:{' '}
+        <input type="number" value={usd} onChange={(e) => setUsd(e.target.value)} />
+      </label>
+      <p>= {(Number(usd) * rate).toLocaleString()} riel</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Controlled vs. uncontrolled
+
+| | Controlled | Uncontrolled |
+|---|---|---|
+| Value stored in | React state | the DOM input itself |
+| Attribute | `value` + `onChange` | `defaultValue` |
+| Read the value | from state, any time | on submit, from the form |
+| Good for | live checks, formatting, dependent fields | very simple forms |
+
+An uncontrolled form can read its values with `FormData` on submit:
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  function handleSubmit(e) {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    console.log('Name:', data.get('name'), '| Phone:', data.get('phone'));
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="name" defaultValue="Sreypov" />
+      <input name="phone" placeholder="012 345 678" />
+      <button>Send</button>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  Textareas, selects, checkboxes and forms with many fields are covered in [React Forms Advanced](/en/docs/react/forms-advanced).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What makes an input \"controlled\"?"}
+  options={['It has a name attribute', 'Its value comes from state and onChange updates that state', 'It is inside a form', 'It uses defaultValue']}
+  answer={1}
+>
+  A controlled input gets `value` from state and updates the state in `onChange`.
+</Quiz>
+
+<Quiz
+  question={"Why do we call e.preventDefault() in onSubmit?"}
+  options={['To clear the inputs', 'To validate the form', 'To make the button blue', 'To stop the browser from reloading the page']}
+  answer={3}
+>
+  By default, submitting a form reloads the page. `preventDefault()` stops that so React can handle the data.
+</Quiz>

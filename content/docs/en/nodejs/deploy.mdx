@@ -1,0 +1,172 @@
+---
+title: Deploying Node.js
+description: Put a Node.js app online with a production checklist, process managers, Docker and hosting options.
+icon: Cloud
+---
+
+**Deploying** means running your app on a server that is always on, so people can use it from anywhere. A Node.js app that works on `localhost` needs a few changes before it is ready for real users. This page gives you a checklist, then shows the common ways to run Node.js in production.
+
+## Production checklist
+
+| Check | Why |
+|---|---|
+| Read the port from `process.env.PORT` | Hosting platforms choose the port for you |
+| Set `NODE_ENV=production` | Express and many packages run faster and hide debug details |
+| Secrets in environment variables | Never in the code or in Git |
+| A `start` script in `package.json` | Hosts run `npm start` by default |
+| Pin the Node.js version | The server should run the same version as your computer |
+| Handle errors and log them | So one bad request does not crash the app |
+| Restart automatically on crash | A process manager or the platform does it |
+| HTTPS | Usually provided by the host or a reverse proxy |
+
+## Use the PORT environment variable
+
+Hard-coding `3000` breaks on most hosts. Read the port from the environment and keep a default for your computer:
+
+<TryIt lang="node">
+
+```js
+// env: PORT=8080
+const express = require('express');
+const app = express();
+
+const PORT = Number(process.env.PORT) || 3000;
+
+app.get('/', (req, res) => res.send(`Running in ${process.env.NODE_ENV ?? 'development'} mode`));
+
+app.get('/health', (req, res) => res.json({ status: 'ok', uptime: Math.round(process.uptime()) }));
+
+app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
+
+// request: GET /health
+```
+
+</TryIt>
+
+A `/health` route lets the hosting platform check that your app is alive.
+
+## package.json for production
+
+```json
+{
+  "name": "school-api",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch --env-file=.env src/index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
+```
+
+On the server, install only the packages needed to run, not your test tools:
+
+```bash
+npm ci --omit=dev
+NODE_ENV=production npm start
+```
+
+`npm ci` installs exactly the versions in `package-lock.json`, which makes every deploy the same.
+
+## Graceful shutdown
+
+When a host restarts your app, it sends the `SIGTERM` signal. Finish the current requests and close the database before exiting:
+
+```js
+const server = app.listen(PORT);
+
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, closing server...');
+  server.close(async () => {
+    await pool.end(); // close database connections
+    process.exit(0);
+  });
+});
+```
+
+## Process managers
+
+On your own Linux server (a VPS), something must start your app at boot and restart it if it crashes. **PM2** is a popular process manager for Node.js:
+
+```bash
+npm install -g pm2
+pm2 start src/index.js --name school-api -i max
+pm2 logs school-api
+pm2 save
+pm2 startup
+```
+
+```text
+┌────┬──────────────┬─────────┬──────┬────────┬──────────┐
+│ id │ name         │ mode    │ ↺    │ status │ memory   │
+├────┼──────────────┼─────────┼──────┼────────┼──────────┤
+│ 0  │ school-api   │ cluster │ 0    │ online │ 52.4mb   │
+│ 1  │ school-api   │ cluster │ 0    │ online │ 51.9mb   │
+└────┴──────────────┴─────────┴──────┴────────┴──────────┘
+```
+
+`-i max` starts one copy per CPU core. Linux's own **systemd** can do the same job without extra tools. In front of Node.js, a web server like **Nginx** or **Caddy** often handles HTTPS and forwards requests to your app.
+
+## Docker
+
+**Docker** packs your app, Node.js and everything it needs into an **image** that runs the same everywhere. Put a `Dockerfile` in the project folder:
+
+```text
+FROM node:24-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+ENV NODE_ENV=production
+EXPOSE 3000
+USER node
+CMD ["node", "src/index.js"]
+```
+
+```bash
+docker build -t school-api .
+docker run -p 3000:3000 -e DATABASE_URL="mysql://..." school-api
+```
+
+Add a `.dockerignore` file with `node_modules` and `.env` so they are not copied into the image.
+
+<Callout type="warn" title="Don't bake secrets into the image">
+  Pass secrets with `-e` or your platform's settings when the container starts. Anything copied into an image can be read by anyone who gets the image.
+</Callout>
+
+## Hosting options
+
+| Type | Examples | You manage |
+|---|---|---|
+| Platform as a Service | Render, Railway, Fly.io, Heroku | Almost nothing: push code, set env variables |
+| Serverless functions | Vercel, Netlify Functions, AWS Lambda, Cloudflare Workers | Functions instead of a long-running server |
+| Containers | Google Cloud Run, AWS ECS, Azure Container Apps | A Docker image |
+| Virtual server (VPS) | DigitalOcean, Hetzner, AWS EC2, local providers | Everything: OS, updates, Nginx, PM2 |
+
+For a first project, a Platform as a Service is the easiest: connect your GitHub repository, set the environment variables, and every `git push` deploys a new version.
+
+<Callout title="Tip">
+  Choose a server region close to your users. For visitors in Cambodia, a data centre in Singapore usually gives much faster responses than one in the USA or Europe.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Why should an app use process.env.PORT instead of always 3000?"}
+  options={['Port 3000 is not allowed in Node.js', 'Hosting platforms tell the app which port to use', 'It makes the app use less memory', 'Express requires it']}
+  answer={1}
+>
+  Hosts assign a port through the `PORT` environment variable. Keep `3000` only as a default for your own computer.
+</Quiz>
+
+<Quiz
+  question={"What does a process manager like PM2 do?"}
+  options={['Installs npm packages', 'Compiles TypeScript', 'Keeps the app running and restarts it after a crash', 'Writes the Dockerfile']}
+  answer={2}
+>
+  PM2 starts your app, restarts it if it crashes, can run one copy per CPU core and shows the logs.
+</Quiz>

@@ -1,0 +1,170 @@
+---
+title: Node.js HTTP Server
+description: Build a web server with the built-in http module, read the request, and send a response with a status code and headers.
+icon: Server
+---
+
+A **web server** is a program that waits for requests from browsers (or apps) and sends back responses. With the built-in `http` module, Node.js can be a web server in a few lines, with no extra software.
+
+## Your first server
+
+`http.createServer()` takes a function that runs for **every request**. It gets two objects: `req` (the request that came in) and `res` (the response you send back). `listen(3000)` starts the server on port 3000.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+  res.end("Sousdey from Node.js!");
+});
+
+server.listen(3000, () => {
+  console.log("Server running at http://localhost:3000/");
+});
+```
+
+</TryIt>
+
+On your own computer, the server keeps running until you press `Ctrl+C`, and you can open `http://localhost:3000/` in a browser. In the Try-it, a test request is sent to the server for you. The output shows the request (`▶ GET /`), the response status and headers (`◀ 200 OK`), and the body.
+
+## The request object
+
+`req` tells you what the client asked for.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: GET /
+// request: GET /menu?lang=km
+// request: POST /orders
+
+const server = http.createServer((req, res) => {
+  console.log("Method:", req.method);
+  console.log("URL:", req.url);
+  console.log("User agent:", req.headers["user-agent"]);
+  res.end(`You asked for ${req.url}`);
+});
+
+server.listen(3000);
+```
+
+</TryIt>
+
+The `// request:` comment lines choose which test requests the Try-it sends. A real server gets its requests from browsers.
+
+| Property | Example | Meaning |
+|---|---|---|
+| `req.method` | `GET`, `POST` | What the client wants to do |
+| `req.url` | `/menu?lang=km` | The path and query string |
+| `req.headers` | `{ host: 'localhost:3000', ... }` | Request headers, with **lowercase** names |
+
+## Status codes and headers
+
+Every response has a **status code** that says how it went, and **headers** that describe the body. Set them with `res.statusCode` and `res.setHeader()`, or both at once with `res.writeHead()`.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("X-Powered-By", "Code Book");
+  res.end("<h1>Welcome to Phnom Penh Coffee</h1><p>Open 7am to 9pm</p>");
+});
+
+server.listen(3000);
+```
+
+</TryIt>
+
+The **Content-Type** header tells the browser what the body is. Without `text/html` a browser may show your tags as plain text.
+
+| Code | Name | Use it when |
+|---|---|---|
+| `200` | OK | Everything worked |
+| `201` | Created | A new item was created (after `POST`) |
+| `204` | No Content | It worked and there is nothing to send back |
+| `301` / `302` | Moved / Found | Redirect to another URL (`Location` header) |
+| `400` | Bad Request | The client sent wrong data |
+| `401` / `403` | Unauthorized / Forbidden | Not logged in / not allowed |
+| `404` | Not Found | The page does not exist |
+| `500` | Internal Server Error | Your code crashed |
+
+## writeHead, write and end
+
+`res.writeHead(status, headers)` sets everything in one call. `res.write()` sends part of the body, and `res.end()` sends the last part and **finishes** the response.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+const prices = { "Iced coffee": 6000, "Mango shake": 7000, "Green tea": 4000 };
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+  res.write("Today's prices\n");
+  res.write("--------------\n");
+  for (const [drink, riel] of Object.entries(prices)) {
+    res.write(`${drink}: ${riel} riel\n`);
+  }
+  res.end("Thank you!\n");
+});
+
+server.listen(3000);
+```
+
+</TryIt>
+
+<Callout type="warn" title="Always call res.end()">
+  If you forget `res.end()`, the browser waits and waits for the rest of the response. Every request must end with exactly one `res.end()`.
+</Callout>
+
+## Sending JSON
+
+To send data to an app, turn it into JSON and set the content type to `application/json`.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+  const weather = { city: "Siem Reap", tempC: 33, sky: "sunny" };
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(weather));
+});
+
+server.listen(3000, () => console.log("Weather API ready"));
+```
+
+</TryIt>
+
+Next you will answer different URLs with different content: see [HTTP Routing](/en/docs/nodejs/http-routing).
+
+<Callout title="Port numbers">
+  A port is like a door number on the computer. Development servers often use `3000`, `5000` or `8080`. Only one program can use a port at a time; otherwise you get the error `EADDRINUSE`.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What are the two arguments of the createServer callback?"}
+  options={['url and body', 'req (the request) and res (the response)', 'err and data', 'server and port']}
+  answer={1}
+>
+  `req` describes what the client asked for, and `res` is what you use to answer.
+</Quiz>
+
+<Quiz
+  question={"Which status code means \"the page does not exist\"?"}
+  options={['200', '500', '301', '404']}
+  answer={3}
+>
+  `404 Not Found` means there is nothing at that URL.
+</Quiz>

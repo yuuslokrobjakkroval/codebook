@@ -1,0 +1,167 @@
+---
+title: React lazy and Suspense
+description: Load components only when they are needed with lazy, and show a fallback while they load with Suspense.
+icon: Hourglass
+---
+
+A big app has a lot of code. If the browser must download **all** of it before showing anything, the first page loads slowly. With `lazy`, a component's code is downloaded only when it is first shown. `Suspense` shows a **fallback** (like "Loading...") while that code, or other data, is on its way.
+
+## Syntax
+
+```jsx
+import { lazy, Suspense } from 'react';
+
+const Map = lazy(() => import('./Map.jsx'));
+
+function App() {
+  return (
+    <Suspense fallback={<p>Loading map...</p>}>
+      <Map />
+    </Suspense>
+  );
+}
+```
+
+| Part | Meaning |
+|---|---|
+| `lazy(load)` | `load` is a function that returns a promise of a module with a `default` export |
+| `import('./Map.jsx')` | A **dynamic import**: the bundler puts `Map` in a separate file |
+| `Suspense` | Wraps components that may not be ready yet |
+| `fallback` | What to show while waiting |
+
+## Faking a slow import
+
+The Try-it editor cannot load other files, so we fake `import()` with a [promise](/en/docs/javascript/promises) that resolves after 1.5 seconds. The result looks just like a module: an object with a `default` property.
+
+<TryIt lang="react">
+
+```jsx
+import { lazy, Suspense, useState } from 'react';
+
+function TempleGallery() {
+  return (
+    <ul>
+      <li>Angkor Wat</li>
+      <li>Bayon</li>
+      <li>Ta Prohm</li>
+    </ul>
+  );
+}
+
+// Pretend this is import('./TempleGallery.jsx') over a slow network
+const LazyGallery = lazy(
+  () => new Promise((resolve) => setTimeout(() => resolve({ default: TempleGallery }), 1500))
+);
+
+function App() {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setShow(true)}>Show temples</button>
+      {show && (
+        <Suspense fallback={<p>Loading gallery...</p>}>
+          <LazyGallery />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Click the button: "Loading gallery..." appears for 1.5 seconds, then the list. Once loaded, a lazy component is cached, so showing it again later is instant.
+
+<Callout type="warn" title="Declare lazy components at the top level">
+  Call `lazy` **outside** your components. If you call it inside a component, every render creates a new lazy component, and React loads and resets it again and again.
+</Callout>
+
+## One Suspense, many components
+
+One `Suspense` boundary can wait for several lazy children. It shows the fallback until **all** of them are ready.
+
+<TryIt lang="react">
+
+```jsx
+import { lazy, Suspense, useState } from 'react';
+
+const fakeImport = (component, ms) =>
+  new Promise((resolve) => setTimeout(() => resolve({ default: component }), ms));
+
+const Weather = lazy(() => fakeImport(() => <p>Phnom Penh: 33°C, sunny</p>, 800));
+const News = lazy(() => fakeImport(() => <p>Water Festival starts next week</p>, 1600));
+
+function App() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Open dashboard</button>
+      {open && (
+        <Suspense fallback={<p>Loading dashboard...</p>}>
+          <Weather />
+          <News />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Nested boundaries
+
+If you want parts to appear one by one, give each part its own `Suspense`.
+
+```jsx
+<Suspense fallback={<p>Loading page...</p>}>
+  <Header />
+  <Suspense fallback={<p>Loading comments...</p>}>
+    <Comments />
+  </Suspense>
+</Suspense>
+```
+
+The header shows as soon as it is ready; the comments keep their own spinner.
+
+## Code splitting by page
+
+The most common place for `lazy` is page components in a [router](/en/docs/react/router). Visitors download only the pages they open.
+
+```jsx
+const Home = lazy(() => import('./pages/Home.jsx'));
+const Tours = lazy(() => import('./pages/Tours.jsx'));
+
+<Suspense fallback={<Spinner />}>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/tours" element={<Tours />} />
+  </Routes>
+</Suspense>
+```
+
+## Suspense for data
+
+`Suspense` is not only for code. In React 19 the `use` hook can read a promise, and the nearest `Suspense` shows its fallback until the promise resolves. See [Actions](/en/docs/react/actions) for an example.
+
+<Callout title="Errors while loading">
+  If the import fails (for example, the network is down), the error goes to the nearest [error boundary](/en/docs/react/error-boundaries). Put one around your `Suspense` to show a friendly message.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What must the promise passed to lazy resolve to?"}
+  options={['A JSX element', 'A module object with a default export that is a component', 'A string of code', 'An array of components']}
+  answer={1}
+>
+  `lazy` expects something like `{ default: MyComponent }`, which is what `import()` returns for a file with a default export.
+</Quiz>
+
+<Quiz
+  question={"What does the fallback prop of Suspense show?"}
+  options={['An error message', 'Nothing, it is optional decoration', 'The previous page', 'Temporary content while children are loading']}
+  answer={3}
+>
+  `fallback` is shown until every suspended child inside the boundary is ready.
+</Quiz>

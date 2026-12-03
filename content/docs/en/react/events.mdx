@@ -1,0 +1,211 @@
+---
+title: React Events
+description: Respond to clicks, typing and other user actions with event handlers like onClick and onChange.
+icon: MousePointerClick
+---
+
+Just like HTML DOM events, React can run code when the user clicks, types, hovers or submits. In React you pass a **function** to an event attribute such as `onClick`.
+
+## Adding an event handler
+
+Event names are camelCase (`onClick`, not `onclick`) and the value is a function in curly braces.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  function handleClick() {
+    console.log('Ticket booked for Angkor Wat!');
+  }
+
+  return <button onClick={handleClick}>Book ticket</button>;
+}
+```
+
+</TryIt>
+
+Click the button and look at the console output below the preview.
+
+<Callout type="warn" title="Pass the function, don't call it">
+  Write `onClick={handleClick}`, **not** `onClick={handleClick()}`. With parentheses the function runs immediately during rendering instead of on click.
+</Callout>
+
+## Inline arrow functions
+
+For short handlers, write an arrow function right in the JSX.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  return (
+    <button onClick={() => alert('Sousdey!')}>
+      Say hello
+    </button>
+  );
+}
+```
+
+</TryIt>
+
+## Passing arguments
+
+To pass a value to the handler, wrap the call in an arrow function.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [choice, setChoice] = useState('nothing yet');
+
+  function pick(drink) {
+    setChoice(drink);
+  }
+
+  return (
+    <div>
+      <button onClick={() => pick('Iced coffee')}>Iced coffee</button>
+      <button onClick={() => pick('Sugarcane juice')}>Sugarcane juice</button>
+      <button onClick={() => pick('Coconut')}>Coconut</button>
+      <p>You chose: {choice}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## The event object
+
+React passes an **event object** to the handler. It has useful information, like which element was used and what was typed.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [text, setText] = useState('');
+
+  function handleChange(event) {
+    setText(event.target.value);
+  }
+
+  return (
+    <div>
+      <input onChange={handleChange} placeholder="Type a province" />
+      <p>You typed: {text}</p>
+      <p>Length: {text.length}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Common events
+
+| Event | Fires when |
+|---|---|
+| `onClick` | an element is clicked |
+| `onChange` | an input, select or textarea changes |
+| `onSubmit` | a form is submitted |
+| `onMouseEnter` / `onMouseLeave` | the pointer moves over / off an element |
+| `onKeyDown` | a key is pressed |
+| `onFocus` / `onBlur` | an element gains / loses focus |
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [hover, setHover] = useState(false);
+  const [lastKey, setLastKey] = useState('');
+
+  return (
+    <div>
+      <div
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        style={{ padding: 16, background: hover ? '#ffe082' : '#eeeeee' }}
+      >
+        {hover ? 'Hello, Sokha!' : 'Move your mouse here'}
+      </div>
+      <input onKeyDown={(e) => setLastKey(e.key)} placeholder="Press a key" />
+      <p>Last key: {lastKey}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Preventing the default action
+
+Some events have a default browser action. A link opens a page and a form reloads the page. Call `event.preventDefault()` to stop it.
+
+<TryIt lang="react">
+
+```jsx
+function App() {
+  function handleClick(e) {
+    e.preventDefault();
+    console.log('Link clicked, but we stayed on the page.');
+  }
+
+  return <a href="https://example.com" onClick={handleClick}>Visit Kep</a>;
+}
+```
+
+</TryIt>
+
+## Passing handlers as props
+
+A parent can give a child a function as a prop. The child calls it, and the parent decides what happens. This is how children talk to parents.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function AddButton({ onAdd }) {
+  return <button onClick={onAdd}>Add 1,000 riel</button>;
+}
+
+function App() {
+  const [total, setTotal] = useState(0);
+  return (
+    <div>
+      <p>Savings: {total.toLocaleString()} riel</p>
+      <AddButton onAdd={() => setTotal(total + 1000)} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout>
+  By convention, handler **props** start with `on` (`onAdd`, `onSelect`) and handler **functions** start with `handle` (`handleClick`, `handleSubmit`).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which is the correct way to run handleClick when a button is clicked?"}
+  options={['onclick=\"handleClick()\"', 'onClick={handleClick()}', 'onClick={handleClick}', 'onClick=handleClick']}
+  answer={2}
+>
+  Pass the function itself: `onClick={handleClick}`. Adding `()` would call it during rendering.
+</Quiz>
+
+<Quiz
+  question={"How do you read what the user typed in an onChange handler?"}
+  options={['event.target.value', 'event.text', 'this.value', 'input.value()']}
+  answer={0}
+>
+  `event.target` is the input element, and its `value` is the current text.
+</Quiz>

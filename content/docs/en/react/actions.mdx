@@ -1,0 +1,229 @@
+---
+title: React Actions
+description: Handle forms the React 19 way with form actions, useActionState, useFormStatus, useOptimistic and the use hook.
+icon: Send
+---
+
+React 19 added **Actions**: functions, often `async`, that you run in a transition to change data. You can pass an action straight to a form's `action` prop. React then handles the pending state, resets the form after success and works well with errors. This page covers form actions, `useActionState`, `useFormStatus`, `useOptimistic` and the `use` hook.
+
+## Form actions
+
+Give a `<form>` a **function** as its `action`. React calls it with a `FormData` object when the form is submitted. No `onSubmit`, no `preventDefault`.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [guests, setGuests] = useState(['Dara']);
+
+  function addGuest(formData) {
+    const name = formData.get('name');
+    if (name) setGuests((g) => [...g, name]);
+  }
+
+  return (
+    <div>
+      <form action={addGuest}>
+        <input name="name" placeholder="Guest name" />
+        <button type="submit">Add guest</button>
+      </form>
+      <ul>
+        {guests.map((g, i) => <li key={i}>{g}</li>)}
+      </ul>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+After the action finishes, React **resets** the form, so the input is empty again.
+
+## useActionState
+
+`useActionState` stores the **result** of the last action and tells you whether it is still running.
+
+```jsx
+const [state, formAction, isPending] = useActionState(action, initialState);
+```
+
+| Value | Meaning |
+|---|---|
+| `state` | What the action returned last time (starts as `initialState`) |
+| `formAction` | Pass this to `<form action>` |
+| `isPending` | `true` while the action is running |
+
+The action receives the **previous state** first, then the form data.
+
+<TryIt lang="react">
+
+```jsx
+import { useActionState } from 'react';
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function bookTicket(prevState, formData) {
+  await wait(1000); // pretend to call a server
+  const seats = Number(formData.get('seats'));
+  if (seats > 4) {
+    return { error: 'Sorry, only 4 seats left on the bus to Kampot.' };
+  }
+  return { message: `Booked ${seats} seat(s). Total $${seats * 9}.` };
+}
+
+function App() {
+  const [state, formAction, isPending] = useActionState(bookTicket, {});
+
+  return (
+    <form action={formAction}>
+      <label>
+        Seats: <input name="seats" type="number" defaultValue={1} min={1} />
+      </label>
+      <button disabled={isPending}>{isPending ? 'Booking...' : 'Book'}</button>
+      {state.error && <p style={{ color: 'crimson' }}>{state.error}</p>}
+      {state.message && <p style={{ color: 'green' }}>{state.message}</p>}
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+## useFormStatus
+
+A button deep inside a form can read the form's status with `useFormStatus` from `react-dom`. It must be used in a component **inside** the `<form>`.
+
+<TryIt lang="react">
+
+```jsx
+import { useFormStatus } from 'react-dom';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return <button disabled={pending}>{pending ? 'Sending...' : 'Send message'}</button>;
+}
+
+async function send(formData) {
+  await new Promise((r) => setTimeout(r, 1200));
+  console.log('Sent:', formData.get('msg'));
+}
+
+function App() {
+  return (
+    <form action={send}>
+      <input name="msg" defaultValue="Hello from Siem Reap!" />
+      <SubmitButton />
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+## useOptimistic
+
+An **optimistic** update shows the expected result **immediately**, before the server answers. If the action finishes, the real state takes over; if it fails, the optimistic value disappears.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useOptimistic } from 'react';
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function App() {
+  const [messages, setMessages] = useState([{ text: 'Hi Sokha!', sending: false }]);
+  const [optimistic, addOptimistic] = useOptimistic(messages, (current, text) => [
+    ...current,
+    { text, sending: true },
+  ]);
+
+  async function sendAction(formData) {
+    const text = formData.get('text');
+    addOptimistic(text); // shows right away
+    await wait(1500); // the "server"
+    setMessages((m) => [...m, { text, sending: false }]);
+  }
+
+  return (
+    <div>
+      <ul>
+        {optimistic.map((m, i) => (
+          <li key={i} style={{ opacity: m.sending ? 0.5 : 1 }}>
+            {m.text} {m.sending && <small>(sending...)</small>}
+          </li>
+        ))}
+      </ul>
+      <form action={sendAction}>
+        <input name="text" placeholder="Type a message" />
+        <button>Send</button>
+      </form>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## The use hook
+
+`use` reads the value of a **promise** (or a context). While the promise is pending, the nearest `Suspense` shows its fallback. Create the promise **outside** of render, for example in an event handler, so it is not recreated every time.
+
+<TryIt lang="react">
+
+```jsx
+import { use, useState, Suspense } from 'react';
+
+function fetchRate() {
+  return new Promise((resolve) => setTimeout(() => resolve(4100), 1000));
+}
+
+function Rate({ ratePromise }) {
+  const rate = use(ratePromise); // waits here
+  return <p>1 USD = {rate} riel</p>;
+}
+
+function App() {
+  const [ratePromise, setRatePromise] = useState(null);
+  return (
+    <div>
+      <button onClick={() => setRatePromise(fetchRate())}>Get exchange rate</button>
+      {ratePromise && (
+        <Suspense fallback={<p>Loading rate...</p>}>
+          <Rate ratePromise={ratePromise} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="use can be called conditionally">
+  Unlike other hooks, `use` may be called inside `if` statements and loops. It still must be called inside a component or hook.
+</Callout>
+
+<Callout type="warn" title="Server Functions">
+  In frameworks like Next.js, an action can be a **Server Function** marked with `"use server"`, which runs on the server. In plain React (and in Try-it), actions run in the browser.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"What does a form action function receive?"}
+  options={['A click event', 'A FormData object with the form fields', 'The input DOM element', 'Nothing']}
+  answer={1}
+>
+  React calls the action with `FormData`. Read fields with `formData.get('name')`.
+</Quiz>
+
+<Quiz
+  question={"Which hook shows a new item right away, before the server confirms it?"}
+  options={['useActionState', 'useFormStatus', 'useDeferredValue', 'useOptimistic']}
+  answer={3}
+>
+  `useOptimistic` shows a temporary optimistic state while the async action is running.
+</Quiz>

@@ -178,11 +178,7 @@ main();
 |---|---|---|
 | Callbacks | `fs.readFile(f, (err, data) => ...)` | Old code and some core APIs |
 | Promises | `fs.readFile(f).then(...)` | Chaining a few steps |
-| async/await | `const data = await fs.readFile(f)` | New code: the easiest to read |
-
-<Callout title="Tip">
-  Prefer async/await for new code. Use `fs/promises` instead of the callback version of `fs`, and `util.promisify` for old callback functions.
-</Callout>
+| async/await | `const data = await fs.readFile(f)` | New code: the easiest to read (preferred) |
 
 ## Exercise
 

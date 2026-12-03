@@ -1,0 +1,205 @@
+---
+title: React Router
+description: Add pages and navigation to a single-page React app with React Router 7, including links, URL parameters and nested layouts.
+icon: MapPin
+---
+
+A React app is usually a **single page**: the browser loads one HTML file, and React swaps what is shown. **Routing** means showing a different component for each URL (`/`, `/about`, `/products/3`) without reloading the page. The most popular library for this is **React Router**. This page covers React Router 7.
+
+<Callout type="warn" title="Not runnable here">
+  React Router is an npm package, and the Try-it editor can only import `react` and `react-dom`. The router examples are plain code to copy into your own project. At the end there is a tiny hand-made router you can run.
+</Callout>
+
+## Install
+
+```bash
+npm install react-router
+```
+
+## Basic setup
+
+Wrap your app in `BrowserRouter`, then list your pages with `Routes` and `Route`.
+
+```jsx
+import { BrowserRouter, Routes, Route } from 'react-router';
+import { createRoot } from 'react-dom/client';
+import Home from './Home';
+import About from './About';
+import NotFound from './NotFound';
+
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </BrowserRouter>
+);
+```
+
+| Component | Job |
+|---|---|
+| `BrowserRouter` | Watches the browser URL. Put it around the whole app |
+| `Routes` | Picks the first `Route` that matches the URL |
+| `Route` | Connects a `path` to an `element` |
+| `path="*"` | Matches anything: use it for a "page not found" route |
+
+## Links
+
+Use `Link` instead of `<a href>`. A normal link reloads the whole page; `Link` changes the URL and lets React swap the component.
+
+```jsx
+import { Link, NavLink } from 'react-router';
+
+function Menu() {
+  return (
+    <nav>
+      <Link to="/">Home</Link>
+      <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>
+        About
+      </NavLink>
+    </nav>
+  );
+}
+```
+
+`NavLink` is a `Link` that knows whether it points to the current page, which is useful for highlighting the active menu item.
+
+## URL parameters
+
+A path segment that starts with `:` is a **parameter**. Read it with the `useParams` hook.
+
+```jsx
+import { useParams } from 'react-router';
+
+// <Route path="/provinces/:name" element={<Province />} />
+
+function Province() {
+  const { name } = useParams();
+  return <h2>Welcome to {name}!</h2>; // /provinces/Kampot shows "Welcome to Kampot!"
+}
+```
+
+## Nested routes and layouts
+
+A parent route can show a shared layout (header, menu). The `Outlet` component marks where the child page goes.
+
+```jsx
+import { Routes, Route, Outlet, Link } from 'react-router';
+
+function Layout() {
+  return (
+    <div>
+      <header>
+        <Link to="/">Home</Link> | <Link to="/tours">Tours</Link>
+      </header>
+      <main>
+        <Outlet /> {/* the matching child route renders here */}
+      </main>
+    </div>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="tours" element={<Tours />} />
+        <Route path="tours/:id" element={<TourDetails />} />
+      </Route>
+    </Routes>
+  );
+}
+```
+
+## Navigating from code
+
+After a form is submitted you often want to go to another page. Use `useNavigate`.
+
+```jsx
+import { useNavigate } from 'react-router';
+
+function BookingForm() {
+  const navigate = useNavigate();
+  function handleSubmit(e) {
+    e.preventDefault();
+    navigate('/thank-you');
+  }
+  return <form onSubmit={handleSubmit}>...</form>;
+}
+```
+
+## Common hooks
+
+| Hook | Returns |
+|---|---|
+| `useParams()` | URL parameters, like `{ id: '3' }` |
+| `useNavigate()` | A function to change page from code |
+| `useLocation()` | The current location (`pathname`, `search`) |
+| `useSearchParams()` | Read and change `?query=...` values |
+
+## A tiny router you can run
+
+To see the idea behind routing, here is a hand-made "router" that keeps the current page in state. Real routers also sync the browser URL and history.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Home() {
+  return <p>Welcome to Mekong Tours!</p>;
+}
+function Tours() {
+  return <p>Tours: Angkor Wat, Tonle Sap, Bokor Mountain.</p>;
+}
+function Contact() {
+  return <p>Call us in Phnom Penh: 012 345 678</p>;
+}
+
+const pages = { home: Home, tours: Tours, contact: Contact };
+
+function App() {
+  const [page, setPage] = useState('home');
+  const Page = pages[page];
+
+  return (
+    <div>
+      <nav style={{ display: 'flex', gap: 8 }}>
+        {Object.keys(pages).map((name) => (
+          <button key={name} onClick={() => setPage(name)} disabled={name === page}>
+            {name}
+          </button>
+        ))}
+      </nav>
+      <Page />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Frameworks">
+  React Router 7 can also be used as a full framework with data loading and server rendering. Next.js is another popular choice with its own file-based router.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which hook reads :id from the URL /tours/:id?"}
+  options={['useNavigate', 'useParams', 'useState', 'useLocation']}
+  answer={1}
+>
+  `useParams()` returns an object of URL parameters, like `{ id: '7' }`.
+</Quiz>
+
+<Quiz
+  question={"Why use Link instead of a normal a tag?"}
+  options={['It is shorter to type', 'It works without JavaScript', 'It changes the page without a full reload', 'It adds styles']}
+  answer={2}
+>
+  `Link` updates the URL and lets React render the new page, so the app keeps its state and loads faster.
+</Quiz>

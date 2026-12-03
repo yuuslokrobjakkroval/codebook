@@ -1,0 +1,195 @@
+---
+title: React Testing
+description: Test React components with Vitest and React Testing Library, by rendering them, finding elements and simulating user actions.
+icon: CircleCheck
+---
+
+Tests are small programs that check your code still works. When you change a component later, the tests tell you right away if you broke something. For React, a popular setup is **Vitest** (runs the tests) with **React Testing Library** (renders components and finds elements the way a user would).
+
+<Callout type="warn" title="Not runnable here">
+  Tests run with Node.js on your own computer, so the examples on this page are plain code with the terminal output shown below them.
+</Callout>
+
+## Setup
+
+In a Vite project, install the tools:
+
+```bash
+npm install -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom
+```
+
+Then tell Vitest to use a fake browser (jsdom) in `vite.config.js`:
+
+```js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/setupTests.js',
+  },
+});
+```
+
+```js
+// src/setupTests.js
+import '@testing-library/jest-dom/vitest';
+```
+
+Add `"test": "vitest"` to the `scripts` in `package.json`, then run `npm test`.
+
+## The parts of a test
+
+| Function | From | Job |
+|---|---|---|
+| `describe(name, fn)` | Vitest | Groups related tests |
+| `test(name, fn)` or `it` | Vitest | One test case |
+| `expect(value)` | Vitest | Checks a value, e.g. `.toBe(3)` |
+| `render(jsx)` | Testing Library | Renders a component into the fake page |
+| `screen` | Testing Library | Finds elements in the rendered page |
+| `userEvent` | user-event | Simulates clicks and typing |
+
+## A first test
+
+The component:
+
+```jsx
+// src/Greeting.jsx
+export default function Greeting({ name }) {
+  return <h1>Hello, {name}!</h1>;
+}
+```
+
+The test file sits next to it and ends in `.test.jsx`:
+
+```jsx
+// src/Greeting.test.jsx
+import { render, screen } from '@testing-library/react';
+import Greeting from './Greeting';
+
+test('shows the name', () => {
+  render(<Greeting name="Dara" />);
+  expect(screen.getByText('Hello, Dara!')).toBeInTheDocument();
+});
+```
+
+```text
+ ✓ src/Greeting.test.jsx (1 test) 18ms
+   ✓ shows the name
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+## Finding elements
+
+Find elements the way a user sees them: by role, label or text. Avoid class names and ids.
+
+| Query | Finds | Example |
+|---|---|---|
+| `getByRole` | By accessible role and name (best choice) | `getByRole('button', { name: 'Add' })` |
+| `getByLabelText` | A form field by its label | `getByLabelText('Email')` |
+| `getByText` | By visible text | `getByText(/total/i)` |
+| `getByPlaceholderText` | An input by placeholder | `getByPlaceholderText('Search')` |
+| `queryBy...` | Returns `null` if not found (no error) | Checking something is **not** there |
+| `findBy...` | Waits for the element (async) | Data that loads later |
+
+## Testing a click
+
+```jsx
+// src/Counter.jsx
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>;
+}
+```
+
+```jsx
+// src/Counter.test.jsx
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import Counter from './Counter';
+
+test('counts clicks', async () => {
+  const user = userEvent.setup();
+  render(<Counter />);
+
+  const button = screen.getByRole('button');
+  await user.click(button);
+  await user.click(button);
+
+  expect(button).toHaveTextContent('Clicked 2 times');
+});
+```
+
+## Testing a form
+
+```jsx
+test('shows a welcome message after submit', async () => {
+  const user = userEvent.setup();
+  render(<SignupForm />);
+
+  await user.type(screen.getByLabelText('Name'), 'Sokha');
+  await user.click(screen.getByRole('button', { name: 'Sign up' }));
+
+  expect(await screen.findByText('Welcome, Sokha!')).toBeInTheDocument();
+});
+```
+
+## Mocking fetch
+
+Do not call real servers in tests. Replace `fetch` with a fake using `vi.fn`.
+
+```jsx
+import { vi } from 'vitest';
+
+test('shows users from the API', async () => {
+  globalThis.fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [{ id: 1, name: 'Vanna' }],
+  });
+
+  render(<UserList />);
+  expect(await screen.findByText('Vanna')).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+```
+
+When a test fails, Vitest shows what it expected and what it got:
+
+```text
+ FAIL  src/Counter.test.jsx > counts clicks
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Clicked 2 times
+Received:
+  Clicked 1 times
+```
+
+<Callout title="Test behavior, not details">
+  Check what the user sees (text, buttons, messages), not internal state or function names. Then you can rewrite the component and the tests still pass.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which query is usually the best way to find a button?"}
+  options={['getByRole', 'querySelector with a class', 'getByTestId', 'getElementById']}
+  answer={0}
+>
+  `getByRole('button', { name: '...' })` finds elements the way users and screen readers do.
+</Quiz>
+
+<Quiz
+  question={"Which query waits for an element that appears after data loads?"}
+  options={['getByText', 'queryByText', 'findByText', 'render']}
+  answer={2}
+>
+  `findBy...` queries return a promise and retry until the element appears or a timeout passes.
+</Quiz>

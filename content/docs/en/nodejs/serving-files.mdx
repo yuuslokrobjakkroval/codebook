@@ -1,0 +1,191 @@
+---
+title: Node.js Serving Files
+description: Send HTML, CSS and other files from a public folder with the http module, with the right content type and a 404 for missing files.
+icon: FileCode
+---
+
+Websites are made of files: HTML pages, CSS, JavaScript, images. A **static file server** reads the file the browser asks for and sends it back. In this lesson you build one with `http`, `fs` and `path`.
+
+The Try-it already has a `public` folder with two files:
+
+```text
+public/
+├── index.html   (a "Welcome to Code Book" page)
+└── style.css    (one CSS rule)
+```
+
+## Sending one HTML file
+
+Read the file and send it with the `text/html` content type.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const server = http.createServer((req, res) => {
+  const file = path.join(__dirname, "public", "index.html");
+
+  fs.readFile(file, (err, content) => {
+    if (err) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      return res.end("Server error");
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(content);
+  });
+});
+
+server.listen(3000);
+```
+
+</TryIt>
+
+We use the callback version of `readFile`, so the server can answer other visitors while it waits for the disk.
+
+## Content types
+
+The browser decides what to do with a file by its **Content-Type** header, not by the file name. Send CSS as `text/html` and the browser ignores your styles. Map each file extension to its type:
+
+| Extension | Content-Type |
+|---|---|
+| `.html` | `text/html; charset=utf-8` |
+| `.css` | `text/css` |
+| `.js` | `text/javascript` |
+| `.json` | `application/json` |
+| `.png` / `.jpg` | `image/png` / `image/jpeg` |
+| `.svg` | `image/svg+xml` |
+| `.txt` | `text/plain; charset=utf-8` |
+
+## A small static file server
+
+Now serve **any** file from `public`, with the right type for each, and a 404 for files that don't exist.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+// request: GET /
+// request: GET /style.css
+// request: GET /photo.png
+
+const PUBLIC = path.join(__dirname, "public");
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".png": "image/png",
+};
+
+const server = http.createServer((req, res) => {
+  const urlPath = new URL(req.url, "http://localhost").pathname;
+  const fileName = urlPath === "/" ? "index.html" : urlPath;
+  const file = path.join(PUBLIC, fileName);
+
+  fs.readFile(file, (err, content) => {
+    if (err) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end("<h1>404</h1><p>File not found.</p>");
+    }
+    const type = TYPES[path.extname(file)] || "application/octet-stream";
+    res.writeHead(200, { "Content-Type": type });
+    res.end(content);
+  });
+});
+
+server.listen(3000, () => console.log("Serving", PUBLIC));
+```
+
+</TryIt>
+
+`application/octet-stream` means "unknown bytes": the browser will usually download such a file instead of showing it.
+
+## Adding your own files
+
+You can create more files before the server starts. Here we add a page, then request it:
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+// request: GET /menu.html
+// request: GET /prices.json
+
+fs.writeFileSync("public/menu.html", "<h1>Menu</h1><ul><li>Amok</li><li>Lok lak</li></ul>");
+fs.writeFileSync("public/prices.json", JSON.stringify({ amok: 6, lokLak: 5 }));
+
+const TYPES = { ".html": "text/html", ".json": "application/json" };
+
+http.createServer((req, res) => {
+  const file = path.join(__dirname, "public", req.url);
+  fs.readFile(file, (err, content) => {
+    if (err) {
+      res.statusCode = 404;
+      return res.end("Not found");
+    }
+    res.setHeader("Content-Type", TYPES[path.extname(file)] || "text/plain");
+    res.end(content);
+  });
+}).listen(3000);
+```
+
+</TryIt>
+
+## Keep visitors inside the public folder
+
+A bad visitor can ask for `/../package.json` or the encoded `/..%2F..%2Fetc/passwd` to read files outside `public`. This is called **path traversal**. Check that the final path still starts with the public folder:
+
+<TryIt lang="node">
+
+```js
+const path = require("node:path");
+
+const PUBLIC = path.join("/app", "public");
+
+function safePath(urlPath) {
+  const file = path.join(PUBLIC, decodeURIComponent(urlPath));
+  return file.startsWith(PUBLIC + path.sep) ? file : null;
+}
+
+console.log(safePath("/style.css"));         // /app/public/style.css
+console.log(safePath("/../package.json"));   // null (outside public)
+console.log(safePath("/..%2F..%2Fetc/passwd")); // null
+```
+
+</TryIt>
+
+<Callout type="error" title="Never trust the URL">
+  Always check paths that come from users. A server that serves `/../.env` can leak passwords and API keys.
+</Callout>
+
+<Callout title="In real projects">
+  Express does all of this for you with one line: `app.use(express.static("public"))`. See [Express Static Files](/en/docs/nodejs/express-static).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which Content-Type should you send with a .css file?"}
+  options={['text/html', 'text/css', 'application/css', 'style/css']}
+  answer={1}
+>
+  CSS files are `text/css`. Browsers ignore stylesheets sent with the wrong type.
+</Quiz>
+
+<Quiz
+  question={"What should a static server answer when the requested file does not exist?"}
+  options={['404 Not Found', '200 OK with an empty body', '500 Internal Server Error', 'Nothing at all']}
+  answer={0}
+>
+  A missing file is a `404`. `500` is for errors in your own server code.
+</Quiz>

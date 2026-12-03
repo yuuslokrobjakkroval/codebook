@@ -1,0 +1,207 @@
+---
+title: React with TypeScript
+description: Type your React components with TypeScript, including props, children, useState, refs and event handlers.
+icon: FileCode
+---
+
+[TypeScript](/en/docs/typescript/introduction) adds types to JavaScript. In React, types catch mistakes like a missing prop or a misspelled property **before** you run the app, and your editor can autocomplete props for you. React files that use TypeScript end in `.tsx`.
+
+## Setup
+
+A new Vite project can start with TypeScript directly:
+
+```bash
+npm create vite@latest my-app -- --template react-ts
+```
+
+This installs `typescript` and the React types (`@types/react`, `@types/react-dom`).
+
+## Typing props
+
+Describe the props with a `type` (or an [interface](/en/docs/typescript/interfaces)) and use it on the function parameter.
+
+```tsx
+type ProductCardProps = {
+  name: string;
+  price: number;
+  inStock?: boolean; // optional
+};
+
+function ProductCard({ name, price, inStock = true }: ProductCardProps) {
+  return (
+    <div>
+      <h3>{name}</h3>
+      <p>${price.toFixed(2)} {inStock ? '' : '(sold out)'}</p>
+    </div>
+  );
+}
+
+<ProductCard name="Kampot pepper" price={6} />; // OK
+<ProductCard name="Palm sugar" />;              // Error: price is missing
+```
+
+The compiler reports the mistake:
+
+```text
+Property 'price' is missing in type '{ name: string; }' but required in type 'ProductCardProps'.
+```
+
+## Children and other React types
+
+| Type | Use for |
+|---|---|
+| `React.ReactNode` | Anything React can render: text, JSX, arrays, `null`. Use it for `children` |
+| `React.CSSProperties` | A `style` object |
+| `React.ComponentProps<'button'>` | All props of a built-in element |
+| `React.ChangeEvent<HTMLInputElement>` | The event of an input's `onChange` |
+| `React.FormEvent<HTMLFormElement>` | The event of a form's `onSubmit` |
+| `React.MouseEvent<HTMLButtonElement>` | The event of a button's `onClick` |
+
+```tsx
+import type { ReactNode } from 'react';
+
+type CardProps = {
+  title: string;
+  children: ReactNode;
+};
+
+function Card({ title, children }: CardProps) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+```
+
+## useState with types
+
+TypeScript usually **infers** the type from the initial value. Give a type argument when the initial value does not tell the whole story, such as `null` or an empty array.
+
+```tsx
+const [count, setCount] = useState(0);            // number (inferred)
+const [name, setName] = useState('Dara');         // string (inferred)
+
+type Student = { id: number; name: string };
+const [students, setStudents] = useState<Student[]>([]);   // array of Student
+const [selected, setSelected] = useState<Student | null>(null);
+```
+
+## Events
+
+When you write the handler inline, TypeScript infers the event type. When you write it as a separate function, add the type yourself.
+
+```tsx
+function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+  setName(e.target.value);
+}
+
+function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+}
+```
+
+## A runnable example
+
+The Try-it editor compiles code as TSX, so type annotations are allowed (but type errors are not reported).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+type Todo = { id: number; text: string; done: boolean };
+
+type TodoItemProps = {
+  todo: Todo;
+  onToggle: (id: number) => void;
+};
+
+function TodoItem({ todo, onToggle }: TodoItemProps) {
+  return (
+    <li>
+      <label>
+        <input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />
+        {' '}{todo.text}
+      </label>
+    </li>
+  );
+}
+
+function App() {
+  const [todos, setTodos] = useState<Todo[]>([
+    { id: 1, text: 'Buy rice in Battambang', done: false },
+    { id: 2, text: 'Call Sokha', done: true },
+  ]);
+  const [text, setText] = useState('');
+
+  function toggle(id: number) {
+    setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!text) return;
+    setTodos([...todos, { id: Date.now(), text, done: false }]);
+    setText('');
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={text} onChange={(e) => setText(e.target.value)} />
+      <button>Add</button>
+      <ul>
+        {todos.map((t) => <TodoItem key={t.id} todo={t} onToggle={toggle} />)}
+      </ul>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+## Refs, context and reducers
+
+```tsx
+const inputRef = useRef<HTMLInputElement>(null);
+
+type Theme = 'light' | 'dark';
+const ThemeContext = createContext<Theme>('light');
+
+type Action = { type: 'added'; name: string } | { type: 'cleared' };
+function reducer(state: string[], action: Action): string[] {
+  switch (action.type) {
+    case 'added': return [...state, action.name];
+    case 'cleared': return [];
+  }
+}
+```
+
+The `Action` type is a [discriminated union](/en/docs/typescript/discriminated-unions): inside `case 'added'`, TypeScript knows `action.name` exists.
+
+<Callout title="Tip">
+  You do not need `React.FC`. Typing the props parameter directly, as on this page, is the common style today.
+</Callout>
+
+<Callout type="warn" title="Common mistake">
+  Using `any` to silence errors, such as `props: any`. You lose all the checking. If you do not know a type yet, use `unknown` and narrow it.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which type should a children prop usually have?"}
+  options={['string', 'React.ReactNode', 'HTMLElement', 'JSX']}
+  answer={1}
+>
+  `React.ReactNode` covers everything React can render: text, elements, arrays and `null`.
+</Quiz>
+
+<Quiz
+  question={"How do you type a state that starts as null but will later hold a Student?"}
+  options={['useState(null)', 'useState<any>(null)', 'useState<Student | null>(null)', 'useState<Student>()']}
+  answer={2}
+>
+  A union type `Student | null` allows both the starting `null` and a real student later.
+</Quiz>

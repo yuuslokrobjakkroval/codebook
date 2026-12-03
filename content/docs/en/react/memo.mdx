@@ -1,0 +1,171 @@
+---
+title: React memo
+description: Skip re-rendering a component when its props have not changed by wrapping it in memo.
+icon: Eye
+---
+
+When a parent component re-renders, React re-renders **all** of its children too, even if their props did not change. Usually that is fast enough. But if a child is slow to render, you can wrap it in `memo`. A memoized component only re-renders when its **props change**.
+
+## Syntax
+
+```jsx
+import { memo } from 'react';
+
+const MyComponent = memo(function MyComponent(props) {
+  // ...
+});
+```
+
+## Without memo
+
+Type in the box: `PriceList` re-renders on every key press, even though its `items` did not change.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+const items = ['Rice: 3,500 riel/kg', 'Eggs: 600 riel each', 'Fish: 12,000 riel/kg'];
+
+function PriceList({ items }) {
+  console.log('PriceList rendered');
+  return (
+    <ul>
+      {items.map((i) => <li key={i}>{i}</li>)}
+    </ul>
+  );
+}
+
+function App() {
+  const [name, setName] = useState('');
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <p>Hello, {name || 'guest'}!</p>
+      <PriceList items={items} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## With memo
+
+Wrap `PriceList` in `memo`. Now it renders once, and typing no longer re-renders it.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, memo } from 'react';
+
+const items = ['Rice: 3,500 riel/kg', 'Eggs: 600 riel each', 'Fish: 12,000 riel/kg'];
+
+const PriceList = memo(function PriceList({ items }) {
+  console.log('PriceList rendered');
+  return (
+    <ul>
+      {items.map((i) => <li key={i}>{i}</li>)}
+    </ul>
+  );
+});
+
+function App() {
+  const [name, setName] = useState('');
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <p>Hello, {name || 'guest'}!</p>
+      <PriceList items={items} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## How props are compared
+
+`memo` compares each prop with the old one using `Object.is` (almost the same as `===`).
+
+| Prop type | Same if |
+|---|---|
+| String, number, boolean | The value is the same |
+| Object, array | It is the **same object** in memory |
+| Function | It is the **same function** object |
+
+That is why objects and functions created during render break `memo`: they are new every time.
+
+```jsx
+// Breaks memo: a new array and a new function on every render
+<PriceList items={['Rice']} onSelect={() => {}} />
+```
+
+Fix this with [useMemo](/en/docs/react/usememo) for objects and [useCallback](/en/docs/react/usecallback) for functions.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useMemo, useCallback, memo } from 'react';
+
+const CityPicker = memo(function CityPicker({ cities, onPick }) {
+  console.log('CityPicker rendered');
+  return cities.map((c) => (
+    <button key={c} onClick={() => onPick(c)}>{c}</button>
+  ));
+});
+
+function App() {
+  const [city, setCity] = useState('Phnom Penh');
+  const [count, setCount] = useState(0);
+
+  const cities = useMemo(() => ['Phnom Penh', 'Siem Reap', 'Kep'], []);
+  const pick = useCallback((c) => setCity(c), []);
+
+  return (
+    <div>
+      <CityPicker cities={cities} onPick={pick} />
+      <p>Selected: {city}</p>
+      <button onClick={() => setCount(count + 1)}>Unrelated counter: {count}</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Click "Unrelated counter": `CityPicker` does not re-render, because both of its props stay the same.
+
+<Callout title="State and context still work">
+  `memo` only skips re-renders caused by the **parent**. A memoized component still re-renders when its own state changes or when a context it reads changes.
+</Callout>
+
+## When to use memo
+
+| Use memo when | Skip it when |
+|---|---|
+| The component is slow to render | The component is small and fast |
+| It often re-renders with the same props | Its props change on almost every render |
+| You can keep its props stable | You pass new objects or `children` every time |
+
+<Callout type="warn" title="Measure first">
+  Adding `memo` everywhere makes code harder to read and saves little. Use the React DevTools Profiler to find slow components first. The React Compiler can also add memoization for you.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"When does a memo component re-render because of its parent?"}
+  options={['Every time the parent renders', 'Only when at least one prop has changed', 'Never', 'Only once per second']}
+  answer={1}
+>
+  `memo` compares the new props with the old ones and skips the render if they are all the same.
+</Quiz>
+
+<Quiz
+  question={"Why does onClick={() => save()} break memo on a child?"}
+  options={['Arrow functions are not allowed as props', 'memo ignores functions', 'A new function is created on every render, so the prop always looks changed']}
+  answer={2}
+>
+  Each render creates a new function object. Wrap it in `useCallback` to keep it the same.
+</Quiz>

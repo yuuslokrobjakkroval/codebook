@@ -1,0 +1,180 @@
+---
+title: Node.js CORS
+description: Learn what CORS is, why browsers block some requests, and how to allow them with Access-Control headers and preflight OPTIONS requests.
+icon: Shield
+---
+
+Your API runs on `http://localhost:3000`, and your website runs on `http://localhost:5173`. The website calls the API with `fetch`, and the browser shows an error like this:
+
+```text
+Access to fetch at 'http://localhost:3000/api/menu' from origin 'http://localhost:5173'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present.
+```
+
+This page explains what happened and how your Node.js server can fix it.
+
+## Origins and the same-origin policy
+
+An **origin** is the protocol, host and port of a URL together. Two URLs have the same origin only if all three match.
+
+| URL | Same origin as `http://localhost:3000`? |
+|---|---|
+| `http://localhost:3000/api/menu` | Yes |
+| `http://localhost:5173` | No: different port |
+| `https://localhost:3000` | No: different protocol |
+| `http://shop.example.com:3000` | No: different host |
+
+For safety, browsers follow the **same-origin policy**: JavaScript on one origin may not read responses from another origin. Otherwise any website you visit could read your bank's pages while you are logged in.
+
+**CORS** (Cross-Origin Resource Sharing) is how a server says "these other origins may read my responses". The server does it with **response headers**.
+
+<Callout title="Only browsers care">
+  CORS is enforced by the **browser**. Node.js `fetch`, `curl` and mobile apps ignore it. That is why a request can work in Node.js and fail in the browser.
+</Callout>
+
+## Access-Control-Allow-Origin
+
+The most important header is `Access-Control-Allow-Origin`. Its value is the origin that may read the response, or `*` for "anyone".
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: GET /api/menu
+
+const menu = [
+  { dish: "Fish amok", price: 6 },
+  { dish: "Lok lak", price: 5 },
+];
+
+http.createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Content-Type", "application/json");
+  res.end(JSON.stringify(menu));
+}).listen(3000);
+```
+
+</TryIt>
+
+`*` is fine for public data, like a list of dishes. For private data, allow only the origins you trust.
+
+## Allowing only some origins
+
+The browser sends the page's origin in the `Origin` request header. Compare it with a list of allowed origins and send it back only if it is on the list. The `Vary: Origin` header tells caches that the answer depends on the origin.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: none
+
+const ALLOWED = ["https://codebook.example.com", "http://localhost:5173"];
+
+const server = http.createServer((req, res) => {
+  const origin = req.headers.origin;
+  if (ALLOWED.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.end("Exam results for Dara: A");
+});
+
+server.listen(3000, async () => {
+  for (const origin of ["http://localhost:5173", "https://evil.example.net"]) {
+    const response = await fetch("http://localhost:3000/results", { headers: { Origin: origin } });
+    const allowed = response.headers.get("access-control-allow-origin");
+    console.log(origin, "->", allowed ? "allowed" : "blocked by the browser");
+  }
+  server.close();
+});
+```
+
+</TryIt>
+
+The server still sends the response to the evil site. It is the **browser** that sees the missing header and refuses to give the data to the page.
+
+## Preflight requests
+
+For "simple" requests (a `GET`, or a `POST` with form data) the browser sends the request straight away. For other requests it first asks permission with a **preflight**: an `OPTIONS` request to the same URL. That happens when you:
+
+- use a method like `PUT`, `PATCH` or `DELETE`,
+- send JSON with `Content-Type: application/json`,
+- add custom headers like `Authorization`.
+
+The server must answer the preflight with the allowed methods and headers, usually with status `204`. Only then does the browser send the real request.
+
+<TryIt lang="node">
+
+```js
+const http = require("node:http");
+
+// request: OPTIONS /api/orders
+// request: POST /api/orders {"item":"Iced coffee","qty":2}
+
+function setCors(res) {
+  res.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Max-Age", "600");
+}
+
+http.createServer((req, res) => {
+  setCors(res);
+
+  if (req.method === "OPTIONS") {
+    res.statusCode = 204; // preflight: headers only, no body
+    return res.end();
+  }
+
+  if (req.method === "POST" && req.url === "/api/orders") {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      res.writeHead(201, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: true, order: JSON.parse(body) }));
+    });
+    return;
+  }
+
+  res.statusCode = 404;
+  res.end();
+}).listen(3000);
+```
+
+</TryIt>
+
+| Header | Meaning |
+|---|---|
+| `Access-Control-Allow-Origin` | Which origin may read the response (`*` for any) |
+| `Access-Control-Allow-Methods` | Methods allowed for cross-origin requests |
+| `Access-Control-Allow-Headers` | Request headers the page may send |
+| `Access-Control-Allow-Credentials` | `true` to allow cookies (not with `*`) |
+| `Access-Control-Max-Age` | Seconds the browser may remember the preflight answer |
+
+<Callout type="warn" title="CORS is not security for your server">
+  CORS only stops **browsers** from reading responses. Anyone can still call your API with other tools. Protect private data with logins and checks on the server.
+</Callout>
+
+<Callout title="With Express">
+  In Express projects people usually install the `cors` package and write `app.use(cors())`. It sets these same headers for you.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Who blocks a cross-origin response that has no Access-Control-Allow-Origin header?"}
+  options={['The Node.js server', 'The browser', 'The operating system', 'The internet provider']}
+  answer={1}
+>
+  The server sends the response, but the browser refuses to give it to the page.
+</Quiz>
+
+<Quiz
+  question={"Which HTTP method does the browser use for a preflight request?"}
+  options={['HEAD', 'GET', 'OPTIONS', 'CONNECT']}
+  answer={2}
+>
+  The preflight is an `OPTIONS` request asking which methods and headers are allowed.
+</Quiz>

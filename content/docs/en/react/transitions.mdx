@@ -1,0 +1,161 @@
+---
+title: React Transitions
+description: Keep your app responsive during slow updates with useTransition, startTransition and useDeferredValue.
+icon: Move
+---
+
+Some updates are **urgent**: when you type, the letter must appear at once. Others can wait a moment: redrawing a long list of search results. By default React treats every update as urgent, so a slow update can make typing feel frozen. **Transitions** let you mark an update as "not urgent". React then keeps the screen responsive and can interrupt the slow work if something more important happens.
+
+## The tools
+
+| API | Use it when |
+|---|---|
+| `useTransition()` | You control the state update and want an `isPending` flag |
+| `startTransition(fn)` | Same, but outside a component (no `isPending`) |
+| `useDeferredValue(value)` | You get a value (like a prop) and want a "lagging" copy of it |
+
+## useTransition
+
+`useTransition` returns two things: a boolean `isPending`, and a function `startTransition`. State updates inside `startTransition` are low priority.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useTransition } from 'react';
+
+function SlowTab() {
+  const items = [];
+  for (let i = 0; i < 200; i++) {
+    const start = performance.now();
+    while (performance.now() - start < 1) {} // pretend each row is slow
+    items.push(<li key={i}>Photo #{i + 1} from Siem Reap</li>);
+  }
+  return <ul>{items}</ul>;
+}
+
+function App() {
+  const [tab, setTab] = useState('about');
+  const [isPending, startTransition] = useTransition();
+
+  function selectTab(next) {
+    startTransition(() => {
+      setTab(next);
+    });
+  }
+
+  return (
+    <div>
+      <button onClick={() => selectTab('about')}>About</button>
+      <button onClick={() => selectTab('photos')}>Photos (slow)</button>
+      <button onClick={() => selectTab('contact')}>Contact</button>
+      {isPending && <p style={{ color: 'gray' }}>Loading tab...</p>}
+      {tab === 'about' && <p>We run tours around Angkor since 2010.</p>}
+      {tab === 'photos' && <SlowTab />}
+      {tab === 'contact' && <p>Email: hello@angkor-tours.example</p>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+Click "Photos", then quickly click "Contact". Because the slow tab is rendered in a transition, React can drop it and switch to "Contact" without making you wait.
+
+<Callout type="warn" title="Not for text inputs">
+  Do not put the `value` of a controlled input inside a transition. The input must update urgently, or typing feels broken. Use `useDeferredValue` for the slow part instead.
+</Callout>
+
+## useDeferredValue
+
+`useDeferredValue(value)` returns a copy of `value` that "lags behind". During fast changes, React first renders with the **old** deferred value (fast), then renders with the new one in the background.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useDeferredValue, memo } from 'react';
+
+const allNames = Array.from({ length: 3000 }, (_, i) =>
+  ['Dara', 'Sokha', 'Vanna', 'Bopha', 'Rithy', 'Chenda'][i % 6] + ' ' + (i + 1)
+);
+
+const ResultList = memo(function ResultList({ query }) {
+  const start = performance.now();
+  while (performance.now() - start < 80) {} // pretend filtering is slow
+  const found = allNames.filter((n) => n.toLowerCase().includes(query.toLowerCase())).slice(0, 20);
+  return (
+    <ul>
+      {found.map((n) => <li key={n}>{n}</li>)}
+    </ul>
+  );
+});
+
+function App() {
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const isStale = query !== deferredQuery;
+
+  return (
+    <div>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search students" />
+      <div style={{ opacity: isStale ? 0.5 : 1 }}>
+        <ResultList query={deferredQuery} />
+      </div>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+The input stays smooth because it uses `query`. The slow list uses `deferredQuery`, and fades while it is out of date.
+
+<Callout title="Why memo?">
+  `ResultList` is wrapped in [memo](/en/docs/react/memo) so that the urgent render (with the old `deferredQuery`) can skip it entirely. Without `memo`, the slow list would re-render on every key press anyway.
+</Callout>
+
+## Transitions vs debouncing
+
+| | Debounce (`setTimeout`) | Transition |
+|---|---|---|
+| Waits a fixed time | Yes, always | No: starts right away |
+| Can be interrupted | No | Yes, by newer updates |
+| Works on fast computers | Still waits | Instant |
+
+## Async transitions
+
+In React 19, the function passed to `startTransition` can be `async`. `isPending` stays `true` until the whole function finishes, which is handy for saving data.
+
+```jsx
+const [isPending, startTransition] = useTransition();
+
+function handleSave() {
+  startTransition(async () => {
+    await saveProfile(name);
+    setMessage('Saved!');
+  });
+}
+
+<button onClick={handleSave} disabled={isPending}>
+  {isPending ? 'Saving...' : 'Save'}
+</button>
+```
+
+This is the foundation of [Actions](/en/docs/react/actions).
+
+## Exercise
+
+<Quiz
+  question={"What does isPending from useTransition tell you?"}
+  options={['That an error happened', 'That a transition update is still in progress', 'That the component is mounted', 'That a fetch failed']}
+  answer={1}
+>
+  `isPending` is `true` while React is still working on the transition, so you can show a hint.
+</Quiz>
+
+<Quiz
+  question={"You receive a search text as a prop and render a slow list from it. Which tool fits best?"}
+  options={['useRef', 'useId', 'useDeferredValue', 'createPortal']}
+  answer={2}
+>
+  `useDeferredValue` gives you a lagging copy of a value you do not control, so the slow part can render in the background.
+</Quiz>

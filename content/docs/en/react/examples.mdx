@@ -1,0 +1,585 @@
+---
+title: React Examples
+description: Twenty short, live React examples grouped by topic, each linking to the lesson that explains it.
+icon: Library
+---
+
+Learn by changing code! Every example below runs live. Edit it, press Run, and see what happens. Each group links to the lesson that explains the idea.
+
+## JSX and components
+
+### 1. A component with props
+
+See [Props](/en/docs/react/props).
+
+<TryIt lang="react">
+
+```jsx
+function Province({ name, capital }) {
+  return <p><b>{name}</b>: capital is {capital}</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Province name="Siem Reap" capital="Siem Reap" />
+      <Province name="Kampong Cham" capital="Kampong Cham" />
+      <Province name="Preah Sihanouk" capital="Sihanoukville" />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 2. Rendering a list
+
+See [Lists](/en/docs/react/lists).
+
+<TryIt lang="react">
+
+```jsx
+const dishes = [
+  { id: 1, name: 'Fish amok', price: 4.5 },
+  { id: 2, name: 'Lok lak', price: 5 },
+  { id: 3, name: 'Kuy teav', price: 2.5 },
+];
+
+function App() {
+  return (
+    <ul>
+      {dishes.map((d) => (
+        <li key={d.id}>{d.name}: ${d.price.toFixed(2)}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+### 3. Conditional rendering
+
+See [Conditional Rendering](/en/docs/react/conditional-rendering).
+
+<TryIt lang="react">
+
+```jsx
+function Stock({ count }) {
+  if (count === 0) return <p style={{ color: 'red' }}>Sold out</p>;
+  return <p>{count < 5 ? `Only ${count} left!` : 'In stock'}</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Stock count={0} />
+      <Stock count={3} />
+      <Stock count={20} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 4. Children
+
+See [Props Children](/en/docs/react/props-children).
+
+<TryIt lang="react">
+
+```jsx
+function Card({ title, children }) {
+  return (
+    <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 12, marginBottom: 8 }}>
+      <h3 style={{ marginTop: 0 }}>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Card title="Royal Palace">
+      <p>Open daily, 8:00 to 17:00. Ticket: $10.</p>
+    </Card>
+  );
+}
+```
+
+</TryIt>
+
+## Events and state
+
+### 5. Counter
+
+See [useState](/en/docs/react/usestate).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [cups, setCups] = useState(0);
+  return (
+    <div>
+      <button onClick={() => setCups(cups - 1)} disabled={cups === 0}>-</button>
+      <span style={{ margin: '0 10px' }}>{cups} cups of iced coffee</span>
+      <button onClick={() => setCups(cups + 1)}>+</button>
+      <p>Total: {(cups * 2500).toLocaleString()} riel</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 6. Show and hide
+
+See [Events](/en/docs/react/events).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'} opening hours</button>
+      {open && <p>Monday to Saturday, 7:00 to 21:00</p>}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 7. Like button with an object in state
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [post, setPost] = useState({ title: 'Sunset at Kep', likes: 3, liked: false });
+
+  function toggleLike() {
+    setPost({
+      ...post,
+      liked: !post.liked,
+      likes: post.liked ? post.likes - 1 : post.likes + 1,
+    });
+  }
+
+  return (
+    <div>
+      <h3>{post.title}</h3>
+      <button onClick={toggleLike}>{post.liked ? 'Unlike' : 'Like'} ({post.likes})</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Forms
+
+### 8. Controlled input
+
+See [Forms](/en/docs/react/forms).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [name, setName] = useState('');
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <p>{name ? `Suostei, ${name}!` : 'Please type your name.'}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 9. Todo list
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [todos, setTodos] = useState([{ id: 1, text: 'Buy mangoes' }]);
+  const [text, setText] = useState('');
+
+  function add(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setTodos([...todos, { id: Date.now(), text }]);
+    setText('');
+  }
+
+  return (
+    <form onSubmit={add}>
+      <input value={text} onChange={(e) => setText(e.target.value)} />
+      <button>Add</button>
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id}>
+            {t.text} <button type="button" onClick={() => setTodos(todos.filter((x) => x.id !== t.id))}>x</button>
+          </li>
+        ))}
+      </ul>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+### 10. Select and checkbox
+
+See [Advanced Forms](/en/docs/react/forms-advanced).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [city, setCity] = useState('Phnom Penh');
+  const [express, setExpress] = useState(false);
+  const fee = (city === 'Phnom Penh' ? 1 : 3) + (express ? 2 : 0);
+
+  return (
+    <div>
+      <select value={city} onChange={(e) => setCity(e.target.value)}>
+        <option>Phnom Penh</option>
+        <option>Takeo</option>
+        <option>Kampong Thom</option>
+      </select>
+      <label>
+        <input type="checkbox" checked={express} onChange={(e) => setExpress(e.target.checked)} /> Express
+      </label>
+      <p>Delivery fee: ${fee}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Effects and refs
+
+### 11. Clock with cleanup
+
+See [useEffect](/en/docs/react/useeffect).
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <h2>{now.toLocaleTimeString()}</h2>;
+}
+```
+
+</TryIt>
+
+### 12. Focus an input
+
+See [useRef](/en/docs/react/useref).
+
+<TryIt lang="react">
+
+```jsx
+import { useRef } from 'react';
+
+function App() {
+  const ref = useRef(null);
+  return (
+    <div>
+      <input ref={ref} placeholder="Phone number" />
+      <button onClick={() => ref.current.focus()}>Focus</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 13. Fetch data
+
+See [Fetching Data](/en/docs/react/fetching-data).
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [post, setPost] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/posts/1')
+      .then((res) => res.json())
+      .then(setPost)
+      .catch((err) => setError(err.message));
+  }, []);
+
+  if (error) return <p>Error: {error}</p>;
+  if (!post) return <p>Loading...</p>;
+  return <h3>{post.title}</h3>;
+}
+```
+
+</TryIt>
+
+## Sharing state
+
+### 14. Context theme
+
+See [useContext](/en/docs/react/usecontext).
+
+<TryIt lang="react">
+
+```jsx
+import { createContext, useContext, useState } from 'react';
+
+const ThemeContext = createContext('light');
+
+function Box() {
+  const theme = useContext(ThemeContext);
+  return (
+    <p style={{ padding: 10, background: theme === 'dark' ? '#333' : '#eee', color: theme === 'dark' ? '#fff' : '#000' }}>
+      Theme: {theme}
+    </p>
+  );
+}
+
+function App() {
+  const [theme, setTheme] = useState('light');
+  return (
+    <ThemeContext value={theme}>
+      <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>Toggle</button>
+      <Box />
+    </ThemeContext>
+  );
+}
+```
+
+</TryIt>
+
+### 15. Reducer
+
+See [useReducer](/en/docs/react/usereducer).
+
+<TryIt lang="react">
+
+```jsx
+import { useReducer } from 'react';
+
+function reducer(state, action) {
+  if (action.type === 'vote') return { ...state, [action.city]: state[action.city] + 1 };
+  return state;
+}
+
+function App() {
+  const [votes, dispatch] = useReducer(reducer, { Kampot: 0, Kep: 0 });
+  return (
+    <div>
+      {Object.entries(votes).map(([city, n]) => (
+        <button key={city} onClick={() => dispatch({ type: 'vote', city })}>
+          {city}: {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 16. Lifting state up
+
+See [Lifting State Up](/en/docs/react/lifting-state).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function Picker({ value, onChange }) {
+  return (
+    <input type="range" min={1} max={10} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+  );
+}
+
+function Summary({ nights }) {
+  return <p>{nights} night(s) in Siem Reap: ${nights * 25}</p>;
+}
+
+function App() {
+  const [nights, setNights] = useState(2);
+  return (
+    <div>
+      <Picker value={nights} onChange={setNights} />
+      <Summary nights={nights} />
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+## Hooks and advanced
+
+### 17. Custom hook
+
+See [Custom Hooks](/en/docs/react/custom-hooks).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function useCounter(start = 0, step = 1) {
+  const [n, setN] = useState(start);
+  return { n, up: () => setN((x) => x + step), down: () => setN((x) => x - step) };
+}
+
+function App() {
+  const riel = useCounter(1000, 500);
+  return (
+    <div>
+      <button onClick={riel.down}>-500</button> {riel.n} riel <button onClick={riel.up}>+500</button>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 18. Search with useMemo
+
+See [useMemo](/en/docs/react/usememo).
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useMemo } from 'react';
+
+const names = ['Dara', 'Sokha', 'Vanna', 'Bopha', 'Rithy', 'Sophea', 'Chenda'];
+
+function App() {
+  const [q, setQ] = useState('');
+  const found = useMemo(() => names.filter((n) => n.toLowerCase().includes(q.toLowerCase())), [q]);
+  return (
+    <div>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" />
+      <p>{found.length ? found.join(', ') : 'No match'}</p>
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 19. Modal with a portal
+
+See [Portals](/en/docs/react/portals).
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+
+function App() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Open</button>
+      {open &&
+        createPortal(
+          <div style={{ position: 'fixed', top: 20, right: 20, background: '#222', color: '#fff', padding: 12 }}>
+            Saved! <button onClick={() => setOpen(false)}>OK</button>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+### 20. Form action with pending state
+
+See [Actions](/en/docs/react/actions).
+
+<TryIt lang="react">
+
+```jsx
+import { useActionState } from 'react';
+
+async function subscribe(prev, formData) {
+  await new Promise((r) => setTimeout(r, 800));
+  const email = formData.get('email');
+  return email.includes('@') ? `Subscribed ${email}` : 'Please enter a valid email';
+}
+
+function App() {
+  const [message, action, isPending] = useActionState(subscribe, '');
+  return (
+    <form action={action}>
+      <input name="email" placeholder="dara@example.com" />
+      <button disabled={isPending}>{isPending ? '...' : 'Subscribe'}</button>
+      <p>{message}</p>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Tip">
+  Want a bigger project? Combine examples: the todo list (9) with a custom `useLocalStorage` hook from [Custom Hooks](/en/docs/react/custom-hooks) gives you a todo app that remembers its items.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"In example 11, what stops the clock's interval when the component is removed?"}
+  options={['The empty dependency array', 'The cleanup function that calls clearInterval', 'setNow', 'toLocaleTimeString']}
+  answer={1}
+>
+  The function returned from the effect runs when the component unmounts and clears the interval.
+</Quiz>
+
+<Quiz
+  question={"In example 2, why does each li have key={d.id}?"}
+  options={['So React can tell list items apart between renders', 'To style the items', 'To sort the list', 'Keys are optional decoration']}
+  answer={0}
+>
+  Keys give each item a stable identity so React updates the right element.
+</Quiz>

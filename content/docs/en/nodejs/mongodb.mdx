@@ -1,0 +1,182 @@
+---
+title: Node.js MongoDB
+description: Store and query JSON-like documents from Node.js with the official MongoDB driver.
+icon: Database
+---
+
+**MongoDB** is the most popular NoSQL database. Instead of tables and rows it stores **documents** (objects that look like JSON) inside **collections**. Because a document is already a JavaScript-style object, MongoDB feels natural in Node.js. This page uses the official **`mongodb`** driver to insert, find, update and delete documents.
+
+<Callout title="These examples run on your computer">
+  Try it Yourself has no MongoDB server, so the examples are plain code with the output you would see. Install MongoDB locally, run it with Docker, or create a free cluster on MongoDB Atlas to follow along.
+</Callout>
+
+## SQL words and MongoDB words
+
+| SQL | MongoDB |
+|---|---|
+| Database | Database |
+| Table | Collection |
+| Row | Document |
+| Column | Field |
+| Primary key `id` | `_id` (an `ObjectId`, created automatically) |
+| `SELECT ... WHERE` | `find(filter)` |
+
+## Install and connect
+
+```bash
+npm install mongodb
+```
+
+```js
+// db.js
+import { MongoClient } from 'mongodb';
+
+const client = new MongoClient(process.env.MONGODB_URI ?? 'mongodb://localhost:27017');
+await client.connect();
+
+const db = client.db('school');
+export const students = db.collection('students');
+export { client };
+```
+
+You don't need to create the database or collection first: MongoDB creates them when you insert the first document.
+
+## insertOne and insertMany
+
+```js
+import { students, client } from './db.js';
+
+const result = await students.insertOne({
+  name: 'Dara',
+  city: 'Phnom Penh',
+  age: 20,
+  courses: ['HTML', 'JavaScript'],
+});
+console.log('Inserted id:', result.insertedId);
+
+const many = await students.insertMany([
+  { name: 'Sokha', city: 'Siem Reap', age: 22, courses: ['Python'] },
+  { name: 'Vanna', city: 'Battambang', age: 19, courses: [] },
+]);
+console.log('Inserted:', many.insertedCount);
+await client.close();
+```
+
+```text
+Inserted id: new ObjectId('6710a3f2c1d4e5f6a7b8c901')
+Inserted: 2
+```
+
+Documents in one collection don't need the same fields. Arrays and nested objects are allowed, which is very different from SQL tables.
+
+## find and findOne
+
+`find(filter)` returns a **cursor**. Call `.toArray()` to get all matching documents. An empty filter `{}` matches everything.
+
+```js
+const all = await students.find({}).toArray();
+console.log(all.length, 'students');
+
+const older = await students
+  .find({ age: { $gte: 20 } })
+  .project({ _id: 0, name: 1, age: 1 })
+  .sort({ age: -1 })
+  .toArray();
+console.log(older);
+
+const one = await students.findOne({ name: 'Vanna' });
+console.log(one?.city);
+```
+
+```text
+3 students
+[ { name: 'Sokha', age: 22 }, { name: 'Dara', age: 20 } ]
+Battambang
+```
+
+| Filter | Matches |
+|---|---|
+| `{ city: 'Kampot' }` | `city` equals `'Kampot'` |
+| `{ age: { $gt: 20 } }` | `age` greater than 20 (`$gte`, `$lt`, `$lte` too) |
+| `{ city: { $in: ['Kep', 'Kampot'] } }` | `city` is one of the values |
+| `{ courses: 'Python' }` | The `courses` array contains `'Python'` |
+| `{ name: /^S/ }` | `name` starts with S (a regular expression) |
+
+## updateOne
+
+An update needs a filter and an **update operator** such as `$set`. Without an operator, MongoDB refuses the update.
+
+```js
+const res = await students.updateOne(
+  { name: 'Dara' },
+  { $set: { city: 'Kampot' }, $push: { courses: 'Node.js' }, $inc: { age: 1 } }
+);
+console.log(res.matchedCount, res.modifiedCount);
+```
+
+```text
+1 1
+```
+
+| Operator | Does |
+|---|---|
+| `$set` | Sets fields to new values |
+| `$unset` | Removes fields |
+| `$inc` | Adds a number to a field |
+| `$push` | Adds an item to an array |
+
+`updateMany(filter, update)` changes every matching document.
+
+## deleteOne
+
+```js
+const res = await students.deleteOne({ name: 'Vanna' });
+console.log('Deleted:', res.deletedCount);
+```
+
+```text
+Deleted: 1
+```
+
+`deleteMany({ city: 'Kep' })` removes all matches, and `deleteMany({})` empties the collection, so be careful.
+
+## Finding by _id
+
+The `_id` is an `ObjectId`, not a string. Convert the id from the URL before using it in a filter:
+
+```js
+import { ObjectId } from 'mongodb';
+
+app.get('/api/students/:id', async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Bad id' });
+  const student = await students.findOne({ _id: new ObjectId(req.params.id) });
+  if (!student) return res.status(404).json({ error: 'Not found' });
+  res.json(student);
+});
+```
+
+<Callout type="warn" title="Injection is possible here too">
+  If you pass `req.body` straight into a filter, a user can send `{ "$ne": null }` instead of a name and match every document. Check that values are plain strings or numbers before using them. See [Node.js Security](/en/docs/nodejs/security).
+</Callout>
+
+<Callout title="Mongoose">
+  Many projects use **Mongoose** on top of the driver. It adds schemas, so every document in a collection gets the same fields and validation, a bit like SQL tables.
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which method returns all matching documents as an array?"}
+  options={['students.find(filter)', 'students.find(filter).toArray()', 'students.findOne(filter)', 'students.select(filter)']}
+  answer={1}
+>
+  `find()` returns a cursor; `.toArray()` reads all documents from it into an array.
+</Quiz>
+
+<Quiz
+  question={"What is missing in students.updateOne({ name: 'Dara' }, { city: 'Kep' })?"}
+  options={['A callback', 'The _id field', 'An update operator like $set', 'Nothing, it is correct']}
+  answer={2}
+>
+  Updates must use operators: `{ $set: { city: 'Kep' } }`. The driver throws an error otherwise.
+</Quiz>

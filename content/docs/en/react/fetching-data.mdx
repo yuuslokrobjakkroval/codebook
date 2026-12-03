@@ -1,0 +1,210 @@
+---
+title: React Fetching Data
+description: Load data from an API in a React component with fetch and useEffect, showing loading and error states.
+icon: Download
+---
+
+Most apps show data from a server: a list of products, a user's profile, the weather. In React, you usually start the request in [useEffect](/en/docs/react/useeffect), store the result in state, and show a **loading** message and an **error** message while you wait. The examples below use [fetch](/en/docs/javascript/fetch) and the free test API at `jsonplaceholder.typicode.com`.
+
+## The three states of a request
+
+| State | What to show |
+|---|---|
+| Loading | "Loading..." or a spinner |
+| Error | A friendly error message |
+| Success | The data |
+
+## A first fetch
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((data) => setUsers(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p style={{ color: 'red' }}>Error: {error}</p>;
+
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>{user.name} ({user.email})</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+<Callout type="warn" title="fetch does not fail on 404">
+  `fetch` only rejects on network failures. A 404 or 500 response still "succeeds". Check `res.ok` and throw an error yourself, as above.
+</Callout>
+
+## Using async and await
+
+An effect function cannot be `async` itself, because it must return nothing or a cleanup function. Define an async function **inside** the effect and call it.
+
+```jsx
+useEffect(() => {
+  async function load() {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setData(await res.json());
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+  load();
+}, [url]);
+```
+
+## Fetching when a value changes
+
+When the request depends on props or state, put that value in the dependency array. Use a cleanup flag so that an **old** response that arrives late does not overwrite the new one.
+
+<TryIt lang="react">
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [userId, setUserId] = useState(1);
+  const [todos, setTodos] = useState([]);
+  const [status, setStatus] = useState('loading');
+
+  useEffect(() => {
+    let ignore = false;
+    setStatus('loading');
+
+    async function load() {
+      try {
+        const res = await fetch(`https://jsonplaceholder.typicode.com/todos?userId=${userId}&_limit=5`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!ignore) {
+          setTodos(data);
+          setStatus('done');
+        }
+      } catch {
+        if (!ignore) setStatus('error');
+      }
+    }
+    load();
+
+    return () => {
+      ignore = true; // this request is out of date
+    };
+  }, [userId]);
+
+  return (
+    <div>
+      <label>
+        Student:{' '}
+        <select value={userId} onChange={(e) => setUserId(Number(e.target.value))}>
+          <option value={1}>Dara</option>
+          <option value={2}>Sokha</option>
+          <option value={3}>Vanna</option>
+        </select>
+      </label>
+      {status === 'loading' && <p>Loading tasks...</p>}
+      {status === 'error' && <p style={{ color: 'red' }}>Could not load tasks.</p>}
+      {status === 'done' && (
+        <ul>
+          {todos.map((t) => (
+            <li key={t.id}>{t.completed ? 'Done: ' : 'To do: '}{t.title}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+```
+
+</TryIt>
+
+<Callout title="Race conditions">
+  Switch quickly between students. Without the `ignore` flag, a slow old response could arrive last and show the wrong student's tasks.
+</Callout>
+
+## Sending data with POST
+
+Requests that **change** data usually run in an event handler, not in an effect.
+
+<TryIt lang="react">
+
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [title, setTitle] = useState('Visit Kampot');
+  const [result, setResult] = useState(null);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const res = await fetch('https://jsonplaceholder.typicode.com/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, userId: 1 }),
+    });
+    setResult(await res.json());
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={title} onChange={(e) => setTitle(e.target.value)} />
+      <button>Save</button>
+      {result && <p>Saved with id {result.id}: {result.title}</p>}
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+## In real projects
+
+Fetching in effects works, but real apps often use a library or framework that adds caching, retries and server rendering:
+
+| Tool | What it adds |
+|---|---|
+| TanStack Query | Caching, refetching, loading states |
+| SWR | Small caching hook from Vercel |
+| Next.js, React Router | Load data on the server or before navigation |
+| The `use` hook | Read a promise inside Suspense (see [Actions](/en/docs/react/actions)) |
+
+## Exercise
+
+<Quiz
+  question={"Why can't you write useEffect(async () => ...) directly?"}
+  options={['async is not allowed in React', 'An async function returns a promise, but the effect must return nothing or a cleanup function', 'fetch only works in classes', 'It would run twice']}
+  answer={1}
+>
+  An async function always returns a promise. Define an async function inside the effect and call it instead.
+</Quiz>
+
+<Quiz
+  question={"fetch returns a response with status 404. What happens?"}
+  options={['The promise rejects automatically', 'React shows an error', 'The promise still resolves, so you must check res.ok']}
+  answer={2}
+>
+  `fetch` only rejects on network errors. Check `res.ok` (or `res.status`) and throw your own error.
+</Quiz>

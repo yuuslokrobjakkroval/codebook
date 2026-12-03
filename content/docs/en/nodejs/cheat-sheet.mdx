@@ -1,0 +1,249 @@
+---
+title: Node.js Cheat Sheet
+description: A quick reference of Node.js commands, globals, and the most used fs, path, http and Express APIs.
+icon: FileText
+---
+
+A one-page summary of the Node.js course. Use it to look up a command or function quickly; follow the links for full lessons with runnable examples.
+
+## Terminal commands
+
+| Command | Does |
+|---|---|
+| `node --version` | Shows the installed Node.js version |
+| `node app.js` | Runs a file |
+| `node --watch app.js` | Runs a file and restarts it when you save |
+| `node --env-file=.env app.js` | Loads environment variables from a file |
+| `node app.ts` | Runs a TypeScript file (Node 23.6+, see [TypeScript](/en/docs/nodejs/typescript)) |
+| `node --test` | Runs the test files (see [Testing](/en/docs/nodejs/testing)) |
+| `node -e "console.log(1 + 1)"` | Runs a line of code |
+| `node` | Starts the REPL (type `.exit` to leave) |
+| `npm init -y` | Creates a `package.json` |
+| `npm install express` | Installs a package into `dependencies` |
+| `npm install -D typescript` | Installs a development-only package |
+| `npm ci` | Installs exact versions from `package-lock.json` |
+| `npm uninstall express` | Removes a package |
+| `npm run dev` | Runs the `dev` script from `package.json` |
+| `npm start` / `npm test` | Run the `start` / `test` scripts |
+| `npx tsx app.ts` | Runs a package's command without installing it globally |
+| `npm outdated` / `npm audit` | Lists old packages / known security problems |
+
+More in [NPM](/en/docs/nodejs/npm) and [package.json](/en/docs/nodejs/package-json).
+
+## Modules
+
+| CommonJS | ES modules |
+|---|---|
+| `const fs = require('node:fs');` | `import fs from 'node:fs';` |
+| `const { join } = require('node:path');` | `import { join } from 'node:path';` |
+| `module.exports = fn;` | `export default fn;` |
+| `exports.add = add;` | `export function add() ...` |
+| `__dirname`, `__filename` | `import.meta.dirname`, `import.meta.filename` |
+| Default for `.js` files | Used with `"type": "module"` or `.mjs` files |
+
+See [Modules](/en/docs/nodejs/modules) and [ES Modules](/en/docs/nodejs/es-modules).
+
+## Globals
+
+| Global | Example |
+|---|---|
+| `console` | `console.log()`, `console.error()`, `console.table(rows)` |
+| `process.argv` | `process.argv.slice(2)` gives the command-line arguments |
+| `process.env` | `process.env.PORT` |
+| `process.exit(code)` | Ends the program (0 = success) |
+| `process.cwd()` | The folder Node was started in |
+| `process.on('exit', fn)` | Runs code when the program ends |
+| `setTimeout(fn, ms)` / `clearTimeout(id)` | Run once after a delay |
+| `setInterval(fn, ms)` / `clearInterval(id)` | Run again and again |
+| `setImmediate(fn)` | Run after the current I/O phase |
+| `process.nextTick(fn)` | Run before any other queued callback |
+| `fetch(url)` | Make an HTTP request (see [Fetch](/en/docs/nodejs/fetch)) |
+| `Buffer.from('text')` | Binary data (see [Buffers](/en/docs/nodejs/buffers)) |
+| `structuredClone(obj)` | Deep copy |
+
+## fs (file system)
+
+| Function | Does |
+|---|---|
+| `fs.readFileSync(path, 'utf8')` | Reads a whole file as text (blocks) |
+| `await fsp.readFile(path, 'utf8')` | The same with promises (`fsp` = `fs/promises`) |
+| `fs.writeFileSync(path, data)` | Creates or replaces a file |
+| `fs.appendFileSync(path, data)` | Adds to the end of a file |
+| `fs.existsSync(path)` | `true` if the path exists |
+| `fs.mkdirSync(dir, { recursive: true })` | Creates a folder (and parents) |
+| `fs.readdirSync(dir)` | Lists the names in a folder |
+| `fs.statSync(path)` | Size, dates, `isFile()`, `isDirectory()` |
+| `fs.renameSync(old, new)` | Renames or moves |
+| `fs.unlinkSync(path)` | Deletes a file |
+| `fs.rmSync(dir, { recursive: true, force: true })` | Deletes a folder |
+| `fs.createReadStream(path)` | Reads a big file piece by piece |
+| `fs.createWriteStream(path)` | Writes piece by piece |
+
+See [File System](/en/docs/nodejs/file-system), [fs Promises](/en/docs/nodejs/fs-promises) and [Streams](/en/docs/nodejs/streams).
+
+<TryIt lang="node">
+
+```js
+const fs = require('fs');
+fs.mkdirSync('reports', { recursive: true });
+fs.writeFileSync('reports/today.txt', 'Sales: 250,000 riel\n');
+fs.appendFileSync('reports/today.txt', 'Customers: 34\n');
+console.log(fs.readdirSync('reports'));
+console.log(fs.readFileSync('reports/today.txt', 'utf8'));
+```
+
+</TryIt>
+
+## path
+
+| Function | Example | Result |
+|---|---|---|
+| `path.join(...)` | `path.join('a', 'b', 'c.txt')` | `'a/b/c.txt'` |
+| `path.resolve(...)` | `path.resolve('data.json')` | An absolute path |
+| `path.basename(p)` | `path.basename('/app/photo.jpg')` | `'photo.jpg'` |
+| `path.extname(p)` | `path.extname('photo.jpg')` | `'.jpg'` |
+| `path.dirname(p)` | `path.dirname('/app/img/a.png')` | `'/app/img'` |
+| `path.parse(p)` | `path.parse('/app/a.txt').name` | `'a'` |
+| `path.sep` | | `'/'` or `'\\'` |
+
+See [Path Module](/en/docs/nodejs/path).
+
+## Events and util
+
+| API | Does |
+|---|---|
+| `new EventEmitter()` | Creates an emitter (from `events`) |
+| `emitter.on(name, fn)` | Listens every time |
+| `emitter.once(name, fn)` | Listens one time |
+| `emitter.emit(name, ...args)` | Fires the event |
+| `emitter.off(name, fn)` | Stops listening |
+| `util.promisify(fn)` | Turns a callback function into a promise function |
+| `util.format('%s is %d', 'Dara', 20)` | Formats a string |
+| `util.inspect(obj, { depth: null })` | Shows a deep object as text |
+
+See [Events](/en/docs/nodejs/events) and [Util](/en/docs/nodejs/util).
+
+## http
+
+| API | Does |
+|---|---|
+| `http.createServer((req, res) => ...)` | Creates a server |
+| `server.listen(3000)` | Starts it on a port |
+| `req.method`, `req.url`, `req.headers` | What the client asked for |
+| `res.statusCode = 404` | Sets the status |
+| `res.setHeader('Content-Type', 'text/html')` | Sets a header |
+| `res.writeHead(200, headers)` | Status and headers together |
+| `res.end(body)` | Sends the body and finishes |
+
+See [HTTP Server](/en/docs/nodejs/http-server) and [HTTP Routing](/en/docs/nodejs/http-routing).
+
+## Express app
+
+| API | Does |
+|---|---|
+| `const app = express()` | Creates an app |
+| `app.get/post/put/patch/delete(path, fn)` | Adds a route |
+| `app.all(path, fn)` | A route for any method |
+| `app.route(path).get(fn).post(fn)` | Several methods for one path |
+| `app.use(fn)` | Adds middleware for every request |
+| `app.use('/api', router)` | Mounts a router or middleware on a path |
+| `app.listen(port, fn)` | Starts the server |
+| `express.json()` | Parses JSON bodies into `req.body` |
+| `express.urlencoded()` | Parses form bodies into `req.body` |
+| `express.static('public')` | Serves files from a folder |
+| `express.Router()` | Creates a group of routes |
+
+## Express request and response
+
+| Request | Holds |
+|---|---|
+| `req.params` | Route parameters: `/students/:id` gives `req.params.id` |
+| `req.query` | Query string: `?city=Kampot` gives `req.query.city` |
+| `req.body` | The parsed body (needs `express.json()`) |
+| `req.method`, `req.path`, `req.originalUrl` | Method and URL |
+| `req.get('User-Agent')` | A request header |
+
+| Response | Does |
+|---|---|
+| `res.send(text)` | Sends text or HTML |
+| `res.json(data)` | Sends JSON |
+| `res.status(201)` | Sets the status (chainable) |
+| `res.sendStatus(204)` | Sends a status with its standard text |
+| `res.redirect('/login')` | Redirects (302 by default) |
+| `res.set('X-Shop', 'Kampot')` | Sets a header |
+| `res.sendFile(absolutePath)` | Sends a file |
+| `res.cookie('lang', 'km')` | Sets a cookie |
+
+## Express middleware and errors
+
+| Pattern | Code |
+|---|---|
+| Middleware | `(req, res, next) => ...; next()` |
+| Report an error | `next(err)` or `throw err` (async too, in Express 5) |
+| 404 handler (after routes) | `app.use((req, res) => res.status(404).json(...))` |
+| Error handler (last, 4 arguments) | `app.use((err, req, res, next) => ...)` |
+
+See the [Express lessons](/en/docs/nodejs/express-intro), starting with [Express Routing](/en/docs/nodejs/express-routing) and [Express Middleware](/en/docs/nodejs/express-middleware).
+
+<TryIt lang="node">
+
+```js
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+app.get('/api/menu/:id', (req, res) => {
+  const menu = { 1: 'Fish amok', 2: 'Beef lok lak' };
+  const dish = menu[req.params.id];
+  if (!dish) return res.status(404).json({ error: 'No such dish' });
+  res.json({ id: Number(req.params.id), dish, spicy: req.query.spicy === 'yes' });
+});
+
+app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+app.use((err, req, res, next) => res.status(500).json({ error: 'Server error' }));
+
+app.listen(3000);
+
+// request: GET /api/menu/1?spicy=yes
+// request: GET /api/menu/7
+// request: GET /nowhere
+```
+
+</TryIt>
+
+## Status codes
+
+| Code | Name | Use for |
+|---|---|---|
+| 200 | OK | Normal success |
+| 201 | Created | After creating something |
+| 204 | No Content | Success with no body (e.g. delete) |
+| 301 / 302 | Moved / Found | Redirects |
+| 400 | Bad Request | Invalid input |
+| 401 | Unauthorized | Not logged in |
+| 403 | Forbidden | Logged in but not allowed |
+| 404 | Not Found | Unknown URL or id |
+| 429 | Too Many Requests | Rate limit reached |
+| 500 | Internal Server Error | A bug or crash on the server |
+
+<Callout title="Tip">
+  Keep this page open in a second tab while you build your first project. For every core module, see [Built-in Modules](/en/docs/nodejs/built-in-modules).
+</Callout>
+
+## Exercise
+
+<Quiz
+  question={"Which command restarts your program automatically when you save a file?"}
+  options={['node --test app.js', 'node --watch app.js', 'npm ci', 'node -e app.js']}
+  answer={1}
+>
+  `node --watch` reruns the file whenever it changes.
+</Quiz>
+
+<Quiz
+  question={"In Express, where is the value of ?city=Kampot found?"}
+  options={['req.params.city', 'req.body.city', 'req.headers.city', 'req.query.city']}
+  answer={3}
+>
+  The query string is parsed into `req.query`.
+</Quiz>
