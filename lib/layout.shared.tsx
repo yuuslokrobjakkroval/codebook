@@ -65,6 +65,7 @@ export function baseOptions(lang: string): BaseLayoutProps {
       ),
       url: localePath(lang, '/'),
     },
+    links: [{ text: lang === 'km' ? 'គណនី' : 'My account', url: localePath(lang, '/account') }],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }

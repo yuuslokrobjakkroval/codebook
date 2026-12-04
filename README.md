@@ -71,7 +71,7 @@ print("Hello, Cambodia!")
 
 **Exercise**: a multiple-choice question. `answer` is the 0-based index of the correct option; the children are shown after a correct answer.
 
-**Progress**: answering a lesson exercise correctly marks that lesson complete. You can also mark a lesson complete manually at the end of its page. A course progress bar appears above the lesson and updates as you complete lessons. Progress is saved in this browser and shared between the English and Khmer versions of a lesson. The home page shows each course's completion count and a link to the next unfinished lesson. Clearing this browser's site data clears saved progress.
+**Progress**: answering a lesson exercise correctly marks that lesson complete. You can also mark a lesson complete manually at the end of its page. A course progress bar appears above the lesson and updates as you complete lessons. Progress is shared between the English and Khmer versions of a lesson. It is saved in your account when signed in and in this browser when studying as a guest. The home page shows each course's completion count and a link to the next unfinished lesson. Clearing this browser's site data clears guest progress, not signed-in progress.
 
 ```mdx
 <Quiz
@@ -108,3 +108,41 @@ Also available: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 | `proxy.ts` | Language detection and redirects |
 
 The Python, SQL and TypeScript runtimes for Try-it are loaded from the jsDelivr CDN, and React from esm.sh, the first time a visitor runs that kind of code, so they need an internet connection.
+
+## Accounts and study progress
+
+Lessons are public. Guests can mark lessons complete using browser storage. The
+**My account** page supports email/password registration, login and logout; it
+shows the learner's name, email, and progress by course. Signed-in progress is
+saved per account in PostgreSQL and uses the same lesson IDs in both languages.
+Existing browser progress is imported only when the learner chooses to import it.
+
+### Enable accounts
+
+1. Use Node.js 22.9+ and create a dedicated PostgreSQL database for Codebook.
+2. Copy `.env.example` to `.env.local`. Set `DATABASE_URL`, set
+   `BETTER_AUTH_URL` to the exact public site origin (no path), and generate
+   `BETTER_AUTH_SECRET` with `openssl rand -hex 32`. Do not commit these values.
+3. Run `npm ci`, then `npm run db:migrate` once against that database. Use
+   a role that can create the tables on the first run. This command is also
+   safe to rerun after a successful setup.
+4. Run `npm run dev`, or set the same environment variables at runtime in your
+   deployment and start the production build. In Dokploy, use the app's HTTPS
+   public URL for `BETTER_AUTH_URL` and keep PostgreSQL private. Run migrations
+   before serving traffic and keep the same secret across restarts and replicas.
+5. Open the **My account** link in either language to register or log in.
+
+Leave the account env variables unset for a guest-only site. This version does
+not send verification or password-reset emails and does not expose an admin
+list of learners. Before public signup, set up email delivery if you need email
+ownership checks or account recovery. Better Auth's built-in rate limits are
+in-memory by default; configure shared rate limiting if running multiple
+replicas, and use a reverse proxy that overwrites forwarded client IP headers.
+
+See [Better Auth's Next.js integration](https://better-auth.com/docs/integrations/next)
+and [PostgreSQL adapter](https://better-auth.com/docs/adapters/postgresql).
+
+To smoke-test authentication and account isolation, run `npm run test:auth`
+with a local server backed by a **disposable** database. The test creates
+two learner accounts and checks that they cannot see or modify each other's
+progress, then verifies that progress survives logout and login.

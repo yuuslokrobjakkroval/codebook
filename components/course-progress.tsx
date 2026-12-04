@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
-import { readCompletedLessons } from '@/lib/lesson-progress';
+import { useProgress } from './progress-provider';
 
 type Lesson = { id: string; href: string; title: string };
 
@@ -33,24 +32,8 @@ export function CourseProgress({
   lessons: Lesson[];
   lang: string;
 }) {
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
+  const { lessonIds: completedIds, ready } = useProgress();
   const text = copy[lang === 'km' ? 'km' : 'en'];
-
-  useEffect(() => {
-    const updateProgress = () => {
-      setCompletedIds(readCompletedLessons());
-      setReady(true);
-    };
-
-    updateProgress();
-    window.addEventListener('storage', updateProgress);
-    window.addEventListener('lesson-progress-change', updateProgress);
-    return () => {
-      window.removeEventListener('storage', updateProgress);
-      window.removeEventListener('lesson-progress-change', updateProgress);
-    };
-  }, []);
 
   if (lessons.length === 0) {
     return <p className="mt-4 text-sm text-fd-muted-foreground">{text.empty}</p>;
