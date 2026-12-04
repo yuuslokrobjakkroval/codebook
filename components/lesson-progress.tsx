@@ -1,57 +1,35 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
-import { readCompletedLessons, writeCompletedLessons } from '@/lib/lesson-progress';
+import { useProgress } from './progress-provider';
 
 const copy = {
   en: {
     complete: 'Mark this lesson complete',
     completed: 'Lesson completed',
     undo: 'Undo',
+    error: 'Could not load or save progress. Try again.',
   },
   km: {
     complete: 'សម្គាល់មេរៀននេះថាបានបញ្ចប់',
     completed: 'មេរៀនបានបញ្ចប់',
     undo: 'មិនសម្គាល់ទៀត',
+    error: 'មិនអាចផ្ទុក ឬរក្សាទុកវឌ្ឍនភាពបានទេ។ សូមសាកល្បងម្តងទៀត។',
   },
 };
 
 export function LessonProgress({ lessonId, lang }: { lessonId: string; lang: string }) {
-  const [completed, setCompleted] = useState(false);
-  const [ready, setReady] = useState(false);
+  const { lessonIds, ready, saving, error, setCompleted } = useProgress();
+  const completed = lessonIds.includes(lessonId);
   const text = copy[lang === 'km' ? 'km' : 'en'];
-
-  useEffect(() => {
-    const updateProgress = () => {
-      setCompleted(readCompletedLessons().includes(lessonId));
-      setReady(true);
-    };
-
-    updateProgress();
-    window.addEventListener('storage', updateProgress);
-    window.addEventListener('lesson-progress-change', updateProgress);
-    return () => {
-      window.removeEventListener('storage', updateProgress);
-      window.removeEventListener('lesson-progress-change', updateProgress);
-    };
-  }, [lessonId]);
-
-  function toggleCompleted() {
-    const completedIds = new Set(readCompletedLessons());
-    if (completedIds.has(lessonId)) completedIds.delete(lessonId);
-    else completedIds.add(lessonId);
-
-    writeCompletedLessons([...completedIds]);
-    setCompleted(completedIds.has(lessonId));
-  }
+  const toggleCompleted = () => void setCompleted(lessonId, !completed);
 
   return (
     <div className="mt-10 border-t pt-5">
       <button
         type="button"
         aria-pressed={completed}
-        disabled={!ready}
+        disabled={!ready || saving}
         onClick={toggleCompleted}
         className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary disabled:opacity-60"
       >
@@ -61,12 +39,14 @@ export function LessonProgress({ lessonId, lang }: { lessonId: string; lang: str
       {completed && (
         <button
           type="button"
+          disabled={!ready || saving}
           onClick={toggleCompleted}
           className="ml-3 rounded px-2 py-2 text-sm text-fd-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
         >
           {text.undo}
         </button>
       )}
+      {error && <p role="alert" className="mt-2 text-sm text-red-600">{text.error}</p>}
     </div>
   );
 }
