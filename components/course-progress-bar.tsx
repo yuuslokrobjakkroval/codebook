@@ -1,17 +1,19 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useProgress } from './progress-provider';
+import { useEffect } from "react";
+import { useProgress } from "./progress-provider";
+import { allExercisesDone, useExerciseProgress } from "./exercise-progress";
 
 type Lesson = { id: string };
 
 const copy = {
   en: {
-    label: 'Course progress',
-    lessons: (done: number, total: number) => `${done} of ${total} lessons complete`,
+    label: "Course progress",
+    lessons: (done: number, total: number) =>
+      `${done} of ${total} lessons complete`,
   },
   km: {
-    label: 'វឌ្ឍនភាពវគ្គសិក្សា',
+    label: "វឌ្ឍនភាពវគ្គសិក្សា",
     lessons: (done: number, total: number) => `${done}/${total} មេរៀនបានបញ្ចប់`,
   },
 };
@@ -28,22 +30,29 @@ export function CourseProgressBar({
   lang: string;
 }) {
   const { lessonIds: completedIds, ready, setCompleted } = useProgress();
-  const text = copy[lang === 'km' ? 'km' : 'en'];
+  const text = copy[lang === "km" ? "km" : "en"];
 
-  const completed = lessons.filter((lesson) => completedIds.includes(lesson.id)).length;
-  const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
+  const completed = lessons.filter((lesson) =>
+    completedIds.includes(lesson.id),
+  ).length;
+  const percent = lessons.length
+    ? Math.round((completed / lessons.length) * 100)
+    : 0;
+  // A lesson counts as complete only once every exercise on the page is correct.
+  const lessonDone = allExercisesDone(useExerciseProgress());
   useEffect(() => {
-    if (!lessonId || !ready || completedIds.includes(lessonId)) return;
-    const completeFromExercise = () => void setCompleted(lessonId, true);
-    window.addEventListener('exercise-correct', completeFromExercise);
-    return () => window.removeEventListener('exercise-correct', completeFromExercise);
-  }, [lessonId, ready, completedIds, setCompleted]);
+    if (!lessonId || !ready || !lessonDone || completedIds.includes(lessonId))
+      return;
+    void setCompleted(lessonId, true);
+  }, [lessonId, ready, lessonDone, completedIds, setCompleted]);
 
   return (
-    <div className="w-full border-b bg-fd-background px-6 py-3 sm:px-8">
+    <div className="w-full border-b bg-fd-background py-3">
       <div className="mx-auto flex max-w-7xl flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-fd-muted-foreground">
-          <span>{courseName} · {text.label}</span>
+          <span>
+            {courseName} · {text.label}
+          </span>
           <span aria-live="polite">
             {ready ? text.lessons(completed, lessons.length) : text.label}
           </span>

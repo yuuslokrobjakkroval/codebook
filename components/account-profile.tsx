@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   PlayCircle,
+  Settings,
   Trophy,
   Upload,
 } from "lucide-react";
@@ -34,6 +35,7 @@ const copy = {
     overview: "Overview",
     courses: "My courses",
     browse: "Browse courses",
+    settings: "Settings",
     signOut: "Log out",
     working: "Please wait…",
     loading: "Loading…",
@@ -64,6 +66,7 @@ const copy = {
     overview: "ទិដ្ឋភាពទូទៅ",
     courses: "វគ្គសិក្សារបស់ខ្ញុំ",
     browse: "រកមើលវគ្គសិក្សា",
+    settings: "ការកំណត់",
     signOut: "ចាកចេញពីគណនី",
     working: "សូមរង់ចាំ…",
     loading: "កំពុងផ្ទុក…",
@@ -192,6 +195,10 @@ export function AccountProfile({
             <Link href={localePath(lang, "/")} className={navItem}>
               <Compass aria-hidden className="size-4" />
               {text.browse}
+            </Link>
+            <Link href={localePath(lang, "/account/settings")} className={navItem}>
+              <Settings aria-hidden className="size-4" />
+              {text.settings}
             </Link>
           </nav>
 
