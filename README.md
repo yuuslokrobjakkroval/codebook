@@ -101,7 +101,6 @@ Also available: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 | `public/tryit/node-runtime.js` | The in-browser Node.js imitation used by Node Try-it |
 | `lib/sample-db.ts` | The "Mekong Market" database used by SQL Try-it |
 | `components/quiz.tsx` | Exercise component |
-| `components/lesson-progress.tsx` | Per-lesson completion control |
 | `components/course-progress.tsx` | Home-page course progress and continue link |
 | `components/course-progress-bar.tsx` | Progress bar above each lesson |
 | `lib/lesson-progress.ts` | Browser-local progress storage |
@@ -113,36 +112,45 @@ The Python, SQL and TypeScript runtimes for Try-it are loaded from the jsDelivr 
 
 Lessons are public. Guests can mark lessons complete using browser storage. The
 **My account** page supports email/password registration, login and logout; it
-shows the learner's name, email, and progress by course. Signed-in progress is
-saved per account in PostgreSQL and uses the same lesson IDs in both languages.
+shows the learner's name, email, and progress by course. Signed-in accounts and
+progress are stored in MongoDB and use the same lesson IDs in both languages.
 Existing browser progress is imported only when the learner chooses to import it.
 
 ### Enable accounts
 
-1. Use Node.js 22.9+ and create a dedicated PostgreSQL database for Codebook.
-2. Copy `.env.example` to `.env.local`. Set `DATABASE_URL`, set
-   `BETTER_AUTH_URL` to the exact public site origin (no path), and generate
-   `BETTER_AUTH_SECRET` with `openssl rand -hex 32`. Do not commit these values.
-3. Run `npm ci`, then `npm run db:migrate` once against that database. Use
-   a role that can create the tables on the first run. This command is also
-   safe to rerun after a successful setup.
+1. Use Node.js 22.9+ and create a MongoDB database for Codebook. A standalone
+   MongoDB server works; transactions are not required.
+2. Copy `.env.example` to `.env.local`. Set `MONGODB_URI`, `BETTER_AUTH_URL`
+   to the exact public site origin (no path), and generate `BETTER_AUTH_SECRET`
+   with `openssl rand -hex 32`. Set `RESEND_API_KEY` from your Resend account
+   and `EMAIL_FROM` to an address on a domain verified in Resend. For a test
+   send, use `Code Book <onboarding@resend.dev>` and send only to the email
+   address associated with your Resend account. Do not commit these values.
+3. Run `npm ci`. Better Auth creates its MongoDB indexes automatically. The app
+   creates a unique index for each learner's lesson progress on first use.
 4. Run `npm run dev`, or set the same environment variables at runtime in your
    deployment and start the production build. In Dokploy, use the app's HTTPS
-   public URL for `BETTER_AUTH_URL` and keep PostgreSQL private. Run migrations
-   before serving traffic and keep the same secret across restarts and replicas.
+   public URL for `BETTER_AUTH_URL`, keep MongoDB private, and keep the same
+   secret across restarts and replicas.
 5. Open the **My account** link in either language to register or log in.
 
-Leave the account env variables unset for a guest-only site. This version does
-not send verification or password-reset emails and does not expose an admin
-list of learners. Before public signup, set up email delivery if you need email
-ownership checks or account recovery. Better Auth's built-in rate limits are
+Existing PostgreSQL account and progress records are not copied automatically.
+Keep the old database until you have migrated any records you want to preserve.
+
+New accounts must verify their email using a six-digit code before they can
+sign in. Existing accounts that have not verified their email must verify it
+the next time they log in. Codes expire after five minutes and are delivered
+through Resend. Password reset is not available yet, and the site does not
+expose an admin list of learners. Better Auth's built-in rate limits are
 in-memory by default; configure shared rate limiting if running multiple
 replicas, and use a reverse proxy that overwrites forwarded client IP headers.
 
 See [Better Auth's Next.js integration](https://better-auth.com/docs/integrations/next)
-and [PostgreSQL adapter](https://better-auth.com/docs/adapters/postgresql).
+and [MongoDB adapter](https://better-auth.com/docs/adapters/mongo). See
+[Resend's Node.js guide](https://resend.com/docs/send-with-nodejs) for API key
+and sender-domain setup.
 
-To smoke-test authentication and account isolation, run `npm run test:auth`
-with a local server backed by a **disposable** database. The test creates
-two learner accounts and checks that they cannot see or modify each other's
+To smoke-test authentication and account isolation, configure Resend and run
+`npm run test:auth` with a local server backed by a **disposable** database.
+The test creates two learner accounts and checks that they cannot see or modify each other's
 progress, then verifies that progress survives logout and login.

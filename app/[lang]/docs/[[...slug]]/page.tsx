@@ -5,7 +5,6 @@ import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
 import { courses } from '@/lib/courses';
-import { LessonProgress } from '@/components/lesson-progress';
 import { CourseProgressBar } from '@/components/course-progress-bar';
 
 export default async function Page(props: PageProps<'/[lang]/docs/[[...slug]]'>) {
@@ -41,7 +40,6 @@ export default async function Page(props: PageProps<'/[lang]/docs/[[...slug]]'>)
             a: createRelativeLink(source, page),
           })}
         />
-        {page.slugs.length >= 2 && <LessonProgress lessonId={page.slugs.join('/')} lang={lang} />}
       </DocsBody>
     </DocsPage>
   );

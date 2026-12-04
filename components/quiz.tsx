@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 
 const text = {
-  en: { exercise: 'Exercise', check: 'Check answer', retry: 'Try again', correct: 'Correct!', wrong: 'Not quite. Try again.' },
-  km: { exercise: 'លំហាត់', check: 'ពិនិត្យចម្លើយ', retry: 'សាកម្តងទៀត', correct: 'ត្រឹមត្រូវ!', wrong: 'មិនទាន់ត្រឹមត្រូវទេ។ សាកម្តងទៀត។' },
+  en: { exercise: 'Exercise', check: 'Check answer', retry: 'Try again', correct: 'Correct!', completed: 'Lesson completed', wrong: 'Not quite. Try again.' },
+  km: { exercise: 'លំហាត់', check: 'ពិនិត្យចម្លើយ', retry: 'សាកម្តងទៀត', correct: 'ត្រឹមត្រូវ!', completed: 'មេរៀនបានបញ្ចប់', wrong: 'មិនទាន់ត្រឹមត្រូវទេ។ សាកម្តងទៀត។' },
 };
 
 /** Code options (e.g. `git add .`, `<h1>`, `true`) use a monospace font; sentences don't. */
@@ -105,6 +105,12 @@ export function Quiz({
       </div>
 
       {correct && children && <div className="mt-3 text-sm text-fd-muted-foreground">{children}</div>}
+      {correct && (
+        <div className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600" role="status">
+          <CheckCircle2 aria-hidden="true" className="size-4" />
+          {t.completed}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Check } from 'lucide-react';
 import { useProgress } from './progress-provider';
 
 type Lesson = { id: string };
@@ -10,14 +9,10 @@ const copy = {
   en: {
     label: 'Course progress',
     lessons: (done: number, total: number) => `${done} of ${total} lessons complete`,
-    markComplete: 'Mark this lesson complete',
-    completed: 'Lesson completed',
   },
   km: {
     label: 'វឌ្ឍនភាពវគ្គសិក្សា',
     lessons: (done: number, total: number) => `${done}/${total} មេរៀនបានបញ្ចប់`,
-    markComplete: 'សម្គាល់មេរៀននេះថាបានបញ្ចប់',
-    completed: 'មេរៀនបានបញ្ចប់',
   },
 };
 
@@ -32,19 +27,17 @@ export function CourseProgressBar({
   lessons: Lesson[];
   lang: string;
 }) {
-  const { lessonIds: completedIds, ready, saving, setCompleted } = useProgress();
+  const { lessonIds: completedIds, ready, setCompleted } = useProgress();
   const text = copy[lang === 'km' ? 'km' : 'en'];
 
   const completed = lessons.filter((lesson) => completedIds.includes(lesson.id)).length;
   const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
-  const currentLessonCompleted = lessonId ? completedIds.includes(lessonId) : false;
-
   useEffect(() => {
-    if (!lessonId || !ready || currentLessonCompleted) return;
+    if (!lessonId || !ready || completedIds.includes(lessonId)) return;
     const completeFromExercise = () => void setCompleted(lessonId, true);
     window.addEventListener('exercise-correct', completeFromExercise);
     return () => window.removeEventListener('exercise-correct', completeFromExercise);
-  }, [lessonId, ready, currentLessonCompleted, setCompleted]);
+  }, [lessonId, ready, completedIds, setCompleted]);
 
   return (
     <div className="w-full border-b bg-fd-background px-6 py-3 sm:px-8">
@@ -68,20 +61,6 @@ export function CourseProgressBar({
             style={{ width: `${ready ? percent : 0}%` }}
           />
         </div>
-        {lessonId && (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              aria-pressed={currentLessonCompleted}
-              disabled={!ready || saving || currentLessonCompleted}
-              onClick={() => void setCompleted(lessonId, true)}
-              className="inline-flex w-full items-center justify-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium text-fd-foreground transition-colors hover:bg-fd-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary disabled:cursor-default disabled:opacity-70 sm:w-auto"
-            >
-              {currentLessonCompleted && <Check aria-hidden="true" className="size-3.5 text-emerald-600" />}
-              {currentLessonCompleted ? text.completed : text.markComplete}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
