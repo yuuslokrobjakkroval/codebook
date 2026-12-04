@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useParams } from 'next/navigation';
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 
@@ -36,6 +36,10 @@ export function Quiz({
   const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const correct = checked && selected === answer;
+
+  useEffect(() => {
+    if (correct) window.dispatchEvent(new Event('exercise-correct'));
+  }, [correct]);
 
   return (
     <div className="not-prose my-6 rounded-xl border bg-fd-card p-5">

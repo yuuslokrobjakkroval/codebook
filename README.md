@@ -71,7 +71,7 @@ print("Hello, Cambodia!")
 
 **Exercise**: a multiple-choice question. `answer` is the 0-based index of the correct option; the children are shown after a correct answer.
 
-**Progress**: mark a lesson complete at the end of its page. A course progress bar appears above the lesson and updates as you complete lessons. Progress is saved in this browser and shared between the English and Khmer versions of a lesson. The home page shows each course's completion count and a link to the next unfinished lesson. Clearing this browser's site data clears saved progress.
+**Progress**: answering a lesson exercise correctly marks that lesson complete. You can also mark a lesson complete manually at the end of its page. A course progress bar appears above the lesson and updates as you complete lessons. Progress is saved in this browser and shared between the English and Khmer versions of a lesson. The home page shows each course's completion count and a link to the next unfinished lesson. Clearing this browser's site data clears saved progress.
 
 ```mdx
 <Quiz

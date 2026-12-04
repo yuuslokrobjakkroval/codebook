@@ -45,11 +45,20 @@ export function CourseProgressBar({
     updateProgress();
     window.addEventListener('storage', updateProgress);
     window.addEventListener('lesson-progress-change', updateProgress);
+    const completeLessonFromExercise = () => {
+      if (!lessonId) return;
+      const updated = new Set(readCompletedLessons());
+      if (updated.has(lessonId)) return;
+      updated.add(lessonId);
+      writeCompletedLessons([...updated]);
+    };
+    window.addEventListener('exercise-correct', completeLessonFromExercise);
     return () => {
       window.removeEventListener('storage', updateProgress);
       window.removeEventListener('lesson-progress-change', updateProgress);
+      window.removeEventListener('exercise-correct', completeLessonFromExercise);
     };
-  }, []);
+  }, [lessonId]);
 
   const completed = lessons.filter((lesson) => completedIds.includes(lesson.id)).length;
   const percent = Math.round((completed / lessons.length) * 100);
