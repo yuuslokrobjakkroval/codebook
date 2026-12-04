@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { courses, groupNames, type Course } from "@/lib/courses";
 import { localePath } from "@/lib/i18n";
+import { source } from "@/lib/source";
+import { docsRoute } from "@/lib/shared";
+import { CourseProgress } from "@/components/course-progress";
 
 const dictionary = {
   en: {
@@ -33,6 +36,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     }))
     .filter((g) => g.items.length > 0);
 
+  const lessonsByCourse = new Map<string, { id: string; href: string; title: string }[]>();
+  for (const page of source.getPages(lang)) {
+    if (page.slugs.length < 2) continue;
+    const [courseId] = page.slugs;
+    const lessons = lessonsByCourse.get(courseId) ?? [];
+    lessons.push({
+      id: page.slugs.join('/'),
+      href: localePath(lang, `${docsRoute}/${page.slugs.join('/')}`),
+      title: page.data.title,
+    });
+    lessonsByCourse.set(courseId, lessons);
+  }
+
   return (
     <main className="flex flex-1 flex-col">
       <section className="mx-auto flex w-full max-w-4xl flex-col items-center px-6 pt-20 pb-14 text-center">
@@ -61,21 +77,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.items.map((course) => (
-                <Link
+                <article
                   key={course.id}
-                  href={localePath(lang, `/docs/${course.id}`)}
-                  className="group flex flex-col rounded-xl border bg-fd-card p-6 transition hover:border-emerald-600/60 hover:bg-fd-accent"
+                  className="flex flex-col rounded-xl border bg-fd-card p-6 transition-colors hover:border-emerald-600/60"
                 >
-                  <h3 className={`mb-2 text-2xl font-bold ${course.color}`}>
-                    {course.name}
-                  </h3>
-                  <p className="mb-4 flex-1 text-sm text-fd-muted-foreground">
-                    {course.description[l]}
-                  </p>
-                  <span className="text-sm font-medium text-emerald-600">
-                    {t.cta}
-                  </span>
-                </Link>
+                  <Link href={localePath(lang, `/docs/${course.id}`)} className="group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary">
+                    <h3 className={`mb-2 text-2xl font-bold ${course.color}`}>
+                      {course.name}
+                    </h3>
+                    <p className="mb-4 text-sm text-fd-muted-foreground">
+                      {course.description[l]}
+                    </p>
+                    <span className="text-sm font-medium text-emerald-600 group-hover:underline">
+                      {t.cta}
+                    </span>
+                  </Link>
+                  <CourseProgress
+                    courseName={course.name}
+                    lessons={lessonsByCourse.get(course.id) ?? []}
+                    lang={lang}
+                  />
+                </article>
               ))}
             </div>
           </section>

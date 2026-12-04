@@ -1,6 +1,9 @@
 # deps
 /node_modules
 
+# env
+.env*
+!.env.example
 # generated content
 .source
 

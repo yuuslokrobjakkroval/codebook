@@ -5,7 +5,6 @@ import type { Metadata } from 'next';
 import { translations } from '@/lib/layout.shared';
 import { i18n } from '@/lib/i18n';
 import { appName } from '@/lib/shared';
-import { CourseBar } from '@/components/course-bar';
 import '../global.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -27,7 +26,6 @@ export default async function Layout({ params, children }: LayoutProps<'/[lang]'
     <html lang={lang} className={`${inter.variable} ${khmer.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <RootProvider i18n={i18nProvider(translations, lang)}>
-          <CourseBar lang={lang} />
           {children}
         </RootProvider>
       </body>

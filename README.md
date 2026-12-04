@@ -71,6 +71,8 @@ print("Hello, Cambodia!")
 
 **Exercise**: a multiple-choice question. `answer` is the 0-based index of the correct option; the children are shown after a correct answer.
 
+**Progress**: mark a lesson complete at the end of its page. A course progress bar appears above the lesson and updates as you complete lessons. Progress is saved in this browser and shared between the English and Khmer versions of a lesson. The home page shows each course's completion count and a link to the next unfinished lesson. Clearing this browser's site data clears saved progress.
+
 ```mdx
 <Quiz
   question={"Which tag creates a link?"}
@@ -99,6 +101,10 @@ Also available: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 | `public/tryit/node-runtime.js` | The in-browser Node.js imitation used by Node Try-it |
 | `lib/sample-db.ts` | The "Mekong Market" database used by SQL Try-it |
 | `components/quiz.tsx` | Exercise component |
+| `components/lesson-progress.tsx` | Per-lesson completion control |
+| `components/course-progress.tsx` | Home-page course progress and continue link |
+| `components/course-progress-bar.tsx` | Progress bar above each lesson |
+| `lib/lesson-progress.ts` | Browser-local progress storage |
 | `proxy.ts` | Language detection and redirects |
 
 The Python, SQL and TypeScript runtimes for Try-it are loaded from the jsDelivr CDN, and React from esm.sh, the first time a visitor runs that kind of code, so they need an internet connection.
