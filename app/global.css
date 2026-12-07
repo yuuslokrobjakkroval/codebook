@@ -1,17 +1,122 @@
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
+@import '../components/arc/foundation.css';
+
+/* ---------------------------------------------------------------------------
+   UI Arc theme (https://uiarc.dev/docs/theming)
+   foundation.css holds the Arc tokens (--background, --surface, --accent, ...)
+   and switches them with data-theme="dark" / data-accent="..." on <html>.
+   The blocks below point Fumadocs and the shadcn components at those tokens,
+   so the whole site follows one palette in light and dark.
+   --------------------------------------------------------------------------- */
+
+/* Brand overrides. Change the accent here, or set data-accent on <html>
+   (neutral, violet, blue, green, amber, orange, coral, rose).
+   Khmer glyphs fall through to Noto Sans Khmer in both stacks. */
+:root {
+  --font-display: var(--font-geist), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Fumadocs UI colours -> Arc tokens. The doubled selector outranks the
+   `.dark` block that fumadocs-ui/css/neutral.css ships. */
+:root,
+:root.dark {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--surface-muted);
+  --color-fd-muted-foreground: var(--text-secondary);
+  --color-fd-popover: var(--surface-raised);
+  --color-fd-popover-foreground: var(--foreground);
+  --color-fd-card: var(--surface);
+  --color-fd-card-foreground: var(--foreground);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--accent);
+  --color-fd-primary-foreground: var(--accent-foreground);
+  --color-fd-secondary: var(--surface-muted);
+  --color-fd-secondary-foreground: var(--foreground);
+  --color-fd-accent: var(--surface-muted);
+  --color-fd-accent-foreground: var(--foreground);
+  --color-fd-ring: var(--accent);
+  --color-fd-overlay: oklch(0% 0 0 / 0.2);
+  --color-fd-info: var(--info);
+  --color-fd-warning: var(--warning);
+  --color-fd-error: var(--danger);
+  --color-fd-success: var(--success);
+}
+
+/* neutral.css retints the sidebar in dark mode; keep it on the Arc palette. */
+.dark #nd-sidebar {
+  --color-fd-muted: var(--surface-muted);
+  --color-fd-secondary: var(--surface-muted);
+  --color-fd-muted-foreground: var(--text-secondary);
+}
+
+/* shadcn/ui tokens (components/ui) -> Arc tokens, plus Arc radii and fonts
+   for Tailwind's rounded-* and font-* utilities. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface-raised);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--surface-muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--danger);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+
+  --radius-sm: calc(var(--radius-control) - 6px);
+  --radius-md: calc(var(--radius-control) - 4px);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-surface);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+:root {
+  --radius: var(--radius-control);
+}
 
 html {
   scrollbar-gutter: stable;
 }
 
 body {
-  /* Latin text uses Inter; Khmer glyphs fall through to Noto Sans Khmer */
-  font-family: var(--font-inter), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
 }
 
-/* Khmer script has stacked vowels and subscripts, so it needs more line height */
+/* Arc uses the display face for large headings. */
+h1,
+h2,
+.prose :where(h1, h2) {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+
+::selection {
+  background: var(--accent-subtle);
+}
+
+/* Khmer script has stacked vowels and subscripts, so it needs more line height
+   and no negative tracking. */
+html:lang(km) body,
+html:lang(km) :where(h1, h2) {
+  letter-spacing: normal;
+}
 html:lang(km) body {
   line-height: 1.9;
 }

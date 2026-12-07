@@ -1,12 +1,31 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useParams } from 'next/navigation';
-import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
+import { CheckCircle2, CircleDashed, CircleHelp, XCircle } from 'lucide-react';
+import { allExercisesDone, completeExercise, registerExercise, useExerciseProgress } from './exercise-progress';
 
 const text = {
-  en: { exercise: 'Exercise', check: 'Check answer', retry: 'Try again', correct: 'Correct!', wrong: 'Not quite. Try again.' },
-  km: { exercise: 'លំហាត់', check: 'ពិនិត្យចម្លើយ', retry: 'សាកម្តងទៀត', correct: 'ត្រឹមត្រូវ!', wrong: 'មិនទាន់ត្រឹមត្រូវទេ។ សាកម្តងទៀត។' },
+  en: {
+    exercise: 'Exercise',
+    check: 'Check answer',
+    retry: 'Try again',
+    correct: 'Correct!',
+    completed: 'Lesson completed',
+    wrong: 'Not quite. Try again.',
+    remaining: (done: number, total: number) =>
+      `${done} of ${total} exercises done. Finish them all to complete the lesson.`,
+  },
+  km: {
+    exercise: 'លំហាត់',
+    check: 'ពិនិត្យចម្លើយ',
+    retry: 'សាកម្តងទៀត',
+    correct: 'ត្រឹមត្រូវ!',
+    completed: 'មេរៀនបានបញ្ចប់',
+    wrong: 'មិនទាន់ត្រឹមត្រូវទេ។ សាកម្តងទៀត។',
+    remaining: (done: number, total: number) =>
+      `បានធ្វើ ${done}/${total} លំហាត់។ សូមធ្វើលំហាត់ទាំងអស់ឱ្យបានត្រឹមត្រូវ ដើម្បីបញ្ចប់មេរៀន។`,
+  },
 };
 
 /** Code options (e.g. `git add .`, `<h1>`, `true`) use a monospace font; sentences don't. */
@@ -36,10 +55,15 @@ export function Quiz({
   const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const correct = checked && selected === answer;
+  const id = useId();
+  const exercises = useExerciseProgress();
+  // Lesson status is shown only under the exercise answered most recently.
+  const showStatus = correct && exercises.last === id;
 
+  useEffect(() => registerExercise(id), [id]);
   useEffect(() => {
-    if (correct) window.dispatchEvent(new Event('exercise-correct'));
-  }, [correct]);
+    if (correct) completeExercise(id);
+  }, [correct, id]);
 
   return (
     <div className="not-prose my-6 rounded-xl border bg-fd-card p-5">
@@ -105,6 +129,18 @@ export function Quiz({
       </div>
 
       {correct && children && <div className="mt-3 text-sm text-fd-muted-foreground">{children}</div>}
+      {showStatus &&
+        (allExercisesDone(exercises) ? (
+          <div className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600" role="status">
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            {t.completed}
+          </div>
+        ) : (
+          <div className="mt-3 inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground" role="status">
+            <CircleDashed aria-hidden="true" className="size-4" />
+            {t.remaining(exercises.done, exercises.total)}
+          </div>
+        ))}
     </div>
   );
 }

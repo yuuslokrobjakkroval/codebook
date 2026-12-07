@@ -36,7 +36,11 @@
     "must": [],
     "avoid": []
   },
-  "decisions": [],
+  "decisions": [
+    "Use Uiarc sign-up form styling with Better Auth email and password signup, then require the existing six-digit email verification step.",
+    "Use Better Auth email and password login; expose no social or passkey controls until those providers are configured.",
+    "Use the Uiarc six-slot OTP input for email verification, with verification and resend handled by Better Auth."
+  ],
   "evidence": [
     {
       "fact": "project.instructions",

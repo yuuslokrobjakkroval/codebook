@@ -1,5 +1,6 @@
-import { authConfigured, authOrigin, getAuth, getPool } from '@/lib/auth.mjs';
+import { authConfigured, authOrigin, getAuth, getMongoDb } from '@/lib/auth.mjs';
 import { validLessonIds } from '@/lib/study-catalog';
+import type { Collection } from 'mongodb';
 
 export const runtime = 'nodejs';
 
@@ -14,11 +15,23 @@ async function sessionUser(request: Request) {
 }
 
 async function listProgress(userId: string) {
-  const result = await getPool().query<{ lesson_id: string }>(
-    'SELECT lesson_id FROM codebook_lesson_progress WHERE user_id = $1 ORDER BY completed_at, lesson_id',
-    [userId],
-  );
-  return result.rows.map(({ lesson_id }) => lesson_id);
+  const collection = getMongoDb().collection<LessonProgress>('lessonProgress');
+  await ensureProgressIndex(collection);
+  const result = await collection.find({ userId }).sort({ completedAt: 1, lessonId: 1 })
+    .project<{ lessonId: string }>({ _id: 0, lessonId: 1 }).toArray();
+  return result.map(({ lessonId }) => lessonId);
+}
+
+type LessonProgress = { userId: string; lessonId: string; completedAt: Date };
+let progressIndex: Promise<string> | undefined;
+async function ensureProgressIndex(collection: Collection<LessonProgress>) {
+  progressIndex ??= collection.createIndex({ userId: 1, lessonId: 1 }, { unique: true });
+  try {
+    await progressIndex;
+  } catch (error) {
+    progressIndex = undefined;
+    throw error;
+  }
 }
 
 export async function GET(request: Request) {
@@ -78,17 +91,22 @@ export async function POST(request: Request) {
   if (input.completed) {
     await addProgress(userId, [input.lessonId]);
   } else {
-    await getPool().query('DELETE FROM codebook_lesson_progress WHERE user_id = $1 AND lesson_id = $2',
-      [userId, input.lessonId]);
+    const collection = getMongoDb().collection<LessonProgress>('lessonProgress');
+    await ensureProgressIndex(collection);
+    await collection.deleteOne({ userId, lessonId: input.lessonId });
   }
   return json({ userId, lessonIds: await listProgress(userId) });
 }
 
 async function addProgress(userId: string, lessonIds: string[]) {
   if (!lessonIds.length) return;
-  await getPool().query(
-    `INSERT INTO codebook_lesson_progress (user_id, lesson_id)
-     SELECT $1, lesson_id FROM unnest($2::text[]) AS items(lesson_id)
-     ON CONFLICT (user_id, lesson_id) DO NOTHING`, [userId, lessonIds],
-  );
+  const collection = getMongoDb().collection<LessonProgress>('lessonProgress');
+  await ensureProgressIndex(collection);
+  await collection.bulkWrite(lessonIds.map((lessonId) => ({
+    updateOne: {
+      filter: { userId, lessonId },
+      update: { $setOnInsert: { userId, lessonId, completedAt: new Date() } },
+      upsert: true,
+    },
+  })), { ordered: false });
 }

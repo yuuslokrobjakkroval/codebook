@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
-// Creates users and writes progress. Only run against a disposable local database.
+// Creates users and writes progress. Only run against a disposable local MongoDB database.
 const origin = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
 const email = () => `test-${randomUUID()}@example.test`;
